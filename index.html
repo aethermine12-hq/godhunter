@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER Test Room — BUILD v127</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER Test Room — BUILD v128</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -53,7 +53,6 @@ function tryLandscapeLock(){if(lockTried||innerHeight<=innerWidth)return;lockTri
  try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
   if(p&&p.then)p.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{});
   else if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}
-
 // GitHub Pages build: sprites ship as base64 text chunks (assets-js/*.js),
 // fetched lazily per sprite (same lazy pattern as the .webp build) and
 // decoded to blob URLs. Keeps every pushed file UTF-8 text.
@@ -106,7 +105,7 @@ function areaSpriteKeys(id){const keys=[],R=(typeof REGIONS!=='undefined')?REGIO
  for(const sp of (typeof MONSTERS!=='undefined'&&MONSTERS[id])||[])
   keys.push('mon_'+sp[0],'mon_'+sp[0]+'S','mon_'+sp[0]+'U');
  const fam=(typeof HUNT_FAMILY!=='undefined')?HUNT_FAMILY[id]:null;
- if(fam)for(let i=0;i<5;i++)keys.push('hunt_'+fam+i);
+ if(fam)for(let i=0;i<5;i++)keys.push('hunt_'+fam+i,'hunt_'+fam+i+'S','hunt_'+fam+i+'U'); // v128 hunt 4-dir
  if(R.npc)keys.push('npc_'+R.npc+'D','npc_'+R.npc+'S','npc_'+R.npc+'U');
  if(id==='havenreach')keys.push('tpaving','tshop','tinn','tquest','tstorage',
   'tfountain','tstallr','tstallb','tlamp','tpot','tbench','tboard','tree','pine','rotree',
@@ -123,10 +122,13 @@ function prefetchArea(id){const keep={};
  prefetchKeys(Object.keys(keep));
  // evict far maps' god/monster sprites (browser file cache keeps the
  // bytes; only the decoded bitmap is freed). Companions stay.
- const comp={};try{for(const c of captured)comp['mon_'+c.id]=1}catch(_){}
+ const comp={};try{for(const c of captured){comp['mon_'+c.id]=1;comp['mon_'+c.id+'S']=1;comp['mon_'+c.id+'U']=1}}catch(_){} // v128
  for(const k in _imgCache){if(keep[k]||comp[k]||_coreSet[k])continue;
   if(/^(mon_|hunt_|npc_)/.test(k)||/^(kaelithra|vaelthorne|aeralis|goldric|aurelith|durnok|kazerath|ondrelle|marivelle|thalorune|ignivar|vharos|vexmora|aevaris|nocthelia|sylvarune|caelivorn|vorathiel|seraphine|kael)/.test(k))
-   delete _imgCache[k]}}
+   delete _imgCache[k]}
+ // v128: drop baked monster walk frames for far maps (companions stay)
+ try{if(typeof NPC_WALK!=='undefined')for(const k in NPC_WALK.cache){
+  if(/^(mon_|hunt_)/.test(k)&&!keep[k]&&!comp[k]){delete NPC_WALK.cache[k];delete NPC_WALK.prep[k]}}}catch(_){}}
 const CORE_KEYS=['keyart','logo','tileset','varkos','nyraelle','morvain',
  'grass','rock','rorock','rolamp','tree','pine','rotree','voidaltar',
  'tpaving','tshop','tinn','tquest','tstorage','tfountain','tstallr','tstallb',
@@ -2327,7 +2329,9 @@ function npcWalkFrame(key,dir,phase){
  return f||null}
 function npcWalkPump(){ // bake one walk frame per tick, like the gods
  if(!NPC_WALK.queue.length)return;
- const job=NPC_WALK.queue[0],prep=npcPrepFor(job.key);
+ const job=NPC_WALK.queue[0];
+ if(!NPC_WALK.cache[job.key]){NPC_WALK.queue.shift();return} // v128 evicted
+ const prep=npcPrepFor(job.key);
  if(!prep)return; // sprite still loading — retry next tick
  NPC_WALK.queue.shift();
  NPC_WALK.cache[job.key].frames[job.idx]={img:godWarpFrame(prep,job.p,job.dir),hs:prep.hs}}
@@ -3218,7 +3222,11 @@ function spawnShards(){shards=[];if(area==='havenreach'||shardsGot[area]>=3)retu
  for(let i=0;i<3-(shardsGot[area]||0);i++){const q=spots[(s+i*2)%spots.length];
   shards.push({x:q[0]+((s>>i)%120)-60,y:q[1]+((s>>(i+3))%120)-60})}}
 function monSetDir(m,vx,vy){const ax=Math.abs(vx),ay=Math.abs(vy);
- if(ay>ax*1.15)m.dir=vy>0?'down':'up';else{m.dir='side';m.face=vx>=0?1:-1}}
+ // BUILD v128: hysteresis — a monster keeps its facing on diagonals
+ // until the other axis clearly wins, so 4-direction walk never flickers.
+ const cur=m.dir||'down',vert=cur!=='side';
+ if(vert?ay>ax*.62:ay>ax*1.55)m.dir=vy>0?'down':'up';
+ else{m.dir='side';if(ax>.01)m.face=vx>=0?1:-1}}
 // BUILD v110 hunting: weaken a monster to 30% and it is exhausted —
 // [E] MINOR SEAL captures it, but keep hitting and it DIES, dropping
 // the map's material, coins and farming EXP. Monsters respawn, so a
@@ -3296,8 +3304,13 @@ function updateMonsters(){
   else{m.t--;if(m.t<=0){m.t=160+Math.random()*220;m.tx=m.hx+(Math.random()*420-210);m.ty=m.hy+(Math.random()*320-160)}
    const dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy);
    if(d>14){vx=dx/d;vy=dy/d;spd=.62;monSetDir(m,dx,dy)}}
+  const _ox=m.x,_oy=m.y;
   m.x=Math.max(BARRIER+36,Math.min(W-BARRIER-36,m.x+vx*spd));m.y=Math.max(BARRIER+36,Math.min(H-BARRIER-36,m.y+vy*spd));
-  if(spd>0)m.phase+=.11}
+  // BUILD v128: step cycle is driven by distance actually travelled
+  // (6-frame cycle, one frame per 24px like NPCs), amplitude eases in/out so
+  // monsters settle still instead of bobbing in place.
+  const _d=Math.hypot(m.x-_ox,m.y-_oy);
+  m.phase=(m.phase||0)+_d/24;m.amp=Math.min(1,Math.max(0,(m.amp||0)+(_d>.05?.14:-.1)))}
   // BUILD v123: hunting monsters respawn continuously (one every
   // ~2.5s, far from the hero, least-represented of the 5 types) so
   // the field can be farmed forever. Support never respawns here.
@@ -3310,7 +3323,7 @@ function updateMonsters(){
   let tx=slot.x,ty=slot.y;
   if(target&&Math.hypot(target.x-P.x,target.y-P.y)<430){tx=target.x+(i-1)*64;ty=target.y+56}
   const dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy);
-  if(d>16){const sp=Math.min(3.4,d/14);c.x+=dx/d*sp;c.y+=dy/d*sp;c.phase+=.13;monSetDir(c,dx,dy)}
+  if(d>16){const sp=Math.min(3.4,d/14);c.x+=dx/d*sp;c.y+=dy/d*sp;c.phase=(c.phase||0)+sp/24;c.amp=Math.min(1,(c.amp||0)+.16);monSetDir(c,dx,dy)}else c.amp=Math.max(0,(c.amp||0)-.1) // v128 distance steps
   c.x=Math.max(BARRIER+24,Math.min(W-BARRIER-24,c.x));
   c.y=Math.max(BARRIER+24,Math.min(H-BARRIER-24,c.y)); // v109 inside the barrier
   if(target&&c.atkCd<=0&&Math.hypot(target.x-c.x,target.y-c.y)<128){
@@ -3326,7 +3339,7 @@ function updateMonsters(){
    const st=stations[Math.floor(Math.random()*stations.length)];
    c.tx=st[0]+Math.random()*160-80;c.ty=st[1]+Math.random()*90-45}
   const dx=(c.tx||c.x)-c.x,dy=(c.ty||c.y)-c.y,d=Math.hypot(dx,dy);
-  if(d>18){c.x+=dx/d*1.15;c.y+=dy/d*1.15;c.phase+=.1;monSetDir(c,dx,dy)}});
+  if(d>18){c.x+=dx/d*1.15;c.y+=dy/d*1.15;c.phase=(c.phase||0)+1.15/24;c.amp=Math.min(1,(c.amp||0)+.14);monSetDir(c,dx,dy)}else c.amp=Math.max(0,(c.amp||0)-.1)}); // v128
  // temple workers produce resources (yield grows with worker level)
  const workers=templeWorkers();
  if(workers.length){workT++;
@@ -3346,15 +3359,29 @@ function updateMonsters(){
  shards=shards.filter(s=>!s.got)}
 // BUILD v81: true side (facing right, mirrored left) and back poses for
 // all 27 support monsters, same RO style as their front pose.
-function monSpriteKey(m){return 'mon_'+m.id+(m.dir==='up'?'U':m.dir==='side'?'S':'')}
+// BUILD v128 (Harper: "Monsternya sudah jalan 4 arah" + sprite jalan
+// 4 arah harus konsisten): ALL monsters now walk 4 directions with
+// consistent poses from one reference — support/companions/envoys
+// (27 species, down/side-mirrored/up) AND hunting monsters (40 species;
+// side + back poses generated from each front sprite as the single
+// identity reference, same colors/markings/scale/baseline). The step
+// cycle is distance-driven with eased amplitude; idle monsters rest.
+function monSpriteKey(m){const base=m.hunt?m.id:'mon_'+m.id; // hunt keys load via ensureImg fallback: hunt_fire0S -> assets/hunt-fire0S.webp
+ return base+(m.dir==='up'?'U':m.dir==='side'?'S':'')}
 function drawMonsters(front){const all=wildMons.concat(activeCompanions().map(c=>({...c,companion:true}))).concat(area==='templehome'?templeWorkers().map(c=>({...c,companion:true,worker:true})):[]);
  for(const m of all){if(front!==(m.y>P.y+20)||!inView(m.x,m.y,220))continue;
-   const h=m.size||(m.rare?104:88),bob=Math.sin(m.phase*3.14)*3;
+   const h=m.size||(m.rare?104:88),amp=m.amp||0,key=monSpriteKey(m),
+    // v128: baked 6-frame walk cycle from the direction pose itself
+    // (same baker as NPCs v120) — identity/colors/scale/baseline are
+    // pixel-identical in every frame; idle monsters rest on the pose.
+    fr=amp>.25?npcWalkFrame(key,m.dir||'down',m.phase||0):null,
+    bob=-Math.abs(Math.sin((m.phase||0)*1.0472))*3.2*amp*(fr?.3:1),
+    sway=(m.dir==='side'?0:Math.sin((m.phase||0)*1.0472)*2*amp*(fr?.3:1));
    ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(m.x,m.y+40,30,10,0,0,6.29);ctx.fill();
    if(m.support&&!m.companion){ctx.strokeStyle='rgba(251,191,36,'+(.65+.3*Math.sin(time/6))+')';ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(m.x,m.y+40,42,14,0,0,6.29);ctx.stroke()} // v123 gold ring = capturable support
-   drawSprite(m.hunt?IMG[m.id]:IMG[monSpriteKey(m)],m.x,m.y-6+bob,h,
-    m.hunt?m.face<0:(m.dir==='side'&&m.face<0),m.flash>0);
+   drawSprite(fr?fr.img:IMG[key],m.x+sway,m.y-6+bob,h*(fr?fr.hs:1),
+    m.dir==='side'&&m.face<0,m.flash>0); // v128 side pose mirrored for left
    if(m.support&&!m.companion&&P&&Math.hypot(P.x-m.x,P.y-m.y)<340)drawIcon('seal',m.x,m.y-82+bob,30);
   if(m.worker&&P&&Math.hypot(P.x-m.x,P.y-m.y)<340){
    ctx.font='bold 11px Georgia';ctx.textAlign='center';
@@ -5467,7 +5494,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v127 — ALL GODS CONSISTENT SPRITES · CRISP HD');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v128 — ALL MONSTERS WALK 4 DIRECTIONS · CONSISTENT SPRITES');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -5813,7 +5840,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v127 — ALL GODS CONSISTENT SPRITES · CRISP HD',586,572);
+  ctx.fillText('BUILD v128 — ALL MONSTERS WALK 4 DIRECTIONS · CONSISTENT SPRITES',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -5838,11 +5865,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v127 — ALL GODS SPRITES · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v128 — MONSTERS WALK 4 DIRECTIONS · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v127 — ALL GODS SPRITES · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v128 — MONSTERS WALK 4 DIRECTIONS · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
