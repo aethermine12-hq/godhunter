@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v144</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v145</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -2297,9 +2297,13 @@ function buildTempleBase(){
  // low stone rails the 18 god-crystal slots stand on
  for(const sgn of[-1,1]){const rx=G.cx+sgn*248;
   g.fillStyle='rgba(5,8,14,.38)';g.fillRect(rx-22,G.cy-152,48,316);
+  g.save();_chamferPath(g,rx-24,G.cy-158,48,316,14);g.clip(); // v145
   g.fillStyle='#55657a';g.fillRect(rx-24,G.cy-158,48,316);
   g.fillStyle='#7d92a9';g.fillRect(rx-24,G.cy-158,15,316);
-  g.strokeStyle='#c9a227';g.lineWidth=2.4;g.strokeRect(rx-24,G.cy-158,48,316);
+  g.fillStyle='rgba(8,12,22,.28)';g.fillRect(rx+11,G.cy-158,13,316);
+  g.restore();
+  _chamferPath(g,rx-24,G.cy-158,48,316,14);
+  g.strokeStyle='#c9a227';g.lineWidth=2.4;g.stroke();
   _diamond(g,rx,G.cy-158,8,'#c9a227');_diamond(g,rx,G.cy+158,8,'#c9a227')}
  _drawStairs(g,G.cx,[[G.cx-170,G.cy+155,340,42],[G.cx-195,G.cy+208,390,42],
   [G.cx-220,G.cy+262,440,44]],'#a855f7',130);
@@ -2448,6 +2452,87 @@ function _pkgCrenel(g,x,y,w){ // package crenellation band (walls/gates)
   g.fillStyle=PKG.stoneDk;g.fillRect(mx+26,y-20,10,22);
   g.strokeStyle=PKG.ink;g.lineWidth=2.2;g.strokeRect(mx,y-20,36,22)}
  g.strokeStyle=PKG.ink;g.lineWidth=2.6;g.strokeRect(x,y,w,16)}
+
+// ===== BUILD v145: TOP-DOWN TILESET COMPOSITION (Harper) =====
+// Harper: "temple bentuk tilesetnya terlalu lurus sudutnya jadi gak
+// bagus..cari cara nyusun tileset bangunan top down biar tampak bagus..
+// bukan kotak persegi rata". The temple was assembled from plain
+// rectangles: straight wall runs, square tower shafts, one flat
+// prison-hall facade, square paving. Recomposed with the standard
+// top-down building-tileset techniques (same package palette/pieces,
+// same footprints/collision — only the drawing changes):
+//  1. 9-slice chamfered corners — no silhouette corner is a raw 90°
+//     square; corners are cut at 45° like autotile corner pieces.
+//  2. Bevelled side faces — narrow light (west) / shade (east) faces
+//     inside the chamfers so shafts read octagonal, not flat boxes.
+//  3. Overhanging cornices/eaves with a shadow gap + corbels — every
+//     roof/cap/ledge projects past the wall face and casts shade.
+//  4. Stepped massing / setbacks — roofs and halls step in tiers
+//     instead of one slab; flared skirt plinths at building feet.
+//  5. Projecting pilasters/buttresses at a regular bay rhythm break
+//     long straight runs; angled return walls give side depth.
+//  6. Varied silhouette heights — dormer gables, pinnacles and
+//     alternating merlons keep rooflines from reading as one ruler line.
+function _bevAshlar(g,x,y,w,h,b,seed){ // ashlar in a chamfered silhouette
+ b=Math.min(b,w/2-2,h/2-2);
+ g.save();_chamferPath(g,x,y,w,h,b);g.clip();
+ _pkgAshlar(g,x-4,y-4,w+8,h+8,seed);
+ // bevel faces inside the chamfers: west catches light, east in shade
+ g.fillStyle='rgba(255,255,255,.20)';g.beginPath();
+ g.moveTo(x,y+b);g.lineTo(x+b,y);g.lineTo(x+b+16,y);g.lineTo(x,y+b+16);
+ g.closePath();g.fill();
+ g.fillStyle='rgba(255,255,255,.13)';g.fillRect(x,y+b,13,h-b*2);
+ g.fillStyle='rgba(8,12,22,.30)';g.beginPath();
+ g.moveTo(x+w,y+b);g.lineTo(x+w-b,y);g.lineTo(x+w-b-16,y);g.lineTo(x+w,y+b+16);
+ g.closePath();g.fill();
+ g.fillStyle='rgba(8,12,22,.24)';g.fillRect(x+w-13,y+b,13,h-b*2);
+ g.fillStyle='rgba(8,12,22,.20)';g.beginPath();
+ g.moveTo(x,y+h-b);g.lineTo(x+b,y+h);g.lineTo(x+w-b,y+h);g.lineTo(x+w,y+h-b);
+ g.lineTo(x+w,y+h-b-14);g.lineTo(x,y+h-b-14);g.closePath();g.fill();
+ g.restore();
+ _chamferPath(g,x,y,w,h,b);g.strokeStyle=PKG.ink;g.lineWidth=3;g.stroke();
+ g.strokeStyle='rgba(255,255,255,.38)';g.lineWidth=2.4;g.beginPath();
+ g.moveTo(x,y+b);g.lineTo(x+b,y);g.lineTo(x+w-b,y);g.lineTo(x+w,y+b);g.stroke()}
+function _cornice(g,x,y,w,over){ // overhanging ledge + shadow gap + corbels
+ over=over||14;
+ g.fillStyle='rgba(8,12,22,.40)';g.fillRect(x-over+5,y+13,w+over*2-6,13);
+ for(let cx=x+18;cx<x+w-10;cx+=64){ // corbel brackets under the ledge
+  g.fillStyle=PKG.stoneDk;g.beginPath();
+  g.moveTo(cx,y+11);g.lineTo(cx+20,y+11);g.lineTo(cx+15,y+27);
+  g.lineTo(cx+5,y+27);g.closePath();g.fill();
+  g.strokeStyle=PKG.ink;g.lineWidth=1.8;g.stroke()}
+ g.save();_chamferPath(g,x-over,y,w+over*2,13,7);g.clip();
+ g.fillStyle=PKG.stoneHi;g.fillRect(x-over,y,w+over*2,13);
+ g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x-over,y,w+over*2,4);
+ g.fillStyle=PKG.gold;g.fillRect(x-over,y+9,w+over*2,4);g.restore();
+ _chamferPath(g,x-over,y,w+over*2,13,7);
+ g.strokeStyle=PKG.ink;g.lineWidth=2.4;g.stroke()}
+function _skirtPlinth(g,cx,y,halfW,hh,seed){ // flared chamfered foot
+ g.fillStyle='rgba(5,8,14,.36)';g.beginPath();
+ g.moveTo(cx-halfW-8,y+4);g.lineTo(cx+halfW+34,y+22);
+ g.lineTo(cx+halfW+8,y+30);g.lineTo(cx-halfW-8,y+16);g.closePath();g.fill();
+ g.save();g.beginPath();
+ g.moveTo(cx-halfW*.82,y-hh);g.lineTo(cx+halfW*.82,y-hh);
+ g.lineTo(cx+halfW,y);g.lineTo(cx-halfW,y);g.closePath();g.clip();
+ _pkgAshlar(g,cx-halfW,y-hh,halfW*2,hh,seed);
+ g.fillStyle='rgba(255,255,255,.18)';g.fillRect(cx-halfW,y-hh,16,hh);
+ g.fillStyle='rgba(8,12,22,.28)';g.fillRect(cx+halfW-16,y-hh,16,hh);
+ g.restore();
+ g.beginPath();g.moveTo(cx-halfW*.82,y-hh);g.lineTo(cx+halfW*.82,y-hh);
+ g.lineTo(cx+halfW,y);g.lineTo(cx-halfW,y);g.closePath();
+ g.strokeStyle=PKG.ink;g.lineWidth=2.8;g.stroke();
+ g.fillStyle=PKG.gold;g.fillRect(cx-halfW*.82,y-hh,halfW*1.64,3.6)}
+function _pilaster(g,x,y,h){ // projecting bay strip, light/shade faces
+ g.fillStyle='rgba(8,12,22,.30)';g.fillRect(x+15,y+6,10,h);
+ g.fillStyle=PKG.stoneHi;g.fillRect(x-15,y,17,h);
+ g.fillStyle=PKG.stoneMid;g.fillRect(x+2,y,13,h);
+ g.fillStyle='rgba(255,255,255,.30)';g.fillRect(x-15,y,4,h);
+ g.strokeStyle=PKG.ink;g.lineWidth=2.2;g.strokeRect(x-15,y,30,h);
+ g.fillStyle=PKG.stoneDk;g.fillRect(x-19,y-4,38,12); // capital
+ g.fillStyle=PKG.gold;g.fillRect(x-19,y-4,38,3.4);
+ g.strokeRect(x-19,y-4,38,12);
+ g.fillStyle=PKG.stoneDk;g.fillRect(x-19,y+h-10,38,12); // base
+ g.strokeRect(x-19,y+h-10,38,12)}
 function _templeWallH(x0,x1,y,face){ // horizontal wall, face=+1 south face
  if(!inView((x0+x1)/2,y,Math.max(700,(x1-x0)/2)))return;
  const g=ctx;
@@ -2456,15 +2541,41 @@ function _templeWallH(x0,x1,y,face){ // horizontal wall, face=+1 south face
  g.lineTo(x0+52,y+104);g.closePath();g.fill();
  if(face>0)_templeStoneFace(g,x0,y+24,x1-x0,66,true);
  else _templeStoneFace(g,x0,y-90,x1-x0,66,false);
+ // v145: buttresses project from the courtyard face at a bay rhythm,
+ // breaking the long straight run; cornice shadow gap under the walk
+ const fy=face>0?y+24:y-90;
+ g.fillStyle='rgba(8,12,22,.42)';g.fillRect(x0,fy,x1-x0,13);
+ for(let bx=x0+210;bx<x1-90;bx+=420){
+  g.fillStyle='rgba(5,8,14,.34)';g.beginPath();
+  g.moveTo(bx-16,fy+66);g.lineTo(bx+58,fy+84);g.lineTo(bx+70,fy+92);
+  g.lineTo(bx-4,fy+76);g.closePath();g.fill();
+  g.save();g.beginPath(); // battered (sloped) buttress body
+  g.moveTo(bx-24,fy+66);g.lineTo(bx-13,fy+4);g.lineTo(bx+37,fy+4);
+  g.lineTo(bx+48,fy+66);g.closePath();g.clip();
+  _pkgAshlar(g,bx-24,fy,72,66,bx>>4);
+  g.fillStyle='rgba(255,255,255,.20)';g.fillRect(bx-24,fy,15,66);
+  g.fillStyle='rgba(8,12,22,.28)';g.fillRect(bx+33,fy,15,66);g.restore();
+  g.beginPath();g.moveTo(bx-24,fy+66);g.lineTo(bx-13,fy+4);
+  g.lineTo(bx+37,fy+4);g.lineTo(bx+48,fy+66);g.closePath();
+  g.strokeStyle=PKG.ink;g.lineWidth=2.6;g.stroke();
+  _cornice(g,bx-13,fy-6,50,9)}
  // wall walk (top surface) + crenellations + gold trim
  g.fillStyle='#8296a4';g.fillRect(x0,y-26,x1-x0,52);
  g.fillStyle='rgba(255,255,255,.24)';g.fillRect(x0,y-26,x1-x0,7);
  g.fillStyle='rgba(6,10,20,.30)';g.fillRect(x0,y+18,x1-x0,8);
- for(let tx=x0+8;tx<x1-30;tx+=76){
-  g.fillStyle='#66798a';g.fillRect(tx,y-46,44,22);
-  g.fillStyle='#aebfca';g.fillRect(tx,y-46,44,6);
-  g.fillStyle='#47586a';g.fillRect(tx+32,y-46,12,22);
-  g.strokeStyle='rgba(16,22,36,.8)';g.lineWidth=2.2;g.strokeRect(tx,y-46,44,22)}
+ let _mi=0;
+ for(let tx=x0+8;tx<x1-30;tx+=76,_mi++){ // v145 varied merlon heights
+  const mh=_mi%4===2?32:22,my=y-24-mh;
+  g.save();_chamferPath(g,tx,my,44,mh,7);g.clip();
+  g.fillStyle='#66798a';g.fillRect(tx,my,44,mh);
+  g.fillStyle='#aebfca';g.fillRect(tx,my,44,6);
+  g.fillStyle='#47586a';g.fillRect(tx+32,my,12,mh);g.restore();
+  _chamferPath(g,tx,my,44,mh,7);
+  g.strokeStyle='rgba(16,22,36,.8)';g.lineWidth=2.2;g.stroke();
+  if(_mi%4===2)_diamond(g,tx+22,my+15,6,PKG.gold)}
+ g.strokeStyle='rgba(38,50,62,.55)';g.lineWidth=2.2; // v145 walk slabs
+ for(let tx=x0+46;tx<x1-20;tx+=92){g.beginPath();
+  g.moveTo(tx,y-24);g.lineTo(tx-14,y+24);g.stroke()}
  g.fillStyle='#e0aa3e';g.fillRect(x0,y+24,x1-x0,5);
  g.fillStyle='#a855f7';g.fillRect(x0,y-29,x1-x0,4);
  g.strokeStyle='rgba(16,22,36,.9)';g.lineWidth=3;g.strokeRect(x0,y-26,x1-x0,52);
@@ -2479,14 +2590,37 @@ function _templeWallV(y0,y1,x,face){ // vertical wall, face=+1 east face
  g.lineTo(x+26,y1+16);g.closePath();g.fill();
  if(face>0)_templeStoneFace(g,x+24,y0,58,y1-y0,false);
  else _templeStoneFace(g,x-82,y0,58,y1-y0,true);
+ // v145: buttresses + cornice shadow on the courtyard face
+ const fx=face>0?x+24:x-82;
+ g.fillStyle='rgba(8,12,22,.42)';g.fillRect(fx+(face>0?45:0),y0,13,y1-y0);
+ for(let by=y0+210;by<y1-90;by+=420){
+  const dir=face>0?1:-1,bx=face>0?x+82:x-82;
+  g.save();g.beginPath();
+  g.moveTo(bx,by-24);g.lineTo(bx+dir*30,by-13);g.lineTo(bx+dir*30,by+37);
+  g.lineTo(bx,by+48);g.closePath();g.clip();
+  _pkgAshlar(g,Math.min(bx,bx+dir*30),by-24,30,72,by>>4);
+  g.fillStyle='rgba(8,12,22,.26)';
+  g.fillRect(face>0?bx+16:bx-30,by-24,14,72);g.restore();
+  g.beginPath();g.moveTo(bx,by-24);g.lineTo(bx+dir*30,by-13);
+  g.lineTo(bx+dir*30,by+37);g.lineTo(bx,by+48);g.closePath();
+  g.strokeStyle=PKG.ink;g.lineWidth=2.6;g.stroke();
+  g.fillStyle=PKG.gold;g.fillRect(face>0?bx+24:bx-30,by-13,6,50)}
  g.fillStyle='#8296a4';g.fillRect(x-26,y0,52,y1-y0);
  g.fillStyle='rgba(255,255,255,.24)';g.fillRect(x-26,y0,7,y1-y0);
  g.fillStyle='rgba(6,10,20,.30)';g.fillRect(x+18,y0,8,y1-y0);
- for(let ty=y0+8;ty<y1-30;ty+=76){
-  g.fillStyle='#66798a';g.fillRect(x-46,ty,22,44);
-  g.fillStyle='#aebfca';g.fillRect(x-46,ty,6,44);
-  g.fillStyle='#47586a';g.fillRect(x-46,ty+32,22,12);
-  g.strokeStyle='rgba(16,22,36,.8)';g.lineWidth=2.2;g.strokeRect(x-46,ty,22,44)}
+ let _mj=0;
+ for(let ty=y0+8;ty<y1-30;ty+=76,_mj++){ // v145 varied merlons
+  const mw=_mj%4===2?32:22,mx=x-24-mw;
+  g.save();_chamferPath(g,mx,ty,mw,44,7);g.clip();
+  g.fillStyle='#66798a';g.fillRect(mx,ty,mw,44);
+  g.fillStyle='#aebfca';g.fillRect(mx,ty,6,44);
+  g.fillStyle='#47586a';g.fillRect(mx,ty+32,mw,12);g.restore();
+  _chamferPath(g,mx,ty,mw,44,7);
+  g.strokeStyle='rgba(16,22,36,.8)';g.lineWidth=2.2;g.stroke();
+  if(_mj%4===2)_diamond(g,mx+mw/2,ty+22,6,PKG.gold)}
+ g.strokeStyle='rgba(38,50,62,.55)';g.lineWidth=2.2;
+ for(let ty=y0+46;ty<y1-20;ty+=92){g.beginPath();
+  g.moveTo(x-24,ty);g.lineTo(x+24,ty-14);g.stroke()}
  g.fillStyle='#e0aa3e';g.fillRect(x+24,y0,5,y1-y0);
  g.fillStyle='#a855f7';g.fillRect(x-29,y0,4,y1-y0);
  g.strokeStyle='rgba(16,22,36,.9)';g.lineWidth=3;g.strokeRect(x-26,y0,52,y1-y0)}
@@ -2511,16 +2645,15 @@ function _templeTower(x,y,h,seed){ // v133 package tower (one set)
  g.fillStyle='rgba(5,8,14,.36)';g.beginPath(); // long SE shadow
  g.moveTo(x+W*.25,y-8);g.lineTo(x+W*1.5,y+44);g.lineTo(x+W*.6,y+56);
  g.lineTo(x-W*.25,y+12);g.closePath();g.fill();
- // plinth + shaft in package ashlar, corner quoins
- _pkgAshlar(g,x-W*.56,y-22,W*1.12,22,seed);
- g.fillStyle=PKG.gold;g.fillRect(x-W*.56,y-22,W*1.12,3.4);
+ // v145: flared skirt plinth + chamfered (octagonal-read) shaft
+ _skirtPlinth(g,x,y,W*.62,30,seed);
  const shT=-h*.58;
- _pkgAshlar(g,x-W/2,y+shT,W,-shT-20,seed+7);
- for(const sd of[-1,1])for(let qy=shT+8;qy<-40;qy+=52){ // quoins
+ _bevAshlar(g,x-W/2,y+shT,W,-shT-26,Math.min(30,W*.16),seed+7);
+ for(const sd of[-1,1])for(let qy=shT+44;qy<-84;qy+=52){ // quoins, inset from bevels
   g.fillStyle=(Math.round(qy/52)%2)?PKG.stoneHi:PKG.stoneMid;
-  g.fillRect(x+sd*W/2-(sd<0?0:20),y+qy,20,30);
+  g.fillRect(x+sd*W/2-(sd<0?-7:27),y+qy,20,30);
   g.strokeStyle=PKG.ink;g.lineWidth=2;
-  g.strokeRect(x+sd*W/2-(sd<0?0:20),y+qy,20,30)}
+  g.strokeRect(x+sd*W/2-(sd<0?-7:27),y+qy,20,30)}
  // string course under the windows
  g.fillStyle=PKG.stoneDk;g.fillRect(x-W*.53,y+shT+52,W*1.06,13);
  g.fillStyle=PKG.gold;g.fillRect(x-W*.53,y+shT+52,W*1.06,3.4);
@@ -2531,8 +2664,13 @@ function _templeTower(x,y,h,seed){ // v133 package tower (one set)
  // violet eye banner centred on the shaft
  _pkgBanner(g,x,y+shT+78,W*.40,h*.21,seed);
  // small barred window low on the shaft
+ // v145: overhanging gallery cornice under the eave, then the roof
+ _cornice(g,x-W*.56,y+shT-4,W*1.12,16);
  // big slate-violet shingle hip roof + gold spear finial
  _pkgRoof(g,x,y+shT+4,W*.62,h*.38,true);
+ for(const sd of[-1,1]){ // corner pinnacles vary the roofline
+  _templeSpike(g,x+sd*W*.60,y+shT+2,16,44,PKG.gold);
+  _diamond(g,x+sd*W*.60,y+shT-8,6,PKG.vio)}
  // chains from eave corners (gate package detail, kept light)
  for(const sd of[-1,1])
   _templeChain(g,x+sd*W*.58,y+shT+12,x+sd*W*.5,y+shT+h*.14,4);
@@ -2546,14 +2684,14 @@ function _templeGatePillar(x,y,h,seed){ // v133 package gate pillar
  g.fillStyle='rgba(5,8,14,.34)';g.beginPath();
  g.moveTo(x+w*.3,y-6);g.lineTo(x+w*1.8,y+34);g.lineTo(x+w*.8,y+44);
  g.lineTo(x-w*.2,y+10);g.closePath();g.fill();
- _pkgAshlar(g,x-w*.72,y-20,w*1.44,20,seed);
- g.fillStyle=PKG.gold;g.fillRect(x-w*.72,y-20,w*1.44,3.4);
- _pkgAshlar(g,x-w/2,topY+64,w,h-84,seed+3);
+ _skirtPlinth(g,x,y,w*.78,26,seed); // v145 flared foot
+ _bevAshlar(g,x-w/2,topY+64,w,h-90,16,seed+3); // v145 chamfered shaft
  // violet eye banner on the pillar face
  _pkgBanner(g,x,topY+96,w*.78,h*.34,seed);
  // chain wrapped round the shaft (approved gate detail)
  _templeChain(g,x-w*.5,topY+78,x+w*.5,topY+118,8);
  // crenellated cap + gold spikes (package gate top, bright stone)
+ _cornice(g,x-w*.58,topY+56,w*1.16,12); // v145 overhang under cap
  _pkgCrenel(g,x-w*.66,topY+42,w*1.32);
  for(const sd of[-1,0,1])_templeSpike(g,x+sd*w*.5,topY+22,15,34,PKG.gold);
  _diamond(g,x,topY+50,9,PKG.vio);_diamond(g,x,topY+50,4,PKG.vioHi)}
@@ -2569,7 +2707,7 @@ function _templeGateArch(x,y,vertical,label){
   g.fillStyle='#fef3c7';g.fillText(label,lx,ly+19)};
  if(vertical){ // west/east gate: bright package beam across the road
   g.fillStyle='rgba(5,8,14,.36)';g.fillRect(x-8,y-248,54,496);
-  _pkgAshlar(g,x-28,y-256,56,512,9);
+  _bevAshlar(g,x-28,y-256,56,512,22,9); // v145 chamfered beam ends
   g.fillStyle=PKG.gold;g.fillRect(x-28,y-256,5,512);g.fillRect(x+23,y-256,5,512);
   // centre pediment boss: gold diamond frame + violet crystal
   g.fillStyle=PKG.stoneMid;g.beginPath();
@@ -2586,7 +2724,8 @@ function _templeGateArch(x,y,vertical,label){
  g.save();g.translate(x,y);
  // bright ashlar beam over the opening (hero walks under)
  g.fillStyle='rgba(5,8,14,.36)';g.fillRect(-242,-188,484,30);
- _pkgAshlar(g,-252,-246,504,52,11);
+ _bevAshlar(g,-252,-246,504,52,20,11); // v145 chamfered beam
+ _cornice(g,-252,-196,504,14); // v145 overhang + shadow gap under beam
  g.fillStyle=PKG.gold;g.fillRect(-252,-246,504,5);g.fillRect(-252,-199,504,5);
  _pkgCrenel(g,-252,-262,504);
  // violet eye banners hanging at the beam ends (approved gate)
@@ -2594,6 +2733,13 @@ function _templeGateArch(x,y,vertical,label){
  // chains draped from pediment to beam ends
  _templeChain(g,-46,-300,-240,-240,32);
  _templeChain(g,46,-300,240,-240,32);
+ // v145: pediment return faces (side depth) behind the gable
+ g.fillStyle=PKG.roofDk;g.beginPath();
+ g.moveTo(-176,-262);g.lineTo(-146,-292);g.lineTo(30,-396);g.lineTo(0,-366);
+ g.closePath();g.fill();
+ g.fillStyle='rgba(8,12,22,.30)';g.beginPath();
+ g.moveTo(176,-262);g.lineTo(206,-292);g.lineTo(30,-396);g.lineTo(0,-366);
+ g.closePath();g.fill();
  // pediment: slate-violet gable, gold diamond frame, violet crystal
  g.fillStyle=PKG.roof;g.beginPath();
  g.moveTo(-176,-262);g.lineTo(0,-366);g.lineTo(176,-262);g.closePath();g.fill();
@@ -2613,13 +2759,26 @@ function _templeGateArch(x,y,vertical,label){
  g.restore();
  labelPlaque(x,y-448)}
 function _templePaveRect(x,y,w,h){ // violet-tinted temple paving
+ // v145: chamfered corners (autotile corner pieces) instead of a raw
+ // square slab; double border follows the chamfer, corner medallions
+ const b=Math.max(26,Math.min(96,w/7,h/7));
+ ctx.save();_chamferPath(ctx,x,y,w,h,b);ctx.clip();
  paveRect(x,y,w,h,false);
  ctx.fillStyle='rgba(72,64,110,.42)';ctx.fillRect(x,y,w,h); // v130 grey-violet temple stone
  ctx.fillStyle='rgba(76,29,149,.16)';ctx.fillRect(x,y,w,h);
- ctx.strokeStyle='rgba(201,162,39,.75)';ctx.lineWidth=4;
- ctx.strokeRect(x+3,y+3,w-6,h-6);
- ctx.strokeStyle='rgba(233,213,255,.28)';ctx.lineWidth=2;
- ctx.strokeRect(x+11,y+11,w-22,h-22)}
+ const hg=ctx.createLinearGradient(x,y,x+w*.5,y+h); // NW light falloff
+ hg.addColorStop(0,'rgba(255,255,255,.10)');hg.addColorStop(1,'rgba(6,10,20,.16)');
+ ctx.fillStyle=hg;ctx.fillRect(x,y,w,h);
+ ctx.restore();
+ _chamferPath(ctx,x+3,y+3,w-6,h-6,Math.max(10,b-3));
+ ctx.strokeStyle='rgba(201,162,39,.75)';ctx.lineWidth=4;ctx.stroke();
+ _chamferPath(ctx,x+11,y+11,w-22,h-22,Math.max(8,b-11));
+ ctx.strokeStyle='rgba(233,213,255,.28)';ctx.lineWidth=2;ctx.stroke();
+ _chamferPath(ctx,x+1,y+1,w-2,h-2,b);
+ ctx.strokeStyle='rgba(16,22,36,.55)';ctx.lineWidth=2.6;ctx.stroke();
+ for(const[cx2,cy2]of[[x+b/2,y+b/2],[x+w-b/2,y+b/2],[x+b/2,y+h-b/2],[x+w-b/2,y+h-b/2]])
+  if(inView(cx2,cy2,160)){_diamond(ctx,cx2,cy2,13,'rgba(201,162,39,.9)');
+   _diamond(ctx,cx2,cy2,5.5,'#a855f7')}}
 function drawTemplePaving(){
  // altar plaza + processional avenues + hall forecourt (v130)
  _templePaveRect(1850,1250,1500,1300);          // altar plaza
@@ -2687,8 +2846,30 @@ function drawPrisonHallShell(){ // v133 package prison hall, same set
  g.fillStyle='rgba(5,8,14,.4)';g.beginPath(); // long SE cast shadow
  g.ellipse(2640,716,1160,66,0,0,6.29);g.fill();
  _stoneSlabs(g,x0-30,120,x1-x0+60,590,90,'#a855f7',true);
- // bright ashlar facade; barred amber windows between the cells
- _pkgAshlar(g,x0,168,x1-x0,470,21);
+ // v145: angled return walls at both ends — the hall has side depth,
+ // it is not one flat rectangle pasted on the platform
+ for(const sd of[-1,1]){const ex=sd<0?x0:x1;
+  g.save();g.beginPath();
+  g.moveTo(ex,196);g.lineTo(ex+sd*86,150);g.lineTo(ex+sd*86,596);
+  g.lineTo(ex,638);g.closePath();g.clip();
+  _pkgAshlar(g,Math.min(ex,ex+sd*86),150,86,488,sd<0?41:42);
+  g.fillStyle=sd<0?'rgba(255,255,255,.14)':'rgba(8,12,22,.34)';
+  g.fillRect(Math.min(ex,ex+sd*86),150,86,488);g.restore();
+  g.beginPath();g.moveTo(ex,196);g.lineTo(ex+sd*86,150);
+  g.lineTo(ex+sd*86,596);g.lineTo(ex,638);g.closePath();
+  g.strokeStyle=PKG.ink;g.lineWidth=3;g.stroke();
+  _pkgBarred(g,ex+sd*43-24,330,48,104)}
+ // bright ashlar facade, chamfered silhouette; windows between cells
+ _bevAshlar(g,x0,168,x1-x0,470,44,21);
+ // v145: central bay projects forward (stepped massing)
+ _bevAshlar(g,2310,196,580,442,30,23);
+ g.fillStyle='rgba(255,255,255,.07)';g.fillRect(2310,196,580,442);
+ // v145: pilasters at the bay rhythm break the straight facade run
+ for(let i=0;i<=9;i++)_pilaster(g,1621+i*218,214,398);
+ // eave shadow gap across the facade under the roof overhang
+ const es=g.createLinearGradient(0,196,0,252);
+ es.addColorStop(0,'rgba(8,12,22,.48)');es.addColorStop(1,'rgba(8,12,22,0)');
+ g.fillStyle=es;g.fillRect(x0+20,196,x1-x0-40,56);
  for(let i=0;i<9;i++){const wx=1740+i*218;
   _pkgBarred(g,wx-30,238,60,120)}
  // slate-violet shingle roof band across the hall (package roof)
@@ -2707,6 +2888,19 @@ function drawPrisonHallShell(){ // v133 package prison hall, same set
   g.moveTo(rx,bot);g.lineTo(rx+90,top);g.lineTo(rx+rw-90,top);
   g.lineTo(rx+rw,bot);g.stroke()};
  roofBand(x0-56,x1-x0+112,104,200);
+ // v145: stepped upper roof tier (setback) + dormer gables vary the
+ // roofline instead of one straight band
+ roofBand(x0+330,x1-x0-660,44,118);
+ for(let i=0;i<5;i++){const dx=1850+i*436; // dormers on the lower band
+  g.fillStyle=PKG.roofDk;g.beginPath();
+  g.moveTo(dx-52,196);g.lineTo(dx,128);g.lineTo(dx+52,196);g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.18)';g.beginPath();
+  g.moveTo(dx-52,196);g.lineTo(dx,128);g.lineTo(dx,196);g.closePath();g.fill();
+  g.strokeStyle=PKG.gold;g.lineWidth=3;g.beginPath();
+  g.moveTo(dx-52,196);g.lineTo(dx,128);g.lineTo(dx+52,196);g.stroke();
+  _pkgSlit(g,dx,192,15,44);
+  _templeSpike(g,dx,132,13,30,PKG.gold)}
+ _cornice(g,x0-40,196,x1-x0+80,18); // v145 eave overhang + corbels
  // central taller gable with gold eye emblem (package prison front)
  g.fillStyle=PKG.roof;g.beginPath();
  g.moveTo(2240,200);g.lineTo(2600,36);g.lineTo(2960,200);g.closePath();g.fill();
@@ -2721,7 +2915,8 @@ function drawPrisonHallShell(){ // v133 package prison hall, same set
  drawGlow(2600,132,52,'#a855f7',.4);_pkgEye(g,2600,132,34);
  g.fillStyle=PKG.gold;g.fillRect(x0-40,196,x1-x0+80,6);
  // front wall + arched barred entrance (doors open, walkable)
- _pkgAshlar(g,x0,612,980,72,31);_pkgAshlar(g,2720,612,980,72,32);
+ _bevAshlar(g,x0,612,980,72,24,31);_bevAshlar(g,2720,612,980,72,24,32);
+ _cornice(g,x0,606,980,12);_cornice(g,2720,606,980,12);
  g.fillStyle='#241a2e';g.beginPath();
  g.moveTo(2480,684);g.lineTo(2480,640);
  g.quadraticCurveTo(2600,578,2720,640);g.lineTo(2720,684);
@@ -2735,13 +2930,15 @@ function drawPrisonHallShell(){ // v133 package prison hall, same set
  g.quadraticCurveTo(2600,578,2720,640);g.lineTo(2720,684);g.stroke();
  // violet eye banners flanking the entrance + amber lanterns
  _pkgBanner(g,2380,596,58,104,5);_pkgBanner(g,2820,596,58,104,6);
- // entrance steps, package stone
- for(let i=0;i<3;i++){const sw=560-i*70;
-  g.fillStyle=i%2?PKG.stoneMid:PKG.stone;
-  g.fillRect(2600-sw/2,684+i*22,sw,22);
-  g.fillStyle='rgba(255,255,255,.24)';g.fillRect(2600-sw/2,684+i*22,sw,4);
-  g.strokeStyle=PKG.ink;g.lineWidth=2.6;
-  g.strokeRect(2600-sw/2,684+i*22,sw,22)}}
+ // entrance steps, package stone, chamfered treads (v145)
+ for(let i=0;i<3;i++){const sw=560-i*70,sy=684+i*22;
+  g.save();_chamferPath(g,2600-sw/2,sy,sw,22,10);g.clip();
+  g.fillStyle=i%2?PKG.stoneMid:PKG.stone;g.fillRect(2600-sw/2,sy,sw,22);
+  g.fillStyle='rgba(255,255,255,.24)';g.fillRect(2600-sw/2,sy,sw,4);
+  g.fillStyle='rgba(8,12,22,.30)';g.fillRect(2600-sw/2,sy+16,sw,6);
+  g.restore();
+  _chamferPath(g,2600-sw/2,sy,sw,22,10);
+  g.strokeStyle=PKG.ink;g.lineWidth=2.6;g.stroke()}}
 function drawPrisonHallFront(){ // twin package towers flank the cells
  _templeTower(1500,700,448,21);
  _templeTower(3700,700,448,22);
@@ -7369,7 +7566,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v144 — TOWN NPC FACES');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v145 — TEMPLE TILESET');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -7716,7 +7913,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v144 — TOWN NPC FACES',586,572);
+  ctx.fillText('BUILD v145 — TEMPLE TILESET',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -7741,11 +7938,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v144 — TOWN NPC FACES · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v145 — TEMPLE TILESET · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v144 — TOWN NPC FACES · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v145 — TEMPLE TILESET · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
