@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v145</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v146</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -1747,8 +1747,8 @@ function _diamond(g,x,y,r,col){g.fillStyle=col;g.beginPath();
 function _stoneSlabs(g,x,y,w,h,ch,col,dark){
  // BUILD v130 2.5D: long south-east cast shadow so the platform height
  // reads even at FAR zoom 0.44 (Harper: "2,5D nya kurang terlihat")
- g.save();_chamferPath(g,x+26,y+30,w,h,ch);g.fillStyle='rgba(5,8,14,.34)';g.fill();
- _chamferPath(g,x+13,y+17,w,h,ch);g.fillStyle='rgba(5,8,14,.30)';g.fill();g.restore();
+ g.save();_chamferPath(g,x+34,y+20,w,h,ch);g.fillStyle='rgba(5,8,14,.34)';g.fill();
+ _chamferPath(g,x+17,y+10,w,h,ch);g.fillStyle='rgba(5,8,14,.30)';g.fill();g.restore();
  g.save();_chamferPath(g,x,y,w,h,ch);g.clip();
  g.fillStyle='#39465a';g.fillRect(x,y,w,h);
  const pal=dark?_STONE_D:_STONE;let row=0;
@@ -1799,7 +1799,7 @@ function _tierFrontBand(g,x,y,w,h,ch,lift,col,cxm){
  const ex=lift*.52;
  g.fillStyle='rgba(5,8,14,.30)';g.beginPath(); // cast shadow on the tier below
  g.moveTo(x+ch,y+h+lift);g.lineTo(x+w-ch,y+h+lift);
- g.lineTo(x+w-ch+34,y+h+lift+26);g.lineTo(x+ch+34,y+h+lift+26);g.closePath();g.fill();
+ g.lineTo(x+w-ch+44,y+h+lift+26);g.lineTo(x+ch+44,y+h+lift+26);g.closePath();g.fill();
  g.fillStyle='#7e93a9';g.beginPath();
  g.moveTo(x,y+ch);g.lineTo(x,y+h-ch);g.lineTo(x-ex,y+h-ch+lift);
  g.lineTo(x-ex,y+ch+lift);g.closePath();g.fill();
@@ -1903,8 +1903,8 @@ function _drawStairs(g,cx,steps,col,runnerW){
 function _drawPedestal(g,cx,cy,col,light){
  const block=(x,y,w,h,base)=>{
   g.fillStyle='rgba(5,8,14,.42)';g.beginPath(); // v130 cast shadow SE
-  g.moveTo(x+8,y+h);g.lineTo(x+w+8,y+h);g.lineTo(x+w+30,y+h+14);
-  g.lineTo(x+30,y+h+14);g.closePath();g.fill();
+  g.moveTo(x+6,y+h);g.lineTo(x+w+6,y+h);g.lineTo(x+w+30,y+h+14);
+  g.lineTo(x+30,y+h+14);g.closePath();g.fill(); // v146 1.7:1 shadow
   g.fillStyle='#3d4c61';g.fillRect(x+w,y+4,14,h-4); // east side face
   g.fillStyle=base;g.fillRect(x,y,w,h);
   for(let tx=x+32;tx<x+w-8;tx+=36){g.fillStyle='rgba(14,20,34,.55)';g.fillRect(tx,y+2,2.4,h-4)}
@@ -1968,9 +1968,9 @@ function buildGodAltarBase(key,G,col,light){
  const g=c.getContext('2d');g.translate(-OX,-OY);
  // ground shadow + stone apron blending the platform into the field
  g.fillStyle='rgba(6,10,8,.46)';g.beginPath();
- g.ellipse(cx+34,cy+52,664,436,0,0,6.29);g.fill(); // v130 long SE cast shadow
+ g.ellipse(cx+64,cy+38,664,436,0,0,6.29);g.fill(); // v130 long SE cast shadow
  g.fillStyle='rgba(6,10,8,.40)';g.beginPath();
- g.ellipse(cx+18,cy+432,632,56,0,0,6.29);g.fill();
+ g.ellipse(cx+30,cy+432,632,56,0,0,6.29);g.fill();
  _stoneSlabs(g,cx-620,cy-385,1240,800,190,col,true);
  // three stepped tiers, bottom to top
  _stoneTier(g,G.tiers[0],54,col,cx,false); // v130 taller tier walls
@@ -2001,10 +2001,13 @@ function drawFlame(x,y,w,h,lean,color,alpha){
 function _contactShadow(x,y,rx,ry){
  // v130: shadow falls to the south-east (light from NW) and stretches,
  // so pillars/braziers/trees read as tall objects even at FAR zoom
- ctx.fillStyle='rgba(5,8,14,.34)';ctx.beginPath();
- ctx.ellipse(x+rx*.55,y+ry*.9,rx*1.12,ry*1.05,.16,0,6.29);ctx.fill();
+ // v146 canonical shadow: light from NW, every shadow in the game
+ // falls along dx:dy = 1.7:1 (30° below horizontal); the dark core
+ // stays anchored under the base so nothing looks like it floats
+ ctx.fillStyle='rgba(5,8,14,.32)';ctx.beginPath();
+ ctx.ellipse(x+rx*.58,y+rx*.34,rx*1.05,ry*1.02,.53,0,6.29);ctx.fill();
  ctx.fillStyle='rgba(5,8,14,.48)';ctx.beginPath();
- ctx.ellipse(x+rx*.22,y+ry*.45,rx,ry,.1,0,6.29);ctx.fill();
+ ctx.ellipse(x+rx*.16,y+rx*.09,rx*.94,ry,.30,0,6.29);ctx.fill();
  ctx.fillStyle='rgba(5,8,14,.40)';ctx.beginPath();
  ctx.ellipse(x,y+2,rx*.72,ry*.7,0,0,6.29);ctx.fill()}
 // chained stone pillar: plinth, stacked blocks, arched niche with a
@@ -2509,8 +2512,8 @@ function _cornice(g,x,y,w,over){ // overhanging ledge + shadow gap + corbels
  g.strokeStyle=PKG.ink;g.lineWidth=2.4;g.stroke()}
 function _skirtPlinth(g,cx,y,halfW,hh,seed){ // flared chamfered foot
  g.fillStyle='rgba(5,8,14,.36)';g.beginPath();
- g.moveTo(cx-halfW-8,y+4);g.lineTo(cx+halfW+34,y+22);
- g.lineTo(cx+halfW+8,y+30);g.lineTo(cx-halfW-8,y+16);g.closePath();g.fill();
+ g.moveTo(cx-halfW-8,y+4);g.lineTo(cx+halfW+44,y+26);
+ g.lineTo(cx+halfW+8,y+32);g.lineTo(cx-halfW-8,y+16);g.closePath();g.fill();
  g.save();g.beginPath();
  g.moveTo(cx-halfW*.82,y-hh);g.lineTo(cx+halfW*.82,y-hh);
  g.lineTo(cx+halfW,y);g.lineTo(cx-halfW,y);g.closePath();g.clip();
@@ -2536,9 +2539,9 @@ function _pilaster(g,x,y,h){ // projecting bay strip, light/shade faces
 function _templeWallH(x0,x1,y,face){ // horizontal wall, face=+1 south face
  if(!inView((x0+x1)/2,y,Math.max(700,(x1-x0)/2)))return;
  const g=ctx;
- g.fillStyle='rgba(5,8,14,.36)';g.beginPath(); // cast shadow SE
- g.moveTo(x0+18,y+30);g.lineTo(x1+18,y+30);g.lineTo(x1+52,y+104);
- g.lineTo(x0+52,y+104);g.closePath();g.fill();
+ g.fillStyle='rgba(5,8,14,.34)';g.beginPath(); // v146 cast shadow SE 1.7:1
+ g.moveTo(x0+10,y+86);g.lineTo(x1+10,y+86);g.lineTo(x1+76,y+125);
+ g.lineTo(x0+76,y+125);g.closePath();g.fill();
  if(face>0)_templeStoneFace(g,x0,y+24,x1-x0,66,true);
  else _templeStoneFace(g,x0,y-90,x1-x0,66,false);
  // v145: buttresses project from the courtyard face at a bay rhythm,
@@ -2585,9 +2588,9 @@ function _templeWallH(x0,x1,y,face){ // horizontal wall, face=+1 south face
 function _templeWallV(y0,y1,x,face){ // vertical wall, face=+1 east face
  if(!inView(x,(y0+y1)/2,Math.max(700,(y1-y0)/2)))return;
  const g=ctx;
- g.fillStyle='rgba(5,8,14,.34)';g.beginPath();
- g.moveTo(x+26,y0+16);g.lineTo(x+92,y0+52);g.lineTo(x+92,y1+52);
- g.lineTo(x+26,y1+16);g.closePath();g.fill();
+ g.fillStyle='rgba(5,8,14,.30)';g.beginPath(); // v146 cast shadow SE 1.7:1
+ g.moveTo(x+66,y0+6);g.lineTo(x+132,y0+45);g.lineTo(x+132,y1+45);
+ g.lineTo(x+66,y1+6);g.closePath();g.fill();
  if(face>0)_templeStoneFace(g,x+24,y0,58,y1-y0,false);
  else _templeStoneFace(g,x-82,y0,58,y1-y0,true);
  // v145: buttresses + cornice shadow on the courtyard face
@@ -2642,9 +2645,9 @@ function _templeTower(x,y,h,seed){ // v133 package tower (one set)
  if(!inView(x,y-h/2,760))return;
  const g=ctx,W=h*.54;
  _contactShadow(x,y,W*.72,24);
- g.fillStyle='rgba(5,8,14,.36)';g.beginPath(); // long SE shadow
- g.moveTo(x+W*.25,y-8);g.lineTo(x+W*1.5,y+44);g.lineTo(x+W*.6,y+56);
- g.lineTo(x-W*.25,y+12);g.closePath();g.fill();
+ g.fillStyle='rgba(5,8,14,.36)';g.beginPath(); // v146 long SE shadow 1.7:1
+ g.moveTo(x+W*.2,y-6);g.lineTo(x+W*.85,y+W*.45);g.lineTo(x+W*.35,y+W*.52);
+ g.lineTo(x-W*.3,y+14);g.closePath();g.fill();
  // v145: flared skirt plinth + chamfered (octagonal-read) shaft
  _skirtPlinth(g,x,y,W*.62,30,seed);
  const shT=-h*.58;
@@ -2681,8 +2684,8 @@ function _templeGatePillar(x,y,h,seed){ // v133 package gate pillar
  if(!inView(x,y-h/2,520))return;
  const g=ctx,w=70,topY=y-h;
  _contactShadow(x,y,w*1.2,18);
- g.fillStyle='rgba(5,8,14,.34)';g.beginPath();
- g.moveTo(x+w*.3,y-6);g.lineTo(x+w*1.8,y+34);g.lineTo(x+w*.8,y+44);
+ g.fillStyle='rgba(5,8,14,.34)';g.beginPath(); // v146 SE shadow 1.7:1
+ g.moveTo(x+w*.3,y-6);g.lineTo(x+w*1.35,y+52);g.lineTo(x+w*.65,y+62);
  g.lineTo(x-w*.2,y+10);g.closePath();g.fill();
  _skirtPlinth(g,x,y,w*.78,26,seed); // v145 flared foot
  _bevAshlar(g,x-w/2,topY+64,w,h-90,16,seed+3); // v145 chamfered shaft
@@ -2706,7 +2709,7 @@ function _templeGateArch(x,y,vertical,label){
   g.strokeStyle=PKG.gold;g.lineWidth=2.2;g.stroke();
   g.fillStyle='#fef3c7';g.fillText(label,lx,ly+19)};
  if(vertical){ // west/east gate: bright package beam across the road
-  g.fillStyle='rgba(5,8,14,.36)';g.fillRect(x-8,y-248,54,496);
+  g.fillStyle='rgba(5,8,14,.34)';g.fillRect(x+2,y-232,54,496); // v146 SE
   _bevAshlar(g,x-28,y-256,56,512,22,9); // v145 chamfered beam ends
   g.fillStyle=PKG.gold;g.fillRect(x-28,y-256,5,512);g.fillRect(x+23,y-256,5,512);
   // centre pediment boss: gold diamond frame + violet crystal
@@ -2723,7 +2726,7 @@ function _templeGateArch(x,y,vertical,label){
   labelPlaque(x,y+278);return}
  g.save();g.translate(x,y);
  // bright ashlar beam over the opening (hero walks under)
- g.fillStyle='rgba(5,8,14,.36)';g.fillRect(-242,-188,484,30);
+ g.fillStyle='rgba(5,8,14,.34)';g.fillRect(-218,-182,484,30); // v146 SE
  _bevAshlar(g,-252,-246,504,52,20,11); // v145 chamfered beam
  _cornice(g,-252,-196,504,14); // v145 overhang + shadow gap under beam
  g.fillStyle=PKG.gold;g.fillRect(-252,-246,504,5);g.fillRect(-252,-199,504,5);
@@ -2844,7 +2847,7 @@ function drawPrisonHallShell(){ // v133 package prison hall, same set
  const g=ctx,x0=1500,x1=3700;
  if(!inView(2600,430,1300))return;
  g.fillStyle='rgba(5,8,14,.4)';g.beginPath(); // long SE cast shadow
- g.ellipse(2640,716,1160,66,0,0,6.29);g.fill();
+ g.ellipse(2654,716,1160,66,0,0,6.29);g.fill();
  _stoneSlabs(g,x0-30,120,x1-x0+60,590,90,'#a855f7',true);
  // v145: angled return walls at both ends — the hall has side depth,
  // it is not one flat rectangle pasted on the platform
@@ -2946,8 +2949,8 @@ function drawPrisonHallFront(){ // twin package towers flank the cells
  drawAltarBrazier(2880,742,1.12,32,'#a855f7','#e9d5ff')}
 
 function drawTempleBanner(x,y,col,light,seed){
- ctx.fillStyle='rgba(8,6,16,.42)';ctx.beginPath();ctx.ellipse(x+16,y+8,38,10,.16,0,6.29);ctx.fill(); // v130
- ctx.fillStyle='rgba(8,6,16,.34)';ctx.beginPath();ctx.ellipse(x+3,y+4,27,8,0,0,6.29);ctx.fill();
+ ctx.fillStyle='rgba(8,6,16,.42)';ctx.beginPath();ctx.ellipse(x+14,y+8,38,10,.53,0,6.29);ctx.fill(); // v130
+ ctx.fillStyle='rgba(8,6,16,.34)';ctx.beginPath();ctx.ellipse(x+3,y+2,27,8,.30,0,6.29);ctx.fill();
  ctx.fillStyle='#3a2d1e';ctx.fillRect(x-4,y-190,8,190);
  ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(x,y-196,7,0,6.29);ctx.fill();
  ctx.fillRect(x-34,y-188,68,6);
@@ -3135,15 +3138,30 @@ function collideTempleHome(f,prev){
   [T.x0,T.y1,2600-T.gate,T.y1],[2600+T.gate,T.y1,T.x1,T.y1],
   [T.x0,T.y0,T.x0,1900-T.gate],[T.x0,1900+T.gate,T.x0,T.y1],
   [T.x1,T.y0,T.x1,1900-T.gate],[T.x1,1900+T.gate,T.x1,T.y1]);
- circles.push([T.x0,T.y0,66],[T.x1,T.y0,66],[T.x0,T.y1,66],[T.x1,T.y1,66],
-  [1500,690,60],[3700,690,60],
-  [2600-T.gate-52,T.y0,30],[2600+T.gate+52,T.y0,30],
-  [2600-T.gate-52,T.y1,30],[2600+T.gate+52,T.y1,30],
-  [T.x0,1900-T.gate-52,30],[T.x0,1900+T.gate+52,30],
-  [T.x1,1900-T.gate-52,30],[T.x1,1900+T.gate+52,30],
+ circles.push([T.x0,T.y0,88],[T.x1,T.y0,88],[T.x0,T.y1,88],[T.x1,T.y1,88],
+  [1500,690,84],[3700,690,84],
+  [2600-T.gate-52,T.y0,38],[2600+T.gate+52,T.y0,38],
+  [2600-T.gate-52,T.y1,38],[2600+T.gate+52,T.y1,38],
+  [T.x0,1900-T.gate-52,38],[T.x0,1900+T.gate+52,38],
+  [T.x1,1900-T.gate-52,38],[T.x1,1900+T.gate+52,38],
   [2320,1180,23],[2880,1180,23],[2320,2640,23],[2880,2640,23],
-  [1500,1900,23],[3700,1900,23],[2320,742,24],[2880,742,24]);
- const rects=[G.ped,...G.cells,[1500,612,980,72],[2720,612,980,72]],R=15;
+  [1500,1900,23],[3700,1900,23],[2320,742,24],[2880,742,24],
+  // v146: banner poles + lanterns are solid (no walking through them)
+  [2050,1120,14],[3150,1120,14],[2050,2700,14],[3150,2700,14],
+  [1420,1640,14],[1420,2160,14],[3780,1640,14],[3780,2160,14],
+  [2170,1750,14],[3030,1750,14],[2170,2115,14],[3030,2115,14],
+  [2380,1500,14],[2820,1500,14],[2380,2320,14],[2820,2320,14],
+  [1750,1900,14],[3450,1900,14]);
+ // v146: v145 wall buttresses project from the faces — solid too,
+ // at exactly the bay positions the drawing uses
+ for(const[wx0,wx1,wy]of[[T.x0,2600-T.gate,T.y0],[2600+T.gate,T.x1,T.y0],
+   [T.x0,2600-T.gate,T.y1],[2600+T.gate,T.x1,T.y1]])
+  for(let bx=wx0+210;bx<wx1-90;bx+=420)circles.push([bx+12,wy+54,32]);
+ for(const[wy0,wy1,wx,dir]of[[T.y0,1900-T.gate,T.x0,1],[1900+T.gate,T.y1,T.x0,1],
+   [T.y0,1900-T.gate,T.x1,-1],[1900+T.gate,T.y1,T.x1,-1]])
+  for(let by=wy0+210;by<wy1-90;by+=420)circles.push([wx+dir*92,by+12,30]);
+ const rects=[G.ped,...G.cells,[1500,612,980,72],[2720,612,980,72],
+  [1414,190,86,448],[3700,190,86,448]],R=15; // v146 hall return walls solid
  for(let pass=0;pass<3;pass++){
   for(const[a,b,c,d]of segs){
    const ux=c-a,uy=d-b,len2=ux*ux+uy*uy;
@@ -3533,9 +3551,9 @@ function drawTownSprite(key,x,bottom,h,opts){opts=opts||{};
  const im=townImg(key);if(!im)return 0;
  const w=h*im.naturalWidth/im.naturalHeight;
  ctx.fillStyle='rgba(10,18,10,.36)';ctx.beginPath(); // v130 SE cast shadow
- ctx.ellipse(x+h*.13,bottom+4,(opts.shadow||w*.74)*.58,Math.max(11,h*.07),.1,0,6.29);ctx.fill();
+ ctx.ellipse(x+h*.10,bottom+h*.06,(opts.shadow||w*.74)*.58,Math.max(11,h*.07),.53,0,6.29);ctx.fill();
  ctx.fillStyle='rgba(10,18,10,.30)';ctx.beginPath();
- ctx.ellipse(x+h*.04,bottom-2,(opts.shadow||w*.74)/2,Math.max(9,h*.055),0,0,6.29);ctx.fill();
+ ctx.ellipse(x+h*.03,bottom+h*.02,(opts.shadow||w*.74)/2,Math.max(9,h*.055),.30,0,6.29);ctx.fill();
  ctx.fillStyle='rgba(10,18,10,.24)';ctx.beginPath();
  ctx.ellipse(x,bottom-2,(opts.shadow||w*.74)*.36,Math.max(6,h*.038),0,0,6.29);ctx.fill();
  ctx.save();ctx.translate(x,bottom);
@@ -4322,7 +4340,7 @@ function drawMonsters(front){const all=wildMons.concat(activeCompanions().map(c=
     fr=amp>.25?npcWalkFrame(key,m.dir||'down',m.phase||0):null,
     bob=-Math.abs(Math.sin((m.phase||0)*1.0472))*3.2*amp*(fr?.3:1),
     sway=(m.dir==='side'?0:Math.sin((m.phase||0)*1.0472)*2*amp*(fr?.3:1));
-   ctx.fillStyle='rgba(5,10,16,.40)';ctx.beginPath();ctx.ellipse(m.x+9,m.y+43,32,10.5,.12,0,6.29);ctx.fill(); // v130 directional shadow
+   ctx.fillStyle='rgba(5,10,16,.40)';ctx.beginPath();ctx.ellipse(m.x+14,m.y+48,32,10.5,.53,0,6.29) // v146 tail 1.7:1, core at feet;ctx.fill(); // v130 directional shadow
    ctx.fillStyle='rgba(5,10,16,.30)';ctx.beginPath();ctx.ellipse(m.x,m.y+40,26,8.5,0,0,6.29);ctx.fill();
    if(m.companion){ctx.fillStyle='rgba(34,211,238,.20)';ctx.beginPath(); // v130 friendly marker
     ctx.ellipse(m.x,m.y+41,40,13,0,0,6.29);ctx.fill()}
@@ -7566,7 +7584,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v145 — TEMPLE TILESET');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v146 — TEMPLE TILESET + SHADOWS');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -7913,7 +7931,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v145 — TEMPLE TILESET',586,572);
+  ctx.fillText('BUILD v146 — TEMPLE TILESET + SHADOWS',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -7938,11 +7956,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v145 — TEMPLE TILESET · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v146 — TEMPLE TILESET + SHADOWS · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v145 — TEMPLE TILESET · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v146 — TEMPLE TILESET + SHADOWS · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
@@ -8176,7 +8194,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    bh*=capScale;
    const shW=(cfg.tier>=3?78:cfg.tier===2?70:62)*capScale*(1-stride*.012);
    ctx.fillStyle='rgba(0,0,0,.40)';ctx.beginPath(); // v130 long SE god shadow
-   ctx.ellipse(boss.x+shW*.42,boss.y+96,shW*1.08,shW*.34,.12,0,6.29);ctx.fill();
+   ctx.ellipse(boss.x+shW*.5,boss.y+88+shW*.29,shW*1.08,shW*.34,.53,0,6.29);ctx.fill();
    ctx.fillStyle='rgba(0,0,0,.46)';ctx.beginPath();
    ctx.ellipse(boss.x,boss.y+88,shW,shW*.32,0,0,6.29);ctx.fill();
    ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();
