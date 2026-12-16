@@ -2996,7 +2996,7 @@ function _templeTorch(x,y,seed){ // living flame + radial light
  g.moveTo(x-8,y-102);g.quadraticCurveTo(x-8+lean,y-102-fh*.45,x+lean,y-102-fh*.72);
  g.quadraticCurveTo(x+8+lean,y-102-fh*.45,x+8,y-102);g.closePath();g.fill();
  g.fillStyle='#fff7d6';g.beginPath();g.ellipse(x+lean*.6,y-108,5,9,0,0,6.29);g.fill();
- if((time+seed*13)%37===0)burst(x,y-132,'#fbbf24',1,1.1) // rising ember}
+ if((time+seed*13)%37===0)burst(x,y-132,'#fbbf24',1,1.1)}
 function drawTempleApproach(){ // terraces + wide central stair (v147)
  const g=ctx;
  if(!inView(2600,790,1250))return;
