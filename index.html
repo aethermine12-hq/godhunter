@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v142</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v143</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -6022,6 +6022,7 @@ function godSkill(rage){const cfg=GODS[boss.id]||{color:boss.color,light:'#fff',
  const names={rain:'SKYFALL!',nova:'GOD NOVA!',tornado:'TORNADOES!',bolts:'HEAVENLY LIGHTNING!',
   tide:{wave:'TIDAL WAVE!',vortex:'WATER VORTEX!',spears:'RAIN SPEARS!'}[tideKind]};
  float(boss.x,boss.y-190,names[kind],cfg.color,30);
+ fxMhSkill(boss.x,boss.y,P.x,P.y,Math.atan2(P.y-boss.y,P.x-boss.x),cfg.color,names[kind].replace('!',''),1.3); // v143
  if(kind==='tide'){ // BUILD v122: Ondrelle's spectacular water skills, cycling
   sfx('wave');sfx('water');shake=Math.max(shake,12);
   burstDir(boss.x,boss.y-30,'#38bdf8',26,0,-1,1.1,6.4);
@@ -6363,6 +6364,7 @@ function fxRelicSkill(r,targets){
   vharos:'grave',vexmora:'nightmare',aevaris:'time',nocthelia:'moonfall',
   sylvarune:'roots',caelivorn:'lance',vorathiel:'void'}[r.id]||'void';
  fxRelicFx(style,P.x,P.y,ang0,r.color,r.id==='ondrelle'?98:84,targets);
+ fxMhSkill(P.x,P.y,boss?boss.x:P.x+Math.cos(ang0)*300,boss?boss.y:P.y+Math.sin(ang0)*300,ang0,r.color,r.skill,1.18); // v143
  // shaped particle accents only (shards/feathers/dust), never a flash
  if(r.id==='ondrelle'||r.id==='marivelle'||r.id==='thalorune')
   fxShards(P.x+Math.cos(ang0)*120,P.y-30+Math.sin(ang0)*120,'#e0f2fe',20);
@@ -6656,6 +6658,7 @@ function fxHeroSkill(kind){const sk=SKILLS[kind],life=kind==='morvain'?96:84;
  fxPushLayer({kind:'herofx',style:kind,x:P.x,y:P.y,dx:skillDx,dy:skillDy,
   ang:Math.atan2(skillDy,skillDx),color:sk.color,life,max:life,
   seed:Math.random()*97+3,tx:skillTx,ty:skillTy});
+ fxMhSkill(P.x,P.y,skillTx,skillTy,Math.atan2(skillDy,skillDx),sk.color,sk.name,1); // v143
  shake=Math.max(shake,kind==='nyraelle'?9:14);hitstop=Math.max(hitstop,3);
  if(kind==='morvain'){fxShards(P.x,P.y-70,'#c084fc',26);fxShards(skillTx,skillTy-30,'#e9d5ff',20)}
  else if(kind==='varkos'){dust(P.x+skillDx*150,P.y+54+skillDy*150,18);
@@ -6893,11 +6896,146 @@ function fxShards(x,y,color,n=16){n=Math.max(4,Math.round(n*Q.fxMul));
 function fxFeathers(x,y,n=16,color='#fff7d6'){n=Math.max(4,Math.round(n*Q.fxMul));
  for(let i=0;i<n;i++)addPart({x:x+(Math.random()*260-130),y:y+(Math.random()*120-60),
   vx:(Math.random()-.5)*1.6,vy:1.2+Math.random()*2.2,l:60+Math.random()*50,color,sz:15+Math.random()*13,shape:'feather',rot:Math.random()*6.28,vr:(Math.random()-.5)*.22})}
+
+// BUILD v143 — Harper: "skill animasinya jelek, tiru punya Monster
+// Hunt, animasi skillnya bagus". Studied the APPROACH only (no assets
+// or code copied): every skill now plays like a 2D action-RPG skill —
+// anticipation (energy streaks converge on the caster, ground glow
+// swells), release (three big filled crescent slash arcs sweep the
+// facing cone with fading afterimages + speed streaks), impact
+// (additive flame-tongue petal burst with a white core, debris shards
+// on gravity arcs leaving trails, dust puffs), then linger (glowing
+// ground-crack decal + rising embers) and a skill-name pop. Filled
+// shapes only — still no circle/attack lines (v90 rule).
+function fxMhSkill(x,y,tx,ty,ang,color,name,scale){
+ fxPushLayer({kind:'mhfx',x,y,tx,ty,ang,color,name:name||'',
+  scale:scale||1,life:84,max:84,seed:Math.random()*97+3})}
+function drawMhFx(f,p){
+ const C=f.color,sc=f.scale,base=ctx.globalAlpha,t=time;
+ const rnd=i=>{const v=Math.sin(i*127.1+f.seed*311.7)*43758.5453;return v-Math.floor(v)};
+ const A=m=>{ctx.globalAlpha=Math.max(0,base*m)};
+ const ell=(x,y,rx,ry,rot,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
+  ctx.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),rot||0,0,6.29);ctx.fill()};
+ const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
+  ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.closePath();ctx.fill()};
+ const easeOut=u=>1-Math.pow(1-u,3);
+ const clamp01=u=>Math.max(0,Math.min(1,u));
+ ctx.save();
+ // ---- linger: glowing ground-crack decal under the impact point ----
+ const ip=clamp01((p-.16)/.5),linger=1-clamp01((p-.62)/.38);
+ if(ip>0){ctx.save();ctx.translate(f.tx,f.ty+34);ctx.scale(1,.46);
+  A(.5*linger);ell(0,0,(120+150*easeOut(ip))*sc,(120+150*easeOut(ip))*sc,0,C);
+  A(.34*linger);ell(0,0,(70+90*easeOut(ip))*sc,(70+90*easeOut(ip))*sc,0,'#ffffff');
+  for(let i=0;i<9;i++){const a=i/9*6.283+rnd(i)*.5,len=(90+rnd(i+20)*190)*easeOut(ip)*sc;
+   const wdt=(13-rnd(i+40)*6)*sc,mx=Math.cos(a)*len*.55,my=Math.sin(a)*len*.55;
+   const jx=(rnd(i+60)-.5)*46,jy=(rnd(i+80)-.5)*46;
+   A(.85*linger);poly([[0,0],[mx-jy*.14,my+jx*.14],
+    [Math.cos(a)*len+jx,Math.sin(a)*len+jy],
+    [mx+jy*.14,my-jx*.14]],'#1c1410');
+   A(.9*linger);poly([[0,0],[mx-jy*.05,my+jx*.05],
+    [Math.cos(a)*len*.92+jx*.8,Math.sin(a)*len*.92+jy*.8],
+    [mx+jy*.05,my-jx*.05]],C)}
+  ctx.restore()}
+ // ---- anticipation: streaks converge on caster, glow swells ----
+ const ap=clamp01(p/.16);
+ if(p<.3){const pull=1-ap;
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  A(.55*(1-p/.3));ell(f.x,f.y+30,(60+90*ap)*sc,(24+34*ap)*sc,0,C);
+  A(.8*(1-p/.3));ell(f.x,f.y-34,(34+52*ap)*sc,(44+66*ap)*sc,0,C);
+  A(.9*(1-p/.3));ell(f.x,f.y-34,(16+26*ap)*sc,(22+34*ap)*sc,0,'#ffffff');
+  for(let i=0;i<16;i++){const a=rnd(i)*6.283,rr=(70+rnd(i+30)*190)*pull+26;
+   const sx=f.x+Math.cos(a)*rr,sy=f.y-30+Math.sin(a)*rr*.8;
+   const ex=f.x+Math.cos(a)*rr*.45,ey=f.y-30+Math.sin(a)*rr*.36;
+   A(.85*(1-p/.3));poly([[sx,sy],[ex,ey],
+    [ex-Math.sin(a)*5,ey+Math.cos(a)*5]],i%3?'#ffffff':C)}
+  ctx.restore()}
+ // ---- release: three sweeping crescent arcs with afterimages ----
+ const rp=clamp01((p-.07)/.38);
+ if(rp>0&&rp<1){ctx.save();ctx.translate(f.x,f.y-26);
+  ctx.globalCompositeOperation='lighter';
+  for(let arc=0;arc<3;arc++){const delay=arc*.16;
+   const u=clamp01((rp-delay)/(1-delay));if(u<=0)continue;
+   for(let ghost=3;ghost>=0;ghost--){const gu=clamp01(u-ghost*.07);if(gu<=0)continue;
+    const sweep=f.ang-1.25+2.5*easeOut(gu)+(arc-1)*.34;
+    const rad=(150+arc*52+70*gu)*sc,thick=(64-arc*13)*(1-gu*.35)*sc;
+    const fadeA=(1-ghost*.26)*(1-u*.55);
+    ctx.save();ctx.rotate(sweep);
+    A(.34*fadeA);ctx.fillStyle=C;ctx.beginPath();
+    ctx.arc(0,0,rad+thick,-.62,.62);
+    ctx.arc(rad*.34,0,rad*.78,.55,-.55,true);ctx.closePath();ctx.fill();
+    A(.75*fadeA);ctx.fillStyle='#ffffff';ctx.beginPath();
+    ctx.arc(rad*.1,0,rad+thick*.45,-.5,.5);
+    ctx.arc(rad*.42,0,rad*.8,.44,-.44,true);ctx.closePath();ctx.fill();
+    ctx.restore()}}
+  // speed streaks flying along the facing cone
+  for(let i=0;i<14;i++){const a=f.ang+(rnd(i+90)-.5)*1.5;
+   const d=(60+430*easeOut(rp)*(0.5+rnd(i+110)*.7))*sc;
+   const sx=Math.cos(a)*d,sy=Math.sin(a)*d*.86;
+   const len=(46+rnd(i+130)*70)*sc*(1-rp*.5);
+   A(.8*(1-rp));poly([[sx,sy],[sx-Math.cos(a)*len,sy-Math.sin(a)*len*.86],
+    [sx-Math.cos(a)*len*.7-Math.sin(a)*4,sy-Math.sin(a)*len*.6+Math.cos(a)*4]],
+    i%3?'#ffffff':C)}
+  ctx.restore()}
+ // ---- impact: flame-tongue petal burst + white core + debris ----
+ const bp=clamp01((p-.16)/.46);
+ if(bp>0&&bp<1){ // v143 skip fully-faded impact shapesctx.save();ctx.translate(f.tx,f.ty-16);
+  ctx.globalCompositeOperation='lighter';
+  const grow=easeOut(Math.min(1,bp*1.6)),fadeB=1-bp*bp;
+  for(let i=0;i<14;i++){const a=i/14*6.283+rnd(i+150)*.4;
+   const len=(120+rnd(i+170)*170)*grow*sc,wdt=(26+rnd(i+190)*22)*sc*(1-bp*.4);
+   const mx=Math.cos(a)*len*.55,my=Math.sin(a)*len*.5-len*.14;
+   const tx2=Math.cos(a)*len,ty2=Math.sin(a)*len*.9-len*.3;
+   A(.62*fadeB);poly([[0,0],[mx-Math.sin(a)*wdt,my+Math.cos(a)*wdt],
+    [tx2,ty2],[mx+Math.sin(a)*wdt,my-Math.cos(a)*wdt]],C);
+   A(.85*fadeB);poly([[0,0],[mx-Math.sin(a)*wdt*.45,my+Math.cos(a)*wdt*.45],
+    [tx2*.72,ty2*.72],[mx+Math.sin(a)*wdt*.45,my-Math.cos(a)*wdt*.45]],'#ffffff')}
+  A(.95*fadeB);ell(0,0,(58*grow+14)*sc,(58*grow+14)*sc,0,'#ffffff');
+  A(.7*fadeB);ell(0,0,(104*grow+20)*sc,(84*grow+16)*sc,0,C);
+  ctx.restore();
+  // debris shards on gravity arcs, each dragging a trail streak
+  ctx.save();
+  for(let i=0;i<20;i++){const a=rnd(i+210)*6.283,sp=(2.6+rnd(i+230)*5.4)*sc;
+   const tt=bp*30,vx=Math.cos(a)*sp,vy=Math.sin(a)*sp*.7-4.6*sc;
+   const dx=f.tx+vx*tt,dy=f.ty-16+vy*tt+.24*tt*tt;
+   if(dy>f.ty+40)continue;
+   A(.9*(1-bp));poly([[dx,dy],[dx-vx*3.4,dy-(vy+.48*tt)*3.4],
+    [dx-vx*3.4+5,dy-(vy+.48*tt)*3.4+4]],i%3?C:'#ffffff');
+   const sz=(6+rnd(i+250)*9)*sc;
+   ctx.save();ctx.translate(dx,dy);ctx.rotate(a+bp*7);
+   poly([[sz,0],[0,-sz*.55],[-sz,0],[0,sz*.55]],i%3?'#ffffff':C);ctx.restore()}
+  // dust puffs rolling outward along the ground
+  for(let i=0;i<10;i++){const a=i/10*6.283+rnd(i+270)*.5;
+   const d=(40+210*easeOut(bp))*sc;
+   A(.34*(1-bp));ell(f.tx+Math.cos(a)*d,f.ty+36+Math.sin(a)*d*.4,
+    (30+44*bp)*sc,(13+17*bp)*sc,0,'#d6c9b8')}
+  ctx.restore()}
+ // ---- embers rising through the linger ----
+ if(p>.2){ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<18;i++){const v=(rnd(i+300)+p*1.1)%1;
+   const ex=f.tx+(rnd(i+330)-.5)*380*sc+Math.sin(t*.14+i*2.3)*16;
+   const ey=f.ty+26-v*230*sc;
+   A(.85*(1-v)*linger+.15*(1-v));ell(ex,ey,(4.5-v*2.4)*sc,(7-v*3.6)*sc,0,
+    i%3?C:'#ffffff')}
+  ctx.restore()}
+ // ---- skill-name pop above the caster ----
+ if(f.name&&p<.62){const np=clamp01(p/.14),pop=1+Math.sin(np*Math.PI)*.34;
+  const rise=easeOut(clamp01(p/.62))*46;
+  ctx.save();ctx.translate(f.x,f.y-168*sc-rise);ctx.scale(pop,pop);
+  ctx.font='bold 34px Georgia';ctx.textAlign='center';
+  A(Math.min(1,(0.62-p)*5));ctx.lineWidth=8;ctx.strokeStyle='rgba(10,6,20,.92)';
+  ctx.strokeText(f.name+'!',0,0);ctx.fillStyle='#ffffff';ctx.fillText(f.name+'!',0,0);
+  ctx.fillStyle=C;ctx.font='bold 34px Georgia';
+  ctx.globalAlpha*=.55;ctx.fillText(f.name+'!',0,-2);
+  ctx.restore()}
+ ctx.restore();
+}
 function updateFxLayers(){for(const f of fxLayers)f.life--;fxLayers=fxLayers.filter(f=>f.life>0);
  if(envoyBannerT>0)envoyBannerT--;if(relicCd>0)relicCd=Math.max(0,relicCd-1/60)}
 function drawFxLayers(){for(const f of fxLayers){if(!inView(f.x,f.y,760))continue;
   const p=1-f.life/f.max,a=Math.min(1,p*6,f.life/14);
   ctx.save();ctx.globalAlpha=Math.max(0,a);
+  if(f.kind==='mhfx')drawMhFx(f,p); // v143
   if(f.kind==='relicfx')drawRelicFx(f,p);
    else if(f.kind==='herofx')drawHeroSkillFx(f,p); // v140
   else if(f.kind==='pillar'){const w=f.w*(1.25-p*.45),top=f.y-f.h;
@@ -7222,7 +7360,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v142 — 54 GUARDS · 108 HUNTING');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v143 — SKILL ANIMATION');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -7569,7 +7707,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v142 — 54 GUARDS · 108 HUNTING',586,572);
+  ctx.fillText('BUILD v143 — SKILL ANIMATION',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -7594,11 +7732,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v142 — 54 GUARDS · 108 HUNTING · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v143 — SKILL ANIMATION · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v142 — 54 GUARDS · 108 HUNTING · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v143 — SKILL ANIMATION · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
