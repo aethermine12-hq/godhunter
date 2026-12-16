@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v163</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v164</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -8141,14 +8141,9 @@ function damageAltar(d){altarHp-=d;shake=Math.max(shake,7);
  if(altarHp<=0){altarHp=140;RPG.coins=Math.max(0,RPG.coins-120);
   say('The altar cracks under heaven\'s judgment! Guards rally and mend it — defend them! (-120 coins)',460);
   fxNova(2600,1900,'#fca5a5',520);autosave('altar')}}
-function drawFierceAura(x,y,h){ctx.save();
- ctx.globalAlpha=.5+.22*Math.sin(time/7+x*.01);
- ctx.drawImage(glowSprite('#7f1d1d'),x-h*.72,y-h*.72,h*1.44,h*1.44);
- ctx.globalAlpha=.9;ctx.fillStyle='#1a0505';
- for(let i=0;i<7;i++){const a=Math.PI*(.08+i*.14),sx=x+Math.cos(a)*h*.42,sy=y-h*.18-Math.sin(a)*h*.34;
-  ctx.beginPath();ctx.moveTo(sx-9,sy+16);ctx.lineTo(sx,sy-30-(i%3)*9);ctx.lineTo(sx+9,sy+16);ctx.closePath();ctx.fill()}
- ctx.fillStyle='#ff3b30';ctx.shadowColor='#ff3b30';ctx.shadowBlur=9;
- ctx.beginPath();ctx.arc(x-11,y-h*.34,3.6,0,6.29);ctx.arc(x+11,y-h*.34,3.6,0,6.29);ctx.fill();
+function drawFierceAura(x,y,h){ctx.save(); // BUILD v164 (Harper: "knp ada hitam bentuk runcing di kepala monster") — the black pointed shapes were this code-drawn aura (7 black triangles + red eyes), not the sprite. Removed; only a soft ground glow remains.
+ ctx.globalAlpha=.34+.14*Math.sin(time/7+x*.01);
+ ctx.drawImage(glowSprite('#7f1d1d'),x-h*.62,y-h*.30,h*1.24,h*.72);
  ctx.restore()}
 function drawGuardArmor(x,y,h,face){const tier=Math.min(3,guardLv),cols=['#78350f','#92400e','#b45309','#f59e0b'];
  ctx.save();ctx.translate(x,y);ctx.scale(face<0?-1:1,1);
@@ -8362,7 +8357,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v163 — ELDERMERE TRUE FRAMES');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v164 — NO BLACK SPIKES');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -8709,7 +8704,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v163 — ELDERMERE TRUE FRAMES',586,572);
+  ctx.fillText('BUILD v164 — NO BLACK SPIKES',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -8734,11 +8729,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v163 — ELDERMERE TRUE FRAMES · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v164 — NO BLACK SPIKES · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v163 — ELDERMERE TRUE FRAMES · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v164 — NO BLACK SPIKES · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
