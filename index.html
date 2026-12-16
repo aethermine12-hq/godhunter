@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v168</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v169</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -561,17 +561,27 @@ function enterChunk(to,dx,dy){if(!REGIONS[to]||to===area||!P)return;
   if(boss.id!=='seraphine')say(REGIONS[to].name+' — '+boss.name.split(' —')[0]+' still awaits you!',260)}
  else spawnNextGod(true);
  autosave('chunk')}
+let _crossedChunk=false; // BUILD v169: collision prev must reset on the crossing frame
 function checkWorldCrossing(){if(!P||sealing||sealCapture||warp)return;
  // BUILD v109: a map change happens ONLY inside an entrance-gate
  // corridor; the barrier band blocks every other border point.
- let dx=0,dy=0;const fy=P.y+34;
- if(P.x<26&&Math.abs(fy-H/2)<GATE_HALF&&neighborId(area,-1,0))dx=-1;
- else if(P.x>W-26&&Math.abs(fy-H/2)<GATE_HALF&&neighborId(area,1,0))dx=1;
- else if(P.y<2&&neighborId(area,0,-1)&&
+ // BUILD v169 (Harper: "Tidak bisa pindah maps ke dewa lain"): the
+ // hero lands just OUTSIDE the opposite edge of the new map
+ // (cross east at x>W-26 -> land x~-25), which is inside the west
+ // crossing threshold (x<26) — so the next frame bounced him
+ // straight back, ping-ponging in the gate forever (only the
+ // altar-collision teleport masked it, dumping him at the new
+ // map's altar). A crossing now only fires while actually moving
+ // OUT through that gate, so walking in from the landing strip
+ // never re-triggers the gate behind him.
+ let dx=0,dy=0;const fy=P.y+34,vx=P.vx||0,vy=P.vy||0;
+ if(P.x<26&&vx<0&&Math.abs(fy-H/2)<GATE_HALF&&neighborId(area,-1,0))dx=-1;
+ else if(P.x>W-26&&vx>0&&Math.abs(fy-H/2)<GATE_HALF&&neighborId(area,1,0))dx=1;
+ else if(P.y<2&&vy<0&&neighborId(area,0,-1)&&
   Math.abs(P.x-gatePos(area,0,-1).x)<GATE_HALF)dy=-1;
- else if(P.y>H-30&&neighborId(area,0,1)&&
+ else if(P.y>H-30&&vy>0&&neighborId(area,0,1)&&
   Math.abs(P.x-gatePos(area,0,1).x)<GATE_HALF)dy=1;
- if(dx||dy)enterChunk(neighborId(area,dx,dy),dx,dy)}
+ if(dx||dy){enterChunk(neighborId(area,dx,dy),dx,dy);_crossedChunk=true}}
 // BUILD v109 barrier ring: dense trees / cliffs / element-crystal
 // fence around the whole field, with a gap only at each entrance
 // gate. Drawn for the current map and for streamed neighbours, so
@@ -6752,7 +6762,7 @@ function update(){time++;godAnimPump();npcWalkPump(); // BUILD v120if(skillMsgT>
  if(P.vx===undefined){P.vx=0;P.vy=0;P.phase=0}
  const k=1-Math.exp(-12/60);
  P.vx+=(dx*sp-P.vx)*k;P.vy+=(dy*sp-P.vy)*k;
- const ox=P.x,oy=P.y;
+ let ox=P.x,oy=P.y; // v169 let: reset after a gate crossing (below)
  if(!sealing){const px0=P.x,py0=P.y;P.x+=P.vx;
   if(tileBlocked(P.x,P.y+34))P.x=px0;
   P.y+=P.vy;if(tileBlocked(P.x,P.y+34))P.y=py0}
@@ -6767,6 +6777,11 @@ function update(){time++;godAnimPump();npcWalkPump(); // BUILD v120if(skillMsgT>
   if(ay>ax*1.25)faceDir=P.vy>0?'down':'up';
   else if(ax>ay*.75){faceDir='side';P.face=P.vx>0?1:-1}}
  checkWorldCrossing(); // BUILD v109: cross ONLY through an entrance gate
+ // BUILD v169: on the crossing frame ox,oy are still coordinates in
+ // the OLD map; feeding them to the altar/shrine segment collision
+ // as "prev" made every wall segment look crossed and teleported
+ // the hero to the new map's altar. Prev = landing point instead.
+ if(_crossedChunk){_crossedChunk=false;ox=P.x;oy=P.y}
  {const fy=P.y+34; // barrier rescue: never leave the hero stuck in the band
   if(area!=='sealhalls'){
   const openW=neighborId(area,-1,0)&&Math.abs(fy-H/2)<GATE_HALF;
@@ -8531,7 +8546,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v168 — RELENTLESS MONSTERS');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v169 — GATE TRANSFER FIX');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -8878,7 +8893,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v168 — RELENTLESS MONSTERS',586,572);
+  ctx.fillText('BUILD v169 — GATE TRANSFER FIX',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -8903,11 +8918,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v168 — RELENTLESS MONSTERS · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v169 — GATE TRANSFER FIX · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v168 — RELENTLESS MONSTERS · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v169 — GATE TRANSFER FIX · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
