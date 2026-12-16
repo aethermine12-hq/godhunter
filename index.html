@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v155</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v156</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -1187,7 +1187,7 @@ function regionProps(id){const R=REGIONS[id];if(id==='sealhalls')return[];if(R._
  R._props=props;return props}
 // BUILD v98 audit: building grounding patch removed with the buildings —
 // only a soft contact shadow under trees/rocks so nothing looks pasted on.
-function drawPropGround(p){const[kind,x,y,h]=p;
+function drawPropGround(p){const[kind,x,y,h]=p;if(kind==='rolamp')return; // v156 furnaces removed
  const w=h*(IMG[kind]&&IMG[kind].complete?IMG[kind].width/IMG[kind].height:1);
  // v130 long SE tree shadow: canopy height reads at far zoom
  ctx.fillStyle=(kind[0]==='v'?'rgba(8,47,73,.34)':'rgba(8,14,8,.34)');ctx.beginPath();
@@ -1195,7 +1195,7 @@ function drawPropGround(p){const[kind,x,y,h]=p;
  ctx.fillStyle='rgba(8,14,8,.30)';ctx.beginPath();ctx.ellipse(x+h*.07,y+6,w*.34,h*.075,.08,0,6.29);ctx.fill();
  ctx.fillStyle='rgba(8,14,8,.26)';ctx.beginPath();ctx.ellipse(x,y+3,w*.25,h*.055,0,0,6.29);ctx.fill()}
 function drawPropSprite(p){const[kind,x,y,h,flip]=p;
- if(kind==='rolamp'){drawStoneFurnace(x,y,h/104,x*.01);return} // v155 furnace, not a lamp (code-drawn, no sprite)
+ if(kind==='rolamp')return; // v156: stone furnaces removed (Harper: hapus semua tungku api)
  if(!IMG[kind]||!IMG[kind].complete)return;
  if(kind==='rotree'||kind==='tree'||kind==='pine'||kind==='vwillow'||kind==='vmangrove'||kind==='vbirch') // BUILD v120/v121: big generated trees, upright and still
   drawSprite(IMG[kind],x,y-h/2,h,flip,false)
@@ -1676,7 +1676,7 @@ function godAltarGeom(cx,cy){return{cx,cy,
  chains:[[0,1],[0,2],[2,4],[1,3],[3,5]],
  braziers:[[cx-240,cy-170,.95],[cx+240,cy-170,.95],[cx-410,cy-25,1],[cx+410,cy-25,1],[cx-360,cy+215,1.05],[cx+360,cy+215,1.05]],
  crystals:[[cx-360,cy-135,.85],[cx+360,cy-135,.85]],
- lanterns:[[cx-410,cy+410],[cx+410,cy+410]],
+ lanterns:[], // v156 stair-foot furnaces removed
  candles:[[cx-150,cy-52],[cx+150,cy-52],[cx-150,cy+62],[cx+150,cy+62]]}}
 function altarWallsOf(G){const segs=[...(G.rails||[])]; // v150 cheek rails
  for(const[x,y,w,h,ch]of G.tiers){const x2=x+w,y2=y+h;
@@ -1687,8 +1687,7 @@ function altarWallsOf(G){const segs=[...(G.rails||[])]; // v150 cheek rails
 function altarCirclesOf(G){return[
  ...G.pillars.map(p=>[p[0],p[1]+4,34]),
  ...G.braziers.map(b=>[b[0],b[1]+2,26]),
- ...(G.crystals||[]).map(c=>[c[0],c[1]-4,17]),
- ...(G.lanterns||[]).map(l=>[l[0],l[1]-4,15])]}
+ ...(G.crystals||[]).map(c=>[c[0],c[1]-4,17])]}
 const _GRAND_G=godAltarGeom(ALTAR_CX,ALTAR_CY);
 const ALTAR_TIERS=_GRAND_G.tiers,STAIR_GAP=_GRAND_G.gap,PEDESTAL_RECT=_GRAND_G.ped;
 const ALTAR_WALLS=altarWallsOf(_GRAND_G),ALTAR_CIRCLES=altarCirclesOf(_GRAND_G);
@@ -1778,10 +1777,10 @@ function _stoneSlabs(g,x,y,w,h,ch,col,dark){
    const hs=_altarHash(tx,ty);
    g.fillStyle=pal[Math.floor(hs*pal.length)%pal.length];
    g.fillRect(tx+2,ty+2,88,50);
-   g.fillStyle='rgba(255,255,255,.09)';g.fillRect(tx+2,ty+2,88,3);g.fillRect(tx+2,ty+2,3,50);
+   g.fillStyle='rgba(255,255,255,.025)';g.fillRect(tx+2,ty+2,88,3);g.fillRect(tx+2,ty+2,3,50); // v156 matte
    g.fillStyle='rgba(24,22,16,.18)';g.fillRect(tx+2,ty+49,88,3);g.fillRect(tx+87,ty+2,3,50);
    for(let s=0;s<3;s++){const hx=_altarHash(tx+s*31,ty+s*17);
-    g.fillStyle=hx>.5?'rgba(255,255,255,.07)':'rgba(24,22,16,.10)';
+    g.fillStyle=hx>.5?'rgba(255,255,255,.02)':'rgba(24,22,16,.12)';
     g.fillRect(tx+8+hx*72,ty+7+_altarHash(ty,tx+s)*38,3,2)}
    if(hs>.82){g.strokeStyle='rgba(34,32,24,.38)';g.lineWidth=1.6;g.beginPath();
     g.moveTo(tx+18+hs*40,ty+6);g.lineTo(tx+30+hs*30,ty+24);g.lineTo(tx+22+hs*36,ty+44);g.stroke()}
@@ -1794,10 +1793,10 @@ function _stoneSlabs(g,x,y,w,h,ch,col,dark){
  // v130 height shading: light falls from the north-west, the south and
  // east edges fall into shade — the slab reads as a raised surface
  const hg=g.createLinearGradient(x,y,x+w*.55,y+h);
- hg.addColorStop(0,'rgba(255,255,255,.10)');hg.addColorStop(.45,'rgba(255,255,255,0)');
+ hg.addColorStop(0,'rgba(255,255,255,.02)');hg.addColorStop(.45,'rgba(255,255,255,0)'); // v156 matte, no sheen
  hg.addColorStop(1,'rgba(20,18,12,.16)');g.fillStyle=hg;g.fillRect(x,y,w,h);
- g.fillStyle='rgba(255,255,255,.13)';g.fillRect(x+ch,y,w-ch*2,5);
- g.fillStyle='rgba(255,255,255,.08)';g.fillRect(x,y+ch,5,h-ch*2);
+ g.fillStyle='rgba(255,255,255,.04)';g.fillRect(x+ch,y,w-ch*2,5);
+ g.fillStyle='rgba(255,255,255,.025)';g.fillRect(x,y+ch,5,h-ch*2);
  g.fillStyle='rgba(20,18,12,.22)';g.fillRect(x+ch,y+h-6,w-ch*2,6);
  g.fillStyle='rgba(20,18,12,.17)';g.fillRect(x+w-6,y+ch,6,h-ch*2);
  g.restore();
@@ -2124,76 +2123,6 @@ function drawAltarCrystal(x,y,s,seed,col,light){
  shard(x-17*s,52,-7);shard(x+18*s,60,8);shard(x,86,0);
  const tw=.5+.5*Math.sin(time/6+seed*3);
  if(tw>.72)_star4(ctx,x+14*s,y-72*s,8*tw,'rgba(255,255,255,.9)')}
-// BUILD v155: stone furnace (tungku batu) with living fire replaces
-// every street lamp / lantern (Harper: "hapus lampu jalan, ganti
-// tungku batu nyala api") — weathered stone body, arched fire mouth,
-// logs + embers, flickering flame, glow, contact shadow anchored.
-function drawStoneFurnace(x,y,sc,seed){
- sc=sc||1;seed=seed||0;
- if(!inView(x,y-70*sc,320*sc))return;
- const fl=.72+.28*Math.sin(time/3.1+seed*7)+.14*Math.sin(time/1.6+seed*3);
- _contactShadow(x,y,46*sc,13*sc);
- const g=ctx,w=84*sc,h=96*sc,top=y-h;
- g.fillStyle='#6f6a5e';g.beginPath();
- g.moveTo(x-w/2,y);g.lineTo(x-w*.40,top+16*sc);g.lineTo(x+w*.40,top+16*sc);
- g.lineTo(x+w/2,y);g.closePath();g.fill();
- g.fillStyle='rgba(255,255,255,.16)';g.beginPath();
- g.moveTo(x-w/2,y);g.lineTo(x-w*.40,top+16*sc);g.lineTo(x-w*.08,top+16*sc);
- g.lineTo(x-w*.14,y);g.closePath();g.fill();
- g.fillStyle='rgba(8,12,22,.30)';g.beginPath();
- g.moveTo(x+w*.16,top+16*sc);g.lineTo(x+w*.40,top+16*sc);g.lineTo(x+w/2,y);
- g.lineTo(x+w*.20,y);g.closePath();g.fill();
- g.strokeStyle='rgba(40,36,30,.65)';g.lineWidth=2.2*sc;
- for(const fy of[.34,.58,.82]){g.beginPath();
-  g.moveTo(x-w*(.5-.1*fy),y-h*fy);g.lineTo(x+w*(.5-.1*fy),y-h*fy);g.stroke()}
- for(const fx of[-.26,0,.26]){g.beginPath();
-  g.moveTo(x+fx*w*.82,top+18*sc);g.lineTo(x+fx*w,y-4*sc);g.stroke()}
- g.strokeStyle='#2c2822';g.lineWidth=2.8*sc;g.beginPath();
- g.moveTo(x-w/2,y);g.lineTo(x-w*.40,top+16*sc);g.lineTo(x+w*.40,top+16*sc);
- g.lineTo(x+w/2,y);g.closePath();g.stroke();
- g.fillStyle='#57534a';g.fillRect(x-w*.46,top+6*sc,w*.92,13*sc);
- g.fillStyle='#7d786b';g.fillRect(x-w*.46,top+6*sc,w*.92,4.5*sc);
- g.strokeStyle='#2c2822';g.lineWidth=2.4*sc;
- g.strokeRect(x-w*.46,top+6*sc,w*.92,13*sc);
- for(const sx of[-.30,.30]){g.fillStyle='#655f54';
-  g.fillRect(x+sx*w-9*sc,top-8*sc,18*sc,16*sc);
-  g.strokeRect(x+sx*w-9*sc,top-8*sc,18*sc,16*sc)}
- const mw=44*sc,mh=52*sc,my=y-6*sc;
- drawGlow(x,my-mh*.55,86*sc,'#f59e0b',.40+.16*fl);
- g.fillStyle='#160b06';g.beginPath();
- g.moveTo(x-mw/2,my);g.lineTo(x-mw/2,my-mh*.55);
- g.quadraticCurveTo(x,my-mh*1.18,x+mw/2,my-mh*.55);
- g.lineTo(x+mw/2,my);g.closePath();g.fill();
- g.save();g.clip();
- const eg=g.createRadialGradient(x,my-6*sc,3,x,my-6*sc,mw*.75);
- eg.addColorStop(0,'rgba(255,214,120,.95)');
- eg.addColorStop(.45,'rgba(249,115,22,.85)');
- eg.addColorStop(1,'rgba(120,30,4,.15)');
- g.fillStyle=eg;g.fillRect(x-mw/2,my-mh,mw,mh);
- drawFlame(x,my-8*sc,30*sc,(34+fl*13)*sc,Math.sin(time/5+seed)*4*sc,'#f97316',.95);
- drawFlame(x,my-8*sc,19*sc,(25+fl*9)*sc,Math.sin(time/4.2+seed*2)*3*sc,'#fbbf24',.95);
- drawFlame(x,my-8*sc,10*sc,(16+fl*6)*sc,Math.sin(time/3.4+seed)*2*sc,'#fff7ed',.97);
- g.strokeStyle='#3a2412';g.lineCap='round';g.lineWidth=7*sc;
- g.beginPath();g.moveTo(x-17*sc,my-4*sc);g.lineTo(x+15*sc,my-13*sc);g.stroke();
- g.beginPath();g.moveTo(x+17*sc,my-4*sc);g.lineTo(x-14*sc,my-12*sc);g.stroke();
- g.fillStyle='#ffd98a';
- for(let i=0;i<5;i++){const px=x+Math.sin(i*2.7+seed)*15*sc;
-  g.globalAlpha=.55+.45*Math.sin(time/2.6+i*2.1+seed);
-  g.beginPath();g.arc(px,my-5*sc-(i%3)*3*sc,2.1*sc,0,6.29);g.fill()}
- g.globalAlpha=1;g.restore();
- g.strokeStyle='#241d16';g.lineWidth=3*sc;g.beginPath();
- g.moveTo(x-mw/2,my);g.lineTo(x-mw/2,my-mh*.55);
- g.quadraticCurveTo(x,my-mh*1.18,x+mw/2,my-mh*.55);
- g.lineTo(x+mw/2,my);g.stroke();
- for(let i=0;i<4;i++){const p=((time*1.9+i*31+seed*47)%80)/80;
-  g.globalAlpha=(1-p)*.75;g.fillStyle=i%2?'#fbbf24':'#fdba74';
-  g.beginPath();g.arc(x+Math.sin(i*2.4+time/8+seed)*13*sc*(0.4+p),
-   top-10*sc-p*74*sc,2.3*sc*(1-p*.5),0,6.29);g.fill()}
- g.globalAlpha=.10;g.fillStyle='#cbd5e1';
- for(let i=0;i<3;i++){const p=((time*.8+i*43+seed*29)%110)/110;
-  g.beginPath();g.ellipse(x+Math.sin(i*2+time/22+seed)*16*sc+p*22*sc,
-   top-16*sc-p*88*sc,(12+p*20)*sc,(7+p*10)*sc,.3,0,6.29);g.fill()}
- g.globalAlpha=1}
 // small offering candle beside the pedestal
 function drawAltarCandle(x,y,seed){
  _contactShadow(x,y,17,6);
@@ -2250,8 +2179,6 @@ function drawGodAltarPieces(G,col,light,frontPass,spriteSet,extra){
  if(extra)pieces.push(...extra);
  (G.crystals||[]).forEach((c,i)=>pieces.push([c[1],
   ()=>drawAltarCrystal(c[0],c[1],c[2],i*2.7+1,col,light)]));
- (G.lanterns||[]).forEach((l,i)=>pieces.push([l[1],
-  ()=>drawStoneFurnace(l[0],l[1],1.05,i*3.1+1)]));
  (G.candles||[]).forEach((c,i)=>pieces.push([c[1],
   ()=>drawAltarCandle(c[0],c[1],i*1.9+1)]));
  pieces.sort((a,b)=>a[0]-b[0]);
@@ -2370,7 +2297,7 @@ function templeHomeGeom(){const cx=2600,cy=1900;return{cx,cy,
  pillars:[[cx-470,cy-160,240],[cx+470,cy-160,240],[cx-470,cy+175,180],[cx+470,cy+175,180]],
  chains:[[0,1],[0,2],[1,3]],
  braziers:[[cx-270,cy-130,.9],[cx+270,cy-130,.9],[cx-430,cy+250,1],[cx+430,cy+250,1]], // v150 flank the flight
- crystals:[],lanterns:[[cx-400,cy+375],[cx+400,cy+375]],
+ crystals:[],lanterns:[], // v156 furnaces removed
  candles:[[cx-150,cy-52],[cx+150,cy-52],[cx-150,cy+62],[cx+150,cy+62]],
  cells:[[1600,230,2000,165],[1600,445,2000,165]]}}
 // BUILD v129 GOD-CRYSTAL SLOTS (Harper): 18 crystal slots flank the
@@ -2653,98 +2580,7 @@ function _pilaster(g,x,y,h){ // projecting bay strip, light/shade faces
  g.strokeRect(x-19,y-4,38,12);
  g.fillStyle=PKG.stoneDk;g.fillRect(x-19,y+h-10,38,12); // base
  g.strokeRect(x-19,y+h-10,38,12)}
-function _templeWallH(x0,x1,y,face){ // horizontal wall, face=+1 south face
- if(!inView((x0+x1)/2,y,Math.max(700,(x1-x0)/2)))return;
- const g=ctx;
- g.fillStyle='rgba(5,8,14,.34)';g.beginPath(); // v146 cast shadow SE 1.7:1
- g.moveTo(x0+10,y+86);g.lineTo(x1+10,y+86);g.lineTo(x1+76,y+125);
- g.lineTo(x0+76,y+125);g.closePath();g.fill();
- if(face>0)_templeStoneFace(g,x0,y+24,x1-x0,66,true);
- else _templeStoneFace(g,x0,y-90,x1-x0,66,false);
- // v145: buttresses project from the courtyard face at a bay rhythm,
- // breaking the long straight run; cornice shadow gap under the walk
- const fy=face>0?y+24:y-90;
- g.fillStyle='rgba(8,12,22,.42)';g.fillRect(x0,fy,x1-x0,13);
- for(let bx=x0+210;bx<x1-90;bx+=420){
-  g.fillStyle='rgba(5,8,14,.34)';g.beginPath();
-  g.moveTo(bx-16,fy+66);g.lineTo(bx+58,fy+84);g.lineTo(bx+70,fy+92);
-  g.lineTo(bx-4,fy+76);g.closePath();g.fill();
-  g.save();g.beginPath(); // battered (sloped) buttress body
-  g.moveTo(bx-24,fy+66);g.lineTo(bx-13,fy+4);g.lineTo(bx+37,fy+4);
-  g.lineTo(bx+48,fy+66);g.closePath();g.clip();
-  _pkgAshlar(g,bx-24,fy,72,66,bx>>4);
-  g.fillStyle='rgba(255,255,255,.20)';g.fillRect(bx-24,fy,15,66);
-  g.fillStyle='rgba(8,12,22,.28)';g.fillRect(bx+33,fy,15,66);g.restore();
-  g.beginPath();g.moveTo(bx-24,fy+66);g.lineTo(bx-13,fy+4);
-  g.lineTo(bx+37,fy+4);g.lineTo(bx+48,fy+66);g.closePath();
-  g.strokeStyle=PKG.ink;g.lineWidth=2.6;g.stroke();
-  _cornice(g,bx-13,fy-6,50,9)}
- // wall walk (top surface) + crenellations + gold trim
- g.fillStyle='#807d71';g.fillRect(x0,y-26,x1-x0,52);
- g.fillStyle='rgba(255,255,255,.24)';g.fillRect(x0,y-26,x1-x0,7);
- g.fillStyle='rgba(6,10,20,.30)';g.fillRect(x0,y+18,x1-x0,8);
- let _mi=0;
- for(let tx=x0+8;tx<x1-30;tx+=76,_mi++){ // v145 varied merlon heights
-  const mh=_mi%4===2?32:22,my=y-24-mh;
-  g.save();_chamferPath(g,tx,my,44,mh,7);g.clip();
-  g.fillStyle='#6a675d';g.fillRect(tx,my,44,mh);
-  g.fillStyle='#9d998c';g.fillRect(tx,my,44,6);
-  g.fillStyle='#4f4d45';g.fillRect(tx+32,my,12,mh);g.restore();
-  _chamferPath(g,tx,my,44,mh,7);
-  g.strokeStyle='rgba(16,22,36,.8)';g.lineWidth=2.2;g.stroke();
-  if(_mi%4===2)_diamond(g,tx+22,my+15,6,PKG.gold)}
- g.strokeStyle='rgba(52,50,42,.55)';g.lineWidth=2.2; // v145 walk slabs
- for(let tx=x0+46;tx<x1-20;tx+=92){g.beginPath();
-  g.moveTo(tx,y-24);g.lineTo(tx-14,y+24);g.stroke()}
- g.fillStyle='#e0aa3e';g.fillRect(x0,y+24,x1-x0,5);
- g.fillStyle='#a855f7';g.fillRect(x0,y-29,x1-x0,4);
- g.strokeStyle='rgba(16,22,36,.9)';g.lineWidth=3;g.strokeRect(x0,y-26,x1-x0,52);
- // violet banners hanging on the courtyard face
- const by=face>0?y+30:y-92;
- for(let tx=x0+300;tx<x1-160;tx+=560)_pkgBanner(g,tx,by,52,86,tx)}
-function _templeWallV(y0,y1,x,face){ // vertical wall, face=+1 east face
- if(!inView(x,(y0+y1)/2,Math.max(700,(y1-y0)/2)))return;
- const g=ctx;
- g.fillStyle='rgba(5,8,14,.30)';g.beginPath(); // v146 cast shadow SE 1.7:1
- g.moveTo(x+66,y0+6);g.lineTo(x+132,y0+45);g.lineTo(x+132,y1+45);
- g.lineTo(x+66,y1+6);g.closePath();g.fill();
- if(face>0)_templeStoneFace(g,x+24,y0,58,y1-y0,false);
- else _templeStoneFace(g,x-82,y0,58,y1-y0,true);
- // v145: buttresses + cornice shadow on the courtyard face
- const fx=face>0?x+24:x-82;
- g.fillStyle='rgba(8,12,22,.42)';g.fillRect(fx+(face>0?45:0),y0,13,y1-y0);
- for(let by=y0+210;by<y1-90;by+=420){
-  const dir=face>0?1:-1,bx=face>0?x+82:x-82;
-  g.save();g.beginPath();
-  g.moveTo(bx,by-24);g.lineTo(bx+dir*30,by-13);g.lineTo(bx+dir*30,by+37);
-  g.lineTo(bx,by+48);g.closePath();g.clip();
-  _pkgAshlar(g,Math.min(bx,bx+dir*30),by-24,30,72,by>>4);
-  g.fillStyle='rgba(8,12,22,.26)';
-  g.fillRect(face>0?bx+16:bx-30,by-24,14,72);g.restore();
-  g.beginPath();g.moveTo(bx,by-24);g.lineTo(bx+dir*30,by-13);
-  g.lineTo(bx+dir*30,by+37);g.lineTo(bx,by+48);g.closePath();
-  g.strokeStyle=PKG.ink;g.lineWidth=2.6;g.stroke();
-  g.fillStyle=PKG.gold;g.fillRect(face>0?bx+24:bx-30,by-13,6,50)}
- g.fillStyle='#807d71';g.fillRect(x-26,y0,52,y1-y0);
- g.fillStyle='rgba(255,255,255,.24)';g.fillRect(x-26,y0,7,y1-y0);
- g.fillStyle='rgba(6,10,20,.30)';g.fillRect(x+18,y0,8,y1-y0);
- let _mj=0;
- for(let ty=y0+8;ty<y1-30;ty+=76,_mj++){ // v145 varied merlons
-  const mw=_mj%4===2?32:22,mx=x-24-mw;
-  g.save();_chamferPath(g,mx,ty,mw,44,7);g.clip();
-  g.fillStyle='#6a675d';g.fillRect(mx,ty,mw,44);
-  g.fillStyle='#9d998c';g.fillRect(mx,ty,6,44);
-  g.fillStyle='#4f4d45';g.fillRect(mx,ty+32,mw,12);g.restore();
-  _chamferPath(g,mx,ty,mw,44,7);
-  g.strokeStyle='rgba(16,22,36,.8)';g.lineWidth=2.2;g.stroke();
-  if(_mj%4===2)_diamond(g,mx+mw/2,ty+22,6,PKG.gold)}
- g.strokeStyle='rgba(52,50,42,.55)';g.lineWidth=2.2;
- for(let ty=y0+46;ty<y1-20;ty+=92){g.beginPath();
-  g.moveTo(x-24,ty);g.lineTo(x+24,ty-14);g.stroke()}
- g.fillStyle='#e0aa3e';g.fillRect(x+24,y0,5,y1-y0);
- g.fillStyle='#a855f7';g.fillRect(x-29,y0,4,y1-y0);
- g.strokeStyle='rgba(16,22,36,.9)';g.lineWidth=3;g.strokeRect(x-26,y0,52,y1-y0)}
-// (tower/gate/hall package comment lives with the PKG helpers above)
+// v156: perimeter wall drawing removed with the wall
 function _templeChain(g,x0,y0,x1,y1,sag){ // hanging chain of iron links
  const n=Math.max(6,Math.round(Math.hypot(x1-x0,y1-y0)/17));
  g.strokeStyle='rgba(12,14,20,.9)';g.lineWidth=3;g.beginPath();
@@ -2884,26 +2720,31 @@ function _templePaveRect(x,y,w,h,warm){ // temple paving; warm = altar stone
  const b=Math.max(26,Math.min(96,w/7,h/7));
  ctx.save();_chamferPath(ctx,x,y,w,h,b);ctx.clip();
  if(warm){ // v151 lower altar floor in the altar's weathered beige stone
-  ctx.fillStyle='#7c786c';ctx.fillRect(x,y,w,h);
+  ctx.fillStyle='#5d594f';ctx.fillRect(x,y,w,h); // v156 matte aged stone
   for(let ty=y;ty<y+h;ty+=92)for(let tx=x-((ty/92|0)%2)*64;tx<x+w;tx+=128){
    const hs=_altarHash(tx,ty);
-   ctx.fillStyle=hs>.66?'#948f7f':hs>.33?'#868273':'#767365';
+   ctx.fillStyle=hs>.66?'#716c5f':hs>.33?'#666256':'#5a564c'; // v156 matte, desaturated
    ctx.fillRect(tx+3,ty+3,122,86);
    if(hs>.8){ctx.fillStyle='rgba(102,121,76,.5)';ctx.beginPath();
     ctx.ellipse(tx+24+hs*70,ty+82,20,6,.1,0,6.29);ctx.fill()}}
   ctx.strokeStyle='rgba(52,50,42,.55)';ctx.lineWidth=3;
   for(let ty=y+92;ty<y+h;ty+=92){ctx.beginPath();ctx.moveTo(x,ty);ctx.lineTo(x+w,ty);ctx.stroke()}
  }else{paveRect(x,y,w,h,false);
- ctx.fillStyle='rgba(72,64,110,.42)';ctx.fillRect(x,y,w,h); // v130 grey-violet temple stone
- ctx.fillStyle='rgba(76,29,149,.16)';ctx.fillRect(x,y,w,h)}
- const hg=ctx.createLinearGradient(x,y,x+w*.5,y+h); // NW light falloff
- hg.addColorStop(0,'rgba(255,255,255,.10)');hg.addColorStop(1,'rgba(6,10,20,.16)');
+ ctx.fillStyle='rgba(52,50,46,.55)';ctx.fillRect(x,y,w,h); // v156 matte grey temple stone
+ ctx.fillStyle='rgba(40,38,44,.22)';ctx.fillRect(x,y,w,h)}
+ // v156: flat matte dust falloff, no glossy NW sheen on the floor
+ const hg=ctx.createLinearGradient(x,y,x+w*.5,y+h);
+ hg.addColorStop(0,'rgba(255,255,255,.015)');hg.addColorStop(1,'rgba(6,10,20,.20)');
  ctx.fillStyle=hg;ctx.fillRect(x,y,w,h);
+ ctx.fillStyle='rgba(24,22,18,.14)'; // worn matte patches
+ for(let ty=y+40;ty<y+h;ty+=150)for(let tx=x+60;tx<x+w;tx+=210){
+  const hs=_altarHash(tx,ty);ctx.beginPath();
+  ctx.ellipse(tx+hs*90,ty+hs*50,64,20,hs,0,6.29);ctx.fill()}
  ctx.restore();
  _chamferPath(ctx,x+3,y+3,w-6,h-6,Math.max(10,b-3));
  ctx.strokeStyle='rgba(176,141,79,.75)';ctx.lineWidth=4;ctx.stroke();
  _chamferPath(ctx,x+11,y+11,w-22,h-22,Math.max(8,b-11));
- ctx.strokeStyle='rgba(233,213,255,.28)';ctx.lineWidth=2;ctx.stroke();
+ ctx.strokeStyle='rgba(180,172,158,.16)';ctx.lineWidth=2;ctx.stroke(); // v156 matte trim
  _chamferPath(ctx,x+1,y+1,w-2,h-2,b);
  ctx.strokeStyle='rgba(16,22,36,.55)';ctx.lineWidth=2.6;ctx.stroke();
  for(const[cx2,cy2]of[[x+b/2,y+b/2],[x+w-b/2,y+b/2],[x+b/2,y+h-b/2],[x+w-b/2,y+h-b/2]])
@@ -2922,7 +2763,7 @@ function drawTemplePaving(){
  // avenue, stairs and top altar now read as a single walk path
  for(const[ry0,ry1]of[[2305,3320],[888,1250]]){ // v151 foot meets sprite stairs
   ctx.fillStyle='#2b2a55';ctx.fillRect(2525,ry0,150,ry1-ry0); // v151 matches stair runner
-  ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(2525,ry0,45,ry1-ry0);
+  ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(2525,ry0,45,ry1-ry0); // v156 matte runner
   ctx.fillStyle='#b08d4f';ctx.fillRect(2520,ry0,5,ry1-ry0);
   ctx.fillRect(2675,ry0,5,ry1-ry0);
   for(let py=ry0+70;py<ry1-30;py+=150)if(inView(2600,py,200)){
@@ -2937,21 +2778,13 @@ function drawTemplePaving(){
   _diamond(ctx,x,1900,6,'#a855f7')}}
 function drawTempleComplexBack(){
  const T=TEMPLE_WALL;
- // north / west / east walls (south wall Y-sorts in the front pass)
- _templeWallH(T.x0,2600-T.gate,T.y0,1);
- _templeWallH(2600+T.gate,T.x1,T.y0,1);
- _templeWallV(T.y0,1900-T.gate,T.x0,1);
- _templeWallV(1900+T.gate,T.y1,T.x0,1);
- _templeWallV(T.y0,1900-T.gate,T.x1,-1);
- _templeWallV(1900+T.gate,T.y1,T.x1,-1);
- if(P&&P.y>T.y1+40)drawTempleSouthWall(); // hero outside: wall behind him
+ // v156: perimeter wall removed (Harper: hapus tembok pembatas
+ // kastil/kuil) — open precinct, only gate arches + corner towers stay
  _templeGateArch(2600,T.y0,false,'SANCTUARY OF THE SEAL ↑');
  _templeGateArch(T.x0,1900,true,'WEST GATE — HAVENREACH');
  _templeGateArch(T.x1,1900,true,'EAST GATE — ELDERMERE')}
 function drawTempleSouthWall(){
  const T=TEMPLE_WALL;
- _templeWallH(T.x0,2600-T.gate,T.y1,1);
- _templeWallH(2600+T.gate,T.x1,T.y1,1);
  _templeGateArch(2600,T.y1,false,'SOUTH GATE — YOUR TEMPLE')}
 // towers / gate pillars / braziers / banners / lanterns, Y-sorted
 function drawTempleComplexPieces(frontPass){
@@ -2976,9 +2809,7 @@ function drawTempleComplexPieces(frontPass){
  for(const[bx,by,sd]of[[2320,1180,1],[2880,1180,2],[2320,2640,3],[2880,2640,4],
   [1500,1900,5],[3700,1900,6],[2050,760,7],[3150,760,8]])
   add(by,()=>{if(!_alt148('alt148brazier',bx,by+14,182))drawAltarBrazier(bx,by,1.08,sd,'#a855f7','#e9d5ff')});
- for(const[lx,ly,sd]of[[2380,1500,1],[2820,1500,2],[2380,2320,3],[2820,2320,4],
-  [1750,1900,5],[3450,1900,6]])
-  add(ly,()=>drawStoneFurnace(lx,ly,1.15,sd));
+ // v156: avenue stone furnaces removed
  // v147 colonnade: free-standing pillars flanking the avenue (hero
  // walks between them), guardian statues + torches at the stair foot;
  // east pillar of the second pair is broken — symmetry, then age
@@ -4026,11 +3857,7 @@ function collideTempleHome(f,prev){
  // BUILD v130 precinct: walls solid except the four gate openings,
  // corner towers + gate pillars + avenue braziers solid, hall front
  // wall solid except its arched entrance.
- const T=TEMPLE_WALL;
- segs.push([T.x0,T.y0,2600-T.gate,T.y0],[2600+T.gate,T.y0,T.x1,T.y0],
-  [T.x0,T.y1,2600-T.gate,T.y1],[2600+T.gate,T.y1,T.x1,T.y1],
-  [T.x0,T.y0,T.x0,1900-T.gate],[T.x0,1900+T.gate,T.x0,T.y1],
-  [T.x1,T.y0,T.x1,1900-T.gate],[T.x1,1900+T.gate,T.x1,T.y1]);
+ const T=TEMPLE_WALL; // v156 perimeter wall gone: no wall segments
  circles.push([T.x0,T.y0,88],[T.x1,T.y0,88],[T.x0,T.y1,88],[T.x1,T.y1,88],
   [1500,690,84],[3700,690,84],
   [2600-T.gate-52,T.y0,38],[2600+T.gate+52,T.y0,38],
@@ -4043,22 +3870,13 @@ function collideTempleHome(f,prev){
   [2050,1120,14],[3150,1120,14],[2050,2700,14],[3150,2700,14],
   [1420,1640,14],[1420,2160,14],[3780,1640,14],[3780,2160,14],
   [2025,1730,14],[3175,1730,14],[2025,2135,14],[3175,2135,14], // v150 banner poles
-  [2380,1500,14],[2820,1500,14],[2380,2320,14],[2820,2320,14],
-  [1750,1900,14],[3450,1900,14],
   // v147 colonnade pillars (incl. broken east pillar + fallen drum),
   // guardian statues, stair/avenue torches — all solid, but the
   // central stair (x 2260-2940 at the door) and avenue stay clear
   [2280,1060,34],[2920,1060,34],[2280,1300,34],[2920,1300,34],
   [2994,1308,30],[2140,884,44],[3060,884,44],
   [2386,892,15],[2814,892,15],[2280,1186,15],[2920,1186,15]);
- // v146: v145 wall buttresses project from the faces — solid too,
- // at exactly the bay positions the drawing uses
- for(const[wx0,wx1,wy]of[[T.x0,2600-T.gate,T.y0],[2600+T.gate,T.x1,T.y0],
-   [T.x0,2600-T.gate,T.y1],[2600+T.gate,T.x1,T.y1]])
-  for(let bx=wx0+210;bx<wx1-90;bx+=420)circles.push([bx+12,wy+54,32]);
- for(const[wy0,wy1,wx,dir]of[[T.y0,1900-T.gate,T.x0,1],[1900+T.gate,T.y1,T.x0,1],
-   [T.y0,1900-T.gate,T.x1,-1],[1900+T.gate,T.y1,T.x1,-1]])
-  for(let by=wy0+210;by<wy1-90;by+=420)circles.push([wx+dir*92,by+12,30]);
+ // v156 wall buttresses gone with the perimeter wall
  const rects=[G.ped,...G.cells,[1500,612,980,72],[2720,612,980,72],
   [1414,190,86,448],[3700,190,86,448]],R=15; // v146 hall return walls solid
  for(let pass=0;pass<3;pass++){
@@ -4252,8 +4070,7 @@ const TOWN_POTS=[[320,1330],[920,1330],[1130,1330],[1870,1330],
  [3330,1330],[4070,1330],[4280,1330],[4880,1330],
  [320,2620],[920,2620],[1130,2620],[1870,2620],
  [3330,2620],[4070,2620],[4280,2620],[4880,2620]]; // v118: one pair flanking each facade
-const TOWN_LAMPS=[[2050,1450],[3150,1450],[2050,2350],[3150,2350],[790,1500],
- [4500,2140],[2350,700],[2850,3150],[1310,1720],[3890,2080]]; // v116: beside the paving, not in its middle
+// v156: town lamp/furnace positions removed
 const TOWN_BOARD={x:3060,y:2540};
 function townRects(){const r=TOWN_BUILDINGS.map(b=>[b.x-b.w/2+24,b.y-96,b.w-48,118]);
  for(const s of TOWN_STALLS)r.push([s.x-160,s.y-40,320,66]); // v119 front cart footprint
@@ -4267,7 +4084,7 @@ function collideTown(f){ // f = feet point; rect + fountain/lamp circle push-out
   else if(dd===0){const dl=Math.min(f.x-rx,rx+rw-f.x,f.y-ry,ry+rh-f.y);
    if(dl===f.y-ry)f.y=ry-R;else if(dl===ry+rh-f.y)f.y=ry+rh+R;
    else if(dl===f.x-rx)f.x=rx-R;else f.x=rx+rw+R}}
- const circles=[[2600,1940,158]].concat(TOWN_LAMPS.map(l=>[l[0],l[1]+6,20]),
+ const circles=[[2600,1940,158]].concat([/* v156 town furnaces removed: no lamp collision */],
   TOWN_POTS.map(l=>[l[0],l[1]+16,36]),TOWN_BENCHES.map(l=>[l[0],l[1]+8,56])); // BUILD v118 props solid
  for(const[cx,cy,cr]of circles){
   const dx=f.x-cx,dy=f.y-cy,dd=Math.hypot(dx,dy),min=cr+R;
@@ -4511,22 +4328,10 @@ function drawTownFountain(){const fx=2600,fy=2092;
    1822+p*176-Math.sin(p*3.14)*44,2.6+p*2.4,0,6.29);ctx.fill()}
  // BUILD v120: fountain ripple rings removed
  drawGlow(fx,1818,76,'#7dd3fc',.38+.13*Math.sin(time/9))}
-function drawTownLamp(lx,ly){drawStoneFurnace(lx,ly+12,1.55,lx*.01)} // v155 stone furnace, no street lamp
 function drawTownBench(bn){const[bx,by]=bn;if(!inView(bx,by,300))return;
  drawTownSprite('tbench',bx,by+26,140,{shadow:170})} // v118 front-facing, no flip
 function drawTownPot(px,py){if(!inView(px,py,260))return;
  drawTownSprite('tpot',px,py+24,128,{shadow:112})} // v118 front-facing top-down pot
-function drawTownBunting(){ // v118: ONE short string between the plaza furnaces
- const cols=['#f472b6','#fbbf24','#38bdf8','#4ade80','#f87171','#e9d5ff'];
- const y0=1318; // v155 furnace-top height at [2050,1450] / [3150,1450]
- ctx.strokeStyle='rgba(70,48,26,.75)';ctx.lineWidth=3;
- ctx.beginPath();ctx.moveTo(2050,y0);
- ctx.quadraticCurveTo(2600,y0+92,3150,y0);ctx.stroke();
- for(let i=0;i<9;i++){const t=(i+.5)/9;
-  const x=2050+1100*t,y=y0+2*92*t*(1-t)+Math.sin(time/7+i*1.3)*3;
-  ctx.fillStyle=cols[i%6];ctx.beginPath();
-  ctx.moveTo(x-16,y);ctx.lineTo(x+16,y);
-  ctx.lineTo(x+Math.sin(time/6+i)*5,y+38);ctx.closePath();ctx.fill()}}
 function drawTownBirds(){ // a little flock crosses the town now and then
  const bx=((time*2.1)%7600)-1300,by=820+Math.sin(time/40)*70;
  if(!inView(bx,by,700))return;
@@ -4690,13 +4495,12 @@ function townEntities(){const list=[];
  for(const st of TOWN_STALLS)list.push({y:st.y+48,f:()=>drawTownStall(st)});
  list.push({y:TOWN_BOARD.y+38,f:drawTownBoard});
  list.push({y:2064,f:drawTownFountain});
- for(const[lx,ly]of TOWN_LAMPS)list.push({y:ly+12,f:()=>drawTownLamp(lx,ly)});
  for(const[px,py]of TOWN_POTS)list.push({y:py+24,f:()=>drawTownPot(px,py)}); // v118
  for(const bn of TOWN_BENCHES)list.push({y:bn[1]+26,f:()=>drawTownBench(bn)});
  for(const n of townNPCs)list.push({y:n.y+48,f:()=>drawTownNPC(n)});
  return list.sort((a,b)=>a.y-b.y)}
 function drawTownBack(){if(area!=='havenreach')return;
- drawTownBunting();drawTownBirds();
+ drawTownBirds(); // v156 bunting gone with its furnace posts
  const cut=P?P.y+44:1e9;
  for(const e of townEntities())if(e.y<=cut)e.f()}
 function drawTownFront(){if(area!=='havenreach')return;
@@ -8490,7 +8294,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v155 — SEALED!');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v156 — SEALED!');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -8837,7 +8641,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v155 — SEALED!',586,572);
+  ctx.fillText('BUILD v156 — SEALED!',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -8862,11 +8666,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v155 — SEALED! · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v156 — SEALED! · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v155 — SEALED! · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v156 — SEALED! · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
@@ -8929,7 +8733,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
     for(let r2=0;r2<2;r2++)for(let c2=0;c2<3;c2++)putS(gx+(c2-1)*210,gy+(r2-.5)*210,220)
    window._scatterProps=window._scatter}
   // props flanking the grand altar in neat symmetric pairs (no stone path)
-  const PROPS=[['rolamp',2060,1560,95],['rolamp',3140,1560,95],['rolamp',2060,2240,95],['rolamp',3140,2240,95],['rorock',2200,2340,85],['rorock',3000,2340,85]]; // v155 stone furnaces flank the centre altar
+  const PROPS=[['rorock',2200,2340,85],['rorock',3000,2340,85]]; // v156 furnaces removed, rocks flank the centre altar
   // BUILD v88/v98: no houses/buildings on the fire-god map — only
   // the altar, temple, tidy tree rows/groves, rocks and altar lamps.
   if(!window._elderProps)window._elderProps=(window._scatter||[]).concat(PROPS.map(p=>[p[0],p[1],p[2],p[3],false]),
