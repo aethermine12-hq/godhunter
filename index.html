@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER Test Room — BUILD v124</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER Test Room — BUILD v125</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -14,13 +14,15 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // pointer coords are un-rotated in cpos(). Where the browser allows it, a
 // tap in portrait also requests fullscreen + landscape orientation lock.
 let fitScale=1,fitRotated=false,lockTried=false,viewW=960,viewH=600;
-// BUILD v124 PHONE PERFORMANCE (Harper: "artefak berat banget hpku jadi
-// lag"): adaptive quality. Phones start at MEDIUM (0.8x internal render
-// resolution, 65% particles); FPS is watched and quality steps down to
-// LOW (0.62x, 40% FX) if the frame rate sags, back up when it recovers.
-const Q={level:(window.matchMedia&&matchMedia('(pointer:coarse)').matches)?1:0,
- render:1,fxMul:1};
-function applyQuality(){Q.render=[1,.8,.62][Q.level];Q.fxMul=[1,.65,.4][Q.level];fit()}
+// BUILD v125 CRISP RENDER (Harper: "gambar gamenya kok burik"): v124 cut
+// the internal render resolution (0.8x on phones) and the browser then
+// upscaled that small canvas across a retina screen = blurry everything.
+// Now the canvas renders at true device pixels (fitScale x DPR, capped
+// at DPR 2 / 2560px wide so fill cost stays sane) and adaptive quality
+// only trims particles first; resolution drops to 0.75x ONLY at the
+// severest level, and even that is far sharper than v124's phone mode.
+const Q={level:0,render:1,fxMul:1};
+function applyQuality(){Q.fxMul=[1,.6,.35][Q.level];fit()}
 let _qFrames=0,_qGood=0;
 function adaptQuality(){if(screen!=='play')return;
  if(++_qFrames<100)return;_qFrames=0;
@@ -37,8 +39,12 @@ function fit(){fitRotated=innerHeight>innerWidth;
  const asp=Math.max(innerWidth,innerHeight)/Math.max(1,Math.min(innerWidth,innerHeight));
  if(asp>=1.6){viewW=Math.min(1800,Math.round(600*asp));viewH=600}
  else{viewW=960;viewH=Math.min(960,Math.round(960/asp))}
- cv.width=Math.round(viewW*Q.render);cv.height=Math.round(viewH*Q.render); // v124 render scale
  fitScale=fitRotated?innerWidth/viewH:Math.min(innerWidth/viewW,innerHeight/viewH);
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ Q.render=fitScale*dpr*[1,1,.75][Q.level]; // v125 device-pixel crisp
+ if(viewW*Q.render>2560)Q.render=2560/viewW;
+ cv.width=Math.round(viewW*Q.render);cv.height=Math.round(viewH*Q.render);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  cv.style.width=viewW*fitScale+'px';cv.style.height=viewH*fitScale+'px';
  cv.style.transform='translate(-50%,-50%)'+(fitRotated?' rotate(90deg)':'');
  try{VIEW_W=viewW/CAM_ZOOM;VIEW_H=viewH/CAM_ZOOM}catch(_){/* first call: consts below sync */}}
@@ -1480,12 +1486,13 @@ function chunkCanvas(rid){const m=tilemap(rid);if(!m)return null;
  if(!IMG.tileset||!IMG.tileset.complete||!IMG.tileset.naturalWidth)return null;
  if(!_tmCanvas[rid]){ // BUILD v108 chunk streaming: built on first
   // sight, freed by streamChunks() once the chunk leaves the view.
-  // BUILD v124: ground pre-rendered at HALF scale (2600x1900, was
-  // 5200x3800 = ~79MB bitmap). Tiles show 17.6px on screen, so a 20px
-  // source tile is still sharper than the display; fill cost quarters.
-  const GS=.5,c=document.createElement('canvas');
+  // BUILD v125: ground pre-rendered at 3/4 scale (3900x2850). v124's
+  // half scale (20px source tile) went soft once the canvas renders at
+  // device pixels (a tile is ~35 physical px on a DPR-2 phone); 30px
+  // source tiles stay crisp. Only the current map's canvas is kept.
+  const GS=.75,c=document.createElement('canvas');
   c.width=TW*TILE*GS;c.height=TH*TILE*GS;
-  const g=c.getContext('2d');g.scale(GS,GS);
+  const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.scale(GS,GS);
   const drawLayer=layer=>{for(let ty=0;ty<TH;ty++)for(let tx=0;tx<TW;tx++){const t=layer[ty*TW+tx];if(!t)continue;
    const sx=((t-1)%8)*64,sy=Math.floor((t-1)/8)*64;
    if((tx*7+ty*13)%3===0){g.save();g.translate(tx*TILE+TILE,ty*TILE);g.scale(-1,1);
@@ -1498,7 +1505,7 @@ function drawTilemapSlice(rid,ox,oy,camX,camY){const c=chunkCanvas(rid);if(!c)re
  const vx1=Math.min(TW*TILE,Math.ceil(camX-ox+viewW/CAM_ZOOM+60));
  const vy1=Math.min(TH*TILE,Math.ceil(camY-oy+VIEW_H+60));
  if(vx1<=vx0||vy1<=vy0)return true;
- ctx.drawImage(c,vx0*.5,vy0*.5,(vx1-vx0)*.5,(vy1-vy0)*.5,vx0,vy0,vx1-vx0,vy1-vy0);return true} // v124 half-scale ground
+ ctx.drawImage(c,vx0*.75,vy0*.75,(vx1-vx0)*.75,(vy1-vy0)*.75,vx0,vy0,vx1-vx0,vy1-vy0);return true} // v125 3/4-scale ground
 function drawTilemap(rid){
  return drawTilemapSlice(rid,0,0,window._camX||0,window._camY||0)}
 function drawRegionGround(){
@@ -2288,7 +2295,7 @@ function npcPrepFor(key){
  if(NPC_WALK.prep[key])return NPC_WALK.prep[key];
  const img=IMG[key];
  if(!img||!img.complete||!img.naturalWidth)return null;
- const H=208,sc=Math.min(1.15,H/img.naturalHeight); // v124 cheaper npc bake
+ const H=240,sc=Math.min(1.3,H/img.naturalHeight); // v125 crisper npc bake
  const bw=Math.max(8,Math.round(img.naturalWidth*sc)),bh=Math.round(img.naturalHeight*sc);
  const px=Math.round(bw*.15),py=Math.round(bh*.12),W2=bw+px*2,HH=bh+py*2;
  const c=document.createElement('canvas');c.width=W2;c.height=HH;
@@ -5239,7 +5246,7 @@ function godAnimPrepFor(id,dir){
  const key=id+'|'+dir;if(godAnimPrep[key])return godAnimPrep[key];
  const img=IMG[godBaseKey(id,dir)];
  if(!img||!img.complete||!img.naturalWidth)return null;
- const H=224,sc=Math.min(1.15,H/img.naturalHeight); // v124 cheaper god bake
+ const H=272,sc=Math.min(1.3,H/img.naturalHeight); // v125 crisper god bake
  const bw=Math.max(8,Math.round(img.naturalWidth*sc)),bh=Math.round(img.naturalHeight*sc);
  const px=Math.round(bw*.15),py=Math.round(bh*.12),W=bw+px*2,HH=bh+py*2;
  const c=document.createElement('canvas');c.width=W;c.height=HH;
@@ -5438,7 +5445,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v124 — LIGHT + FAST · ALL 3 SUPPORT CAPTURABLE');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v125 — CRISP HD · ALL 3 SUPPORT CAPTURABLE');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -5749,7 +5756,7 @@ function drawEnding(){if(!ending)return;const e=ending;
  drawEndingBackdrop('#c084fc','#12082e','#241254');
  drawEndingCredits()}
 
-function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEnabled=true;ctx.fillStyle='#0b0714';ctx.fillRect(0,0,viewW,viewH);ctx.translate((viewW-960)/2,(viewH-600)/2); // BUILD v115 + v124 render scale
+function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle='#0b0714';ctx.fillRect(0,0,viewW,viewH);ctx.translate((viewW-960)/2,(viewH-600)/2); // BUILD v115 + v124 render scale
  if(screen==='loading'||loadFade>0){const pr=Math.min(1,coreLoaded/Math.max(1,coreTotal));
   // BUILD v85: full key art, contained (never cropped) over a blurred
   // letterbox backdrop; logo + progress live in the bottom band,
@@ -5784,7 +5791,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v124 — LIGHT + FAST · ALL 3 SUPPORT CAPTURABLE',586,572);
+  ctx.fillText('BUILD v125 — CRISP HD · ALL 3 SUPPORT CAPTURABLE',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -5809,11 +5816,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v124 — LIGHT + FAST · TELEPORT [B] · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v125 — CRISP HD · TELEPORT [B] · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v124 — LIGHT + FAST · TELEPORT [B] · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v125 — CRISP HD · TELEPORT [B] · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
