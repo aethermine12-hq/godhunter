@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v131</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v132</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -2299,14 +2299,15 @@ function _templeWallV(y0,y1,x,face){ // vertical wall, face=+1 east face
  g.fillStyle='#c9a227';g.fillRect(x+24,y0,5,y1-y0);
  g.fillStyle='#a855f7';g.fillRect(x-29,y0,4,y1-y0);
  g.strokeStyle='rgba(16,22,36,.9)';g.lineWidth=3;g.strokeRect(x-26,y0,52,y1-y0)}
-// BUILD v131 FIERCE TEMPLE TOWERS + GATES (Harper: "Bentuk menara
-// dan gerbangnya kok lucu") — the cute round conical roofs, bobbing
-// gold stars and pale stone are gone. Towers/gates are now dark
-// basalt fortresses: straight faceted violet spires with eave spikes
-// and spear finials, buttress fins, narrow slit windows, hanging
-// chains, torn banners and portcullis teeth. Same footprints, so
-// collision and Y-sort are unchanged; parts stay consistent with
-// the v129 altar stone/gold/indigo language, just darker and sharper.
+// BUILD v132 CONCEPT TEMPLE TOWERS — Harper approved the generated
+// tower concept ("Oke bagus ini"); towers rebuilt per-part to match:
+// two tiers, upturned eaves, curved spire, gold ring + void crystal,
+// hanging chains with crystal pendants, lattice window, arched door,
+// violet-flame braziers. Contrast: clear NW-light/SE-dark separation
+// kept harmonious with the v129 altar stone/gold/indigo palette
+// (Harper: "kontras warnanya ganti" + "kontras terlalu nanti ga
+// selaras"). Same footprints/calls, so collision and Y-sort unchanged.
+// v131 fierce gates/pillars kept.
 function _templeChain(g,x0,y0,x1,y1,sag){ // hanging chain of iron links
  const n=Math.max(6,Math.round(Math.hypot(x1-x0,y1-y0)/17));
  g.strokeStyle='rgba(12,14,20,.9)';g.lineWidth=3;g.beginPath();
@@ -2320,106 +2321,154 @@ function _templeChain(g,x0,y0,x1,y1,sag){ // hanging chain of iron links
 function _templeSpike(g,x,y,w,h,col){g.fillStyle=col;g.beginPath();
  g.moveTo(x-w/2,y);g.lineTo(x,y-h);g.lineTo(x+w/2,y);g.closePath();g.fill();
  g.strokeStyle='rgba(8,10,16,.9)';g.lineWidth=2;g.stroke()}
-function _templeTower(x,y,h,seed){ // fierce basalt tower, sharp spire
- if(!inView(x,y-h/2,600))return;
- const g=ctx,w=h*.34,topY=y-h,shaftTop=topY+96;
- _contactShadow(x,y,w*1.35,22);
- g.fillStyle='rgba(5,8,14,.38)';g.beginPath(); // long SE cast shadow
- g.moveTo(x+w*.3,y-8);g.lineTo(x+w*1.9,y+40);g.lineTo(x+w*.8,y+52);
- g.lineTo(x-w*.2,y+12);g.closePath();g.fill();
- // stepped dark plinth
- g.fillStyle='#232936';g.fillRect(x-w*.80,y-22,w*1.60,22);
- g.fillStyle='#39445a';g.fillRect(x-w*.80,y-22,w*1.60,6);
- g.fillStyle='#8a6d1f';g.fillRect(x-w*.80,y-22,w*1.60,3.2);
- g.fillStyle='#2b3345';g.fillRect(x-w*.68,y-40,w*1.36,18);
- g.strokeStyle='rgba(8,10,16,.95)';g.lineWidth=3;
- g.strokeRect(x-w*.80,y-22,w*1.60,22);
- // buttress fins flanking the shaft
- for(const sd of[-1,1]){
-  g.fillStyle=sd<0?'#39445a':'#1c2230';g.beginPath();
-  g.moveTo(x+sd*w*.40,shaftTop+70);g.lineTo(x+sd*w*.78,y-22);
-  g.lineTo(x+sd*w*.46,y-22);g.closePath();g.fill();
-  g.strokeStyle='rgba(8,10,16,.9)';g.lineWidth=2.6;g.stroke();
-  _templeSpike(g,x+sd*w*.72,y-22,20,44,'#2b3345')}
- // tapered basalt shaft, faceted NW light / SE shade
- g.fillStyle='#333d52';g.beginPath();
- g.moveTo(x-w/2,y-22);g.lineTo(x-w*.42,shaftTop);g.lineTo(x+w*.42,shaftTop);
- g.lineTo(x+w/2,y-22);g.closePath();g.fill();
- g.fillStyle='#4d5a73';g.beginPath();
- g.moveTo(x-w/2,y-22);g.lineTo(x-w*.42,shaftTop);g.lineTo(x-w*.10,shaftTop);
- g.lineTo(x-w*.16,y-22);g.closePath();g.fill();
- g.fillStyle='#171d2a';g.beginPath();
- g.moveTo(x+w*.14,shaftTop);g.lineTo(x+w*.42,shaftTop);g.lineTo(x+w/2,y-22);
- g.lineTo(x+w*.22,y-22);g.closePath();g.fill();
- for(let yy=shaftTop+52;yy<y-44;yy+=52){ // ashlar courses
-  g.fillStyle='rgba(8,11,18,.8)';g.fillRect(x-w*.48,yy,w*.96,3.6);
-  g.fillStyle='rgba(190,205,230,.10)';g.fillRect(x-w*.48,yy+3.6,w*.5,2.4)}
- for(let yy=shaftTop+78;yy<y-60;yy+=104) // staggered block joints
-  for(const jx of[-.26,.05,.30]){
-   g.fillStyle='rgba(8,11,18,.65)';
-   g.fillRect(x+jx*w+((yy/104|0)%2)*14,yy,3,44)}
- g.strokeStyle='rgba(8,10,16,.95)';g.lineWidth=3.2;g.beginPath();
- g.moveTo(x-w/2,y-22);g.lineTo(x-w*.42,shaftTop);g.lineTo(x+w*.42,shaftTop);
- g.lineTo(x+w/2,y-22);g.stroke();
- // gold band + hanging chains from the balcony to the buttresses
- g.fillStyle='#8a6d1f';g.fillRect(x-w*.46,shaftTop+34,w*.92,5);
- _templeChain(g,x-w*.58,shaftTop+6,x-w*.70,y-66,26);
- _templeChain(g,x+w*.58,shaftTop+6,x+w*.70,y-66,26);
- // narrow slit windows, ember glow (no cute round arch)
- for(const[wy,ws]of[[topY+h*.40,1],[topY+h*.74,.78]]){
-  drawGlow(x,wy,46*ws,'#f97316',.34+.10*Math.sin(time/7+seed+wy));
-  g.fillStyle='#12081f';g.beginPath();
-  g.moveTo(x-11*ws,wy+34*ws);g.lineTo(x-11*ws,wy-26*ws);
-  g.lineTo(x,wy-44*ws);g.lineTo(x+11*ws,wy-26*ws);g.lineTo(x+11*ws,wy+34*ws);
+function _templeTower(x,y,h,seed){ // v132 approved concept tower, per-part
+ if(!inView(x,y-h/2,760))return;
+ const g=ctx,W=h*.58,w2=h*.40,topY=y-h;
+ const L={ // harmonious altar palette, clear light/dark separation
+  hi:'#7e93b2',lt:'#576b88',mid:'#46536e',dk:'#2a3247',deep:'#171e2e',
+  roofHi:'#4c2a8f',roof:'#2e1a5e',roofDk:'#1a0f3d',vio:'#7c3aed',
+  vioHi:'#c4b5fd',gold:'#d9a83c',goldDk:'#8a6d1f',ink:'rgba(7,9,16,.95)'};
+ const poly=(pts,col)=>{g.fillStyle=col;g.beginPath();
+  pts.forEach((p,i)=>i?g.lineTo(x+p[0],y+p[1]):g.moveTo(x+p[0],y+p[1]));
+  g.closePath();g.fill();g.strokeStyle=L.ink;g.lineWidth=2.8;g.stroke()};
+ const rect=(dx,dy,w,hh,col)=>{g.fillStyle=col;g.fillRect(x+dx,y+dy,w,hh);
+  g.strokeStyle=L.ink;g.lineWidth=2.4;g.strokeRect(x+dx,y+dy,w,hh)};
+ const arch=(cx,baseY,w,hh,fill,trim)=>{g.fillStyle=fill;g.beginPath();
+  g.moveTo(x+cx-w/2,y+baseY);g.lineTo(x+cx-w/2,y+baseY-hh*.62);
+  g.quadraticCurveTo(x+cx-w/2,y+baseY-hh*.9,x+cx,y+baseY-hh);
+  g.quadraticCurveTo(x+cx+w/2,y+baseY-hh*.9,x+cx+w/2,y+baseY-hh*.62);
+  g.lineTo(x+cx+w/2,y+baseY);g.closePath();g.fill();
+  g.strokeStyle=trim;g.lineWidth=4;g.stroke()};
+ const crystal=(cx,cy,r)=>{drawGlow(x+cx,y+cy,r*3.2,'#a855f7',
+   .45+.13*Math.sin(time/9+seed+cx));_diamond(g,x+cx,y+cy,r,L.vio);
+  _diamond(g,x+cx,y+cy-r*.25,r*.45,L.vioHi)};
+ const flame=(cx,cy,s)=>{const f=1+.12*Math.sin(time/6+seed*3+cx);
+  drawGlow(x+cx,y+cy-16*s,52*s,'#a855f7',.5);
+  for(const[r,col]of[[17,'#7c3aed'],[11,'#a855f7'],[6,'#e9d5ff']]){
+   g.fillStyle=col;g.beginPath();
+   g.moveTo(x+cx-r*s,y+cy);
+   g.quadraticCurveTo(x+cx-r*s,y+cy-24*s*f,x+cx+3*s,y+cy-40*s*f);
+   g.quadraticCurveTo(x+cx+r*s,y+cy-20*s*f,x+cx+r*s,y+cy);
+   g.closePath();g.fill()}};
+ const eave=(half,baseY,rise)=>{ // upturned pagoda eave, both tiers
+  g.fillStyle=L.roofDk;g.beginPath(); // purple underside
+  g.moveTo(x-half,y+baseY-rise*.55);
+  g.quadraticCurveTo(x,y+baseY+rise*.28,x+half,y+baseY-rise*.55);
+  g.lineTo(x+half*.82,y+baseY+rise*.30);
+  g.quadraticCurveTo(x,y+baseY+rise*.62,x-half*.82,y+baseY+rise*.30);
   g.closePath();g.fill();
-  g.fillStyle='#f59e0b';g.fillRect(x-4.5*ws,wy-30*ws,9*ws,58*ws);
-  g.fillStyle='#fde68a';g.fillRect(x-1.8*ws,wy-30*ws,3.6*ws,58*ws);
-  g.strokeStyle='#8a6d1f';g.lineWidth=2.6;g.beginPath();
-  g.moveTo(x-11*ws,wy+34*ws);g.lineTo(x-11*ws,wy-26*ws);
-  g.lineTo(x,wy-44*ws);g.lineTo(x+11*ws,wy-26*ws);g.lineTo(x+11*ws,wy+34*ws);
-  g.stroke();
-  g.fillStyle='#232936';g.fillRect(x-17*ws,wy+34*ws,34*ws,6)}
- // torn war banner under the upper slit
- const wy2=topY+h*.40,sway=Math.sin(time/16+seed*2)*4;
- g.fillStyle='#2a0a52';g.beginPath();
- g.moveTo(x-20,wy2+48);g.lineTo(x+20,wy2+48);g.lineTo(x+16+sway,wy2+116);
- g.lineTo(x+6+sway,wy2+100);g.lineTo(x+sway,wy2+132);
- g.lineTo(x-7+sway,wy2+102);g.lineTo(x-16+sway,wy2+118);
+  g.fillStyle=L.roof;g.beginPath(); // roof top, NW light
+  g.moveTo(x-half,y+baseY-rise*.55);
+  g.quadraticCurveTo(x-half*.45,y+baseY-rise,x,y+baseY-rise*.92);
+  g.quadraticCurveTo(x+half*.45,y+baseY-rise,x+half,y+baseY-rise*.55);
+  g.quadraticCurveTo(x,y+baseY+rise*.28,x-half,y+baseY-rise*.55);
+  g.closePath();g.fill();g.strokeStyle=L.ink;g.lineWidth=3;g.stroke();
+  g.fillStyle=L.roofHi;g.beginPath();
+  g.moveTo(x-half,y+baseY-rise*.55);
+  g.quadraticCurveTo(x-half*.45,y+baseY-rise,x,y+baseY-rise*.92);
+  g.quadraticCurveTo(x-half*.30,y+baseY-rise*.30,x-half*.72,y+baseY-rise*.28);
+  g.closePath();g.fill();
+  for(const sd of[-1,1]){ // gold upturned tips + corner mini-spire
+   poly([[sd*half,baseY-rise*.55],[sd*(half+16),baseY-rise*.95],
+    [sd*(half-26),baseY-rise*.42]],L.gold);
+   _templeSpike(g,x+sd*half*.80,y+baseY-rise*.78,17,rise*.85,L.roofDk);
+   crystal(sd*half*.80,baseY-rise*1.18,7)}};
+ _contactShadow(x,y,W*.72,24);
+ g.fillStyle='rgba(5,8,14,.40)';g.beginPath(); // long SE shadow
+ g.moveTo(x+W*.25,y-8);g.lineTo(x+W*1.55,y+44);g.lineTo(x+W*.62,y+56);
+ g.lineTo(x-W*.25,y+12);g.closePath();g.fill();
+ // stepped plinth + buttresses
+ rect(-W*.60,-20,W*1.20,20,L.dk);rect(-W*.60,-20,W*1.20,6,L.lt);
+ rect(-W*.60,-15,W*1.20,3.4,L.gold);
+ rect(-W*.52,-38,W*1.04,18,L.mid);rect(-W*.52,-38,W*1.04,5,L.hi);
+ for(const sd of[-1,1])poly([[sd*W*.34,-38],[sd*W*.58,-2],[sd*W*.40,-2]],
+  sd<0?L.lt:L.deep);
+ // lower keep walls: light NW / mid front / dark SE
+ const lkT=-h*.48;
+ poly([[-W/2,-38],[-W*.46,lkT],[-W*.12,lkT],[-W*.16,-38]],L.lt);
+ poly([[-W*.12,lkT],[W*.16,lkT],[W*.18,-38],[-W*.16,-38]],L.mid);
+ poly([[W*.16,lkT],[W*.46,lkT],[W/2,-38],[W*.18,-38]],L.deep);
+ for(let yy=lkT+34;yy<-52;yy+=34){ // ashlar courses
+  g.fillStyle='rgba(7,10,18,.75)';g.fillRect(x-W*.48,y+yy,W*.96,3);
+  g.fillStyle='rgba(210,224,245,.16)';g.fillRect(x-W*.48,y+yy+3,W*.44,2.2)}
+ rect(-W*.50,lkT+8,W,5,L.goldDk);
+ // arched door, steps, side slit windows
+ arch(0,-30,W*.27,h*.20,'#160a33',L.gold);
+ arch(0,-30,W*.19,h*.165,'#2a0a52',L.vio);crystal(0,-30-h*.185,8);
+ for(let i=0;i<3;i++)rect(-W*.17+i*7,-30+i*9,W*.34-i*14,8,i?L.dk:L.mid);
+ for(const sd of[-1,1]){arch(sd*W*.34,-64,17,h*.11,'#3b1178',L.goldDk);
+  g.fillStyle=L.vioHi;g.fillRect(x+sd*W*.34-2.4,y-64-h*.085,4.8,h*.07)}
+ // lattice window above door
+ arch(0,lkT+h*.195,W*.20,h*.115,'#4c1d95',L.gold);
+ g.strokeStyle='rgba(233,213,255,.85)';g.lineWidth=2;
+ for(let i=-2;i<=2;i++){g.beginPath();
+  g.moveTo(x+i*13-16,y+lkT+h*.195);g.lineTo(x+i*13+16,y+lkT+h*.095);g.stroke();
+  g.beginPath();g.moveTo(x+i*13+16,y+lkT+h*.195);
+  g.lineTo(x+i*13-16,y+lkT+h*.095);g.stroke()}
+ crystal(0,lkT+h*.215,8);
+ // lower upturned roof + hanging chains with crystal pendants
+ eave(W*.64,lkT+6,h*.075);
+ for(const sd of[-1,1]){
+  _templeChain(g,x+sd*W*.60,y+lkT-8,x+sd*W*.60,y+lkT+h*.13,2);
+  crystal(sd*W*.60,lkT+h*.155,9);
+  _templeChain(g,x+sd*W*.31,y+lkT+h*.02,x+sd*W*.31,y+lkT+h*.15,2);
+  crystal(sd*W*.31,lkT+h*.175,8)}
+ // upper tier walls
+ const utT=-h*.70;
+ poly([[-w2/2,lkT-14],[-w2*.45,utT],[-w2*.10,utT],[-w2*.13,lkT-14]],L.lt);
+ poly([[-w2*.10,utT],[w2*.15,utT],[w2*.16,lkT-14],[-w2*.13,lkT-14]],L.mid);
+ poly([[w2*.15,utT],[w2*.45,utT],[w2/2,lkT-14],[w2*.16,lkT-14]],L.deep);
+ rect(-w2*.52,lkT-22,w2*1.04,9,L.goldDk);
+ rect(-w2*.50,utT+6,w2,5,L.goldDk);
+ arch(0,lkT-h*.045,w2*.30,h*.135,'#4c1d95',L.gold);
+ g.fillStyle=L.vioHi;g.fillRect(x-3,y+lkT-h*.045-h*.105,6,h*.085);
+ for(const sd of[-1,1])arch(sd*w2*.34,lkT-h*.055,14,h*.09,'#3b1178',L.goldDk);
+ // upper eave + swag chains
+ eave(w2*.70,utT+8,h*.055);
+ for(const sd of[-1,1]){
+  _templeChain(g,x+sd*w2*.66,y+utT-4,x+sd*w2*.30,y+utT+h*.055,20);
+  crystal(sd*w2*.66,utT+h*.045,8)}
+ // curved spire: concave facets, purple seams, gold chevron
+ const spB=utT-h*.015,spT=-h*.965;
+ g.fillStyle=L.roofHi;g.beginPath();
+ g.moveTo(x-w2*.44,y+spB);
+ g.quadraticCurveTo(x-w2*.30,y-h*.86,x,y+spT);
+ g.quadraticCurveTo(x-w2*.10,y-h*.84,x-w2*.08,y+spB);
  g.closePath();g.fill();
- g.strokeStyle='#8a6d1f';g.lineWidth=2.4;g.stroke();
- _diamond(g,x+sway*.4,wy2+82,11,'#a855f7');
- _diamond(g,x+sway*.4,wy2+82,5,'#e9d5ff');
- // spiked balcony ring
- g.fillStyle='#232936';g.fillRect(x-w*.64,shaftTop-18,w*1.28,20);
- g.fillStyle='#8a6d1f';g.fillRect(x-w*.64,shaftTop-18,w*1.28,4.4);
- g.strokeStyle='rgba(8,10,16,.95)';g.lineWidth=2.8;
- g.strokeRect(x-w*.64,shaftTop-18,w*1.28,20);
- for(let i=-3;i<=3;i++)
-  _templeSpike(g,x+i*w*.19,shaftTop-18,17,34,i%2?'#2b3345':'#39445a');
- // straight faceted violet spire (sharp, never a round cone)
- const roofTop=topY-96;
- g.fillStyle='#3b1178';g.beginPath();
- g.moveTo(x-w*.74,shaftTop-16);g.lineTo(x,roofTop);g.lineTo(x,shaftTop-2);
+ g.fillStyle=L.roof;g.beginPath();
+ g.moveTo(x-w2*.08,y+spB);
+ g.quadraticCurveTo(x-w2*.04,y-h*.85,x,y+spT);
+ g.quadraticCurveTo(x+w2*.16,y-h*.84,x+w2*.20,y+spB);
  g.closePath();g.fill();
- g.fillStyle='#5b21b6';g.beginPath();
- g.moveTo(x-w*.74,shaftTop-16);g.lineTo(x,roofTop);g.lineTo(x-w*.22,shaftTop-8);
+ g.fillStyle=L.roofDk;g.beginPath();
+ g.moveTo(x+w2*.20,y+spB);
+ g.quadraticCurveTo(x+w2*.24,y-h*.85,x,y+spT);
+ g.quadraticCurveTo(x+w2*.30,y-h*.86,x+w2*.44,y+spB);
  g.closePath();g.fill();
- g.fillStyle='#1c063d';g.beginPath();
- g.moveTo(x,roofTop);g.lineTo(x+w*.74,shaftTop-16);g.lineTo(x,shaftTop-2);
- g.closePath();g.fill();
- g.strokeStyle='rgba(8,4,20,.95)';g.lineWidth=3.4;g.beginPath();
- g.moveTo(x-w*.74,shaftTop-16);g.lineTo(x,roofTop);g.lineTo(x+w*.74,shaftTop-16);
- g.stroke();
- g.strokeStyle='rgba(216,180,254,.45)';g.lineWidth=2.2;g.beginPath();
- g.moveTo(x-w*.40,shaftTop-14);g.lineTo(x,roofTop+10);g.stroke();
- for(const sd of[-1,1]) // eave spikes
-  _templeSpike(g,x+sd*w*.74,shaftTop-14,22,52,'#2a0a52');
- // spear finial with void diamond (no bobbing star)
- g.strokeStyle='#c9a227';g.lineWidth=4;g.beginPath();
- g.moveTo(x,roofTop+16);g.lineTo(x,roofTop-44);g.stroke();
- drawGlow(x,roofTop-30,44,'#a855f7',.5+.14*Math.sin(time/9+seed));
- _templeSpike(g,x,roofTop-26,20,44,'#c9a227');
- _diamond(g,x,roofTop-18,9,'#a855f7');_diamond(g,x,roofTop-18,4,'#e9d5ff')}
+ g.strokeStyle=L.ink;g.lineWidth=3.2;g.beginPath();
+ g.moveTo(x-w2*.44,y+spB);
+ g.quadraticCurveTo(x-w2*.26,y-h*.86,x,y+spT);
+ g.quadraticCurveTo(x+w2*.30,y-h*.86,x+w2*.44,y+spB);g.stroke();
+ g.strokeStyle='rgba(167,139,250,.8)';g.lineWidth=3;g.beginPath();
+ g.moveTo(x-w2*.34,y+spB-6);
+ g.quadraticCurveTo(x-w2*.18,y-h*.85,x-4,y+spT+16);g.stroke();
+ g.strokeStyle=L.gold;g.lineWidth=5;g.beginPath(); // gold chevron
+ g.moveTo(x-w2*.20,y+spB-h*.045);g.lineTo(x,y+spB-h*.115);
+ g.lineTo(x+w2*.20,y+spB-h*.045);g.stroke();
+ // chains from finial ring down to eave corners
+ for(const sd of[-1,1])
+  _templeChain(g,x+sd*14,y-h*.945,x+sd*w2*.62,y+utT-12,8);
+ // gold ring + big void crystal + spear finial
+ g.strokeStyle=L.gold;g.lineWidth=5;g.beginPath();
+ g.ellipse(x,y-h*.945,30,13,0,0,6.29);g.stroke();
+ crystal(0,-h*.955,17);
+ _templeSpike(g,x,y-h*.965,15,h*.055,L.gold);
+ // violet-flame braziers flanking the steps + outer pair
+ for(const[bx,bs]of[[-W*.44,1],[W*.44,1],[-W*.63,.78],[W*.63,.78]]){
+  rect(bx-15*bs,-52*bs,30*bs,52*bs,L.dk);
+  rect(bx-19*bs,-58*bs,38*bs,9*bs,L.goldDk);
+  rect(bx-19*bs,-14*bs,38*bs,7*bs,L.goldDk);
+  flame(bx,-58*bs,bs)}}
 function _templeGatePillar(x,y,h,seed){ // fierce gate pillar + spire cap
  if(!inView(x,y-h/2,520))return;
  const g=ctx,w=64,topY=y-h;
@@ -6127,7 +6176,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v131 — FIERCE TEMPLE TOWERS + GATES · CAMERA MODES');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v132 — CONCEPT TEMPLE TOWERS · CAMERA MODES');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -6473,7 +6522,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v131 — FIERCE TEMPLE TOWERS + GATES',586,572);
+  ctx.fillText('BUILD v132 — CONCEPT TEMPLE TOWERS',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -6498,11 +6547,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v131 — FIERCE TEMPLE TOWERS + GATES · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v132 — CONCEPT TEMPLE TOWERS · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v131 — FIERCE TEMPLE TOWERS + GATES · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v132 — CONCEPT TEMPLE TOWERS · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
