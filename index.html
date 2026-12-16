@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v173</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v174</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -7481,14 +7481,87 @@ function bossStartTele(rage,combo){const l=Math.hypot(P.x-boss.x,P.y-boss.y)||1;
  if(boss.atkDir==='side')boss.face=boss.atkDx>=0?1:-1;
  boss.comboLeft=combo||0;boss.teleTotal=boss.atkT;sfx('roar');
  burst(boss.x,boss.y-30,'#ef4444',14,3.4)}
+
+// BUILD v174 AERALIS ALTAR EXIT (Harper: "Aerialis kejebak sendiri di
+// altarnya stuk gak jalan"): the god had NO altar navigation/collision
+// and her leash (1550) was shorter than her wake radius (1900), so she
+// spawned on the grand altar and just stood there while the hero was
+// outside. Grand-altar gods (fire/forest/wind, same footprint) now
+// route through the south stair gap when boss and hero are on opposite
+// sides of the outer platform, collide with the altar pieces in feet
+// space like the hero, and a watchdog frees a boss that somehow still
+// cannot move. Feet = boss.y+88 (shadow line in the boss draw).
+function grandAltarGeomFor(id){return id==='eldermere'||id==='kaelithra'?_FIRE_G:
+ id==='vaelthorne'?_FOREST_G:id==='aeralis'?_WIND_G:null}
+function _inGrandAltar(G,x,feetY){const t=G.tiers[0];
+ return x>t[0]+24&&x<t[0]+t[2]-24&&feetY>t[1]+24&&feetY<t[1]+t[3]-10}
+function _segHitsRect(x1,y1,x2,y2,r){ // segment vs rect (slab test)
+ let t0=0,t1=1;const dx=x2-x1,dy=y2-y1;
+ for(const[p,q]of[[-dx,x1-r[0]],[dx,r[0]+r[2]-x1],[-dy,y1-r[1]],[dy,r[1]+r[3]-y1]]){
+  if(p===0){if(q<0)return false}
+  else{const t=q/p;if(p<0){if(t>t1)return false;if(t>t0)t0=t}
+   else{if(t<t0)return false;if(t<t1)t1=t}}}
+ return true}
+function bossNavWaypoint(){ // null = steer straight at the hero
+ const G=grandAltarGeomFor(boss.id);if(!G||boss.escape)return null;
+ const bIn=_inGrandAltar(G,boss.x,boss.y+88),hIn=_inGrandAltar(G,P.x,P.y+40);
+ const foot={x:G.cx,y:G.cy+560}; // south stair foot, clear of rails/lamps/pillars
+ const corner={x:G.cx+(P.x>=G.cx?820:-820),y:G.cy+560}; // south of rails/lamps/pillars
+ const t=G.tiers[0],rect=[t[0]-50,t[1]-50,t[2]+100,t[3]+100];
+ const crosses=_segHitsRect(boss.x,boss.y+88,P.x,P.y+40,rect);
+ if(bIn&&!hIn){boss._navIn=0;
+  if(Math.abs(boss.x-G.cx)>170&&boss.y<G.cy+250)return{x:G.cx,y:G.cy+170}; // centre first
+  boss._navOut=1;return foot}
+ if(boss._navOut&&!hIn){ // latched exit: reach the stair foot before turning
+  if(Math.hypot(boss.x-foot.x,boss.y-foot.y)<60)boss._navOut=0;
+  else return foot}
+ if(!bIn&&hIn){ // latch: foot first, then up the stairs (no threshold flip-flop)
+  if(Math.hypot(boss.x-foot.x,boss.y-foot.y)<110)boss._navIn=1;
+  return boss._navIn?{x:G.cx,y:G.cy+150}:foot}
+ boss._navIn=0;
+ if(!bIn&&!hIn&&crosses){ // both out, but the straight line cuts the platform:
+  // latched route corner -> side -> north corner, never threshold flip-flop
+  if(boss.y+88<=G.cy+340&&!(boss._navStage>0))return foot
+  const sgn=P.x>=G.cx?1:-1,side={x:G.cx+sgn*920,y:G.cy+60},
+   north={x:G.cx+sgn*920,y:G.cy-580};
+  let st=boss._navStage||0;
+  if(st===0&&Math.hypot(boss.x-corner.x,boss.y-corner.y)<130)st=1;
+  if(st===1&&(P.y>=G.cy+200||Math.hypot(boss.x-side.x,boss.y-side.y)<130))st=2;
+  if(st===2&&(P.y>=G.cy-340||Math.hypot(boss.x-north.x,boss.y-north.y)<130))st=3;
+  boss._navStage=st;
+  return st===0?corner:st===1?side:st===2?north:null}
+ if(boss._navStage>0&&boss._navStage<3&&!hIn){ // finish the latched route
+  const sgn2=P.x>=G.cx?1:-1,wp2=boss._navStage===1?
+   {x:G.cx+sgn2*920,y:G.cy+60}:{x:G.cx+sgn2*920,y:G.cy-580};
+  if(Math.hypot(boss.x-wp2.x,boss.y-wp2.y)<130){boss._navStage++;return null}
+  return wp2}
+ if(!crosses)boss._navStage=0;
+ return null}
+function bossCollideAltar(ox,oy){const G=grandAltarGeomFor(boss.id);if(!G||boss.escape)return;
+ if(Math.hypot(boss.x-G.cx,boss.y-G.cy)>900)return;
+ const f=collideGodAltar({x:boss.x,y:boss.y+88},{x:ox,y:oy+88},G);
+ boss.x=f.x;boss.y=f.y-88}
+function bossAntiStuck(moved,d){ // watchdog: never leave a god frozen
+ if(boss.weak||sealing||d<240||boss.atkState==='tele'||boss.atkState==='strike'||boss.atkState==='godskill'){boss._stuckT=0;return}
+ if(moved>.18){boss._stuckT=0;return}
+ boss._stuckT=(boss._stuckT||0)+1;
+ if(boss._stuckT===90){const wp=bossNavWaypoint()||P,l=Math.hypot(wp.x-boss.x,wp.y-boss.y)||1;
+  boss.aiMode='approach';boss.aiT=120;boss.atkState='idle';
+  boss.vx=(wp.x-boss.x)/l*3.4;boss.vy=(wp.y-boss.y)/l*3.4;
+  burst(boss.x,boss.y+30,GODS[boss.id].color,22,4.4);sfx('dash')}
+ else if(boss._stuckT>=240){const G=grandAltarGeomFor(boss.id);
+  if(G){boss.x=G.cx;boss.y=G.cy+430;boss.vx=0;boss.vy=0;boss.aiMode='approach';boss.aiT=120;
+   burst(boss.x,boss.y+30,GODS[boss.id].color,36,5.2);ring(boss.x,boss.y+40,GODS[boss.id].color,170);sfx('wind')}
+  boss._stuckT=0}}
 function updateGodBoss(d,a,rage){const cfg=GODS[boss.id]||{color:boss.color,light:'#fff'};
- if(d>1550&&boss.id!=='seraphine'){ // BUILD v109 leash: hero left the
+ if(d>2150&&boss.id!=='seraphine'){ // v174 leash > wake radius (1900) so a spawned god actually comes; BUILD v109 leash: hero left the
   // shrine grounds — the god drifts home and waits, no cross-world chase
   const sp=boss.escape?[boss.homeX,boss.homeY]:shrineSpawn(boss.id),hx=sp[0]-boss.x,hy=sp[1]-boss.y,hl=Math.hypot(hx,hy)||1; // v152 escapee leashes to its cell
   boss.atkState='idle';boss.aiMode='approach';
   if(hl>24){boss.vx+=(hx/hl*1.4-boss.vx)*.06;boss.vy+=(hy/hl*1.4-boss.vy)*.06;
    bossSetFacing(hx,hy)}else{boss.vx*=.9;boss.vy*=.9}
   const ox0=boss.x,oy0=boss.y;boss.x+=boss.vx;boss.y+=boss.vy;
+  bossCollideAltar(ox0,oy0); // v174
   boss.spdMag=Math.hypot(boss.x-ox0,boss.y-oy0);
   boss.phase=(boss.phase||0)+boss.spdMag/27;return}
  const sm=bossSlow>0?.35:1;if(bossSlow>0)bossSlow--;
@@ -7526,15 +7599,19 @@ function updateGodBoss(d,a,rage){const cfg=GODS[boss.id]||{color:boss.color,ligh
    if(time%4===0)addPart({x:boss.x,y:boss.y+34,vx:-ux*2,vy:-uy*2,l:16,color:cfg.color,sz:15})}
   else if(boss.aiMode==='feint'){desX=ux*spd*2.1;desY=uy*spd*2.1;accel=.15}
   steer(desX,desY,accel);
+  const _wp=bossNavWaypoint(); // v174: exit/enter via the south stairs
+  if(_wp){const _wl=Math.hypot(_wp.x-boss.x,_wp.y-boss.y)||1;
+   steer((_wp.x-boss.x)/_wl*spd*1.22,(_wp.y-boss.y)/_wl*spd*1.22,.14);
+   bossSetFacing(_wp.x-boss.x,_wp.y-boss.y);boss.aiMode='approach';boss.aiT=Math.max(boss.aiT,40)}
   boss.atk--;
-  if(boss.godT<=0&&d<800)godSkill(rageEff);
-  else if(boss.aiMode==='feint'&&d<285&&boss.atk<=26){
+  if(!_wp&&boss.godT<=0&&d<800)godSkill(rageEff); // v174 no casting from inside the altar
+  else if(!_wp&&boss.aiMode==='feint'&&d<285&&boss.atk<=26){
    bossStartTele(rageEff,0);boss.feint=1;boss.atkT=Math.round(24/rageEff);boss.teleTotal=boss.atkT}
-  else if(boss.atk<=0&&d<640){
+  else if(!_wp&&boss.atk<=0&&d<640){
    const combo=boss.enraged?(Math.random()<.65?2:1):
     boss.hp<boss.maxhp*.5?(Math.random()<.42?1:0):(Math.random()<.18?1:0);
    bossStartTele(rageEff,combo)}
-  else if(boss.aiMode==='dashin'&&d<215&&boss.atk<=34)bossStartTele(rageEff,boss.enraged?1:0)}
+  else if(!_wp&&boss.aiMode==='dashin'&&d<215&&boss.atk<=34)bossStartTele(rageEff,boss.enraged?1:0)}
  else if(boss.atkState==='tele'){boss.vx*=.84;boss.vy*=.84;
   if(time%5===0)addPart({x:boss.x+boss.atkDx*70,y:boss.y+boss.atkDy*70,
    vx:boss.atkDx*1.6,vy:boss.atkDy*1.6-1,l:15,color:'#ef4444',sz:14});
@@ -7570,8 +7647,10 @@ function updateGodBoss(d,a,rage){const cfg=GODS[boss.id]||{color:boss.color,ligh
    if(boss.aiT>44)boss.aiT=44}}
  const ox=boss.x,oy=boss.y;
  boss.x+=boss.vx;boss.y+=boss.vy;
+ bossCollideAltar(ox,oy); // v174 altar pieces are solid for the god too
  boss.x=Math.max(BARRIER+40,Math.min(W-BARRIER-40,boss.x));boss.y=Math.max(BARRIER+40,Math.min(H-BARRIER-40,boss.y));
  const moved=Math.hypot(boss.x-ox,boss.y-oy);
+ bossAntiStuck(moved,d); // v174
  boss.spdMag=moved;boss.phase=(boss.phase||0)+moved/27}
 function godSkill(rage){const cfg=GODS[boss.id]||{color:boss.color,light:'#fff',skill:'rain'};
  boss.atkState='godskill';boss.atkT=48;boss.atkDir=boss.faceDir;boss.godAlt^=1;
@@ -8917,7 +8996,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v173 — FAST CHARACTER LOADING');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v174 — AERALIS ALTAR EXIT');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -9264,7 +9343,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v173 — FAST CHARACTER LOADING',586,572);
+  ctx.fillText('BUILD v174 — AERALIS ALTAR EXIT',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -9289,11 +9368,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v173 — FAST CHARACTER LOADING · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v174 — AERALIS ALTAR EXIT · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v173 — FAST CHARACTER LOADING · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v174 — AERALIS ALTAR EXIT · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
