@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v159</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v160</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -2216,13 +2216,19 @@ function drawBrazierSprite(x,baseY,h,seed){
  const im=IMG.alt148brazier;
  if(!im||!im.complete||!im.naturalWidth)return false;
  const w=h*im.naturalWidth/im.naturalHeight;
- _contactShadow(x,baseY-4,w*.34,13);
+ // v160 Harper: "tiang api di sebelah tangga gak nyentuh tanah tapi
+ // melayang" — the sprite's diamond base only touched ground at its
+ // front tip, its side corners hung ~29px above the ground line.
+ // Sink the sprite 14px so the base sides meet the ground, and anchor
+ // the contact shadow at the true ground line (baseY) under the base.
+ const sink=14*(h/168);
+ _contactShadow(x,baseY,w*.36,13);
  // crop the baked flame: draw only bowl+pedestal (below 33.5% of the
  // sprite), the living flame above is drawn animated instead
  const cut=.335,sy=im.naturalHeight*cut;
  ctx.drawImage(im,0,sy,im.naturalWidth,im.naturalHeight-sy,
-  x-w/2,baseY-h+h*cut,w,h*(1-cut));
- drawBrazierFlame(x,baseY-h*.585,h/182,seed||1);
+  x-w/2,baseY+sink-h+h*cut,w,h*(1-cut));
+ drawBrazierFlame(x,baseY+sink-h*.585,h/182,seed||1);
  return true}
 // all separate pieces of one altar, Y-sorted against the hero's feet
 function drawGodAltarPieces(G,col,light,frontPass,spriteSet,extra){
@@ -2358,7 +2364,7 @@ function templeHomeGeom(){const cx=2600,cy=1900;return{cx,cy,
  rails:[[cx-290,cy+150,cx-332,cy+388],[cx+290,cy+150,cx+332,cy+388]], // v150 lower-flight rails
  pillars:[[cx-470,cy-160,240],[cx+470,cy-160,240],[cx-470,cy+175,180],[cx+470,cy+175,180]],
  chains:[[0,1],[0,2],[1,3]],
- braziers:[[cx-270,cy-130,.9],[cx+270,cy-130,.9],[cx-430,cy+250,1],[cx+430,cy+250,1]], // v150 flank the flight
+ braziers:[[cx-270,cy-104,.9],[cx+270,cy-104,.9],[cx-430,cy+276,1],[cx+430,cy+276,1]], // v160 planted on the floor surfaces beside the flight (was floating over the tier faces)
  crystals:[],lanterns:[], // v156 furnaces removed
  candles:[[cx-150,cy-52],[cx+150,cy-52],[cx-150,cy+62],[cx+150,cy+62]],
  cells:[]}} // v159: former prison/building rects deleted — upper temple passable
@@ -2374,18 +2380,15 @@ function buildTempleBase(){
  if(_templeBase)return _templeBase;
  const _fl=IMG.alt148floor,_st=IMG.alt151stairs; // v151 sprite stairs, v148 style
  if(!_fl.complete||!_fl.naturalWidth||!_st.complete||!_st.naturalWidth)return null;
- const G=templeHomeGeom(),OX=G.cx-920,OY=G.cy-460,W2=1840,H2=1060; // v151 lower floor
+ const G=templeHomeGeom(),OX=G.cx-920,OY=G.cy-460,W2=1840,H2=1060;
  const c=document.createElement('canvas');c.width=W2;c.height=H2;
  const g=c.getContext('2d');g.translate(-OX,-OY);
- g.fillStyle='rgba(6,4,14,.45)';g.beginPath();
- g.ellipse(G.cx,G.cy+70,900,470,0,0,6.29);g.fill();
- // v151 lower altar floor: same v148 floor sprite one tier larger and
- // lower, so the ground under the altar matches the altar stone exactly
- const _lc=document.createElement('canvas');_lc.width=_fl.naturalWidth;_lc.height=_fl.naturalHeight;
- const _lg=_lc.getContext('2d');_lg.drawImage(_fl,0,0);
- _lg.globalCompositeOperation='source-atop';_lg.fillStyle='rgba(30,26,18,.18)';
- _lg.fillRect(0,0,_lc.width,_lc.height); // tint sprite pixels only, no box
- g.drawImage(_lc,G.cx-880,G.cy-300,1760,825);
+ // v160 Harper: "Hapus lantai bawah altar" — the v151 lower floor tier
+ // (same floor sprite one tier larger under the altar) is deleted; the
+ // altar floor now stands directly on the temple paving, with only a
+ // contact shadow under it so it does not float.
+ g.fillStyle='rgba(6,4,14,.32)';g.beginPath();
+ g.ellipse(G.cx,G.cy+58,620,300,0,0,6.29);g.fill();
  // v148: generated weathered altar floor sprite (separate from pillars)
  g.drawImage(_fl,G.cx-660,G.cy-354,1320,618); // v150 bigger floor
  // low stone rails the 18 god-crystal slots stand on
@@ -2405,7 +2408,13 @@ function buildTempleBase(){
  // avenue axis. Its top landing overlaps the altar floor diamond and its
  // foot lands on the avenue runner, so avenue -> stairs -> top altar is
  // one connected wide path (collision gap stays +-330 from v150).
- g.drawImage(_st,G.cx-380,G.cy-125,760,540);
+ // v160 Harper: "tangganya kurang turun sedikit biar pas sama lantai
+ // atas altar..dan tangganya biar nyentuh tanah" — the flight is
+ // lowered 33px so the top landing sits flush with the upper altar
+ // floor, and drawn taller (540 -> 632) so its foot reaches past the
+ // altar floor's front face and touches the ground paving at cy+540
+ // instead of hanging over the face (lower floor deleted, see above).
+ g.drawImage(_st,G.cx-380,G.cy-92,760,632);
  return _templeBase={canvas:c,ox:OX,oy:OY,w:W2,h:H2}}
 
 // ===== BUILD v130: GRAND TEMPLE COMPLEX (Harper) =====
@@ -3806,8 +3815,13 @@ function drawTempleHomeFront(){
  drawTempleFog(true); // v147 nearer fog wisps over the courtyard
  drawTempleAltarPieces(true); // BUILD v129 pieces Y-sorted
  // v159: altar banners removed (hapus semua bendera)
- // BUILD v129: same black orb as the god altars, dead centre
- drawGodOrb(G.cx,G.cy-175+Math.sin(time/20)*6,
+ // BUILD v129: same black orb as the god altars, dead centre.
+ // v160 Harper: "bola hitamnya belum pas di atas kotak batu diatas" —
+ // the orb sat at cy-175, in front of the stone box baked into the
+ // altar floor sprite (box top face centre is cy-299, x exactly cx).
+ // Seat it on the box: centre cy-314, bottom overlapping the top face,
+ // gentle bob so it stays seated instead of floating off the stone.
+ drawGodOrb(G.cx,G.cy-314+Math.sin(time/20)*4,
   altar?'#a855f7':'#8b7bb8',altar?'#e9d5ff':'#c4b5fd',false,false);
  if(boss&&boss.id==='seraphine')bar(G.cx-140,G.cy+150,280,13,altarHp,300+templeLv*40,'#f59e0b')}
 function collideTempleHome(f,prev){
@@ -8249,7 +8263,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v159 — LIVING FLAME');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v160 — GROUNDED ALTAR');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -8596,7 +8610,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v159 — LIVING FLAME',586,572);
+  ctx.fillText('BUILD v160 — GROUNDED ALTAR',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -8621,11 +8635,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v159 — LIVING FLAME · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v160 — GROUNDED ALTAR · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v159 — LIVING FLAME · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v160 — GROUNDED ALTAR · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
