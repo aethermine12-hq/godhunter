@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v154</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v155</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -101,9 +101,9 @@ function loadAsset(path,cb){
  s.onerror=()=>{_assetUrl[path]='';done('')};
  document.head.appendChild(s)}
 
-const SRC={tpaving:'assets/town-paving.webp',tshop:'assets/town-shop.webp',tinn:'assets/town-inn.webp',tquest:'assets/town-quest.webp',tstorage:'assets/town-storage.webp',tfountain:'assets/town-fountain.webp',tstallr:'assets/town-stall-red.webp',tstallb:'assets/town-stall-blue.webp',tlamp:'assets/town-lamp.webp',tpot:'assets/town-pot.webp',tbench:'assets/town-bench.webp',tboard:'assets/town-board.webp',tnpc_miraD:'assets/town-npc-miraD.webp',tnpc_miraS:'assets/town-npc-miraS.webp',tnpc_miraU:'assets/town-npc-miraU.webp',tnpc_bramD:'assets/town-npc-bramD.webp',tnpc_bramS:'assets/town-npc-bramS.webp',tnpc_bramU:'assets/town-npc-bramU.webp',tnpc_seraD:'assets/town-npc-seraD.webp',tnpc_seraS:'assets/town-npc-seraS.webp',tnpc_seraU:'assets/town-npc-seraU.webp',tnpc_wrenD:'assets/town-npc-wrenD.webp',tnpc_wrenS:'assets/town-npc-wrenS.webp',tnpc_wrenU:'assets/town-npc-wrenU.webp',tnpc_pipD:'assets/town-npc-pipD.webp',tnpc_pipS:'assets/town-npc-pipS.webp',tnpc_pipU:'assets/town-npc-pipU.webp',tnpc_oddaD:'assets/town-npc-oddaD.webp',tnpc_oddaS:'assets/town-npc-oddaS.webp',tnpc_oddaU:'assets/town-npc-oddaU.webp',tnpc_luneD:'assets/town-npc-luneD.webp',tnpc_luneS:'assets/town-npc-luneS.webp',tnpc_luneU:'assets/town-npc-luneU.webp',tnpc_garrickD:'assets/town-npc-garrickD.webp',tnpc_garrickS:'assets/town-npc-garrickS.webp',tnpc_garrickU:'assets/town-npc-garrickU.webp', // BUILD v144 distinct town folk faces
+const SRC={tpaving:'assets/town-paving.webp',tshop:'assets/town-shop.webp',tinn:'assets/town-inn.webp',tquest:'assets/town-quest.webp',tstorage:'assets/town-storage.webp',tfountain:'assets/town-fountain.webp',tstallr:'assets/town-stall-red.webp',tstallb:'assets/town-stall-blue.webp',tpot:'assets/town-pot.webp',tbench:'assets/town-bench.webp',tboard:'assets/town-board.webp',tnpc_miraD:'assets/town-npc-miraD.webp',tnpc_miraS:'assets/town-npc-miraS.webp',tnpc_miraU:'assets/town-npc-miraU.webp',tnpc_bramD:'assets/town-npc-bramD.webp',tnpc_bramS:'assets/town-npc-bramS.webp',tnpc_bramU:'assets/town-npc-bramU.webp',tnpc_seraD:'assets/town-npc-seraD.webp',tnpc_seraS:'assets/town-npc-seraS.webp',tnpc_seraU:'assets/town-npc-seraU.webp',tnpc_wrenD:'assets/town-npc-wrenD.webp',tnpc_wrenS:'assets/town-npc-wrenS.webp',tnpc_wrenU:'assets/town-npc-wrenU.webp',tnpc_pipD:'assets/town-npc-pipD.webp',tnpc_pipS:'assets/town-npc-pipS.webp',tnpc_pipU:'assets/town-npc-pipU.webp',tnpc_oddaD:'assets/town-npc-oddaD.webp',tnpc_oddaS:'assets/town-npc-oddaS.webp',tnpc_oddaU:'assets/town-npc-oddaU.webp',tnpc_luneD:'assets/town-npc-luneD.webp',tnpc_luneS:'assets/town-npc-luneS.webp',tnpc_luneU:'assets/town-npc-luneU.webp',tnpc_garrickD:'assets/town-npc-garrickD.webp',tnpc_garrickS:'assets/town-npc-garrickS.webp',tnpc_garrickU:'assets/town-npc-garrickU.webp', // BUILD v144 distinct town folk faces
 varkos:'assets/spr-varkos.webp',nyraelle:'assets/spr-nyraelle.webp',morvain:'assets/spr-morvain.webp',kaelithra:'assets/god-v127-kaelithra-front.webp',vaelthorne:'assets/god-v127-vaelthorne-front.webp',seraphine:'assets/god-v127-seraphine-front.webp',logo:'assets/spr-logo.webp',tree:'assets/tree-fruit.webp',pine:'assets/tree-pine.webp',rock:'assets/spr-rock.webp',altar:'assets/spr-altar.webp',grass:'assets/spr-grass.webp',varkos_td:'assets/spr-varkos.webp',nyraelle_td:'assets/spr-nyraelle.webp',morvain_td:'assets/spr-morvain.webp',kaelithra_td:'assets/god-v127-kaelithra-front.webp',godaltar:'assets/spr-godaltar.webp',rotree:'assets/tree-oak.webp',vwillow:'assets/tree-virell-willow.webp',vmangrove:'assets/tree-virell-mangrove.webp',vbirch:'assets/tree-virell-birch.webp', // BUILD v121 Virell water trees
-rorock:'assets/spr-rorock.webp',rolamp:'assets/spr-rolamp.webp',varkosatk0:'assets/spr-varkosatk0.webp',varkosatk1:'assets/spr-varkosatk1.webp',varkosatk2:'assets/spr-varkosatk2.webp',varkosatk3:'assets/spr-varkosatk3.webp',nyraelleatk0:'assets/spr-nyraelleatk0.webp',nyraelleatk1:'assets/spr-nyraelleatk1.webp',nyraelleatk2:'assets/spr-nyraelleatk2.webp',nyraelleatk3:'assets/spr-nyraelleatk3.webp',morvainatk0:'assets/spr-morvainatk0.webp',morvainatk1:'assets/spr-morvainatk1.webp',morvainatk2:'assets/spr-morvainatk2.webp',morvainatk3:'assets/spr-morvainatk3.webp',eground:'assets/spr-eground.webp',kael0:'assets/god-v127-kaelithra-front.webp',kael1:'assets/god-v127-kaelithra-front.webp',kael2:'assets/god-v127-kaelithra-front.webp',kael3:'assets/god-v127-kaelithra-front.webp',varkoswalkD0:'assets/spr-varkoswalkD0.webp',varkoswalkD1:'assets/spr-varkoswalkD1.webp',varkoswalkD2:'assets/spr-varkoswalkD2.webp',varkoswalkD3:'assets/spr-varkoswalkD3.webp',varkoswalkS0:'assets/spr-varkoswalkS0.webp',varkoswalkS1:'assets/spr-varkoswalkS1.webp',varkoswalkS2:'assets/spr-varkoswalkS2.webp',varkoswalkS3:'assets/spr-varkoswalkS3.webp',varkoswalkU0:'assets/spr-varkoswalkU0.webp',varkoswalkU1:'assets/spr-varkoswalkU1.webp',varkoswalkU2:'assets/spr-varkoswalkU2.webp',varkoswalkU3:'assets/spr-varkoswalkU3.webp',nyraellewalkD0:'assets/spr-nyraellewalkD0.webp',nyraellewalkD1:'assets/spr-nyraellewalkD1.webp',nyraellewalkD2:'assets/spr-nyraellewalkD2.webp',nyraellewalkD3:'assets/spr-nyraellewalkD3.webp',nyraellewalkS0:'assets/spr-nyraellewalkS0.webp',nyraellewalkS1:'assets/spr-nyraellewalkS1.webp',nyraellewalkS2:'assets/spr-nyraellewalkS2.webp',nyraellewalkS3:'assets/spr-nyraellewalkS3.webp',nyraellewalkU0:'assets/spr-nyraellewalkU0.webp',nyraellewalkU1:'assets/spr-nyraellewalkU1.webp',nyraellewalkU2:'assets/spr-nyraellewalkU2.webp',nyraellewalkU3:'assets/spr-nyraellewalkU3.webp',morvainwalkD0:'assets/spr-morvainwalkD0.webp',morvainwalkD1:'assets/spr-morvainwalkD1.webp',morvainwalkD2:'assets/spr-morvainwalkD2.webp',morvainwalkD3:'assets/spr-morvainwalkD3.webp',morvainwalkS0:'assets/spr-morvainwalkS0.webp',morvainwalkS1:'assets/spr-morvainwalkS1.webp',morvainwalkS2:'assets/spr-morvainwalkS2.webp',morvainwalkS3:'assets/spr-morvainwalkS3.webp',morvainwalkU0:'assets/spr-morvainwalkU0.webp',morvainwalkU1:'assets/spr-morvainwalkU1.webp',morvainwalkU2:'assets/spr-morvainwalkU2.webp',morvainwalkU3:'assets/spr-morvainwalkU3.webp',kaelS:'assets/god-v127-kaelithra-side.webp',kaelSatk:'assets/god-v127-kaelithra-side.webp',kaelU:'assets/god-v127-kaelithra-back.webp',kaelDatk:'assets/god-v127-kaelithra-front.webp',aeralis:'assets/god-v127-aeralis-front.webp',ondrelle:'assets/ondrelle-v126-front.webp',durnok:'assets/god-v127-durnok-front.webp',marivelle:'assets/god-v127-marivelle-front.webp',kazerath:'assets/god-v142-kazerath-front.webp',nocthelia:'assets/god-v127-nocthelia-front.webp',aurelith:'assets/god-v127-aurelith-front.webp',goldric:'assets/god-v127-goldric-front.webp',vharos:'assets/god-v127-vharos-front.webp',vexmora:'assets/god-v127-vexmora-front.webp',thalorune:'assets/god-v127-thalorune-front.webp',ignivar:'assets/god-v127-ignivar-front.webp',sylvarune:'assets/god-v127-sylvarune-front.webp',caelivorn:'assets/god-v127-caelivorn-front.webp',aevaris:'assets/god-v127-aevaris-front.webp',vorathiel:'assets/god-v127-vorathiel-front.webp',seraphine_ro:'assets/god-v127-seraphine-front.webp',npc_seraluneD:'assets/spr-npc_seraluneD.webp',npc_seraluneS:'assets/spr-npc_seraluneS.webp',npc_seraluneU:'assets/spr-npc_seraluneU.webp',npc_corvaneD:'assets/spr-npc_corvaneD.webp',npc_corvaneS:'assets/spr-npc_corvaneS.webp',npc_corvaneU:'assets/spr-npc_corvaneU.webp',npc_aldricusD:'assets/spr-npc_aldricusD.webp',npc_aldricusS:'assets/spr-npc_aldricusS.webp',npc_aldricusU:'assets/spr-npc_aldricusU.webp',npc_veylaD:'assets/spr-npc_veylaD.webp',npc_veylaS:'assets/spr-npc_veylaS.webp',npc_veylaU:'assets/spr-npc_veylaU.webp',keyart:'assets/spr-keyart.webp',vaelthorneS:'assets/god-v127-vaelthorne-side.webp',vaelthorneU:'assets/god-v127-vaelthorne-back.webp',aeralisS:'assets/god-v127-aeralis-side.webp',aeralisU:'assets/god-v127-aeralis-back.webp',goldricS:'assets/god-v127-goldric-side.webp',goldricU:'assets/god-v127-goldric-back.webp',aurelithS:'assets/god-v127-aurelith-side.webp',aurelithU:'assets/god-v127-aurelith-back.webp',durnokS:'assets/god-v127-durnok-side.webp',durnokU:'assets/god-v127-durnok-back.webp',kazerathS:'assets/god-v142-kazerath-side.webp',kazerathU:'assets/god-v142-kazerath-back.webp',ondrelleS:'assets/ondrelle-v126-side.webp',ondrelleU:'assets/ondrelle-v126-back.webp',ondrelleSheetD:'assets/ondrelle-v126-down.webp',ondrelleSheetS:'assets/ondrelle-v126-side-sheet.webp',ondrelleSheetU:'assets/ondrelle-v126-up.webp',marivelleS:'assets/god-v127-marivelle-side.webp',marivelleU:'assets/god-v127-marivelle-back.webp',thaloruneS:'assets/god-v127-thalorune-side.webp',thaloruneU:'assets/god-v127-thalorune-back.webp',ignivarS:'assets/god-v127-ignivar-side.webp',ignivarU:'assets/god-v127-ignivar-back.webp',vharosS:'assets/god-v127-vharos-side.webp',vharosU:'assets/god-v127-vharos-back.webp',vexmoraS:'assets/god-v127-vexmora-side.webp',vexmoraU:'assets/god-v127-vexmora-back.webp',aevarisS:'assets/god-v127-aevaris-side.webp',aevarisU:'assets/god-v127-aevaris-back.webp',noctheliaS:'assets/god-v127-nocthelia-side.webp',noctheliaU:'assets/god-v127-nocthelia-back.webp',sylvaruneS:'assets/god-v127-sylvarune-side.webp',sylvaruneU:'assets/god-v127-sylvarune-back.webp',caelivornS:'assets/god-v127-caelivorn-side.webp',caelivornU:'assets/god-v127-caelivorn-back.webp',vorathielS:'assets/god-v127-vorathiel-side.webp',vorathielU:'assets/god-v127-vorathiel-back.webp',mon_sylkin:'assets/spr-mon_sylkin.webp',mon_varghul:'assets/spr-mon_varghul.webp',mon_lumivane:'assets/spr-mon_lumivane.webp',mon_durnkin:'assets/spr-mon_durnkin.webp',mon_shardling:'assets/spr-mon_shardling.webp',mon_galewing:'assets/spr-mon_galewing.webp',mon_ondrin:'assets/spr-mon_ondrin.webp',mon_reedwarden:'assets/spr-mon_reedwarden.webp',mon_virellune:'assets/spr-mon_virellune.webp',mon_emberkin:'assets/spr-mon_emberkin.webp',mon_ashwraith:'assets/spr-mon_ashwraith.webp',mon_magmavor:'assets/spr-mon_magmavor.webp',mon_goldkin:'assets/spr-mon_goldkin.webp',mon_dawnling:'assets/spr-mon_dawnling.webp',mon_zephyrin:'assets/spr-mon_zephyrin.webp',mon_coralkin:'assets/spr-mon_coralkin.webp',mon_tideclaw:'assets/spr-mon_tideclaw.webp',mon_abyssalume:'assets/spr-mon_abyssalume.webp',mon_bonekin:'assets/spr-mon_bonekin.webp',mon_graveshade:'assets/spr-mon_graveshade.webp',mon_mirrormaw:'assets/spr-mon_mirrormaw.webp',mon_tickling:'assets/spr-mon_tickling.webp',mon_glasswing:'assets/spr-mon_glasswing.webp',mon_chronovane:'assets/spr-mon_chronovane.webp',mon_cloudkin:'assets/spr-mon_cloudkin.webp',mon_stormherald:'assets/spr-mon_stormherald.webp',mon_caelivane:'assets/spr-mon_caelivane.webp',mon_sylkinS:'assets/spr-mon_sylkinS.webp',mon_sylkinU:'assets/spr-mon_sylkinU.webp',mon_varghulS:'assets/spr-mon_varghulS.webp',mon_varghulU:'assets/spr-mon_varghulU.webp',mon_lumivaneS:'assets/spr-mon_lumivaneS.webp',mon_lumivaneU:'assets/spr-mon_lumivaneU.webp',mon_durnkinS:'assets/spr-mon_durnkinS.webp',mon_durnkinU:'assets/spr-mon_durnkinU.webp',mon_shardlingS:'assets/spr-mon_shardlingS.webp',mon_shardlingU:'assets/spr-mon_shardlingU.webp',mon_galewingS:'assets/spr-mon_galewingS.webp',mon_galewingU:'assets/spr-mon_galewingU.webp',mon_ondrinS:'assets/spr-mon_ondrinS.webp',mon_ondrinU:'assets/spr-mon_ondrinU.webp',mon_reedwardenS:'assets/spr-mon_reedwardenS.webp',mon_reedwardenU:'assets/spr-mon_reedwardenU.webp',mon_virelluneS:'assets/spr-mon_virelluneS.webp',mon_virelluneU:'assets/spr-mon_virelluneU.webp',mon_emberkinS:'assets/spr-mon_emberkinS.webp',mon_emberkinU:'assets/spr-mon_emberkinU.webp',mon_ashwraithS:'assets/spr-mon_ashwraithS.webp',mon_ashwraithU:'assets/spr-mon_ashwraithU.webp',mon_magmavorS:'assets/spr-mon_magmavorS.webp',mon_magmavorU:'assets/spr-mon_magmavorU.webp',mon_goldkinS:'assets/spr-mon_goldkinS.webp',mon_goldkinU:'assets/spr-mon_goldkinU.webp',mon_dawnlingS:'assets/spr-mon_dawnlingS.webp',mon_dawnlingU:'assets/spr-mon_dawnlingU.webp',mon_zephyrinS:'assets/spr-mon_zephyrinS.webp',mon_zephyrinU:'assets/spr-mon_zephyrinU.webp',mon_coralkinS:'assets/spr-mon_coralkinS.webp',mon_coralkinU:'assets/spr-mon_coralkinU.webp',mon_tideclawS:'assets/spr-mon_tideclawS.webp',mon_tideclawU:'assets/spr-mon_tideclawU.webp',mon_abyssalumeS:'assets/spr-mon_abyssalumeS.webp',mon_abyssalumeU:'assets/spr-mon_abyssalumeU.webp',mon_bonekinS:'assets/spr-mon_bonekinS.webp',mon_bonekinU:'assets/spr-mon_bonekinU.webp',mon_graveshadeS:'assets/spr-mon_graveshadeS.webp',mon_graveshadeU:'assets/spr-mon_graveshadeU.webp',mon_mirrormawS:'assets/spr-mon_mirrormawS.webp',mon_mirrormawU:'assets/spr-mon_mirrormawU.webp',mon_ticklingS:'assets/spr-mon_ticklingS.webp',mon_ticklingU:'assets/spr-mon_ticklingU.webp',mon_glasswingS:'assets/spr-mon_glasswingS.webp',mon_glasswingU:'assets/spr-mon_glasswingU.webp',mon_chronovaneS:'assets/spr-mon_chronovaneS.webp',mon_chronovaneU:'assets/spr-mon_chronovaneU.webp',mon_cloudkinS:'assets/spr-mon_cloudkinS.webp',mon_cloudkinU:'assets/spr-mon_cloudkinU.webp',mon_stormheraldS:'assets/spr-mon_stormheraldS.webp',mon_stormheraldU:'assets/spr-mon_stormheraldU.webp',mon_caelivaneS:'assets/spr-mon_caelivaneS.webp',mon_caelivaneU:'assets/spr-mon_caelivaneU.webp',kaelithraSheetD:'assets/god-v127-kaelithra-sheet-down.webp',kaelithraSheetS:'assets/god-v127-kaelithra-sheet-side.webp',kaelithraSheetU:'assets/god-v127-kaelithra-sheet-up.webp',vaelthorneSheetD:'assets/god-v127-vaelthorne-sheet-down.webp',vaelthorneSheetS:'assets/god-v127-vaelthorne-sheet-side.webp',vaelthorneSheetU:'assets/god-v127-vaelthorne-sheet-up.webp',aeralisSheetD:'assets/god-v127-aeralis-sheet-down.webp',aeralisSheetS:'assets/god-v127-aeralis-sheet-side.webp',aeralisSheetU:'assets/god-v127-aeralis-sheet-up.webp',goldricSheetD:'assets/god-v127-goldric-sheet-down.webp',goldricSheetS:'assets/god-v127-goldric-sheet-side.webp',goldricSheetU:'assets/god-v127-goldric-sheet-up.webp',aurelithSheetD:'assets/god-v127-aurelith-sheet-down.webp',aurelithSheetS:'assets/god-v127-aurelith-sheet-side.webp',aurelithSheetU:'assets/god-v127-aurelith-sheet-up.webp',durnokSheetD:'assets/god-v127-durnok-sheet-down.webp',durnokSheetS:'assets/god-v127-durnok-sheet-side.webp',durnokSheetU:'assets/god-v127-durnok-sheet-up.webp',kazerathSheetD:'assets/god-v142-kazerath-sheet-down.webp',kazerathSheetS:'assets/god-v142-kazerath-sheet-side.webp',kazerathSheetU:'assets/god-v142-kazerath-sheet-up.webp',marivelleSheetD:'assets/god-v127-marivelle-sheet-down.webp',marivelleSheetS:'assets/god-v127-marivelle-sheet-side.webp',marivelleSheetU:'assets/god-v127-marivelle-sheet-up.webp',thaloruneSheetD:'assets/god-v127-thalorune-sheet-down.webp',thaloruneSheetS:'assets/god-v127-thalorune-sheet-side.webp',thaloruneSheetU:'assets/god-v127-thalorune-sheet-up.webp',ignivarSheetD:'assets/god-v127-ignivar-sheet-down.webp',ignivarSheetS:'assets/god-v127-ignivar-sheet-side.webp',ignivarSheetU:'assets/god-v127-ignivar-sheet-up.webp',vharosSheetD:'assets/god-v127-vharos-sheet-down.webp',vharosSheetS:'assets/god-v127-vharos-sheet-side.webp',vharosSheetU:'assets/god-v127-vharos-sheet-up.webp',vexmoraSheetD:'assets/god-v127-vexmora-sheet-down.webp',vexmoraSheetS:'assets/god-v127-vexmora-sheet-side.webp',vexmoraSheetU:'assets/god-v127-vexmora-sheet-up.webp',aevarisSheetD:'assets/god-v127-aevaris-sheet-down.webp',aevarisSheetS:'assets/god-v127-aevaris-sheet-side.webp',aevarisSheetU:'assets/god-v127-aevaris-sheet-up.webp',noctheliaSheetD:'assets/god-v127-nocthelia-sheet-down.webp',noctheliaSheetS:'assets/god-v127-nocthelia-sheet-side.webp',noctheliaSheetU:'assets/god-v127-nocthelia-sheet-up.webp',sylvaruneSheetD:'assets/god-v127-sylvarune-sheet-down.webp',sylvaruneSheetS:'assets/god-v127-sylvarune-sheet-side.webp',sylvaruneSheetU:'assets/god-v127-sylvarune-sheet-up.webp',caelivornSheetD:'assets/god-v127-caelivorn-sheet-down.webp',caelivornSheetS:'assets/god-v127-caelivorn-sheet-side.webp',caelivornSheetU:'assets/god-v127-caelivorn-sheet-up.webp',vorathielSheetD:'assets/god-v127-vorathiel-sheet-down.webp',vorathielSheetS:'assets/god-v127-vorathiel-sheet-side.webp',vorathielSheetU:'assets/god-v127-vorathiel-sheet-up.webp',seraphineSheetD:'assets/god-v127-seraphine-sheet-down.webp',seraphineSheetS:'assets/god-v127-seraphine-sheet-side.webp',seraphineSheetU:'assets/god-v127-seraphine-sheet-up.webp',kaelithraS:'assets/god-v127-kaelithra-side.webp',kaelithraU:'assets/god-v127-kaelithra-back.webp',seraphineS:'assets/god-v127-seraphine-side.webp',seraphineU:'assets/god-v127-seraphine-back.webp',vornath:'assets/envoy-v134-vornath-front.webp',vornathS:'assets/envoy-v134-vornath-side.webp',vornathU:'assets/envoy-v134-vornath-back.webp',vornathSheetD:'assets/envoy-v134-vornath-sheet-down.webp',vornathSheetS:'assets/envoy-v134-vornath-sheet-side.webp',vornathSheetU:'assets/envoy-v134-vornath-sheet-up.webp',arbiter:'assets/envoy-v134-arbiter-front.webp',arbiterS:'assets/envoy-v134-arbiter-side.webp',arbiterU:'assets/envoy-v134-arbiter-back.webp',arbiterSheetD:'assets/envoy-v134-arbiter-sheet-down.webp',arbiterSheetS:'assets/envoy-v134-arbiter-sheet-side.webp',arbiterSheetU:'assets/envoy-v134-arbiter-sheet-up.webp',relicIcons:'assets/relic-v142-icons.webp',tileset:'assets/spr-tileset.webp',
+rorock:'assets/spr-rorock.webp',varkosatk0:'assets/spr-varkosatk0.webp',varkosatk1:'assets/spr-varkosatk1.webp',varkosatk2:'assets/spr-varkosatk2.webp',varkosatk3:'assets/spr-varkosatk3.webp',nyraelleatk0:'assets/spr-nyraelleatk0.webp',nyraelleatk1:'assets/spr-nyraelleatk1.webp',nyraelleatk2:'assets/spr-nyraelleatk2.webp',nyraelleatk3:'assets/spr-nyraelleatk3.webp',morvainatk0:'assets/spr-morvainatk0.webp',morvainatk1:'assets/spr-morvainatk1.webp',morvainatk2:'assets/spr-morvainatk2.webp',morvainatk3:'assets/spr-morvainatk3.webp',eground:'assets/spr-eground.webp',kael0:'assets/god-v127-kaelithra-front.webp',kael1:'assets/god-v127-kaelithra-front.webp',kael2:'assets/god-v127-kaelithra-front.webp',kael3:'assets/god-v127-kaelithra-front.webp',varkoswalkD0:'assets/spr-varkoswalkD0.webp',varkoswalkD1:'assets/spr-varkoswalkD1.webp',varkoswalkD2:'assets/spr-varkoswalkD2.webp',varkoswalkD3:'assets/spr-varkoswalkD3.webp',varkoswalkS0:'assets/spr-varkoswalkS0.webp',varkoswalkS1:'assets/spr-varkoswalkS1.webp',varkoswalkS2:'assets/spr-varkoswalkS2.webp',varkoswalkS3:'assets/spr-varkoswalkS3.webp',varkoswalkU0:'assets/spr-varkoswalkU0.webp',varkoswalkU1:'assets/spr-varkoswalkU1.webp',varkoswalkU2:'assets/spr-varkoswalkU2.webp',varkoswalkU3:'assets/spr-varkoswalkU3.webp',nyraellewalkD0:'assets/spr-nyraellewalkD0.webp',nyraellewalkD1:'assets/spr-nyraellewalkD1.webp',nyraellewalkD2:'assets/spr-nyraellewalkD2.webp',nyraellewalkD3:'assets/spr-nyraellewalkD3.webp',nyraellewalkS0:'assets/spr-nyraellewalkS0.webp',nyraellewalkS1:'assets/spr-nyraellewalkS1.webp',nyraellewalkS2:'assets/spr-nyraellewalkS2.webp',nyraellewalkS3:'assets/spr-nyraellewalkS3.webp',nyraellewalkU0:'assets/spr-nyraellewalkU0.webp',nyraellewalkU1:'assets/spr-nyraellewalkU1.webp',nyraellewalkU2:'assets/spr-nyraellewalkU2.webp',nyraellewalkU3:'assets/spr-nyraellewalkU3.webp',morvainwalkD0:'assets/spr-morvainwalkD0.webp',morvainwalkD1:'assets/spr-morvainwalkD1.webp',morvainwalkD2:'assets/spr-morvainwalkD2.webp',morvainwalkD3:'assets/spr-morvainwalkD3.webp',morvainwalkS0:'assets/spr-morvainwalkS0.webp',morvainwalkS1:'assets/spr-morvainwalkS1.webp',morvainwalkS2:'assets/spr-morvainwalkS2.webp',morvainwalkS3:'assets/spr-morvainwalkS3.webp',morvainwalkU0:'assets/spr-morvainwalkU0.webp',morvainwalkU1:'assets/spr-morvainwalkU1.webp',morvainwalkU2:'assets/spr-morvainwalkU2.webp',morvainwalkU3:'assets/spr-morvainwalkU3.webp',kaelS:'assets/god-v127-kaelithra-side.webp',kaelSatk:'assets/god-v127-kaelithra-side.webp',kaelU:'assets/god-v127-kaelithra-back.webp',kaelDatk:'assets/god-v127-kaelithra-front.webp',aeralis:'assets/god-v127-aeralis-front.webp',ondrelle:'assets/ondrelle-v126-front.webp',durnok:'assets/god-v127-durnok-front.webp',marivelle:'assets/god-v127-marivelle-front.webp',kazerath:'assets/god-v142-kazerath-front.webp',nocthelia:'assets/god-v127-nocthelia-front.webp',aurelith:'assets/god-v127-aurelith-front.webp',goldric:'assets/god-v127-goldric-front.webp',vharos:'assets/god-v127-vharos-front.webp',vexmora:'assets/god-v127-vexmora-front.webp',thalorune:'assets/god-v127-thalorune-front.webp',ignivar:'assets/god-v127-ignivar-front.webp',sylvarune:'assets/god-v127-sylvarune-front.webp',caelivorn:'assets/god-v127-caelivorn-front.webp',aevaris:'assets/god-v127-aevaris-front.webp',vorathiel:'assets/god-v127-vorathiel-front.webp',seraphine_ro:'assets/god-v127-seraphine-front.webp',npc_seraluneD:'assets/spr-npc_seraluneD.webp',npc_seraluneS:'assets/spr-npc_seraluneS.webp',npc_seraluneU:'assets/spr-npc_seraluneU.webp',npc_corvaneD:'assets/spr-npc_corvaneD.webp',npc_corvaneS:'assets/spr-npc_corvaneS.webp',npc_corvaneU:'assets/spr-npc_corvaneU.webp',npc_aldricusD:'assets/spr-npc_aldricusD.webp',npc_aldricusS:'assets/spr-npc_aldricusS.webp',npc_aldricusU:'assets/spr-npc_aldricusU.webp',npc_veylaD:'assets/spr-npc_veylaD.webp',npc_veylaS:'assets/spr-npc_veylaS.webp',npc_veylaU:'assets/spr-npc_veylaU.webp',keyart:'assets/spr-keyart.webp',vaelthorneS:'assets/god-v127-vaelthorne-side.webp',vaelthorneU:'assets/god-v127-vaelthorne-back.webp',aeralisS:'assets/god-v127-aeralis-side.webp',aeralisU:'assets/god-v127-aeralis-back.webp',goldricS:'assets/god-v127-goldric-side.webp',goldricU:'assets/god-v127-goldric-back.webp',aurelithS:'assets/god-v127-aurelith-side.webp',aurelithU:'assets/god-v127-aurelith-back.webp',durnokS:'assets/god-v127-durnok-side.webp',durnokU:'assets/god-v127-durnok-back.webp',kazerathS:'assets/god-v142-kazerath-side.webp',kazerathU:'assets/god-v142-kazerath-back.webp',ondrelleS:'assets/ondrelle-v126-side.webp',ondrelleU:'assets/ondrelle-v126-back.webp',ondrelleSheetD:'assets/ondrelle-v126-down.webp',ondrelleSheetS:'assets/ondrelle-v126-side-sheet.webp',ondrelleSheetU:'assets/ondrelle-v126-up.webp',marivelleS:'assets/god-v127-marivelle-side.webp',marivelleU:'assets/god-v127-marivelle-back.webp',thaloruneS:'assets/god-v127-thalorune-side.webp',thaloruneU:'assets/god-v127-thalorune-back.webp',ignivarS:'assets/god-v127-ignivar-side.webp',ignivarU:'assets/god-v127-ignivar-back.webp',vharosS:'assets/god-v127-vharos-side.webp',vharosU:'assets/god-v127-vharos-back.webp',vexmoraS:'assets/god-v127-vexmora-side.webp',vexmoraU:'assets/god-v127-vexmora-back.webp',aevarisS:'assets/god-v127-aevaris-side.webp',aevarisU:'assets/god-v127-aevaris-back.webp',noctheliaS:'assets/god-v127-nocthelia-side.webp',noctheliaU:'assets/god-v127-nocthelia-back.webp',sylvaruneS:'assets/god-v127-sylvarune-side.webp',sylvaruneU:'assets/god-v127-sylvarune-back.webp',caelivornS:'assets/god-v127-caelivorn-side.webp',caelivornU:'assets/god-v127-caelivorn-back.webp',vorathielS:'assets/god-v127-vorathiel-side.webp',vorathielU:'assets/god-v127-vorathiel-back.webp',mon_sylkin:'assets/spr-mon_sylkin.webp',mon_varghul:'assets/spr-mon_varghul.webp',mon_lumivane:'assets/spr-mon_lumivane.webp',mon_durnkin:'assets/spr-mon_durnkin.webp',mon_shardling:'assets/spr-mon_shardling.webp',mon_galewing:'assets/spr-mon_galewing.webp',mon_ondrin:'assets/spr-mon_ondrin.webp',mon_reedwarden:'assets/spr-mon_reedwarden.webp',mon_virellune:'assets/spr-mon_virellune.webp',mon_emberkin:'assets/spr-mon_emberkin.webp',mon_ashwraith:'assets/spr-mon_ashwraith.webp',mon_magmavor:'assets/spr-mon_magmavor.webp',mon_goldkin:'assets/spr-mon_goldkin.webp',mon_dawnling:'assets/spr-mon_dawnling.webp',mon_zephyrin:'assets/spr-mon_zephyrin.webp',mon_coralkin:'assets/spr-mon_coralkin.webp',mon_tideclaw:'assets/spr-mon_tideclaw.webp',mon_abyssalume:'assets/spr-mon_abyssalume.webp',mon_bonekin:'assets/spr-mon_bonekin.webp',mon_graveshade:'assets/spr-mon_graveshade.webp',mon_mirrormaw:'assets/spr-mon_mirrormaw.webp',mon_tickling:'assets/spr-mon_tickling.webp',mon_glasswing:'assets/spr-mon_glasswing.webp',mon_chronovane:'assets/spr-mon_chronovane.webp',mon_cloudkin:'assets/spr-mon_cloudkin.webp',mon_stormherald:'assets/spr-mon_stormherald.webp',mon_caelivane:'assets/spr-mon_caelivane.webp',mon_sylkinS:'assets/spr-mon_sylkinS.webp',mon_sylkinU:'assets/spr-mon_sylkinU.webp',mon_varghulS:'assets/spr-mon_varghulS.webp',mon_varghulU:'assets/spr-mon_varghulU.webp',mon_lumivaneS:'assets/spr-mon_lumivaneS.webp',mon_lumivaneU:'assets/spr-mon_lumivaneU.webp',mon_durnkinS:'assets/spr-mon_durnkinS.webp',mon_durnkinU:'assets/spr-mon_durnkinU.webp',mon_shardlingS:'assets/spr-mon_shardlingS.webp',mon_shardlingU:'assets/spr-mon_shardlingU.webp',mon_galewingS:'assets/spr-mon_galewingS.webp',mon_galewingU:'assets/spr-mon_galewingU.webp',mon_ondrinS:'assets/spr-mon_ondrinS.webp',mon_ondrinU:'assets/spr-mon_ondrinU.webp',mon_reedwardenS:'assets/spr-mon_reedwardenS.webp',mon_reedwardenU:'assets/spr-mon_reedwardenU.webp',mon_virelluneS:'assets/spr-mon_virelluneS.webp',mon_virelluneU:'assets/spr-mon_virelluneU.webp',mon_emberkinS:'assets/spr-mon_emberkinS.webp',mon_emberkinU:'assets/spr-mon_emberkinU.webp',mon_ashwraithS:'assets/spr-mon_ashwraithS.webp',mon_ashwraithU:'assets/spr-mon_ashwraithU.webp',mon_magmavorS:'assets/spr-mon_magmavorS.webp',mon_magmavorU:'assets/spr-mon_magmavorU.webp',mon_goldkinS:'assets/spr-mon_goldkinS.webp',mon_goldkinU:'assets/spr-mon_goldkinU.webp',mon_dawnlingS:'assets/spr-mon_dawnlingS.webp',mon_dawnlingU:'assets/spr-mon_dawnlingU.webp',mon_zephyrinS:'assets/spr-mon_zephyrinS.webp',mon_zephyrinU:'assets/spr-mon_zephyrinU.webp',mon_coralkinS:'assets/spr-mon_coralkinS.webp',mon_coralkinU:'assets/spr-mon_coralkinU.webp',mon_tideclawS:'assets/spr-mon_tideclawS.webp',mon_tideclawU:'assets/spr-mon_tideclawU.webp',mon_abyssalumeS:'assets/spr-mon_abyssalumeS.webp',mon_abyssalumeU:'assets/spr-mon_abyssalumeU.webp',mon_bonekinS:'assets/spr-mon_bonekinS.webp',mon_bonekinU:'assets/spr-mon_bonekinU.webp',mon_graveshadeS:'assets/spr-mon_graveshadeS.webp',mon_graveshadeU:'assets/spr-mon_graveshadeU.webp',mon_mirrormawS:'assets/spr-mon_mirrormawS.webp',mon_mirrormawU:'assets/spr-mon_mirrormawU.webp',mon_ticklingS:'assets/spr-mon_ticklingS.webp',mon_ticklingU:'assets/spr-mon_ticklingU.webp',mon_glasswingS:'assets/spr-mon_glasswingS.webp',mon_glasswingU:'assets/spr-mon_glasswingU.webp',mon_chronovaneS:'assets/spr-mon_chronovaneS.webp',mon_chronovaneU:'assets/spr-mon_chronovaneU.webp',mon_cloudkinS:'assets/spr-mon_cloudkinS.webp',mon_cloudkinU:'assets/spr-mon_cloudkinU.webp',mon_stormheraldS:'assets/spr-mon_stormheraldS.webp',mon_stormheraldU:'assets/spr-mon_stormheraldU.webp',mon_caelivaneS:'assets/spr-mon_caelivaneS.webp',mon_caelivaneU:'assets/spr-mon_caelivaneU.webp',kaelithraSheetD:'assets/god-v127-kaelithra-sheet-down.webp',kaelithraSheetS:'assets/god-v127-kaelithra-sheet-side.webp',kaelithraSheetU:'assets/god-v127-kaelithra-sheet-up.webp',vaelthorneSheetD:'assets/god-v127-vaelthorne-sheet-down.webp',vaelthorneSheetS:'assets/god-v127-vaelthorne-sheet-side.webp',vaelthorneSheetU:'assets/god-v127-vaelthorne-sheet-up.webp',aeralisSheetD:'assets/god-v127-aeralis-sheet-down.webp',aeralisSheetS:'assets/god-v127-aeralis-sheet-side.webp',aeralisSheetU:'assets/god-v127-aeralis-sheet-up.webp',goldricSheetD:'assets/god-v127-goldric-sheet-down.webp',goldricSheetS:'assets/god-v127-goldric-sheet-side.webp',goldricSheetU:'assets/god-v127-goldric-sheet-up.webp',aurelithSheetD:'assets/god-v127-aurelith-sheet-down.webp',aurelithSheetS:'assets/god-v127-aurelith-sheet-side.webp',aurelithSheetU:'assets/god-v127-aurelith-sheet-up.webp',durnokSheetD:'assets/god-v127-durnok-sheet-down.webp',durnokSheetS:'assets/god-v127-durnok-sheet-side.webp',durnokSheetU:'assets/god-v127-durnok-sheet-up.webp',kazerathSheetD:'assets/god-v142-kazerath-sheet-down.webp',kazerathSheetS:'assets/god-v142-kazerath-sheet-side.webp',kazerathSheetU:'assets/god-v142-kazerath-sheet-up.webp',marivelleSheetD:'assets/god-v127-marivelle-sheet-down.webp',marivelleSheetS:'assets/god-v127-marivelle-sheet-side.webp',marivelleSheetU:'assets/god-v127-marivelle-sheet-up.webp',thaloruneSheetD:'assets/god-v127-thalorune-sheet-down.webp',thaloruneSheetS:'assets/god-v127-thalorune-sheet-side.webp',thaloruneSheetU:'assets/god-v127-thalorune-sheet-up.webp',ignivarSheetD:'assets/god-v127-ignivar-sheet-down.webp',ignivarSheetS:'assets/god-v127-ignivar-sheet-side.webp',ignivarSheetU:'assets/god-v127-ignivar-sheet-up.webp',vharosSheetD:'assets/god-v127-vharos-sheet-down.webp',vharosSheetS:'assets/god-v127-vharos-sheet-side.webp',vharosSheetU:'assets/god-v127-vharos-sheet-up.webp',vexmoraSheetD:'assets/god-v127-vexmora-sheet-down.webp',vexmoraSheetS:'assets/god-v127-vexmora-sheet-side.webp',vexmoraSheetU:'assets/god-v127-vexmora-sheet-up.webp',aevarisSheetD:'assets/god-v127-aevaris-sheet-down.webp',aevarisSheetS:'assets/god-v127-aevaris-sheet-side.webp',aevarisSheetU:'assets/god-v127-aevaris-sheet-up.webp',noctheliaSheetD:'assets/god-v127-nocthelia-sheet-down.webp',noctheliaSheetS:'assets/god-v127-nocthelia-sheet-side.webp',noctheliaSheetU:'assets/god-v127-nocthelia-sheet-up.webp',sylvaruneSheetD:'assets/god-v127-sylvarune-sheet-down.webp',sylvaruneSheetS:'assets/god-v127-sylvarune-sheet-side.webp',sylvaruneSheetU:'assets/god-v127-sylvarune-sheet-up.webp',caelivornSheetD:'assets/god-v127-caelivorn-sheet-down.webp',caelivornSheetS:'assets/god-v127-caelivorn-sheet-side.webp',caelivornSheetU:'assets/god-v127-caelivorn-sheet-up.webp',vorathielSheetD:'assets/god-v127-vorathiel-sheet-down.webp',vorathielSheetS:'assets/god-v127-vorathiel-sheet-side.webp',vorathielSheetU:'assets/god-v127-vorathiel-sheet-up.webp',seraphineSheetD:'assets/god-v127-seraphine-sheet-down.webp',seraphineSheetS:'assets/god-v127-seraphine-sheet-side.webp',seraphineSheetU:'assets/god-v127-seraphine-sheet-up.webp',kaelithraS:'assets/god-v127-kaelithra-side.webp',kaelithraU:'assets/god-v127-kaelithra-back.webp',seraphineS:'assets/god-v127-seraphine-side.webp',seraphineU:'assets/god-v127-seraphine-back.webp',vornath:'assets/envoy-v134-vornath-front.webp',vornathS:'assets/envoy-v134-vornath-side.webp',vornathU:'assets/envoy-v134-vornath-back.webp',vornathSheetD:'assets/envoy-v134-vornath-sheet-down.webp',vornathSheetS:'assets/envoy-v134-vornath-sheet-side.webp',vornathSheetU:'assets/envoy-v134-vornath-sheet-up.webp',arbiter:'assets/envoy-v134-arbiter-front.webp',arbiterS:'assets/envoy-v134-arbiter-side.webp',arbiterU:'assets/envoy-v134-arbiter-back.webp',arbiterSheetD:'assets/envoy-v134-arbiter-sheet-down.webp',arbiterSheetS:'assets/envoy-v134-arbiter-sheet-side.webp',arbiterSheetU:'assets/envoy-v134-arbiter-sheet-up.webp',relicIcons:'assets/relic-v142-icons.webp',tileset:'assets/spr-tileset.webp',
 alt148floor:'assets/altar-v148-floor.webp',alt148pillar:'assets/altar-v148-pillar.webp',alt148broken:'assets/altar-v148-broken.webp',alt148brazier:'assets/altar-v148-brazier.webp',alt148statue:'assets/altar-v148-statue.webp',alt148stairs:'assets/altar-v148-stairs.webp',alt151stairs:'assets/altar-v151-stairs.webp',seal153floor:'assets/seal-v153-floor.webp',seal153cell:'assets/seal-v153-cell.webp',seal153pillar:'assets/seal-v153-pillar.webp',seal153chain:'assets/seal-v153-chain.webp'}; // v153 Aula Segel separate assets // v148 set + v151 frontal stairs
 // BUILD v124 LAZY SPRITES: the 217 sprites that used to be embedded as
 // base64 in this file (9.2MB HTML, ~24MP decoded up front) are now
@@ -137,7 +137,7 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
   for(let i=0;i<6;i++)keys.push('hunt_'+id+i,'hunt_'+id+i+'S','hunt_'+id+i+'U'); // v142 6 unique hunting types
  if(R.npc)keys.push('npc_'+R.npc+'D','npc_'+R.npc+'S','npc_'+R.npc+'U');
  if(id==='havenreach')keys.push('tpaving','tshop','tinn','tquest','tstorage',
-  'tfountain','tstallr','tstallb','tlamp','tpot','tbench','tboard','tree','pine','rotree',
+  'tfountain','tstallr','tstallb','tpot','tbench','tboard','tree','pine','rotree',
   'tnpc_miraD','tnpc_miraS','tnpc_miraU','tnpc_bramD','tnpc_bramS','tnpc_bramU',
   'tnpc_seraD','tnpc_seraS','tnpc_seraU','tnpc_wrenD','tnpc_wrenS','tnpc_wrenU',
   'tnpc_pipD','tnpc_pipS','tnpc_pipU','tnpc_oddaD','tnpc_oddaS','tnpc_oddaU',
@@ -147,13 +147,13 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
  if(id==='sealhalls'&&typeof GODS!=='undefined')for(const gid in GODS)if(gid!=='seraphine')keys.push(gid,gid+'SheetD'); // v152 every prisoner visible
  if(id==='ondrelle')keys.push('vwillow','vmangrove','vbirch');
  if(id==='templehome'){keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU'); // BUILD v138 envoy war
-  if(typeof GODS!=='undefined')for(const gid in GODS)if(gid!=='seraphine')keys.push(gid)} // v137 prison cells: every sealed god visible, never empty
+} // v155: no prison cells behind the temple — gods live in the Seal Halls
  return keys}
 function prefetchArea(id){const keep={};
  const ids=[id];for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]]){
   const n=(typeof neighborId==='function')?neighborId(id,dx,dy):null;if(n)ids.push(n)}
  for(const a of ids)for(const k of areaSpriteKeys(a))keep[k]=1;
- prefetchKeys(Object.keys(keep));if(id==='templehome'||id==='sealhalls')for(const k of areaSpriteKeys(id))ensureImg(k); // v137/v152 prison sprites eager
+ prefetchKeys(Object.keys(keep));if(id==='templehome'||id==='sealhalls')for(const k of areaSpriteKeys(id))ensureImg(k); // v152 Seal Halls sprites eager
  // evict far maps' god/monster sprites (browser file cache keeps the
  // bytes; only the decoded bitmap is freed). Companions stay.
  const comp={};try{for(const c of captured){comp['mon_'+c.id]=1;comp['mon_'+c.id+'S']=1;comp['mon_'+c.id+'U']=1}}catch(_){} // v128
@@ -164,9 +164,9 @@ function prefetchArea(id){const keep={};
  try{if(typeof NPC_WALK!=='undefined')for(const k in NPC_WALK.cache){
   if(/^(mon_|hunt_)/.test(k)&&!keep[k]&&!comp[k]){delete NPC_WALK.cache[k];delete NPC_WALK.prep[k]}}}catch(_){}}
 const CORE_KEYS=['keyart','logo','tileset','varkos','nyraelle','morvain',
- 'grass','rock','rorock','rolamp','tree','pine','rotree',
+ 'grass','rock','rorock','tree','pine','rotree',
  'tpaving','tshop','tinn','tquest','tstorage','tfountain','tstallr','tstallb',
- 'tlamp','tpot','tbench','tboard',
+ 'tpot','tbench','tboard',
  'tnpc_miraD','tnpc_miraS','tnpc_miraU','tnpc_bramD','tnpc_bramS','tnpc_bramU',
  'tnpc_seraD','tnpc_seraS','tnpc_seraU','tnpc_wrenD','tnpc_wrenS','tnpc_wrenU',
  'tnpc_pipD','tnpc_pipS','tnpc_pipU','tnpc_oddaD','tnpc_oddaS','tnpc_oddaU',
@@ -678,7 +678,7 @@ function drawGatePillar(x,y,acc){
 function drawBorderSigns(){if(!P)return;
  if(area==='sealhalls')return; // v152 void dimension: no barrier ring, bridge gate only
  drawBarriers(area);
- if(area==='templehome')drawPortal(1800,1400,'SEAL HALLS · AULA SEGEL [E]','#c084fc'); // v152 teleport gate to the prison dimension
+ if(area==='templehome')drawPortal(2600,700,'SEAL HALLS · AULA SEGEL [E]','#c084fc'); // v155 portal in the sanctuary door
  for(const g of gatesOf(area)){
   const R=REGIONS[g.to],col=(REGION_STYLE[g.to]||{}).accent||'#fbbf24';
   const cx2=Math.max(120,Math.min(W-120,g.x)),cy2=Math.max(120,Math.min(H-120,g.y));
@@ -722,7 +722,7 @@ function drawNeighborChunks(camX,camY){const vw=viewW/CAM_ZOOM;
   drawTilemapSlice(id,ox,oy,camX,camY);
   if(id==='havenreach')drawTownPaving();else drawGateLanes(id); // BUILD v116 paving (none into Virell, v121)
    if(id==='ondrelle')drawVirellGlow();
-  if(id==='templehome'){drawTempleCells();
+  if(id==='templehome'){drawTempleSanctuary();
    const base=buildTempleBase();
    if(base)ctx.drawImage(base.canvas,base.ox,base.oy,base.w,base.h);
    drawTempleAltarPieces(false);drawTempleAltarPieces(true);drawTempleAltarPlaque()}
@@ -972,8 +972,8 @@ function compGainXP(n){for(const c of captured){c.lv=c.lv||1;c.xp=(c.xp||0)+n;
     burst(c.x,c.y-20,'#67e8f9',22,3.4);ring(c.x,c.y+24,'#67e8f9',80)}}}}
 function cellCost(){return{wood:6+templeLv*4,stone:6+templeLv*4,coins:80+templeLv*70}}
 function buildTempleCell(){const n=sealedCount();
- if(!n){say('Seal a god first — then build its prison cell in your temple.',260);return false}
- if(templeLv>=18){say('Your temple is complete: 18 grand cells, every god imprisoned.',260);return false}
+ if(!n){say('Seal a god first — then strengthen your temple.',260);return false}
+ if(templeLv>=18){say('Your temple is complete — the Seal Halls hold every god.',260);return false}
  const c=cellCost();
  if(wood<c.wood||stone<c.stone||RPG.coins<c.coins){
   say('Cell '+(templeLv+1)+' needs '+c.wood+' wood, '+c.stone+' stone, '+c.coins+' coins. Workers and quests provide them.',320);return false}
@@ -984,13 +984,13 @@ function buildTempleCell(){const n=sealedCount();
  questProgress('build',1);autosave('build');return true}
 function questTitle(q){const p=' ('+Math.min(q.have,q.need)+'/'+q.need+')';
  switch(q.type){
-  case 'script1':return['Quest: Imprison Kaelithra','Build the Altar + Fire Cell at YOUR TEMPLE, west of Eldermere'];
+  case 'script1':return['Quest: Imprison Kaelithra','Build the Void Altar at YOUR TEMPLE, west of Eldermere'];
   case 'script2':return['Quest: Dawn Defense','Build Vaelthorne\u2019s cell, then drive off Seraphine'];
   case 'envoy':return['Quest: ENVOY WAR — wave '+Math.max(1,q.wave)+'/'+q.waves+p,area==='templehome'?'Defend the altar! Temple guards and companions fight beside you.':'Return to YOUR TEMPLE — heaven descends there to free its gods!'];
   case 'exhaust':return['Quest: Break the Guard'+p,'Weaken the 3 support monsters by the god below 30% HP'];
   case 'gather':return['Quest: Temple Stores'+p,'Gather wood/stone — exhausted monsters drop supplies, workers gather too'];
   case 'capture':return['Quest: New Companions'+p,'Minor-Seal 1 of the 3 support monsters by the god'];
-  case 'build':return['Quest: Raise a Cell'+p,'Build or upgrade a prison cell (TEMPLE icon)'];
+  case 'build':return['Quest: Raise the Temple'+p,'Upgrade your temple (CODEX icon) — the gods wait in the Seal Halls'];
   case 'shard':return['Quest: Shard Hunt'+p,'Find Aevharis Shards at the field corners'];
   case 'surge':return['Quest: MONSTER SURGE'+p,'The sealed god\'s world erupts — slay the hunting monsters for relic materials!']}}
 function startEnvoyQuest(){const n=sealedCount(); // BUILD v138: start an envoy war on demand (load fix + BAG button)
@@ -1158,7 +1158,7 @@ function regionProps(id){const R=REGIONS[id];if(id==='sealhalls')return[];if(R._
   // field stay open. Gate approaches and the temple prison cells too.
   const clear=(x,y)=>!shr.some(q=>Math.hypot(x-q.x,y-q.y)<860)&&
    Math.hypot(x-R.arena[0],y-R.arena[1])>860&&
-   !(id==='templehome'&&x>1450&&x<3750&&y<780)&& // prison cells stay clear
+   !(id==='templehome'&&x>1450&&x<3750&&y<780)&& // sanctuary stays clear
    !gatesOf(id).some(g=>Math.hypot(x-Math.max(200,Math.min(W-200,g.x)),
      y-Math.max(200,Math.min(H-200,g.y)))<330)&& // v109 gate approaches stay clear
    !onRoad(id,x,y,95)&& // BUILD v116: no tree/rock in the middle of a road or gate lane
@@ -1194,9 +1194,9 @@ function drawPropGround(p){const[kind,x,y,h]=p;
  ctx.ellipse(x+h*.20,y+12,w*.44,h*.10,.14,0,6.29);ctx.fill();
  ctx.fillStyle='rgba(8,14,8,.30)';ctx.beginPath();ctx.ellipse(x+h*.07,y+6,w*.34,h*.075,.08,0,6.29);ctx.fill();
  ctx.fillStyle='rgba(8,14,8,.26)';ctx.beginPath();ctx.ellipse(x,y+3,w*.25,h*.055,0,0,6.29);ctx.fill()}
-function drawPropSprite(p){const[kind,x,y,h,flip]=p;if(!IMG[kind]||!IMG[kind].complete)return;
- if(kind==='rolamp'){const fl=.75+Math.sin(time/3+x)*.25;
-  drawGlow(x,y-h+18,76,'#fbbf24',.5*fl)}
+function drawPropSprite(p){const[kind,x,y,h,flip]=p;
+ if(kind==='rolamp'){drawStoneFurnace(x,y,h/104,x*.01);return} // v155 furnace, not a lamp (code-drawn, no sprite)
+ if(!IMG[kind]||!IMG[kind].complete)return;
  if(kind==='rotree'||kind==='tree'||kind==='pine'||kind==='vwillow'||kind==='vmangrove'||kind==='vbirch') // BUILD v120/v121: big generated trees, upright and still
   drawSprite(IMG[kind],x,y-h/2,h,flip,false)
  else drawSprite(IMG[kind],x,y-h/2,h,flip,false)}
@@ -1551,7 +1551,7 @@ const TILEMAPS={"eldermere":{"ground":"1x74,3x4,1x16,3x6,1x11,3x1,1x7,3x4,1x2,3x
   TILEMAPS.templehome={ground:enc(ground),details:enc(details),collision:enc(collision),
    objects:[{type:'warp',name:'warp_return',x:W,y:H/2,target:'eldermere'},
      {type:'landmark',name:'temple_altar',x:2600,y:1900},
-     {type:'landmark',name:'prison_cells',x:2600,y:420}]}}
+     {type:'landmark',name:'seal_sanctuary',x:2600,y:420}]}}
   // BUILD v113: HAVENREACH town tilemap (grass court, border ring)
   {const ground=[],details=[],collision=[],sd=1313;
    for(let ty=0;ty<TH;ty++)for(let tx=0;tx<TW;tx++){
@@ -2124,21 +2124,76 @@ function drawAltarCrystal(x,y,s,seed,col,light){
  shard(x-17*s,52,-7);shard(x+18*s,60,8);shard(x,86,0);
  const tw=.5+.5*Math.sin(time/6+seed*3);
  if(tw>.72)_star4(ctx,x+14*s,y-72*s,8*tw,'rgba(255,255,255,.9)')}
-// stair-foot lantern with element glass
-function drawAltarLantern(x,y,seed,col,light){
- _contactShadow(x,y,30,10);
- ctx.fillStyle='#4c4a43';ctx.fillRect(x-15,y-10,30,10);
- ctx.fillStyle='#2e2a26';ctx.fillRect(x-3.4,y-64,6.8,56);
- ctx.fillStyle='#b08d4f';ctx.fillRect(x-9,y-70,18,5);
- drawGlow(x,y-88,52,col,.42+.13*Math.sin(time/6+seed));
- ctx.fillStyle=col;ctx.fillRect(x-11,y-104,22,32);
- ctx.fillStyle=light;ctx.fillRect(x-6,y-99,12,22);
- ctx.strokeStyle='#2e2a26';ctx.lineWidth=3;ctx.strokeRect(x-11,y-104,22,32);
- ctx.beginPath();ctx.moveTo(x,y-104);ctx.lineTo(x,y-72);ctx.stroke();
- ctx.fillStyle='#3a2a16';ctx.beginPath();
- ctx.moveTo(x-17,y-104);ctx.lineTo(x,y-124);ctx.lineTo(x+17,y-104);
- ctx.closePath();ctx.fill();
- _diamond(ctx,x,y-130,6,'#c8a869')}
+// BUILD v155: stone furnace (tungku batu) with living fire replaces
+// every street lamp / lantern (Harper: "hapus lampu jalan, ganti
+// tungku batu nyala api") — weathered stone body, arched fire mouth,
+// logs + embers, flickering flame, glow, contact shadow anchored.
+function drawStoneFurnace(x,y,sc,seed){
+ sc=sc||1;seed=seed||0;
+ if(!inView(x,y-70*sc,320*sc))return;
+ const fl=.72+.28*Math.sin(time/3.1+seed*7)+.14*Math.sin(time/1.6+seed*3);
+ _contactShadow(x,y,46*sc,13*sc);
+ const g=ctx,w=84*sc,h=96*sc,top=y-h;
+ g.fillStyle='#6f6a5e';g.beginPath();
+ g.moveTo(x-w/2,y);g.lineTo(x-w*.40,top+16*sc);g.lineTo(x+w*.40,top+16*sc);
+ g.lineTo(x+w/2,y);g.closePath();g.fill();
+ g.fillStyle='rgba(255,255,255,.16)';g.beginPath();
+ g.moveTo(x-w/2,y);g.lineTo(x-w*.40,top+16*sc);g.lineTo(x-w*.08,top+16*sc);
+ g.lineTo(x-w*.14,y);g.closePath();g.fill();
+ g.fillStyle='rgba(8,12,22,.30)';g.beginPath();
+ g.moveTo(x+w*.16,top+16*sc);g.lineTo(x+w*.40,top+16*sc);g.lineTo(x+w/2,y);
+ g.lineTo(x+w*.20,y);g.closePath();g.fill();
+ g.strokeStyle='rgba(40,36,30,.65)';g.lineWidth=2.2*sc;
+ for(const fy of[.34,.58,.82]){g.beginPath();
+  g.moveTo(x-w*(.5-.1*fy),y-h*fy);g.lineTo(x+w*(.5-.1*fy),y-h*fy);g.stroke()}
+ for(const fx of[-.26,0,.26]){g.beginPath();
+  g.moveTo(x+fx*w*.82,top+18*sc);g.lineTo(x+fx*w,y-4*sc);g.stroke()}
+ g.strokeStyle='#2c2822';g.lineWidth=2.8*sc;g.beginPath();
+ g.moveTo(x-w/2,y);g.lineTo(x-w*.40,top+16*sc);g.lineTo(x+w*.40,top+16*sc);
+ g.lineTo(x+w/2,y);g.closePath();g.stroke();
+ g.fillStyle='#57534a';g.fillRect(x-w*.46,top+6*sc,w*.92,13*sc);
+ g.fillStyle='#7d786b';g.fillRect(x-w*.46,top+6*sc,w*.92,4.5*sc);
+ g.strokeStyle='#2c2822';g.lineWidth=2.4*sc;
+ g.strokeRect(x-w*.46,top+6*sc,w*.92,13*sc);
+ for(const sx of[-.30,.30]){g.fillStyle='#655f54';
+  g.fillRect(x+sx*w-9*sc,top-8*sc,18*sc,16*sc);
+  g.strokeRect(x+sx*w-9*sc,top-8*sc,18*sc,16*sc)}
+ const mw=44*sc,mh=52*sc,my=y-6*sc;
+ drawGlow(x,my-mh*.55,86*sc,'#f59e0b',.40+.16*fl);
+ g.fillStyle='#160b06';g.beginPath();
+ g.moveTo(x-mw/2,my);g.lineTo(x-mw/2,my-mh*.55);
+ g.quadraticCurveTo(x,my-mh*1.18,x+mw/2,my-mh*.55);
+ g.lineTo(x+mw/2,my);g.closePath();g.fill();
+ g.save();g.clip();
+ const eg=g.createRadialGradient(x,my-6*sc,3,x,my-6*sc,mw*.75);
+ eg.addColorStop(0,'rgba(255,214,120,.95)');
+ eg.addColorStop(.45,'rgba(249,115,22,.85)');
+ eg.addColorStop(1,'rgba(120,30,4,.15)');
+ g.fillStyle=eg;g.fillRect(x-mw/2,my-mh,mw,mh);
+ drawFlame(x,my-8*sc,30*sc,(34+fl*13)*sc,Math.sin(time/5+seed)*4*sc,'#f97316',.95);
+ drawFlame(x,my-8*sc,19*sc,(25+fl*9)*sc,Math.sin(time/4.2+seed*2)*3*sc,'#fbbf24',.95);
+ drawFlame(x,my-8*sc,10*sc,(16+fl*6)*sc,Math.sin(time/3.4+seed)*2*sc,'#fff7ed',.97);
+ g.strokeStyle='#3a2412';g.lineCap='round';g.lineWidth=7*sc;
+ g.beginPath();g.moveTo(x-17*sc,my-4*sc);g.lineTo(x+15*sc,my-13*sc);g.stroke();
+ g.beginPath();g.moveTo(x+17*sc,my-4*sc);g.lineTo(x-14*sc,my-12*sc);g.stroke();
+ g.fillStyle='#ffd98a';
+ for(let i=0;i<5;i++){const px=x+Math.sin(i*2.7+seed)*15*sc;
+  g.globalAlpha=.55+.45*Math.sin(time/2.6+i*2.1+seed);
+  g.beginPath();g.arc(px,my-5*sc-(i%3)*3*sc,2.1*sc,0,6.29);g.fill()}
+ g.globalAlpha=1;g.restore();
+ g.strokeStyle='#241d16';g.lineWidth=3*sc;g.beginPath();
+ g.moveTo(x-mw/2,my);g.lineTo(x-mw/2,my-mh*.55);
+ g.quadraticCurveTo(x,my-mh*1.18,x+mw/2,my-mh*.55);
+ g.lineTo(x+mw/2,my);g.stroke();
+ for(let i=0;i<4;i++){const p=((time*1.9+i*31+seed*47)%80)/80;
+  g.globalAlpha=(1-p)*.75;g.fillStyle=i%2?'#fbbf24':'#fdba74';
+  g.beginPath();g.arc(x+Math.sin(i*2.4+time/8+seed)*13*sc*(0.4+p),
+   top-10*sc-p*74*sc,2.3*sc*(1-p*.5),0,6.29);g.fill()}
+ g.globalAlpha=.10;g.fillStyle='#cbd5e1';
+ for(let i=0;i<3;i++){const p=((time*.8+i*43+seed*29)%110)/110;
+  g.beginPath();g.ellipse(x+Math.sin(i*2+time/22+seed)*16*sc+p*22*sc,
+   top-16*sc-p*88*sc,(12+p*20)*sc,(7+p*10)*sc,.3,0,6.29);g.fill()}
+ g.globalAlpha=1}
 // small offering candle beside the pedestal
 function drawAltarCandle(x,y,seed){
  _contactShadow(x,y,17,6);
@@ -2196,7 +2251,7 @@ function drawGodAltarPieces(G,col,light,frontPass,spriteSet,extra){
  (G.crystals||[]).forEach((c,i)=>pieces.push([c[1],
   ()=>drawAltarCrystal(c[0],c[1],c[2],i*2.7+1,col,light)]));
  (G.lanterns||[]).forEach((l,i)=>pieces.push([l[1],
-  ()=>drawAltarLantern(l[0],l[1],i*3.1+1,col,light)]));
+  ()=>drawStoneFurnace(l[0],l[1],1.05,i*3.1+1)]));
  (G.candles||[]).forEach((c,i)=>pieces.push([c[1],
   ()=>drawAltarCandle(c[0],c[1],i*1.9+1)]));
  pieces.sort((a,b)=>a[0]-b[0]);
@@ -2371,11 +2426,11 @@ function buildTempleBase(){
 // Your Temple is now a full top-down 2.5D precinct built piece by piece
 // in the same stone/gold/indigo language as the v129 altar (never a
 // pasted picture): a crenellated precinct wall with four gatehouses
-// (west/east align with the map entrance gates, north to the prison
+// (west/east align with the map entrance gates, north to the sanctuary
 // hall, south processional gate), four tall corner towers with violet
-// conical roofs, the PRISON OF THE GODS hall (roof pediment, twin
-// towers, arched entrance, front wall), violet-tinted paving avenues
-// + altar plaza, and braziers / banners / lanterns along the roads.
+// conical roofs, the SANCTUARY OF THE SEAL hall (v155, prison removed;
+// roof pediment, twin towers, portal entrance), paving avenues
+// + altar plaza, and braziers / banners / stone furnaces along roads.
 // Every wall, tower and gate pillar is solid; pieces Y-sort against
 // the hero and cast south-east shadows (v130 2.5D depth).
 const TEMPLE_WALL={x0:1180,x1:4020,y0:900,y1:3020,gate:190};
@@ -2463,18 +2518,21 @@ function _pkgSlit(g,cx,baseY,w,h){ // amber slit window
  g.strokeStyle=PKG.stoneDk;g.lineWidth=3;g.stroke();
  g.fillStyle=PKG.amber;g.fillRect(cx-w*.22,baseY-h*.78,w*.44,h*.68);
  g.fillStyle=PKG.amberHi;g.fillRect(cx-w*.1,baseY-h*.72,w*.2,h*.56)}
-function _pkgBarred(g,x,y,w,h){ // barred prison window, amber inside
- drawGlow(x+w/2,y+h/2,w*.7,PKG.amber,.3);
- g.fillStyle='#241a12';g.beginPath();
+function _sanctuaryArch(g,x,y,w,h){ // v155 open arched window, no bars
+ drawGlow(x+w/2,y+h/2,w*.8,'#a855f7',.34);
+ const ag=g.createLinearGradient(x,y,x,y+h);
+ ag.addColorStop(0,'#3b2566');ag.addColorStop(.55,'#241543');ag.addColorStop(1,'#150b2c');
+ g.fillStyle=ag;g.beginPath();
  g.moveTo(x,y+h);g.lineTo(x,y+h*.3);
  g.quadraticCurveTo(x+w/2,y-h*.14,x+w,y+h*.3);g.lineTo(x+w,y+h);
  g.closePath();g.fill();
- g.fillStyle='rgba(245,166,35,.55)';g.fillRect(x+6,y+h*.34,w-12,h*.6);
- g.fillStyle='#1c222c';
- const n=Math.max(3,Math.round(w/22));
- for(let i=0;i<n;i++)g.fillRect(x+8+i*(w-20)/(n-1),y+4,6,h-8);
- g.fillRect(x+3,y+h*.42,w-6,6);g.fillRect(x+3,y+h*.78,w-6,6);
- g.strokeStyle=PKG.stoneDk;g.lineWidth=4;g.beginPath();
+ g.fillStyle='rgba(233,213,255,.20)';g.beginPath();
+ g.moveTo(x+6,y+h);g.lineTo(x+6,y+h*.36);
+ g.quadraticCurveTo(x+w*.32,y+h*.02,x+w*.46,y+h*.1);
+ g.lineTo(x+w*.34,y+h);g.closePath();g.fill();
+ _diamond(g,x+w/2,y+h*.46,Math.min(w,h)*.16,'#c8a869');
+ _diamond(g,x+w/2,y+h*.46,Math.min(w,h)*.085,'#a855f7');
+ g.strokeStyle=PKG.gold;g.lineWidth=3;g.beginPath();
  g.moveTo(x,y+h);g.lineTo(x,y+h*.3);
  g.quadraticCurveTo(x+w/2,y-h*.14,x+w,y+h*.3);g.lineTo(x+w,y+h);g.stroke()}
 function _pkgRoof(g,cx,baseY,halfW,height,finial){ // shingle hip roof
@@ -2856,7 +2914,7 @@ function drawTemplePaving(){
  _templePaveRect(1850,1250,1500,1300,true);     // v151 altar plaza, altar stone
  _templePaveRect(0,1770,W,260);                // west-east temple road
  _templePaveRect(2470,660,260,2400,true);      // v151 avenue, altar stone
- _templePaveRect(1500,660,2200,240);           // prison hall forecourt
+ _templePaveRect(1500,660,2200,240);           // sanctuary forecourt
  _templePaveRect(2470,3020,260,300,true);      // v151 south apron, altar stone
  // v150 processional runner: one unbroken indigo lane, same width and
  // gold edges as the altar-stair runner, from the south gate apron to
@@ -2887,7 +2945,7 @@ function drawTempleComplexBack(){
  _templeWallV(T.y0,1900-T.gate,T.x1,-1);
  _templeWallV(1900+T.gate,T.y1,T.x1,-1);
  if(P&&P.y>T.y1+40)drawTempleSouthWall(); // hero outside: wall behind him
- _templeGateArch(2600,T.y0,false,'PRISON OF THE GODS ↑');
+ _templeGateArch(2600,T.y0,false,'SANCTUARY OF THE SEAL ↑');
  _templeGateArch(T.x0,1900,true,'WEST GATE — HAVENREACH');
  _templeGateArch(T.x1,1900,true,'EAST GATE — ELDERMERE')}
 function drawTempleSouthWall(){
@@ -2920,7 +2978,7 @@ function drawTempleComplexPieces(frontPass){
   add(by,()=>{if(!_alt148('alt148brazier',bx,by+14,182))drawAltarBrazier(bx,by,1.08,sd,'#a855f7','#e9d5ff')});
  for(const[lx,ly,sd]of[[2380,1500,1],[2820,1500,2],[2380,2320,3],[2820,2320,4],
   [1750,1900,5],[3450,1900,6]])
-  add(ly,()=>drawAltarLantern(lx,ly,sd,'#a855f7','#e9d5ff'));
+  add(ly,()=>drawStoneFurnace(lx,ly,1.15,sd));
  // v147 colonnade: free-standing pillars flanking the avenue (hero
  // walks between them), guardian statues + torches at the stair foot;
  // east pillar of the second pair is broken — symmetry, then age
@@ -3153,7 +3211,7 @@ function drawTempleFog(front){ // low fog at the foot of the stairs
   g.ellipse(fx,fy,fw,fw*.20,0,0,6.29);g.fill()}
  g.restore()}
 
-function drawPrisonHallShell(){ // v133 package prison hall, same set
+function drawSanctuaryShell(){ // v155 sanctuary hall (prison removed), same package set
  const g=ctx,x0=1500,x1=3700;
  if(!inView(2600,430,1300))return;
  g.fillStyle='rgba(5,8,14,.4)';g.beginPath(); // long SE cast shadow
@@ -3171,7 +3229,7 @@ function drawPrisonHallShell(){ // v133 package prison hall, same set
   g.beginPath();g.moveTo(ex,196);g.lineTo(ex+sd*86,150);
   g.lineTo(ex+sd*86,596);g.lineTo(ex,638);g.closePath();
   g.strokeStyle=PKG.ink;g.lineWidth=3;g.stroke();
-  _pkgBarred(g,ex+sd*43-24,330,48,104)}
+  _sanctuaryArch(g,ex+sd*43-24,330,48,104)}
  // bright ashlar facade, chamfered silhouette; windows between cells
  _bevAshlar(g,x0,168,x1-x0,470,44,21);
  // v145: central bay projects forward (stepped massing)
@@ -3184,7 +3242,7 @@ function drawPrisonHallShell(){ // v133 package prison hall, same set
  es.addColorStop(0,'rgba(8,12,22,.48)');es.addColorStop(1,'rgba(8,12,22,0)');
  g.fillStyle=es;g.fillRect(x0+20,196,x1-x0-40,56);
  for(let i=0;i<9;i++){const wx=1740+i*218;
-  _pkgBarred(g,wx-30,238,60,120)}
+  _sanctuaryArch(g,wx-30,238,60,120)}
  // slate-violet shingle roof band across the hall (package roof)
  const roofBand=(rx,rw,top,bot)=>{g.fillStyle=PKG.roof;g.beginPath();
   g.moveTo(rx,bot);g.lineTo(rx+90,top);g.lineTo(rx+rw-90,top);
@@ -3277,9 +3335,15 @@ function drawPrisonHallShell(){ // v133 package prison hall, same set
  g.fillStyle='rgba(233,213,255,.16)';g.beginPath(); // light spill
  g.moveTo(2546,690);g.lineTo(2654,690);g.lineTo(2720,742);
  g.lineTo(2480,742);g.closePath();g.fill();
- g.fillStyle='#1c222c'; // open barred doors at both sides
- for(const dx of[2492,2668]){for(let b=0;b<3;b++)g.fillRect(dx+b*14,624,6,60);
-  g.fillRect(dx-2,642,44,6);g.fillRect(dx-2,666,44,6)}
+ // v155: open portal doorway to the Seal Halls — no barred doors,
+ // the prison itself lives in the other dimension now
+ g.save();g.globalCompositeOperation='lighter';
+ g.globalAlpha=.55+.18*Math.sin(time/9);
+ g.drawImage(glowSprite('#c084fc'),2528,576,144,128);g.restore();g.globalAlpha=1;
+ g.fillStyle='rgba(233,213,255,.75)';g.beginPath();
+ g.ellipse(2600,642,26,44,0,0,6.29);g.fill();
+ for(let i=0;i<8;i++){const a=time/16+i*.785;
+  _diamond(g,2600+Math.cos(a)*52,642+Math.sin(a)*34,4.5,i%2?'#fbbf24':'#c084fc')}
  g.strokeStyle=PKG.gold;g.lineWidth=4.4;g.beginPath();
  g.moveTo(2462,690);g.lineTo(2462,636);
  g.quadraticCurveTo(2600,562,2738,636);g.lineTo(2738,690);g.stroke();
@@ -3297,7 +3361,7 @@ function drawPrisonHallShell(){ // v133 package prison hall, same set
   g.restore();
   _chamferPath(g,2600-sw/2,sy,sw,22,10);
   g.strokeStyle=PKG.ink;g.lineWidth=2.6;g.stroke()}}
-function drawPrisonHallFront(){ // twin package towers flank the cells
+function drawSanctuaryFront(){ // twin package towers flank the sanctuary
  _templeTower(1500,700,448,21);
  _templeTower(3700,700,448,22);
  drawAltarBrazier(2320,742,1.12,31,'#a855f7','#e9d5ff');
@@ -3319,60 +3383,46 @@ function drawTempleBanner(x,y,col,light,seed){
  ctx.strokeStyle='#f59e0b';ctx.lineWidth=2.5;ctx.stroke();
  iconStar4(x+sway*.4,y-132,13,'#fef3c7');
  ctx.fillStyle='rgba(255,255,255,.20)';ctx.fillRect(x-30,y-182,12,104)}
-function drawTempleCells(){
- const ids=Object.keys(GODS).filter(id=>id!=='seraphine');
- drawPrisonHallShell(); // BUILD v130 grand prison hall around the cells
+function drawTempleSanctuary(){ // v155: prison behind the temple REMOVED
+ // Harper: "penjara yang ada dibelakang kuil hapus aja kan sekarang
+ // ada penjara ruang dimensi" — the 18 cells + barred hall are gone.
+ // In their place a majestic Sanctuary of the Seal: same tiered
+ // package hall, open arched windows, banners, guardian statues and
+ // the master-seal diamond with 18 gems lighting per sealed god;
+ // its portal door leads to the Seal Halls prison dimension.
+ drawSanctuaryShell();
+ const n=sealedCount();
  ctx.textAlign='center';
  ctx.font='bold 30px Georgia';ctx.fillStyle='#fef3c7';
  ctx.lineWidth=5;ctx.strokeStyle='#000a';
- const title='PRISON OF THE GODS — '+sealedCount()+' / 18 SEALED';
+ const title='SANCTUARY OF THE SEAL';
  ctx.strokeText(title,2600,182);ctx.fillText(title,2600,182);
- ids.forEach((id,i)=>{const col=i%9,row=Math.floor(i/9);
-  const x=1630+col*218,y=230+row*215,w=196,h=165;
-  if(!inView(x+w/2,y+h/2,340))return;
-  const cfg=GODS[id],got=!!sealed[id];
-  // stone cell frame
-  ctx.fillStyle='rgba(6,4,14,.5)';ctx.beginPath();ctx.ellipse(x+w/2,y+h+12,w*.56,16,0,0,6.29);ctx.fill();
-  const cg=ctx.createLinearGradient(x,y,x,y+h);
-  if(got){cg.addColorStop(0,'#2a1c4e');cg.addColorStop(.55,'#170d33');cg.addColorStop(1,'#0b0620')}
-  else{cg.addColorStop(0,'#1c1830');cg.addColorStop(1,'#0a0818')}
-  ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect(x,y,w,h,12);ctx.fill();
-  if(got){ctx.save();ctx.globalCompositeOperation='lighter';
-   ctx.globalAlpha=.34+.08*Math.sin(time/11+i);
-   ctx.drawImage(glowSprite(cfg.color),x+w/2-95,y+h/2-95,190,190);
-   ctx.restore();ctx.globalAlpha=1}
-  // the god inside, idle-breathing behind the bars
-  const img=IMG[id];
-  if(img&&img.complete&&img.naturalWidth){
-   const bob=got?Math.sin(time/16+i*1.7)*3:0;
-   ctx.save();ctx.beginPath();ctx.roundRect(x+6,y+6,w-12,h-34,9);ctx.clip();
-   if(!got)ctx.globalAlpha=.5;
-   drawSprite(got?img:tintSprite(img,'#07040f'),x+w/2,y+h-58+bob,got?136:104,false,false);
-   ctx.globalAlpha=1;ctx.restore()}
-  if(got&&!(img&&img.complete&&img.naturalWidth)){ // v137 sealed god never looks empty while loading
-   ctx.save();ctx.fillStyle=cfg.color;ctx.globalAlpha=.9;
-   ctx.beginPath();ctx.arc(x+w/2,y+62,30,0,6.29);ctx.fill();
-   ctx.beginPath();ctx.moveTo(x+w/2-42,y+h-38);ctx.lineTo(x+w/2,y+72);ctx.lineTo(x+w/2+42,y+h-38);ctx.closePath();ctx.fill();
-   ctx.restore();ensureImg(id)}
-  // bars
-  ctx.fillStyle='rgba(10,8,20,.55)';
-  for(let b=0;b<6;b++)ctx.fillRect(x+16+b*30,y+6,8,h-40);
-  ctx.fillStyle='rgba(255,255,255,.22)';
-  for(let b=0;b<6;b++)ctx.fillRect(x+16+b*30,y+6,2.5,h-40);
-  ctx.fillStyle='#2b2138';ctx.fillRect(x+4,y+34,w-8,7);ctx.fillRect(x+4,y+h-52,w-8,7);
-  // frame + name plaque
-  ctx.strokeStyle=got?'#f59e0b':'rgba(148,130,200,.5)';ctx.lineWidth=got?3.4:2;
-  ctx.beginPath();ctx.roundRect(x,y,w,h,12);ctx.stroke();
-  ctx.fillStyle=got?cfg.color:'#241a45';
-  ctx.beginPath();ctx.roundRect(x+18,y+h-30,w-36,24,7);ctx.fill();
-  ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.4;ctx.stroke();
-  ctx.fillStyle=got?'#fff7ed':'#a5b4fc';ctx.font='bold 14px Georgia';
-  ctx.fillText(got?cfg.name+' — SEALED':cfg.name+' — FREE',x+w/2,y+h-13); // v137 clear prison state
-  if(got){ctx.fillStyle='rgba(10,6,24,.88)';ctx.beginPath();
-   ctx.arc(x+w-20,y+22,14,0,6.29);ctx.fill();
-   ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.6;ctx.stroke();
-   drawBtnIcon('seal',x+w-20,y+22,10)}});
- drawPrisonHallFront()} // v130 twin hall towers flank the cells
+ ctx.font='italic 16px Georgia';ctx.fillStyle='#e9d5ff';
+ ctx.strokeText('the gods are imprisoned in the Seal Halls beyond · '+n+' / 18 sealed',2600,208);
+ ctx.fillText('the gods are imprisoned in the Seal Halls beyond · '+n+' / 18 sealed',2600,208);
+ if(!inView(2600,430,1300)){drawSanctuaryFront();return}
+ const sealedIds=Object.keys(GODS).filter(id=>id!=='seraphine'&&sealed[id]);
+ const cols=sealedIds.length?sealedIds.map(id=>[GODS[id].color,GODS[id].light])
+  :[['#7e22ce','#e9d5ff'],['#b45309','#fde68a']];
+ [1780,2140,3060,3420].forEach((bx,i)=>{
+  const bc=cols[i%cols.length];
+  drawTempleBanner(bx,560,bc[0],bc[1],i*2.3+4)});
+ if(!_alt148('alt148statue',2320,612,300,false))_templeStatue(2320,604,false,95);
+ if(!_alt148('alt148statue',2880,612,300,true))_templeStatue(2880,604,true,96);
+ _templeTorch(2448,612,97);_templeTorch(2752,612,98);
+ const bob=Math.sin(time/16)*5;
+ drawGlow(2600,392+bob,150,'#a855f7',.42+.14*Math.sin(time/11));
+ _diamond(ctx,2600,392+bob,74,'#b08d4f');
+ _diamond(ctx,2600,392+bob,56,'#4c1d95');
+ _diamond(ctx,2600,392+bob,34,'#a855f7');
+ _diamond(ctx,2600,392+bob,15,'#e9d5ff');
+ const ids=Object.keys(GODS).filter(id=>id!=='seraphine');
+ ids.forEach((id,i)=>{const gx=2600+(i%9-4)*62,gy=492+Math.floor(i/9)*44;
+  const got=!!sealed[id];
+  if(got)drawGlow(gx,gy,30,GODS[id].color,.55+.2*Math.sin(time/8+i));
+  _diamond(ctx,gx,gy,got?15:11,got?GODS[id].color:'rgba(90,80,120,.55)');
+  if(got)_diamond(ctx,gx,gy,6,GODS[id].light)});
+ drawSanctuaryFront()} // v155 twin sanctuary towers
 // ===== BUILD v153: SEAL HALLS (AULA SEGEL) =====
 // Harper's idea: a prison in another dimension, dark and empty at
 // first, alive with every god sealed. Floating stone platform over
@@ -3430,13 +3480,13 @@ function sealPanelAction(act){if(!sealPanel)return;const id=sealPanel.id,cfg=GOD
   sealPanel.line='You absorb '+cfg.name+'’s power ('+(lv+1)+'/3) — permanent +2% damage. Total absorbed: +'+(absorbTotal()*2)+'%.';
   autosave('absorb');return}}
 function sealHallInteract(){if(!P||warp)return false;
- if(area==='templehome'&&Math.hypot(P.x-1800,P.y-1400)<300){
+ if(area==='templehome'&&Math.hypot(P.x-2600,P.y-760)<340){ // v155 sanctuary door
   say('The gate tears open — SEAL HALLS, the prison beyond the world.',300);
   travelTo('sealhalls',2600,3300,true);return true}
  if(area!=='sealhalls')return false;
  if(Math.hypot(P.x-SH.gateX,P.y-SH.gateY)<300){
   say('Back through the gate — YOUR TEMPLE.',260);
-  travelTo('templehome',1800,1620,true);return true}
+  travelTo('templehome',2600,1020,true);return true} // v155 back on the avenue
  if(boss)return false;
  const c=sealCells().find(q=>Math.hypot(P.x-q.frontX,P.y-q.frontY)<250);
  if(!c)return false;
@@ -3917,7 +3967,7 @@ function drawTempleHomeBack(){
  drawGateLanes('templehome'); // BUILD v116 paved entrance lanes
  drawTemplePaving(); // BUILD v130 temple avenues + altar plaza
  drawPropsGround(regionProps('templehome')); // BUILD v111 tidy edge trees
- drawTempleCells();
+ drawTempleSanctuary();
  drawTempleApproach(); // v147 terraces + wide central stair
  drawTempleFog(false); // v147 low fog at the stair foot
  drawTempleComplexBack(); // v130 precinct walls + gatehouses
@@ -3937,8 +3987,8 @@ function drawTempleHomeBack(){
  // build prompt / temple status plaque south of the stairs
  ctx.textAlign='center';
  const c=cellCost();
- const label=templeLv>=18?'TEMPLE COMPLETE — 18 GRAND CELLS':
-  'TEMPLE Lv.'+templeLv+' · [E] BUILD CELL '+(templeLv+1)+' — '+c.wood+' wood · '+c.stone+' stone · '+c.coins+' coins';
+ const label=templeLv>=18?'TEMPLE COMPLETE — THE SEAL HALLS STAND ETERNAL':
+  'TEMPLE Lv.'+templeLv+' · [E] UPGRADE TEMPLE '+(templeLv+1)+' — '+c.wood+' wood · '+c.stone+' stone · '+c.coins+' coins';
  ctx.font='bold 15px Georgia';const w2=ctx.measureText(label).width+36;
  ctx.fillStyle='rgba(10,8,28,.92)';ctx.beginPath();
   ctx.roundRect(G.cx+470-w2/2,G.cy+384,w2,28,8);ctx.fill(); // v150 off the path
@@ -4461,18 +4511,14 @@ function drawTownFountain(){const fx=2600,fy=2092;
    1822+p*176-Math.sin(p*3.14)*44,2.6+p*2.4,0,6.29);ctx.fill()}
  // BUILD v120: fountain ripple rings removed
  drawGlow(fx,1818,76,'#7dd3fc',.38+.13*Math.sin(time/9))}
-function drawTownLamp(lx,ly){if(!inView(lx,ly-90,300))return;
- const fl=.78+Math.sin(time/3+lx)*.14+Math.sin(time/1.7+ly)*.08;
- drawGlow(lx,ly-188,92,'#fbbf24',.52*fl);
- if(!drawTownSprite('tlamp',lx,ly+12,214,{shadow:74}))
-  drawPropSprite(['rolamp',lx,ly,104,false])}
+function drawTownLamp(lx,ly){drawStoneFurnace(lx,ly+12,1.55,lx*.01)} // v155 stone furnace, no street lamp
 function drawTownBench(bn){const[bx,by]=bn;if(!inView(bx,by,300))return;
  drawTownSprite('tbench',bx,by+26,140,{shadow:170})} // v118 front-facing, no flip
 function drawTownPot(px,py){if(!inView(px,py,260))return;
  drawTownSprite('tpot',px,py+24,128,{shadow:112})} // v118 front-facing top-down pot
-function drawTownBunting(){ // v118: ONE short string between the plaza lamps
+function drawTownBunting(){ // v118: ONE short string between the plaza furnaces
  const cols=['#f472b6','#fbbf24','#38bdf8','#4ade80','#f87171','#e9d5ff'];
- const y0=1272; // lamp-top height at [2050,1450] / [3150,1450]
+ const y0=1318; // v155 furnace-top height at [2050,1450] / [3150,1450]
  ctx.strokeStyle='rgba(70,48,26,.75)';ctx.lineWidth=3;
  ctx.beginPath();ctx.moveTo(2050,y0);
  ctx.quadraticCurveTo(2600,y0+92,3150,y0);ctx.stroke();
@@ -5733,7 +5779,7 @@ function drawGodPanel(){const g=godPanelGeom();
  const c=cellCost();
   _panelBtn(g.travel,area==='sealhalls'?'RETURN TO TEMPLE':area==='templehome'?'ENTER SEAL HALLS':'TRAVEL TO TEMPLE HOME',
    area==='templehome'?'Aula Segel · 3 rings × 6 cells':'cells · altar · workers','#7e22ce','portal'); // v152
-  _panelBtn(g.build,templeLv>=18?'TEMPLE COMPLETE':'BUILD CELL '+(templeLv+1)+' / 18',
+  _panelBtn(g.build,templeLv>=18?'TEMPLE COMPLETE':'UPGRADE TEMPLE '+(templeLv+1)+' / 18',
    templeLv>=18?'every god imprisoned':c.wood+' wood · '+c.stone+' stone · '+c.coins+' coins · +2% dmg +3% XP','#92400e','build');
  const sx0=g.x+30,sw=(g.w-60-17*4)/18;
  for(let i=0;i<18;i++){ctx.fillStyle=i<n?'#f59e0b':'rgba(148,130,200,.28)';
@@ -8444,7 +8490,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v154 — SEALED!');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v155 — SEALED!');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -8791,7 +8837,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v154 — SEALED!',586,572);
+  ctx.fillText('BUILD v155 — SEALED!',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -8816,11 +8862,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v154 — SEALED! · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v155 — SEALED! · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v154 — SEALED! · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v155 — SEALED! · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
@@ -8883,7 +8929,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
     for(let r2=0;r2<2;r2++)for(let c2=0;c2<3;c2++)putS(gx+(c2-1)*210,gy+(r2-.5)*210,220)
    window._scatterProps=window._scatter}
   // props flanking the grand altar in neat symmetric pairs (no stone path)
-  const PROPS=[['rolamp',2060,1560,95],['rolamp',3140,1560,95],['rolamp',2060,2240,95],['rolamp',3140,2240,95],['rorock',2200,2340,85],['rorock',3000,2340,85]]; // BUILD v111 lamps flank the centre altar
+  const PROPS=[['rolamp',2060,1560,95],['rolamp',3140,1560,95],['rolamp',2060,2240,95],['rolamp',3140,2240,95],['rorock',2200,2340,85],['rorock',3000,2340,85]]; // v155 stone furnaces flank the centre altar
   // BUILD v88/v98: no houses/buildings on the fire-god map — only
   // the altar, temple, tidy tree rows/groves, rocks and altar lamps.
   if(!window._elderProps)window._elderProps=(window._scatter||[]).concat(PROPS.map(p=>[p[0],p[1],p[2],p[3],false]),
@@ -9421,7 +9467,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.fillStyle=st.accent;ctx.font='bold '+(nm.length>17?11:12.5)+'px Georgia';
    ctx.fillText(nm,wx,wy-30);
     if(rid==='templehome'){drawIcon('gods',wx-70,wy-13,26);ctx.fillStyle='#fff';ctx.font='bold 13.5px Georgia';
-     ctx.fillText('PRISON OF THE GODS',wx+10,wy-8);
+     ctx.fillText('YOUR TEMPLE · SEAL SANCTUARY',wx+10,wy-8);
     ctx.fillStyle='#e7e5e4';ctx.font='11.5px Georgia';
     ctx.fillText(sealedCount()+' / 18 sealed · next to town',wx,wy+12)}
     else if(rid==='havenreach'){drawIcon('town',wx-70,wy-13,26);ctx.fillStyle='#fff';ctx.font='bold 13.5px Georgia';
