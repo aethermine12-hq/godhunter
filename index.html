@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v157</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v158</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -1414,6 +1414,7 @@ function drawOrnament(kind,x,y,s,seed){const bob=Math.sin(time/16+seed)*4;
   ctx.ellipse(0,2,58,13,0,0,6.29);ctx.fill();break}
  }ctx.restore()}
 function drawOrnaments(front){const deco=MAP_DECO[area];if(!deco)return;
+ if(area==='templehome')return; // v158 Harper: batu bulatan cahaya (moonstone ornaments) removed from the temple
  // BUILD v142: generated 2D element prop sprites (3 variants per map)
  // alternate with the code-drawn ornaments, Y-sorted with the hero.
  ornamentSpots(area).forEach(([x,y,s],i)=>{
@@ -2760,10 +2761,7 @@ function drawTempleSouthWall(){} // v157 gates removed
 function drawTempleComplexPieces(frontPass){
  const T=TEMPLE_WALL,feetY=P?P.y+40:1e9,pieces=[];
  const add=(y,fn)=>pieces.push([y,fn]);
- add(T.y0,()=>_templeTower(T.x0,T.y0+16,392,1));
- add(T.y0,()=>_templeTower(T.x1,T.y0+16,392,2));
- add(T.y1,()=>_templeTower(T.x0,T.y1+16,392,3));
- add(T.y1,()=>_templeTower(T.x1,T.y1+16,392,4));
+ // v158 Harper: corner towers removed (menara sudut dihapus)
  const sealedIds=Object.keys(GODS).filter(id=>sealed[id]);
  const cols=sealedIds.length?sealedIds.map(id=>[GODS[id].color,GODS[id].light])
   :[['#7e22ce','#e9d5ff'],['#b45309','#fde68a']];
@@ -3157,11 +3155,7 @@ function drawSanctuaryShell(){ // v155 sanctuary hall (prison removed), same pac
   g.restore();
   _chamferPath(g,2600-sw/2,sy,sw,22,10);
   g.strokeStyle=PKG.ink;g.lineWidth=2.6;g.stroke()}}
-function drawSanctuaryFront(){ // twin package towers flank the sanctuary
- _templeTower(1500,700,448,21);
- _templeTower(3700,700,448,22);
- drawAltarBrazier(2320,742,1.12,31,'#a855f7','#e9d5ff');
- drawAltarBrazier(2880,742,1.12,32,'#a855f7','#e9d5ff')}
+function drawSanctuaryFront(){} // v158 towers removed
 
 function drawTempleBanner(x,y,col,light,seed){
  ctx.fillStyle='rgba(8,6,16,.42)';ctx.beginPath();ctx.ellipse(x+14,y+8,38,10,.53,0,6.29);ctx.fill(); // v130
@@ -3806,7 +3800,7 @@ function collideTempleHome(f,prev){
  // corner towers + gate pillars + avenue braziers solid, hall front
  // wall solid except its arched entrance.
  const T=TEMPLE_WALL; // v156 perimeter wall gone: no wall segments
- circles.push([T.x0,T.y0,88],[T.x1,T.y0,88],[T.x0,T.y1,88],[T.x1,T.y1,88],
+ circles.push( // v158 corner-tower collision removed with the towers
   [2320,784,44],[2880,784,44],[2448,792,15],[2752,792,15], // v157 statues+torches
   [2320,1180,23],[2880,1180,23],[2320,2640,23],[2880,2640,23],
   [1500,1900,23],[3700,1900,23],
@@ -8237,7 +8231,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v157 — OPEN TEMPLE');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v158 — OPEN TEMPLE');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -8584,7 +8578,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v157 — OPEN TEMPLE',586,572);
+  ctx.fillText('BUILD v158 — OPEN TEMPLE',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -8609,11 +8603,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v157 — OPEN TEMPLE · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v158 — OPEN TEMPLE · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v157 — OPEN TEMPLE · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v158 — OPEN TEMPLE · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
