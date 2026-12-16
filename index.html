@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v158</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v159</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -1221,7 +1221,7 @@ function currentProps(){return area==='eldermere'?(window._elderProps||[]):regio
 const MAP_DECO={ // mapId: [ornamentKind, weatherKind, tint, musicRootHz, scaleSteps, wave]
  eldermere:['lavarock','embers','rgba(255,122,42,.10)',110,[0,3,7,10],'sawtooth'],
  vaelthorne:['antler','leaves','rgba(124,252,154,.09)',98,[0,2,3,7,9],'triangle'],
- aeralis:['banner','windleaves','rgba(45,212,191,.12)',130.8,[0,2,4,7,9],'sine'],
+ aeralis:['windchime','windleaves','rgba(45,212,191,.12)',130.8,[0,2,4,7,9],'sine'],
  goldric:['wheat','pollen','rgba(250,204,21,.14)',146.8,[0,2,4,7,9],'triangle'],
  aurelith:['sunstone','dawnrays','rgba(245,158,11,.16)',164.8,[0,2,4,7,11],'sine'],
  durnok:['cairn','snow','rgba(186,230,253,.14)',87.3,[0,3,5,7,10],'triangle'],
@@ -1292,14 +1292,20 @@ function drawOrnament(kind,x,y,s,seed){const bob=Math.sin(time/16+seed)*4;
    ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(sx+d*22,-92);ctx.lineTo(sx+d*40,-104);ctx.stroke();
    ctx.beginPath();ctx.moveTo(sx+d*32,-112);ctx.lineTo(sx+d*52,-118);ctx.stroke();ctx.lineWidth=5}
   glow(0,-70,44,'#7CFC9a',.20);break}
- case 'banner':{ // wind: fluttering pennant banners
-  for(const[bx,bh,c]of[[-30,128,'#2dd4bf'],[28,104,'#a5f3fc']]){
+ case 'windchime':{ // wind: chime pillars, swaying tubes (v159 no flags)
+  for(const[bx,bh]of[[-30,128],[28,104]]){
    ctx.fillStyle='#4a3a28';ctx.fillRect(bx-3,-bh,6,bh);
-   const wv=Math.sin(time/7+seed+bx)*7;
-   ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(bx+3,-bh+4);
-   ctx.quadraticCurveTo(bx+34,-bh+10+wv,bx+58,-bh+22+wv*1.4);
-   ctx.quadraticCurveTo(bx+32,-bh+30+wv,bx+3,-bh+40);ctx.closePath();ctx.fill();
-   ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(bx,-bh-4,5,0,6.29);ctx.fill()}break}
+   ctx.fillStyle='#5b4630';ctx.fillRect(bx-22,-bh,44,6);
+   const sway=Math.sin(time/9+seed+bx)*4;
+   for(let i=-1;i<=1;i++){const cx2=bx+i*13+sway*(1+Math.abs(i)*.3),
+     len=30+((i+1)*7);
+    ctx.strokeStyle='rgba(230,240,255,.65)';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.moveTo(bx+i*13,-bh+6);ctx.lineTo(cx2,-bh+16);ctx.stroke();
+    ctx.fillStyle=i?'#a5f3fc':'#2dd4bf';
+    ctx.fillRect(cx2-3,-bh+16,6,len);
+    ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(cx2-3,-bh+16,2,len)}
+   ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(bx,-bh-6,5,0,6.29);ctx.fill()}
+  glow(0,-70,44,'#2dd4bf',.20+.08*Math.sin(time/11+seed));break}
  case 'wheat':{ // harvest: golden wheat sheaves
   for(const[bx,lean]of[[-30,-.16],[0,0],[30,.16]]){ctx.save();ctx.translate(bx,0);ctx.rotate(lean);
    ctx.strokeStyle='#d9a441';ctx.lineWidth=3.4;ctx.lineCap='round';
@@ -2163,6 +2169,61 @@ function _alt148(key,x,baseY,h,flip){const im=IMG[key];
  _contactShadow(x,baseY-4,w*.34,13);
  ctx.save();if(flip){ctx.translate(x,0);ctx.scale(-1,1);ctx.translate(-x,0)}
  ctx.drawImage(im,x-w/2,baseY-h,w,h);ctx.restore();return true}
+
+// v159 Harper: "pilar yang ada apinya itu apinya tidak animasi nyala
+// nyala berkobar" — the brazier sprite's flame was baked/static. Now
+// the sprite is cropped at the bowl rim (its baked flame cut off) and
+// a living layered flame is drawn every frame: purple outer tongues,
+// orange/yellow core, white heart, wind lean, pulsing glow, rising
+// embers. Every fire pillar in the temple + god altars blazes.
+function drawBrazierFlame(x,bowlY,sc,seed){
+ const t=time,wind=Math.sin(t/23+seed*2.1)*7*sc+Math.sin(t/7.3+seed)*2.4*sc;
+ const surge=.82+.18*Math.sin(t/5.1+seed*3.7)+.10*Math.sin(t/2.3+seed*9.1);
+ drawGlow(x,bowlY-34*sc,(96+26*surge)*sc,'#a855f7',.34+.16*surge);
+ drawGlow(x,bowlY-18*sc,58*sc,'#f97316',.36+.18*surge);
+ // glowing ember bed inside the bowl, breathing
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ ctx.fillStyle='rgba(249,115,22,'+(.55+.25*surge)+')';ctx.beginPath();
+ ctx.ellipse(x,bowlY,28*sc,7*sc,0,0,6.29);ctx.fill();
+ ctx.fillStyle='rgba(253,224,71,'+(.5+.3*surge)+')';ctx.beginPath();
+ ctx.ellipse(x,bowlY-1*sc,19*sc,4.6*sc,0,0,6.29);ctx.fill();
+ // outer violet tongues — each licks at its own rate/phase
+ for(let i=-3;i<=3;i++){
+  const ph=seed*7.3+i*1.93,fl=Math.sin(t/3.4+ph)+.55*Math.sin(t/1.9+ph*2.7);
+  const fh=(74-Math.abs(i)*9+fl*13)*sc*surge;
+  drawFlame(x+i*8*sc,bowlY+2*sc,(21-Math.abs(i)*2.5)*sc,fh,
+   wind+fl*6*sc,i%2?'#9333ea':'#a855f7',.82)}
+ // orange mid tongues
+ for(let i=-2;i<=2;i++){
+  const ph=seed*5.1+i*2.41,fl=Math.sin(t/2.9+ph)+.5*Math.sin(t/1.6+ph*3.1);
+  const fh=(56-Math.abs(i)*8+fl*11)*sc*surge;
+  drawFlame(x+i*7*sc,bowlY+2*sc,(17-Math.abs(i)*2)*sc,fh,
+   wind*.8+fl*5*sc,i?'#f97316':'#fb923c',.9)}
+ // yellow core + white heart, tallest and fastest
+ const cf=Math.sin(t/2.6+seed*11)+.5*Math.sin(t/1.4+seed*4);
+ drawFlame(x,bowlY+2*sc,16*sc,(46+cf*9)*sc*surge,wind*.7+cf*4*sc,'#fbbf24',.94);
+ drawFlame(x,bowlY+2*sc,9*sc,(30+cf*6)*sc*surge,wind*.6+cf*3*sc,'#fff7d6',.96);
+ // rising embers, looping per pillar (deterministic, no particle spam)
+ for(let i=0;i<9;i++){
+  const p=((t*1.9+i*37+seed*61)%110)/110;
+  const ex=x+Math.sin(i*2.7+t/10+seed)*26*sc*(0.35+p)+wind*p*1.6;
+  const ey=bowlY-16*sc-p*104*sc;
+  ctx.globalAlpha=(1-p)*.9;
+  ctx.fillStyle=i%3?'#fbbf24':'#c084fc';ctx.beginPath();
+  ctx.arc(ex,ey,(2.6-p*1.4)*sc,0,6.29);ctx.fill()}
+ ctx.restore();ctx.globalAlpha=1}
+function drawBrazierSprite(x,baseY,h,seed){
+ const im=IMG.alt148brazier;
+ if(!im||!im.complete||!im.naturalWidth)return false;
+ const w=h*im.naturalWidth/im.naturalHeight;
+ _contactShadow(x,baseY-4,w*.34,13);
+ // crop the baked flame: draw only bowl+pedestal (below 33.5% of the
+ // sprite), the living flame above is drawn animated instead
+ const cut=.335,sy=im.naturalHeight*cut;
+ ctx.drawImage(im,0,sy,im.naturalWidth,im.naturalHeight-sy,
+  x-w/2,baseY-h+h*cut,w,h*(1-cut));
+ drawBrazierFlame(x,baseY-h*.585,h/182,seed||1);
+ return true}
 // all separate pieces of one altar, Y-sorted against the hero's feet
 function drawGodAltarPieces(G,col,light,frontPass,spriteSet,extra){
  const feetY=P?P.y+40:1e9,pieces=[];
@@ -2172,8 +2233,8 @@ function drawGodAltarPieces(G,col,light,frontPass,spriteSet,extra){
    a[0],a[1]-a[2]+36,b[0],b[1]-b[2]+36,col,light)])});
  // v149: every piece sorts by its foot line (sprite base = +16)
  G.braziers.forEach(b=>pieces.push([b[1]+16,()=>{
-  if(!(spriteSet&&_alt148('alt148brazier',b[0],b[1]+16,168*b[2])))
-   drawAltarBrazier(b[0],b[1],b[2],b[0]*.01,col,light)}]));
+  if(!(spriteSet&&drawBrazierSprite(b[0],b[1]+16,168*b[2],b[0]*.01)))
+   drawAltarBrazier(b[0],b[1],b[2],b[0]*.01,col,light)}])); // v159 living flame
  G.pillars.forEach((p,i)=>pieces.push([p[1]+16,()=>{
   if(!(spriteSet&&_alt148('alt148pillar',p[0],p[1]+16,p[2]+96)))
    drawAltarPillar(p[0],p[1],p[2],i+1,col,light)}]));
@@ -2300,7 +2361,7 @@ function templeHomeGeom(){const cx=2600,cy=1900;return{cx,cy,
  braziers:[[cx-270,cy-130,.9],[cx+270,cy-130,.9],[cx-430,cy+250,1],[cx+430,cy+250,1]], // v150 flank the flight
  crystals:[],lanterns:[], // v156 furnaces removed
  candles:[[cx-150,cy-52],[cx+150,cy-52],[cx-150,cy+62],[cx+150,cy+62]],
- cells:[[1600,230,2000,165],[1600,445,2000,165]]}}
+ cells:[]}} // v159: former prison/building rects deleted — upper temple passable
 // BUILD v129 GOD-CRYSTAL SLOTS (Harper): 18 crystal slots flank the
 // temple altar, one per god in field order. A slot whose god is sealed
 // is filled and lit in that god's colour; a god still free leaves its
@@ -2423,20 +2484,7 @@ function _pkgEye(g,cx,cy,r){ // gold eye emblem of the package banners
  g.strokeStyle=PKG.gold;g.lineWidth=Math.max(1.6,r*.12);
  for(const[dx,dy]of[[0,-1],[-.75,-.7],[.75,-.7],[0,1]]){g.beginPath();
   g.moveTo(cx+dx*r*.8,cy+dy*r*.72);g.lineTo(cx+dx*r*1.12,cy+dy*r*1.05);g.stroke()}}
-function _pkgBanner(g,cx,topY,w,h,seed){ // violet banner, gold eye
- const sway=Math.sin(time/18+(seed||0)*1.7)*3;
- g.fillStyle='#3a2d1e';g.fillRect(cx-w*.62,topY-6,w*1.24,6);
- _diamond(g,cx-w*.62,topY-3,6,PKG.gold);_diamond(g,cx+w*.62,topY-3,6,PKG.gold);
- const bg=g.createLinearGradient(cx-w/2,topY,cx+w/2,topY+h);
- bg.addColorStop(0,'#7c3aed');bg.addColorStop(.55,PKG.banner);
- bg.addColorStop(1,PKG.bannerDk);g.fillStyle=bg;g.beginPath();
- g.moveTo(cx-w/2,topY);g.lineTo(cx+w/2,topY);
- g.lineTo(cx+w/2-4+sway,topY+h-20);g.lineTo(cx+sway,topY+h);
- g.lineTo(cx-w/2+4+sway,topY+h-20);g.closePath();g.fill();
- g.strokeStyle=PKG.gold;g.lineWidth=2.6;g.stroke();
- g.fillStyle='rgba(255,255,255,.18)';g.fillRect(cx-w/2+3,topY+3,w*.22,h-30);
- _pkgEye(g,cx+sway*.5,topY+h*.42,Math.min(w*.34,26));
- _diamond(g,cx+sway,topY+h+7,5,PKG.gold)}
+function _pkgBanner(){} // v159 Harper: hapus semua bendera — package banners deleted
 function _pkgSlit(g,cx,baseY,w,h){ // amber slit window
  drawGlow(cx,baseY-h/2,34,PKG.amber,.4);
  g.fillStyle='#2a1c10';g.beginPath();
@@ -2762,16 +2810,10 @@ function drawTempleComplexPieces(frontPass){
  const T=TEMPLE_WALL,feetY=P?P.y+40:1e9,pieces=[];
  const add=(y,fn)=>pieces.push([y,fn]);
  // v158 Harper: corner towers removed (menara sudut dihapus)
- const sealedIds=Object.keys(GODS).filter(id=>sealed[id]);
- const cols=sealedIds.length?sealedIds.map(id=>[GODS[id].color,GODS[id].light])
-  :[['#7e22ce','#e9d5ff'],['#b45309','#fde68a']];
- [[2050,1120],[3150,1120],[2050,2700],[3150,2700],
-  [1420,1640],[1420,2160],[3780,1640],[3780,2160]].forEach((bp,i)=>{
-  const bc=cols[i%cols.length];
-  add(bp[1],()=>drawTempleBanner(bp[0],bp[1],bc[0],bc[1],i*1.7))});
+ // v159 Harper: hapus semua bendera — no temple banners anywhere
  for(const[bx,by,sd]of[[2320,1180,1],[2880,1180,2],[2320,2640,3],[2880,2640,4],
   [1500,1900,5],[3700,1900,6]])
-  add(by,()=>{if(!_alt148('alt148brazier',bx,by+14,182))drawAltarBrazier(bx,by,1.08,sd,'#a855f7','#e9d5ff')});
+  add(by,()=>{if(!drawBrazierSprite(bx,by+14,182,sd))drawAltarBrazier(bx,by,1.08,sd,'#a855f7','#e9d5ff')}); // v159 living flame
  // v156: avenue stone furnaces removed
  // v147 colonnade: free-standing pillars flanking the avenue (hero
  // walks between them), guardian statues + torches at the stair foot;
@@ -2904,10 +2946,7 @@ function _templeStatue(x,y,flip,seed){ // stone guardian flanking stairs
  g.strokeStyle='#4a3826';g.lineWidth=6;g.beginPath();
  g.moveTo(sx,y-56);g.lineTo(sx,y-252);g.stroke();
  _templeSpike(g,sx,y-252,15,44,PKG.gold);
- g.fillStyle=PKG.banner;g.beginPath();
- g.moveTo(sx,y-238);g.lineTo(sx+f*38,y-226+Math.sin(time/14+seed)*3);
- g.lineTo(sx,y-212);g.closePath();g.fill();
- g.strokeStyle=PKG.ink;g.lineWidth=2;g.stroke();
+ // v159: spear pennant removed (hapus semua bendera)
  g.fillStyle=PKG.stone;g.beginPath(); // arm to the spear
  g.arc(x+f*30,y-140,13,0,6.29);g.fill();g.stroke()}
 function _templeTorch(x,y,seed){ // living flame + radial light
@@ -2920,17 +2959,24 @@ function _templeTorch(x,y,seed){ // living flame + radial light
  g.moveTo(x-24,y-104);g.lineTo(x+24,y-104);g.lineTo(x+14,y-84);
  g.lineTo(x-14,y-84);g.closePath();g.fill();
  g.strokeStyle=PKG.ink;g.lineWidth=2.4;g.stroke();
- drawGlow(x,y-122,86+fl*22,'#f59e0b',.42+fl*.16); // PointLight2D feel
- drawGlow(x,y-118,40,'#ffd98a',.55);
- const fh=44+fl*16,lean=Math.sin(time/6+seed*3)*5;
- g.fillStyle='rgba(249,115,22,.92)';g.beginPath(); // outer flame
- g.moveTo(x-15,y-102);g.quadraticCurveTo(x-16+lean,y-102-fh*.6,x+lean,y-102-fh);
- g.quadraticCurveTo(x+16+lean,y-102-fh*.6,x+15,y-102);g.closePath();g.fill();
- g.fillStyle='#fbbf24';g.beginPath(); // inner flame
- g.moveTo(x-8,y-102);g.quadraticCurveTo(x-8+lean,y-102-fh*.45,x+lean,y-102-fh*.72);
- g.quadraticCurveTo(x+8+lean,y-102-fh*.45,x+8,y-102);g.closePath();g.fill();
- g.fillStyle='#fff7d6';g.beginPath();g.ellipse(x+lean*.6,y-108,5,9,0,0,6.29);g.fill();
- if((time+seed*13)%37===0)burst(x,y-132,'#fbbf24',1,1.1)}
+ drawGlow(x,y-126,96+fl*30,'#f59e0b',.44+fl*.18); // PointLight2D feel
+ drawGlow(x,y-118,46,'#ffd98a',.58);
+ // v159 blazing: layered tongues licking at different rates + embers
+ const lean=Math.sin(time/17+seed*3)*6+Math.sin(time/5.3+seed)*2.5;
+ g.save();g.globalCompositeOperation='lighter';
+ for(let i=-2;i<=2;i++){
+  const ph=seed*6.7+i*2.13,tf=Math.sin(time/3.1+ph)+.55*Math.sin(time/1.7+ph*2.9);
+  drawFlame(x+i*8,y-100,(20-Math.abs(i)*3.4),(52-Math.abs(i)*8+tf*12)*(0.85+fl*.3),
+   lean+tf*5,i?'#f97316':'#fb923c',.9)}
+ const cf2=Math.sin(time/2.5+seed*9)+.5*Math.sin(time/1.35+seed*3);
+ drawFlame(x,y-100,15,(40+cf2*8)*(0.85+fl*.3),lean*.8+cf2*4,'#fbbf24',.95);
+ drawFlame(x,y-100,8,(25+cf2*5)*(0.85+fl*.3),lean*.7+cf2*3,'#fff7d6',.97);
+ for(let i=0;i<6;i++){
+  const p=((time*2.1+i*41+seed*53)%90)/90;
+  g.globalAlpha=(1-p)*.9;g.fillStyle=i%2?'#fbbf24':'#fb923c';
+  g.beginPath();g.arc(x+Math.sin(i*3.1+time/9+seed)*17*(0.4+p)+lean*p*1.5,
+   y-112-p*78,2.4-p*1.2,0,6.29);g.fill()}
+ g.restore();g.globalAlpha=1}
 function drawTempleApproach(){ // terraces + wide central stair (v147)
  const g=ctx;
  if(!inView(2600,790,1250))return;
@@ -3157,22 +3203,7 @@ function drawSanctuaryShell(){ // v155 sanctuary hall (prison removed), same pac
   g.strokeStyle=PKG.ink;g.lineWidth=2.6;g.stroke()}}
 function drawSanctuaryFront(){} // v158 towers removed
 
-function drawTempleBanner(x,y,col,light,seed){
- ctx.fillStyle='rgba(8,6,16,.42)';ctx.beginPath();ctx.ellipse(x+14,y+8,38,10,.53,0,6.29);ctx.fill(); // v130
- ctx.fillStyle='rgba(8,6,16,.34)';ctx.beginPath();ctx.ellipse(x+3,y+2,27,8,.30,0,6.29);ctx.fill();
- ctx.fillStyle='#3a2d1e';ctx.fillRect(x-4,y-190,8,190);
- ctx.fillStyle='#f59e0b';ctx.beginPath();ctx.arc(x,y-196,7,0,6.29);ctx.fill();
- ctx.fillRect(x-34,y-188,68,6);
- const sway=Math.sin(time/18+seed)*5;
- const bg=ctx.createLinearGradient(x-30,y-182,x+30,y-60);
- bg.addColorStop(0,light);bg.addColorStop(.5,col);bg.addColorStop(1,'#1e1145');
- ctx.fillStyle=bg;ctx.beginPath();
- ctx.moveTo(x-30,y-182);ctx.lineTo(x+30,y-182);
- ctx.lineTo(x+26+sway,y-78);ctx.lineTo(x+sway,y-58);ctx.lineTo(x-26+sway,y-78);
- ctx.closePath();ctx.fill();
- ctx.strokeStyle='#f59e0b';ctx.lineWidth=2.5;ctx.stroke();
- iconStar4(x+sway*.4,y-132,13,'#fef3c7');
- ctx.fillStyle='rgba(255,255,255,.20)';ctx.fillRect(x-30,y-182,12,104)}
+function drawTempleBanner(){} // v159 Harper: hapus semua bendera — banners deleted, never drawn again
 function drawTempleSanctuary(){ // v157 building behind statues REMOVED
  // Harper: hapus bangunan dibelakang patung — no sanctuary hall,
  // roof, facade or twin towers. The guardian statues and torches
@@ -3751,12 +3782,7 @@ function drawTempleHomeBack(){
  // BUILD v102: altar sprite (Y-sorted) + banners; the old tile pillars
  // and braziers around the stone box are gone with it.
  drawTempleAltarPieces(false);drawTempleAltarPlaque();
- const sealedIds=Object.keys(GODS).filter(id=>sealed[id]);
- const bannerCols=sealedIds.length?sealedIds.map(id=>[GODS[id].color,GODS[id].light])
-  :[['#7e22ce','#e9d5ff'],['#b45309','#fde68a']];
- [[G.cx-575,G.cy-170],[G.cx+575,G.cy-170]].forEach((bp,i)=>{
-  const bc=bannerCols[i%bannerCols.length];
-  drawTempleBanner(bp[0],bp[1],bc[0],bc[1],i*2.4)});
+ // v159: altar banners removed (hapus semua bendera)
  // build prompt / temple status plaque south of the stairs
  ctx.textAlign='center';
  const c=cellCost();
@@ -3779,12 +3805,7 @@ function drawTempleHomeFront(){
  drawTempleComplexPieces(true); // v130 front towers/braziers/banners
  drawTempleFog(true); // v147 nearer fog wisps over the courtyard
  drawTempleAltarPieces(true); // BUILD v129 pieces Y-sorted
- const sealedIds=Object.keys(GODS).filter(id=>sealed[id]);
- const bannerCols=sealedIds.length?sealedIds.map(id=>[GODS[id].color,GODS[id].light])
-  :[['#7e22ce','#e9d5ff'],['#b45309','#fde68a']];
- [[G.cx-575,G.cy+235],[G.cx+575,G.cy+235]].forEach((bp,i)=>{
-  const bc=bannerCols[(i+2)%bannerCols.length];
-  drawTempleBanner(bp[0],bp[1],bc[0],bc[1],i*3.1+1)});
+ // v159: altar banners removed (hapus semua bendera)
  // BUILD v129: same black orb as the god altars, dead centre
  drawGodOrb(G.cx,G.cy-175+Math.sin(time/20)*6,
   altar?'#a855f7':'#8b7bb8',altar?'#e9d5ff':'#c4b5fd',false,false);
@@ -3804,10 +3825,7 @@ function collideTempleHome(f,prev){
   [2320,784,44],[2880,784,44],[2448,792,15],[2752,792,15], // v157 statues+torches
   [2320,1180,23],[2880,1180,23],[2320,2640,23],[2880,2640,23],
   [1500,1900,23],[3700,1900,23],
-  // v146: banner poles + lanterns are solid (no walking through them)
-  [2050,1120,14],[3150,1120,14],[2050,2700,14],[3150,2700,14],
-  [1420,1640,14],[1420,2160,14],[3780,1640,14],[3780,2160,14],
-  [2025,1730,14],[3175,1730,14],[2025,2135,14],[3175,2135,14], // v150 banner poles
+  // v159: banner poles deleted with the banners — no invisible solids
   // v147 colonnade pillars (incl. broken east pillar + fallen drum),
   // guardian statues, stair/avenue torches — all solid, but the
   // central stair (x 2260-2940 at the door) and avenue stay clear
@@ -3815,7 +3833,7 @@ function collideTempleHome(f,prev){
   [2994,1308,30],[2140,884,44],[3060,884,44],
   [2386,892,15],[2814,892,15],[2280,1186,15],[2920,1186,15]);
  // v156 wall buttresses gone with the perimeter wall
- const rects=[G.ped,...G.cells],R=15; // v157 hall gone: no building rects
+ const rects=[G.ped],R=15; // v159: no invisible rects behind statues/former walls — area atas bisa dilewati
  for(let pass=0;pass<3;pass++){
   for(const[a,b,c,d]of segs){
    const ux=c-a,uy=d-b,len2=ux*ux+uy*uy;
@@ -8231,7 +8249,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v158 — OPEN TEMPLE');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v159 — LIVING FLAME');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -8578,7 +8596,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v158 — OPEN TEMPLE',586,572);
+  ctx.fillText('BUILD v159 — LIVING FLAME',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -8603,11 +8621,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v158 — OPEN TEMPLE · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v159 — LIVING FLAME · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v158 — OPEN TEMPLE · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v159 — LIVING FLAME · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
