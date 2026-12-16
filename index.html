@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v166</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v167</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -4959,19 +4959,19 @@ function spawnEliteMonster(){if(area==='templehome'||area==='havenreach')return 
  const m=spawnOneMonster(true);if(!m)return null;
  const gate=monGateLv();m.eliteHunt=true;m.elite=true;m.rare=true;m.size=172;
  m.name='ELITE '+m.name;m.hp=m.maxhp=Math.round(m.maxhp*3.4+gate*22);
- m.dmg=Math.round(m.dmg*1.7);m.xpMul=3.2;return m} // v134 1 elite, distinct big silhouette
+ m.dmg=Math.round(m.dmg*1.8);m.xpMul=3.2;return m} // v134 1 elite, distinct big silhouette
 function supportCount(){return wildMons.filter(m=>m.support).length}
 function spawnSupportMonsters(cx,cy){ // exactly 3, once per map visit
  if(window._supportDone)return;window._supportDone=true;
  const list=(MONSTERS[area]||[]).slice(0,3);if(list.length<3)return;
  const godId=REGIONS[area]&&REGIONS[area].god,tier=godId&&GODS[godId]?GODS[godId].tier:1,n=sealedCount();
- const baseHp=Math.round((tier>=3?120:tier===2?95:70)*(1+.18*n));
+ const baseHp=Math.round((tier>=3?165:tier===2?130:95)*(1+.18*n)); // v167 guards tougher
  const offs=area==='eldermere'?[[-350,60],[350,60],[0,585]]:[[-350,60],[350,60],[0,485]]; // v166 south support clear of fire stair foot
  list.forEach((sp,i)=>{const gx=cx+offs[i][0],gy=cy+offs[i][1],elite=i===0;
   const hp=elite?Math.round(baseHp*2.2):baseHp;
   wildMons.push({id:sp[0],name:(elite?'ELITE ':'')+sp[1],role:sp[2],job:sp[3],x:gx,y:gy,hx:gx,hy:gy,tx:gx,ty:gy,
    hp,maxhp:hp,rare:elite,elite,support:true,guard:true,
-   dmg:(tier>=3?8:tier===2?7:6)+Math.floor(n/3)+(elite?4:0),
+   dmg:(tier>=3?14:tier===2?12:10)+Math.floor(n/3)+(elite?5:0), // v167
    dir:'down',face:gx<cx?1:-1,t:Math.random()*200,atkCd:70+i*45,atkT:0,flash:0,phase:Math.random()*6})})}
 function spawnGodGuards(id,x,y){spawnSupportMonsters(x,y)} // v123: the 3 support ARE the guards
 function monDocile(){const R=REGIONS[area];return R&&R.gods.length&&R.gods.every(g=>sealed[g])}
@@ -4999,11 +4999,11 @@ function spawnOneMonster(far){ // one HUNTING monster, least-represented type fi
    !wildMons.some(m=>Math.hypot(x-m.x,y-m.y)<165)&&!tileBlocked(x,y+30)}
  if(!ok)return null;
  const gate=monGateLv();
- const mhp=Math.round(98*st.hp*(1+(gate-1)*.07+sealedCount()*.05)); // v134 fiercer hunting
+ const mhp=Math.round(132*st.hp*(1+(gate-1)*.08+sealedCount()*.06)); // v167 stronger hunting (Harper: lebih kuat biar greget)
  const m={id:type.key,name:type.name,role:'hunting',job:MATS[area]||'loot',
   hunt:true,huntType:ti,fam:type.fam,size:st.size,spdMul:st.spd,xpMul:st.xp,
   x,y,hx:x,hy:y,tx:x,ty:y,hp:mhp,maxhp:mhp,rare:ti===2,elite:false,
-  dmg:Math.round((8+Math.floor(gate/3)+Math.floor(sealedCount()/4))*st.dmg),
+  dmg:Math.round((13+Math.floor(gate/2)+Math.floor(sealedCount()/3))*st.dmg), // v167 hits hard
   dir:'down',face:1,t:Math.random()*200,atkCd:0,atkT:0,flash:0,phase:Math.random()*6};
  wildMons.push(m);return m}
 function wildCount(){return wildMons.filter(m=>m.hunt).length} // hunting only
@@ -5040,8 +5040,8 @@ function monSetDir(m,vx,vy){const ax=Math.abs(vx),ay=Math.abs(vy);
 function killMonster(m){
  m.dead=true;wildMons=wildMons.filter(q=>q!==m);
  const gate=monGateLv();
-  const xp=Math.round((m.elite?85+gate*5:m.rare?48+gate*4:24+gate*3)*(m.xpMul||1));
- const coins=Math.round((5+Math.random()*10+gate)*(m.rare?2.2:1)*(m.elite?3:1)*powerMul('coins'));
+  const xp=Math.round((m.elite?115+gate*6:m.rare?64+gate*5:34+gate*4)*(m.xpMul||1)); // v167 stronger = better loot
+ const coins=Math.round((8+Math.random()*14+gate)*(m.rare?2.2:1)*(m.elite?3:1)*powerMul('coins'));
  RPG.coins+=coins;
  burst(m.x,m.y-20,m.elite?'#fbbf24':m.rare?'#67e8f9':'#a3e635',30,4);
  ring(m.x,m.y+16,'#fbbf24',86,14,4);sfx('hit');
@@ -5059,6 +5059,8 @@ function damageMonster(m,d){if(m.dead||m.hp<=0||m.descendT>0)return;d*=powerMul(
  // skill blast or a finisher overshooting the 30% seal window cannot
  // delete one of the 3 altar companions before Harper captures it.
  if(m.support)m.hp=Math.max(1,m.hp-d);else m.hp-=d;m.flash=6;
+ // v167 pack aggro: hitting one hunting monster rouses its neighbours
+ if(m.hunt&&m.hp>0){m.aggroT=600;for(const q of wildMons)if(q!==m&&q.hunt&&Math.hypot(q.x-m.x,q.y-m.y)<380)q.aggroT=Math.max(q.aggroT||0,480)}
  float(m.x+(Math.random()*30-15),m.y-70,'-'+Math.round(d),'#fde68a',18);
  if(m.hp<=m.maxhp*.3&&!m.counted){m.counted=true; // exhausted once
   if(m.envoy){wildMons=wildMons.filter(q=>q!==m);m.dead=true;
@@ -5101,14 +5103,20 @@ function updateMonsters(){
  // wild monsters: wander / chase / 4-direction lunge attack
  for(const m of wildMons){if(m.envoy){envoyUpdate(m);continue}if(m.flash>0)m.flash--;if(m.atkCd>0)m.atkCd--;
   const dP=Math.hypot(P.x-m.x,P.y-m.y),leash=m.envoy||Math.hypot(m.x-m.hx,m.y-m.hy)<560;
-  const aggro=!sealing&&!sealCapture&&leash&&m.hp>m.maxhp*.3&&(m.envoy?dP<900:
-   !monDocile()&&(m.guard?(boss&&dP<460&&dist(P,boss)<560):dP<215)); // v110 stocked field
+  if(m.aggroT>0)m.aggroT--;
+  const enraged=m.hunt&&m.hp<=m.maxhp*.3&&m.hp>0; // v167 hunting monsters fight to the death, enraged low
+  const aggro=!sealing&&!sealCapture&&leash&&(m.support?m.hp>m.maxhp*.3:true)&&(m.envoy?dP<900:
+   (m.guard?!monDocile()&&(boss&&dP<520&&dist(P,boss)<620):(dP<370||m.aggroT>0))); // v167 wide aggro, hunting always hostile
+  if(aggro&&!m.alerted){m.alerted=true;float(m.x,m.y-96,'!','#f87171',26);sfx('swing2')} // v167 alert pop
+  if(!aggro&&dP>560)m.alerted=false;
   let vx=0,vy=0,spd=0;
-  if(m.atkT>0){m.atkT--;vx=m.atkDx*4.6;vy=m.atkDy*4.6;spd=1;
-   if(m.atkT===10&&Math.hypot(P.x-m.x,P.y-m.y)<86)hurtP(m.dmg||(m.rare?10:7))}
+  if(m.atkT>0){m.atkT--; // v167 telegraphed windup, then a fast lunge that bites
+   if(m.atkT>20){vx=0;vy=0;spd=0;monSetDir(m,P.x-m.x,P.y-m.y)}
+   else{vx=m.atkDx*(enraged?6.2:5.4);vy=m.atkDy*(enraged?6.2:5.4);spd=1;
+    if(m.atkT===12&&Math.hypot(P.x-m.x,P.y-m.y)<102)hurtP(Math.round((m.dmg||10)*(enraged?1.35:1)),m)}}
   else if(aggro){monSetDir(m,P.x-m.x,P.y-m.y);
-   if(dP<96&&m.atkCd<=0){const l=dP||1;m.atkDx=(P.x-m.x)/l;m.atkDy=(P.y-m.y)/l;m.atkT=20;m.atkCd=105;sfx('swing2')}
-     else if(dP>70){vx=(P.x-m.x)/dP;vy=(P.y-m.y)/dP;spd=1.35*(m.spdMul||1)}}
+   if(dP<118&&m.atkCd<=0){const l=dP||1;m.atkDx=(P.x-m.x)/l;m.atkDy=(P.y-m.y)/l;m.atkT=34;m.atkCd=enraged?62:80;sfx('swing2')} // v167 windup+lunge, faster cadence
+     else if(dP>76){vx=(P.x-m.x)/dP;vy=(P.y-m.y)/dP;spd=(enraged?2.45:1.95)*(m.spdMul||1)}} // v167 they chase for real
   else if(m.support&&m.hp<=m.maxhp*.3){monSetDir(m,P.x-m.x,P.y-m.y)} // v124 exhausted support waits to be sealed
   else{m.t--;if(m.t<=0){m.t=160+Math.random()*220;m.tx=m.hx+(Math.random()*(m.support?180:420)-(m.support?90:210));m.ty=m.hy+(Math.random()*(m.support?140:320)-(m.support?70:160))} // v162 support guards stay by the altar, tidy
    const dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy);
@@ -5223,7 +5231,7 @@ function elder163Frame(m){const base=m.hunt?m.id:'mon_'+m.id;
  const key=base+'Sheet'+(m.dir==='up'?'U':m.dir==='side'?'S':'D'),img=IMG[key];
  if(!img||!img.complete||!img.naturalWidth)return null; // v162 pose until sheet loads
  const row=m.atkT>0?2:(m.amp||0)>.25?1:0;
- const frame=row===2?Math.min(3,Math.floor((1-m.atkT/20)*4)):
+ const frame=row===2?Math.min(3,Math.max(0,Math.floor((1-m.atkT/34)*4))): // v167 windup+lunge
   row===1?Math.floor(m.phase||0)%4:
   Math.floor(time/16+((m.hx||0)/53))%4;
  const ck=key+row+'_'+frame;
@@ -5270,10 +5278,25 @@ function drawMonsters(front){const all=wildMons.concat(activeCompanions().map(c=
    ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(m.x-w/2,m.y+42,w,16);
    ctx.fillStyle=m.support?'#fde68a':m.rare?'#fdba74':'#fef3c7';ctx.fillText(label,m.x,m.y+54)}
    if(m.templeGuard&&m.hp<m.maxhp)bar(m.x-34,m.y-92,68,7,m.hp,m.maxhp,'#f59e0b');
-   if(!m.companion&&m.hp<m.maxhp){bar(m.x-(m.envoy?52:30),m.y-(m.envoy?118:66),m.envoy?104:60,m.envoy?9:6,m.hp,m.maxhp,
-     m.support&&m.hp<=m.maxhp*.3?'#67e8f9':'#dc2626');
-    if(m.support&&m.hp<=m.maxhp*.3){ctx.fillStyle='#67e8f9';ctx.font='bold 13px Georgia';
-     ctx.fillText('[E] MINOR SEAL',m.x,m.y-76+Math.sin(time/6)*3)}}}}
+   if(!m.companion){ // v167 HP bar always on, sized to the monster, with numbers
+    const bw=m.envoy?116:m.eliteHunt?104:m.rare?88:76,bh=m.envoy?10:8,
+     bx=m.x-bw/2,by=m.y-h/2-(m.envoy?34:26),frac=Math.max(0,m.hp/m.maxhp),
+     low=m.hp<=m.maxhp*.3;
+    ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(bx-2,by-2,bw+4,bh+4);
+    ctx.fillStyle='#450a0a';ctx.fillRect(bx,by,bw,bh);
+    ctx.fillStyle=m.support&&low?'#22d3ee':low?'#f97316':'#dc2626';
+    ctx.fillRect(bx,by,bw*frac,bh);
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(bx,by,bw*frac,2);
+    ctx.fillStyle='rgba(0,0,0,.55)';
+    for(let q=1;q<4;q++)ctx.fillRect(bx+bw*q/4,by,1.5,bh); // quarter ticks
+    ctx.font='bold 10px Georgia';ctx.textAlign='center';
+    ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.8)';ctx.lineWidth=3;
+    const hpTxt=Math.max(0,Math.ceil(m.hp))+'/'+m.maxhp;
+    ctx.strokeText(hpTxt,m.x,by-4);ctx.fillText(hpTxt,m.x,by-4);
+    if(m.atkT>20){ctx.fillStyle='#fbbf24';ctx.font='bold 22px Georgia'; // windup telegraph
+     ctx.strokeText('!',m.x,by-18);ctx.fillText('!',m.x,by-18)}
+    if(m.support&&low){ctx.fillStyle='#67e8f9';ctx.font='bold 13px Georgia';
+     ctx.fillText('[E] MINOR SEAL',m.x,by-20+Math.sin(time/6)*3)}}}}
 function drawShards(){for(const sh of shards){if(!inView(sh.x,sh.y,160))continue;const pu=1+Math.sin(time/9+sh.x)*.18;
  drawGlow(sh.x,sh.y-26+Math.sin(time/12+sh.x)*6,44,'#22d3ee',.55);
  ctx.save();ctx.translate(sh.x,sh.y-26+Math.sin(time/12+sh.x)*6);ctx.scale(pu,pu);
@@ -6607,7 +6630,7 @@ function drawSealChains(){if(!boss)return;
    ctx.fillStyle='rgba(20,12,30,.9)';
    ctx.beginPath();ctx.ellipse(0,0,4,2.2,0,0,6.29);ctx.fill();ctx.restore()}}
  drawGlow(boss.x,boss.y-24-capP*40,86+sealPulse*3,'#a855f7',.4)}
-function hurtP(d){if(P.inv>0||P.dash>0)return;if(boss&&boss.dmgMul)d*=boss.dmgMul;P.hp-=d;P.inv=35;shake=Math.max(shake,10);hitstop=Math.max(hitstop,5);combo=0;comboT=0;sfx('hurt');impactFX(P.x,P.y-10,'#f87171',false);if(boss){const l=Math.hypot(P.x-boss.x,P.y-boss.y)||1;P.x+=(P.x-boss.x)/l*30;P.y+=(P.y-boss.y)/l*30}try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}float(P.x,P.y-80,'-'+Math.round(d),'#f87171',20);
+function hurtP(d,src){if(P.inv>0||P.dash>0)return;if(boss&&boss.dmgMul)d*=boss.dmgMul;P.hp-=d;P.inv=35;shake=Math.max(shake,10);hitstop=Math.max(hitstop,5);combo=0;comboT=0;sfx('hurt');impactFX(P.x,P.y-10,'#f87171',false);{const kb=src||boss;if(kb){const l=Math.hypot(P.x-kb.x,P.y-kb.y)||1;P.x+=(P.x-kb.x)/l*34;P.y+=(P.y-kb.y)/l*34}} // v167 monster hits shove the herotry{navigator.vibrate&&navigator.vibrate(35)}catch(e){}float(P.x,P.y-80,'-'+Math.round(d),'#f87171',20);
  if(P.hp<=0){P.hp=P.maxhp*.6;
   if(boss){if(boss.id!=='seraphine'){boss.hp=boss.maxhp;boss.weak=false;boss.atkState='idle'}
    bossByArea[area]=boss;boss=null}
@@ -8493,7 +8516,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v166 — FIRE ALTAR NIGHT · HERO-STYLE MONSTERS');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v167 — MONSTER HP BARS · FIERCE HUNT');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -8840,7 +8863,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v166 — FIRE ALTAR NIGHT · HERO-STYLE MONSTERS',586,572);
+  ctx.fillText('BUILD v167 — MONSTER HP BARS · FIERCE HUNT',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -8865,11 +8888,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v166 — FIRE ALTAR NIGHT · HERO-STYLE MONSTERS · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v167 — MONSTER HP BARS · FIERCE HUNT · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v166 — FIRE ALTAR NIGHT · HERO-STYLE MONSTERS · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v167 — MONSTER HP BARS · FIERCE HUNT · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
