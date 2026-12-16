@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v139</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v140</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -192,7 +192,8 @@ let screen='loading',hero=null,stage=0,msg='',msgT=0,shake=0,time=0;
 const SKILLS={varkos:{name:'SUNBREAKER QUAKE',desc:'instant spear slam — fissure shockwave + stun',icon:'skill-sun',color:'#f59e0b'},
  nyraelle:{name:'MOONFANG BARRAGE',desc:'instant fan of nine chain blades',icon:'skill-moon',color:'#22d3ee'},
  morvain:{name:'VOID STARFALL',desc:'instant void star spears crash down + slow',icon:'skill-void',color:'#c084fc'}};
-const SKILL_CD=4,SKILL_TIME=.38;let skillMsgT=0,skillDx=0,skillDy=1,skillDir='down',skillTx=0,skillTy=0,skillLock=false,flashT=0,flashColor='#fff',bolts=[],clones=[],vortexes=[],meteors=[],bossNova=null;
+// v140: pose long enough to read
+const SKILL_CD=4,SKILL_TIME=.78;let skillMsgT=0,skillDx=0,skillDy=1,skillDir='down',skillTx=0,skillTy=0,skillLock=false,flashT=0,flashColor='#fff',bolts=[],clones=[],vortexes=[],meteors=[],bossNova=null;
 let hitstop=0,combo=0,comboT=0,comboPop=0,swingStep=0,atkQueue=0,atkChain=0,atkChainT=0,rings=[],dusts=[],sparks=[],fxLayers=[]; // BUILD v135 layered FX
 let RPG={lv:1,xp:0,next:100,coins:0},P=null,boss=null,faceDir='down',area='eldermere',showMap=false,showGods=false,godSel=-1,godHover=-1,skillT=0,skillCd=0,skillKind='',bossStun=0,bossSlow=0,walkT=0,stepT=0,projs=[],parts=[],floats=[],wood=0,stone=0,altar=false,cell1=false,cell2=false,altarHp=300,sealing=null,win=false,varghuls=[];let ending=null,ngPlus=0,endingSeen=false,endingChoice=null,playTime=0; // BUILD v106 ending / NG+ state
 const W=5200,H=3800,keys={},trees=[],rocks=[],stones=[]; // BUILD v110: Lumivara-size fields (was 3600x2600 in v109)
@@ -4192,6 +4193,9 @@ function sfx(n){auInit();if(!AC||AC.state!=='running')return;switch(n){
   case 'wave':noiseS(.85,.55,240,1250,'bandpass');noiseS(.7,.34,900,240,'lowpass',.12);tone(82,.7,'sine',.34,44);break;
  case 'portal':tone(392,.5,'sine',.2,1568);noiseS(.5,.2,600,3600);break;
  case 'meteor':noiseS(.4,.5,700,90,'lowpass');tone(120,.4,'sine',.44,36);noiseS(.18,.3,2400,500,'highpass');break;
+ case 'hero_varkos':noiseS(.75,.58,650,55,'lowpass');tone(64,.8,'sine',.55,30);[0,.1,.2,.32].forEach((d,i)=>{noiseS(.2,.34,1800-i*250,180,'lowpass',d);tone(196-i*24,.24,'triangle',.2,82,d)});[784,1047,1319].forEach((f,i)=>tone(f,.34,'triangle',.13,0,.04+i*.07));break;
+ case 'hero_nyraelle':[0,.05,.1,.15,.2,.27,.34].forEach((d,i)=>{noiseS(.16,.3,5200-i*420,900,'highpass',d);tone(1568-i*110,.2,'triangle',.12,784,d)});noiseS(.65,.28,3200,320);tone(880,.55,'sine',.14,220,.06);break;
+ case 'hero_morvain':tone(58,1.15,'sawtooth',.42,174);noiseS(1.05,.42,150,1100,'lowpass');[0,.09,.18,.27,.38,.5].forEach((d,i)=>{noiseS(.24,.34,4600-i*520,650,'highpass',d);tone(1760-i*190,.3,'sine',.13,440,d);tone(82,.34,'sine',.3,38,d+.05)});tone(440,.8,'sine',.13,55,.12);break;
  case 'relic_kaelithra':noiseS(.6,.55,700,90,'lowpass');tone(160,.5,'sawtooth',.3,50);break;
  case 'relic_vaelthorne':[0,.06,.12,.18,.24].forEach(d=>noiseS(.12,.3,4200,900,'highpass',d));break;
  case 'relic_aeralis':noiseS(.9,.5,250,2600);tone(520,.6,'sine',.14,1040);break;
@@ -5404,7 +5408,7 @@ function trySkill(){if(screen!=='play'||!P||sealing)return;
  skillTx=skillLock?boss.x:P.x+skillDx*reach;skillTy=skillLock?boss.y:P.y+skillDy*reach;
  P.atkDx=skillDx;P.atkDy=skillDy;P.atkDir=skillDir;
  float(P.x,P.y-118,sk.name+'!',sk.color,27);
- sfx('skillswing');sfx('skillburst');
+ sfx('skillswing');sfx('hero_'+hero.id); // v140 distinct hero skill SFX
  fireSkill(); // INSTANT: full effect lands now, no charge / loading wait
  skillCd=SKILL_CD/powerMul('skill')} // cooldown only after the skill has been used
 function update(){time++;godAnimPump();npcWalkPump(); // BUILD v120if(skillMsgT>0)skillMsgT--;if(msgT>0)msgT--;
@@ -5698,13 +5702,12 @@ function skillHitMonsters(range,dmg){for(const m of wildMons){
 // immediately, damage included. No charge, no delayed release.
 function fireSkill(){const sk=SKILLS[skillKind]||SKILLS[hero.id];
  const px=-skillDy,py=skillDx; // perpendicular of the strike direction
- if(skillKind==='varkos'){ // SUNBREAKER QUAKE: spear slam, fissure line ahead
-  skillBlast(sk.color,P.x,P.y);sfx('meteor');
+  if(skillKind==='varkos'){ // SUNBREAKER QUAKE: spear slam, fissure line ahead
+  fxHeroSkill('varkos'); // v140 shaped fissure/spear animation, no flash
   let lx=P.x,ly=P.y+34;
   for(let i=1;i<=6;i++){const d=52+i*54,j=(i%2?1:-1)*(10+i*4);
    const ex=P.x+skillDx*d+px*j,ey=P.y+skillDy*d+py*j;
-   bolt(lx,ly,ex,ey+30,'#fbbf24',5.5,16);bolt(lx,ly,ex,ey+30,'#ffffff',2.2,16);
-   ring(ex,ey+26,'#f59e0b',86+i*24,18,7);ring(ex,ey+26,'#fde68a',52+i*14,14,4);
+   ring(ex,ey+26,'#f59e0b',86+i*24,24,7);ring(ex,ey+26,'#fde68a',52+i*14,20,4);
    burst(ex,ey-12,'#f59e0b',14,5.6);burst(ex,ey-12,'#ffffff',7,4.2);
    burstDir(ex,ey-10,'#fdba74',10,0,-1,.8,6.4);dust(ex,ey+40,5);
    lx=ex;ly=ey+30}
@@ -5712,8 +5715,8 @@ function fireSkill(){const sk=SKILLS[skillKind]||SKILLS[hero.id];
   if(bossInSkill(440)){boss.vx=skillDx*12;boss.vy=skillDy*12;bossStun=80;
    damageBoss(26);float(boss.x,boss.y-150,'QUAKE STUN!','#fbbf24',26)}
   skillHitMonsters(440,22)}
- else if(skillKind==='nyraelle'){ // MOONFANG BARRAGE: nine chain blades at once
-  skillBlast(sk.color,P.x,P.y);sfx('shadow');sfx('swing2');
+  else if(skillKind==='nyraelle'){ // MOONFANG BARRAGE: nine chain blades at once
+  fxHeroSkill('nyraelle');sfx('swing2'); // v140 chained crescent blades
   const base=Math.atan2(skillDy,skillDx);
   for(let i=-4;i<=4;i++){const a=base+i*.105;
    projs.push({x:P.x+Math.cos(a)*44,y:P.y-24+Math.sin(a)*44,
@@ -5722,17 +5725,14 @@ function fireSkill(){const sk=SKILLS[skillKind]||SKILLS[hero.id];
   cloneTrail(P.x-px*86,P.y-py*86,P.x+skillDx*150,P.y+skillDy*150,'nyraelleatk2',skillDx<0&&skillDir==='side','#22d3ee',118,4);
   cloneTrail(P.x+px*86,P.y+py*86,P.x+skillDx*150,P.y+skillDy*150,'nyraelleatk2',skillDx<0&&skillDir==='side','#22d3ee',118,4);
   const cx2=P.x+skillDx*96,cy2=P.y-18+skillDy*96;
-  bolt(cx2-px*104,cy2-py*104,cx2+px*104,cy2+py*104,'#67e8f9',6,15);
-  bolt(cx2-px*88-skillDx*36,cy2-py*88-skillDy*36,cx2+px*88+skillDx*36,cy2+py*88+skillDy*36,'#ffffff',3,15);
   burst(cx2,cy2,'#67e8f9',24,6);burstDir(P.x,P.y-20,'#a5f3fc',20,skillDx,skillDy,.7,7);
   if(bossInSkill(200)){damageBoss(12);float(boss.x,boss.y-150,'MOONFANG!','#67e8f9',26)}}
- else if(skillKind==='morvain'){ // VOID STARFALL: star spears crash down now
-  skillBlast(sk.color,P.x,P.y);sfx('void');
+  else if(skillKind==='morvain'){ // VOID STARFALL: star spears crash down now
+  fxHeroSkill('morvain'); // v140 rift + falling star spears, no flash
   const offs=[-78,54,-34,0,34,-54,78];
   for(let i=0;i<7;i++){const t=i/6;
    const ex=P.x+skillDx*(66+t*310)+px*offs[i],ey=P.y+skillDy*(66+t*310)+py*offs[i];
-   bolt(ex+46,ey-320,ex,ey,'#c084fc',7.5,18);bolt(ex+46,ey-320,ex,ey,'#ffffff',3,18);
-   ring(ex,ey+22,'#a855f7',118,18,7);ring(ex,ey+22,'#e9d5ff',66,14,4);
+   ring(ex,ey+22,'#a855f7',118,26,7);ring(ex,ey+22,'#e9d5ff',66,22,4);
    burst(ex,ey-14,'#c084fc',16,6);burst(ex,ey-14,'#ffffff',8,4.4);
    burstDir(ex,ey-12,'#e9d5ff',10,0,-1,.85,6);dust(ex,ey+36,4)}
   burstDir(P.x,P.y-24,'#c084fc',22,skillDx,skillDy,.6,7.4);
@@ -6541,6 +6541,217 @@ function drawRelicFx(f,p){
    A(.55*fade);ell(gx,gy,52,16,0,'rgba(74,222,128,.5)')})}
  ctx.restore();
 }
+// BUILD v140 HERO SKILL ANIMATION — Harper: Morvain (and the other two
+// heroes) had no visible skill animation. Audit: all three skills were
+// ~0.3s of bolts/rings/flash and the down/up pose reused walk frames.
+// Now every hero skill is a real shaped animation lasting 1.4-1.6s:
+// Morvain opens a void rift and rains star spears into a devouring maw,
+// Varkos slams a sun spear that splits the ground in a fissure, Nyraelle
+// throws nine chained crescent blades under a moon. Damage stays instant.
+function fxHeroSkill(kind){const sk=SKILLS[kind],life=kind==='morvain'?96:84;
+ fxPushLayer({kind:'herofx',style:kind,x:P.x,y:P.y,dx:skillDx,dy:skillDy,
+  ang:Math.atan2(skillDy,skillDx),color:sk.color,life,max:life,
+  seed:Math.random()*97+3,tx:skillTx,ty:skillTy});
+ shake=Math.max(shake,kind==='nyraelle'?9:14);hitstop=Math.max(hitstop,3);
+ if(kind==='morvain'){fxShards(P.x,P.y-70,'#c084fc',26);fxShards(skillTx,skillTy-30,'#e9d5ff',20)}
+ else if(kind==='varkos'){dust(P.x+skillDx*150,P.y+54+skillDy*150,18);
+  fxShards(P.x+skillDx*190,P.y-20+skillDy*190,'#fbbf24',22)}
+ else fxShards(P.x+skillDx*130,P.y-34+skillDy*130,'#67e8f9',22)}
+function drawHeroSkillFx(f,p){
+ const base=ctx.globalAlpha,t=time,dx=f.dx,dy=f.dy,px=-dy,py=dx;
+ const rnd=i=>{const v=Math.sin(i*127.1+f.seed*311.7)*43758.5453;return v-Math.floor(v)};
+ const A=m=>{ctx.globalAlpha=Math.max(0,base*m)};
+ const ell=(x,y,rx,ry,rot,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
+  ctx.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),rot||0,0,6.29);ctx.fill()};
+ const circ=(x,y,r,fill)=>ell(x,y,r,r,0,fill);
+ const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
+  ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.closePath();ctx.fill()};
+ const line=(pts,stroke,w)=>{ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.lineCap='round';
+  ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke()};
+ const star=(x,y,r,rot,fill)=>{ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+  poly([[0,-r],[r*.24,-r*.24],[r,0],[r*.24,r*.24],[0,r],[-r*.24,r*.24],[-r,0],[-r*.24,-r*.24]],fill);
+  ctx.restore()};
+ const ease=1-Math.pow(1-p,3),fade=Math.min(1,(1-p)*4.5+.12);
+ ctx.save();ctx.translate(f.x,f.y);
+ if(f.style==='morvain'){ // VOID STARFALL
+  const mx=dx*255,my=dy*255+30; // devouring maw / impact centre ahead
+  // torn void rift in the sky above the target ground
+  const rx=mx+70,ry=my-355,open=.35+.65*Math.min(1,p*2.4);
+  A(.92*fade);ell(rx,ry,205*open,62*open,-.16,'rgba(24,6,52,.94)');
+  A(.95*fade);ell(rx,ry,158*open,43*open,-.16,'rgba(76,29,149,.96)');
+  A(fade);ell(rx,ry,104*open,26*open,-.16,'#0b0620');
+  for(let i=0;i<14;i++){const a=i/14*6.28+t*.025;
+   const sx=rx+Math.cos(a)*190*open,sy=ry+Math.sin(a)*58*open;
+   A(fade);star(sx,sy,10+(i%3)*5,a+p*3,i%2?'#e9d5ff':'#c084fc');
+   poly([[sx,sy],[sx+Math.cos(a)*44,sy+Math.sin(a)*18-12],
+    [sx+Math.cos(a+.22)*30,sy+Math.sin(a+.22)*14]],'rgba(168,85,247,.85)')}
+  for(let i=0;i<22;i++){const a=rnd(i)*6.28,rr=90+rnd(i+30)*230;
+   A((.45+.55*Math.sin(t*.22+i*2.1))*fade);
+   star(rx+Math.cos(a)*rr,ry+Math.sin(a)*rr*.34-24,5+(i%4)*2.4,a,'#f3e8ff')}
+  // fifteen star spears falling in staggered waves along the facing
+  for(let i=0;i<15;i++){
+   const along=34+(i/14)*430,lat=(rnd(i+60)-.5)*300+(i%3-1)*34;
+   const gx=dx*along+px*lat,gy=dy*along+py*lat+34;
+   const q=Math.max(0,Math.min(1,.1+p*1.55-i*.045));
+   if(q<=0)continue;
+   const fall=1-q,sx=gx+128*fall,sy=gy-535*fall;
+   A(.42*fade);poly([[sx+34,sy-118],[sx+8,sy-28],[gx-7,gy-4],[gx+13,gy+3]],
+    'rgba(168,85,247,.55)');
+   A(.72*fade);poly([[sx+20,sy-82],[sx+3,sy-18],[gx-3,gy-2],[gx+8,gy+2]],
+    'rgba(216,180,254,.75)');
+   ctx.save();ctx.translate(sx,sy);ctx.rotate(Math.atan2(gy-sy,gx-sx));
+   A(fade);poly([[58,0],[16,-13],[-58,-6],[-82,0],[-58,6],[16,13]],'#7c3aed');
+   poly([[58,0],[18,-6],[18,6]],'#ffffff');
+   poly([[-48,-6],[-92,-30],[-70,0],[-92,30],[-48,6]],'#c084fc');
+   star(-18,0,17,p*7+i,'#f3e8ff');ctx.restore();
+   if(q>=1){const ip=Math.min(1,(.1+p*1.55-i*.045-1)*3.2+1);
+    A((1-ip*.45)*fade);ell(gx,gy+8,30+ip*66,11+ip*20,0,'rgba(88,28,135,.78)');
+    A(fade);ell(gx,gy+5,15+ip*34,6+ip*11,0,'rgba(216,180,254,.8)');
+    for(let k=0;k<6;k++){const aa=rnd(i*9+k)*6.28;
+     const hx=gx+Math.cos(aa)*(18+ip*58),hy=gy-4-Math.sin(ip*Math.PI)*(34+k*10);
+     A(fade);star(hx,hy,6+(k%3)*2.4,aa+p*5,k%2?'#ffffff':'#c084fc');
+     poly([[gx,gy],[hx-6,hy+16],[hx+7,hy+12]],'rgba(124,58,237,.72)')}}}
+  // ground maw: dark void mouth with teeth, shards spiralling inward
+  const mr=(58+105*Math.min(1,p*1.7))*(1-p*.16);
+  A(.9*fade);ell(mx,my,mr*1.28,mr*.48,0,'rgba(46,16,101,.88)');
+  A(fade);ell(mx,my,mr,mr*.38,0,'#0b0620');
+  for(let i=0;i<16;i++){const a=i/16*6.28+t*.045;
+   poly([[mx+Math.cos(a)*mr,my+Math.sin(a)*mr*.38],
+    [mx+Math.cos(a+.17)*mr,my+Math.sin(a+.17)*mr*.38],
+    [mx+Math.cos(a+.08)*mr*.58,my+Math.sin(a+.08)*mr*.2]],'#e9d5ff')}
+  for(let i=0;i<20;i++){const v=(rnd(i)+p*1.25)%1,a=rnd(i+90)*6.28+t*.06;
+   A(v*fade);star(mx+Math.cos(a)*(330-235*v),my-34+Math.sin(a)*(150-96*v),
+    5+(i%3)*2.6,a+p*6,i%2?'#c084fc':'#ffffff')}
+  // sealing chains streaming from Morvain into the maw
+  for(let i=0;i<13;i++){const u=i/12;
+   if(u>p*1.35)continue;
+   const cx=dx*255*u+px*Math.sin(u*Math.PI)*54,
+         cy=-42+(my+42)*u+py*Math.sin(u*Math.PI)*54-Math.sin(u*Math.PI)*64;
+   A(fade);ctx.save();ctx.translate(cx,cy);ctx.rotate(f.ang+u*2.2);
+   ctx.strokeStyle=i%2?'#e9d5ff':'#a855f7';ctx.lineWidth=5;
+   ctx.beginPath();ctx.ellipse(0,0,13,7,0,0,6.29);ctx.stroke();ctx.restore()}
+ }
+ else if(f.style==='varkos'){ // SUNBREAKER QUAKE
+  // blazing sun behind the knight, rays turning
+  A(.55*fade);for(let i=0;i<12;i++){const a=i/12*6.28+p*.9;
+   poly([[Math.cos(a)*82,-150+Math.sin(a)*82],
+    [Math.cos(a+.12)*300,-150+Math.sin(a+.12)*300],
+    [Math.cos(a-.12)*300,-150+Math.sin(a-.12)*300]],'rgba(245,158,11,.5)')}
+  A(fade);circ(0,-150,72+15*Math.sin(p*Math.PI),'#f59e0b');
+  circ(0,-150,50,'#fde68a');circ(0,-150,29,'#fff7d6');
+  // colossal sun spear slamming into the ground ahead
+  const tx=dx*205,ty=dy*205+38,q=Math.min(1,.14+p*1.7);
+  const hx=tx+250*(1-q),hy=ty-455*(1-q);
+  A(.4*fade);line([[hx+150,hy-250],[tx,ty]],'rgba(245,158,11,.55)',42);
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(Math.atan2(ty-hy,tx-hx));
+  A(fade);poly([[128,0],[28,-27],[-205,-13],[-158,0],[-205,13],[28,27]],'#d97706');
+  poly([[128,0],[30,-12],[30,12]],'#fff7d6');
+  poly([[-158,-13],[-238,-62],[-202,0],[-238,62],[-158,13]],'#f59e0b');
+  star(-72,0,25,p*6,'#fde68a');ctx.restore();
+  // fissure splitting open segment by segment along the facing
+  const pts=[[0,42]];
+  for(let i=1;i<=7;i++){const d=i*62,j=(i%2?1:-1)*(14+i*7);
+   pts.push([dx*d+px*j,42+dy*d+py*j])}
+  const shown=Math.max(2,Math.ceil(pts.length*Math.min(1,.18+p*1.25)));
+  A(.94*fade);line(pts.slice(0,shown),'rgba(41,37,36,.95)',17);
+  A(fade);line(pts.slice(0,shown),'#f97316',7);
+  A(fade);line(pts.slice(0,shown),'#fde68a',2.6);
+  for(let i=1;i<shown;i++){const gx=pts[i][0],gy=pts[i][1];
+   const up=Math.sin(Math.min(1,p*1.5-i*.09)*Math.PI);
+   for(let k=0;k<3;k++){const side=k-1,sz=24+((i+k)%3)*11;
+    const bx=gx+px*side*(38+k*15),by=gy+py*side*(38+k*15);
+    A(fade);ctx.save();ctx.translate(bx,by-up*(44+k*24));
+    ctx.rotate(side*.5+p*1.4*(k%2?1:-1));
+    poly([[-sz,sz*.72],[-sz*.42,-sz],[sz*.68,-sz*.52],[sz,sz*.8],[0,sz]],'#a8a29e');
+    poly([[-sz*.42,-sz],[sz*.68,-sz*.52],[0,0]],'#e7e5e4');
+    poly([[-sz*.2,sz*.5],[0,-sz*.42],[sz*.34,sz*.5]],'rgba(249,115,22,.9)');
+    ctx.restore()}
+   A(.5*fade);ell(gx,gy+8,58,17,0,'rgba(214,211,209,.55)');
+   for(let k=0;k<5;k++){const aa=rnd(i*11+k)*6.28;
+    A(fade);star(gx+Math.cos(aa)*(24+up*54),gy-16-up*(46+k*13),
+     5+(k%3)*2,aa,k%2?'#fbbf24':'#ffffff')}}
+  A(.5*(1-p)*fade);ell(tx,ty,90+300*ease,30+96*ease,0,'rgba(245,158,11,.55)');
+ }
+ else{ // NYRAELLE — MOONFANG BARRAGE
+  // great moon crescent behind the huntress
+  A(.9*fade);ctx.save();ctx.translate(-dx*44,-178-dy*30);ctx.rotate(-.5+p*.35);
+  ctx.fillStyle='#164e63';ctx.beginPath();ctx.arc(0,0,104,0,6.29);ctx.fill();
+  ctx.fillStyle='#a5f3fc';ctx.beginPath();ctx.arc(0,0,92,0,6.29);ctx.fill();
+  ctx.fillStyle='#083344';ctx.beginPath();ctx.arc(38,-18,82,0,6.29);ctx.fill();
+  ctx.restore();
+  for(let i=0;i<18;i++){const a=rnd(i)*6.28,rr=120+rnd(i+40)*230;
+   A((.5+.5*Math.sin(t*.24+i*2.4))*fade);
+   star(Math.cos(a)*rr,-120+Math.sin(a)*rr*.62,5+(i%3)*2.4,a,'#ecfeff')}
+  // nine chained crescent blades fanning out, chains trailing to her hands
+  for(let i=-4;i<=4;i++){const a=f.ang+i*.16;
+   const d=54+ease*(430-Math.abs(i)*34),bx=Math.cos(a)*d,by=-28+Math.sin(a)*d*.82;
+   for(let k=1;k<=7;k++){const u=k/8;
+    const cx=bx*u+Math.sin(u*Math.PI+i)*16*px,
+          cy=-42+(by+42)*u+Math.sin(u*Math.PI+i)*16*py-Math.sin(u*Math.PI)*34;
+    A(.9*fade);ctx.save();ctx.translate(cx,cy);ctx.rotate(a+u*2.4);
+    ctx.strokeStyle=k%2?'#a5f3fc':'#22d3ee';ctx.lineWidth=4.4;
+    ctx.beginPath();ctx.ellipse(0,0,11,6,0,0,6.29);ctx.stroke();ctx.restore()}
+   A(.38*fade);line([[Math.cos(a)*(d-150),-28+Math.sin(a)*(d-150)*.82],[bx,by]],
+    'rgba(103,232,249,.6)',9);
+   ctx.save();ctx.translate(bx,by);ctx.rotate(a+p*9+i);
+   A(fade);ctx.fillStyle=i?'#22d3ee':'#ffffff';ctx.beginPath();
+   ctx.arc(0,0,48,-1.18,1.18);ctx.arc(20,0,39,1.04,-1.04,true);
+   ctx.closePath();ctx.fill();
+   ctx.fillStyle='#ecfeff';ctx.beginPath();
+   ctx.arc(6,0,39,-.94,.94);ctx.arc(24,0,31,.86,-.86,true);
+   ctx.closePath();ctx.fill();
+   star(-16,0,13,p*8,'#0891b2');ctx.restore();
+   for(let k=0;k<3;k++){const aa=a+2.6+k*.5;
+    A(fade);star(bx+Math.cos(aa)*(34+p*42),by+Math.sin(aa)*(24+p*30),
+     5+k*1.8,aa,'#a5f3fc')}}
+  // sweeping moonlight arcs around her
+  for(let s2=0;s2<2;s2++){const a0=f.ang-1.5+p*3+s2*Math.PI;
+   A(.34*fade);ctx.strokeStyle='#67e8f9';ctx.lineWidth=34;ctx.lineCap='round';
+   ctx.beginPath();ctx.ellipse(0,-24,205,150,0,a0,a0+1.25);ctx.stroke();
+   A(.8*fade);ctx.strokeStyle='#ffffff';ctx.lineWidth=7;
+   ctx.beginPath();ctx.ellipse(0,-24,205,150,0,a0+.15,a0+1.1);ctx.stroke()}
+ }
+ ctx.restore();ctx.globalAlpha=base;
+}
+// Weapon aura on the hero sprite itself, so the cast reads in every
+// facing (down/up previously reused plain walk frames).
+function drawHeroSkillAura(){if(skillT<=0||!P||!skillKind)return;
+ const cp=1-skillT/SKILL_TIME,sk=SKILLS[skillKind],base=ctx.globalAlpha;
+ const fade=Math.sin(Math.min(1,cp)*Math.PI);
+ ctx.save();ctx.translate(P.x,P.y-46);ctx.globalAlpha=Math.max(0,base*fade);
+ const star=(x,y,r,rot,fill)=>{ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+  ctx.fillStyle=fill;ctx.beginPath();
+  ctx.moveTo(0,-r);ctx.lineTo(r*.24,-r*.24);ctx.lineTo(r,0);ctx.lineTo(r*.24,r*.24);
+  ctx.lineTo(0,r);ctx.lineTo(-r*.24,r*.24);ctx.lineTo(-r,0);ctx.lineTo(-r*.24,-r*.24);
+  ctx.closePath();ctx.fill();ctx.restore()};
+ if(skillKind==='morvain'){
+  ctx.save();ctx.rotate(-.85+cp*1.7);
+  ctx.fillStyle='#4c1d95';ctx.fillRect(-5,-118,10,150);
+  ctx.fillStyle='#c084fc';ctx.fillRect(-2,-118,4,150);
+  star(0,-132,30+9*Math.sin(cp*Math.PI),cp*7,'#e9d5ff');
+  star(0,-132,17,cp*7+.6,'#7c3aed');ctx.restore();
+  for(let i=0;i<7;i++){const a=cp*6.28+i/7*6.28;
+   star(Math.cos(a)*82,-18+Math.sin(a)*58,11+(i%3)*3.4,a,'#c084fc')}}
+ else if(skillKind==='varkos'){
+  ctx.save();ctx.rotate(Math.atan2(skillDy,skillDx)-1.25+cp*2.5);
+  ctx.fillStyle='#92400e';ctx.fillRect(0,-6,150,12);
+  ctx.fillStyle='#fde68a';ctx.beginPath();ctx.moveTo(150,-24);ctx.lineTo(205,0);
+  ctx.lineTo(150,24);ctx.lineTo(132,0);ctx.closePath();ctx.fill();
+  star(96,0,19,cp*6,'#f59e0b');ctx.restore();
+  for(let i=0;i<6;i++){const a=cp*5.2+i/6*6.28;
+   star(Math.cos(a)*76,-8+Math.sin(a)*52,9+(i%3)*3,a,'#fbbf24')}}
+ else{
+  for(let s2=0;s2<2;s2++){const a=cp*7.2+s2*Math.PI;
+   ctx.save();ctx.translate(Math.cos(a)*84,-12+Math.sin(a)*56);ctx.rotate(a+1.57);
+   ctx.fillStyle=s2?'#22d3ee':'#ffffff';ctx.beginPath();
+   ctx.arc(0,0,42,-1.18,1.18);ctx.arc(18,0,34,1.04,-1.04,true);
+   ctx.closePath();ctx.fill();ctx.restore()}
+  for(let i=0;i<6;i++){const a=-cp*6+i/6*6.28;
+   star(Math.cos(a)*68,-14+Math.sin(a)*48,8+(i%3)*2.6,a,'#a5f3fc')}}
+ ctx.restore();ctx.globalAlpha=base}
+
 function tryRelicSkill(){if(screen!=='play'||paused||sealing||sealCapture)return;
  if(!equippedRelic||!relics[equippedRelic]){say('No relic equipped — seal a god to obtain its weapon, then equip it in BAG [I].',340);return}
  if(relicCd>0){say('Relic skill recharging — '+relicCd.toFixed(1)+'s.',140);return}
@@ -6584,6 +6795,7 @@ function drawFxLayers(){for(const f of fxLayers){if(!inView(f.x,f.y,760))continu
   const p=1-f.life/f.max,a=Math.min(1,p*6,f.life/14);
   ctx.save();ctx.globalAlpha=Math.max(0,a);
   if(f.kind==='relicfx')drawRelicFx(f,p);
+   else if(f.kind==='herofx')drawHeroSkillFx(f,p); // v140
   else if(f.kind==='pillar'){const w=f.w*(1.25-p*.45),top=f.y-f.h;
    const g=ctx.createLinearGradient(0,top,0,f.y);
    g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.35,f.color);g.addColorStop(1,'#ffffff');
@@ -6836,17 +7048,17 @@ function drawEnvoyBanner(){if(envoyBannerT<=0||screen!=='play')return;
  ctx.restore()}
 
 window.__gh={get P(){return P},get hero(){return hero},get boss(){return boss},get screen(){return screen},
- get varghuls(){return varghuls},get area(){return area},get stage(){return stage},get faceDir(){return faceDir},get skillT(){return skillT},get skillCd(){return skillCd},get skillKind(){return skillKind},get wildMonsCount(){return wildMons.length},get camMode(){return camMode},get camZoom(){return CAM_ZOOM},CAM_MODES,cycleCamera,setCamMode,get moving(){return !!window._moving},get phase(){return P?P.phase:0},get hitstop(){return hitstop},get combo(){return combo},get shake(){return shake},get paused(){return paused},get worldGrid(){return WORLD_GRID},get neighborId(){return neighborId},get huntTarget(){return huntTarget()},get cam(){return{x:window._camX,y:window._camY}},get tmCanvases(){return Object.keys(_tmCanvas).length},get shrineBases(){return Object.keys(_shrineBase).length},get portals(){return REGIONS[area]?REGIONS[area].portals:[]},get huntPortal(){return huntPortal},get sealed(){return sealed},get regions(){return REGIONS},get sealing(){return sealing},get swingStep(){return swingStep},get atkQueue(){return atkQueue},get atkChain(){return atkChain},get atkStep(){return P?P.atkStep:0},get atkDir(){return P?P.atkDir:null},get atkDx(){return P?P.atkDx:0},get atkDy(){return P?P.atkDy:0},get skillCd(){return skillCd},get skillKind(){return skillKind},get skillDx(){return skillDx},get skillDy(){return skillDy},get skillDir(){return skillDir},get skillLock(){return skillLock},get flashT(){return flashT},get meteors(){return meteors.length},get bossNova(){return !!bossNova},get godT(){return boss?boss.godT:null},get bossAtkT(){return boss?boss.atkT:null},get bossFaceDir(){return boss?boss.faceDir:null},get bossAtkState(){return boss?boss.atkState:null},get wildMons(){return wildMons},get captured(){return captured},get shards(){return shards},bossSpriteKey,bossDir,monSpriteKey,tilemap,tileObjects,tileBlocked,drawTilemap,spawnMonsters,tryMinorSeal,get W(){return W},get H(){return H},get bossAtkDir(){return boss?boss.atkDir:null},get projs(){return projs},bossSpriteKey,get energy(){return P?P.energy:0},trySkill,startAttack,SKILLS,get fxCounts(){return{rings:rings.length,dusts:dusts.length,sparks:sparks.length,parts:parts.length,bolts:bolts.length,clones:clones.length,vortexes:vortexes.length,meteors:meteors.length}},get fps(){return _fps},get frameMs(){return _frameMs},get fxCap(){return FX_CAP},sfx,damageBoss,get spriteKeys(){return Object.keys(SRC)},startGame,HEROES,atkFrame,atkPhase,damageVarghul,heroSpriteKey,get sealed(){return sealed},get sealedCount(){return sealedCount()},get tornadoes(){return tornadoes.length},get npc(){return npcState},REGIONS,GODS,travelTo,spawnNextGod,questText,get loaded(){return loaded},get loadFade(){return loadFade},get warp(){return warp},get bannerT(){return bannerT},get area(){return area},get sealing(){return sealing},get sealCapture(){return sealCapture},get sealBanner(){return sealBanner},get autoBattle(){return autoBattle},toggleAuto,bossAnimState,bossAnimFrame,get godAnim(){const sets={};for(const k in GOD_ANIM)sets[k]=GOD_ANIM[k].frames.filter(Boolean).length;return{for:godAnimFor,queued:GOD_ANIM_Q.length,sets}},autoPickTarget,trySealOrBuild,trySealHit,spawnBoss,spawnGodGuards,GOD_SUPPORT,get wildMons2(){return wildMons},get mats(){return mats},get matTotal(){return matTotal()},get wildCount(){return wildCount()},spawnOneMonster,MON_CAP,get relics(){return relics},get equippedRelic(){return equippedRelic},get guardLv(){return guardLv},get templeGuards(){return templeGuards},get fxLayers(){return fxLayers},get showBag(){return showBag},tryRelicSkill,grantRelic,upgradeRelic,equipRelic,spawnEnvoyWave,maybeStartEnvoy,assignQuest,startEnvoyQuest,get envoyDoneAt(){return envoyDoneAt},get quest(){return quest}};
+ get varghuls(){return varghuls},get area(){return area},get stage(){return stage},get faceDir(){return faceDir},get skillT(){return skillT},get skillCd(){return skillCd},get skillKind(){return skillKind},get wildMonsCount(){return wildMons.length},get camMode(){return camMode},get camZoom(){return CAM_ZOOM},CAM_MODES,cycleCamera,setCamMode,get moving(){return !!window._moving},get phase(){return P?P.phase:0},get hitstop(){return hitstop},get combo(){return combo},get shake(){return shake},get paused(){return paused},get worldGrid(){return WORLD_GRID},get neighborId(){return neighborId},get huntTarget(){return huntTarget()},get cam(){return{x:window._camX,y:window._camY}},get tmCanvases(){return Object.keys(_tmCanvas).length},get shrineBases(){return Object.keys(_shrineBase).length},get portals(){return REGIONS[area]?REGIONS[area].portals:[]},get huntPortal(){return huntPortal},get sealed(){return sealed},get regions(){return REGIONS},get sealing(){return sealing},get swingStep(){return swingStep},get atkQueue(){return atkQueue},get atkChain(){return atkChain},get atkStep(){return P?P.atkStep:0},get atkDir(){return P?P.atkDir:null},get atkDx(){return P?P.atkDx:0},get atkDy(){return P?P.atkDy:0},get skillCd(){return skillCd},get skillKind(){return skillKind},get skillDx(){return skillDx},get skillDy(){return skillDy},get skillDir(){return skillDir},get skillLock(){return skillLock},get flashT(){return flashT},get meteors(){return meteors.length},get bossNova(){return !!bossNova},get godT(){return boss?boss.godT:null},get bossAtkT(){return boss?boss.atkT:null},get bossFaceDir(){return boss?boss.faceDir:null},get bossAtkState(){return boss?boss.atkState:null},get wildMons(){return wildMons},get captured(){return captured},get shards(){return shards},bossSpriteKey,bossDir,monSpriteKey,tilemap,tileObjects,tileBlocked,drawTilemap,spawnMonsters,tryMinorSeal,get W(){return W},get H(){return H},get bossAtkDir(){return boss?boss.atkDir:null},get projs(){return projs},bossSpriteKey,get energy(){return P?P.energy:0},trySkill,startAttack,SKILLS,fxHeroSkill,drawHeroSkillFx,drawHeroSkillAura,get fxCounts(){return{rings:rings.length,dusts:dusts.length,sparks:sparks.length,parts:parts.length,bolts:bolts.length,clones:clones.length,vortexes:vortexes.length,meteors:meteors.length}},get fps(){return _fps},get frameMs(){return _frameMs},get fxCap(){return FX_CAP},sfx,damageBoss,get spriteKeys(){return Object.keys(SRC)},startGame,HEROES,atkFrame,atkPhase,damageVarghul,heroSpriteKey,get sealed(){return sealed},get sealedCount(){return sealedCount()},get tornadoes(){return tornadoes.length},get npc(){return npcState},REGIONS,GODS,travelTo,spawnNextGod,questText,get loaded(){return loaded},get loadFade(){return loadFade},get warp(){return warp},get bannerT(){return bannerT},get area(){return area},get sealing(){return sealing},get sealCapture(){return sealCapture},get sealBanner(){return sealBanner},get autoBattle(){return autoBattle},toggleAuto,bossAnimState,bossAnimFrame,get godAnim(){const sets={};for(const k in GOD_ANIM)sets[k]=GOD_ANIM[k].frames.filter(Boolean).length;return{for:godAnimFor,queued:GOD_ANIM_Q.length,sets}},autoPickTarget,trySealOrBuild,trySealHit,spawnBoss,spawnGodGuards,GOD_SUPPORT,get wildMons2(){return wildMons},get mats(){return mats},get matTotal(){return matTotal()},get wildCount(){return wildCount()},spawnOneMonster,MON_CAP,get relics(){return relics},get equippedRelic(){return equippedRelic},get guardLv(){return guardLv},get templeGuards(){return templeGuards},get fxLayers(){return fxLayers},get showBag(){return showBag},tryRelicSkill,grantRelic,upgradeRelic,equipRelic,spawnEnvoyWave,maybeStartEnvoy,assignQuest,startEnvoyQuest,get envoyDoneAt(){return envoyDoneAt},get quest(){return quest}};
 // BUILD v73 hero sprite selection: RO walk sets in 3 directions plus true
 // 4-frame attack sets for every hero, same style and scale. SKILL reuses
 // the windup/strike/impact attack poses. Old broken frames are purged.
 function heroSpriteKey(){
  // skill strike pose wins over attack so the animation always shows
- if(skillT>0){const cf=Math.min(2,Math.floor((SKILL_TIME-skillT)/SKILL_TIME*3));
-  // strike pose from the very first frame — no wind-up wait
-  if(skillDir==='down')return hero.id+'walkD'+[2,3,1][cf];
-  if(skillDir==='up')return hero.id+'walkU'+[2,3,1][cf];
-  return hero.id+'atk'+[1,2,3][cf]}
+ if(skillT>0){const cf=Math.min(3,Math.floor((SKILL_TIME-skillT)/SKILL_TIME*4));
+  // v140 four readable cast frames; weapon aura drawn over the sprite
+  if(skillDir==='down')return hero.id+'walkD'+[0,2,3,1][cf];
+  if(skillDir==='up')return hero.id+'walkU'+[0,2,3,1][cf];
+  return hero.id+'atk'+cf}
  const af=atkFrame();
  if(af>=0){if(P.atkDir==='down')return hero.id+'walkD'+[1,2,3,1][af];
   if(P.atkDir==='up')return hero.id+'walkU'+[1,2,3,1][af];
@@ -6913,7 +7125,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v139 — TIDAL WAVE + ALL RELIC SKILLS ANIMATED');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v140 — ALL HERO SKILLS ANIMATED');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -7260,7 +7472,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v139 — RELIC SKILL FX',586,572);
+  ctx.fillText('BUILD v140 — HERO SKILL ANIMATION',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -7285,11 +7497,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v139 — RELIC SKILL FX · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v140 — HERO SKILL ANIMATION · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v139 — RELIC SKILL FX · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v140 — HERO SKILL ANIMATION · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
@@ -7612,7 +7824,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    if(skillT>0)drawGlow(P.x,P.y-6,105,SKILLS[skillKind]?SKILLS[skillKind].color:'#a855f7',.6);
    {const sprKey=heroSpriteKey(),spr=IMG[sprKey];
    const sprH=sprKey.indexOf('atk')>=0?{varkos:124,nyraelle:118,morvain:126}[hero.id]:104;
-   drawSprite(spr,P.x,P.y+8,sprH,P.face<0&&faceDir==='side',false);ctx.restore();
+   drawSprite(spr,P.x,P.y+8,sprH,P.face<0&&faceDir==='side',false);ctx.restore();drawHeroSkillAura(); // v140
    }}} // v92: no name plate over the hero
  drawPropsFore(currentProps());drawOrnaments(true);drawMonsters(true);drawTownFront(); // BUILD v98 Y-sort ornaments + v113 town front
  drawShrinesFront(); // BUILD v97: shrine front pieces + element orb
