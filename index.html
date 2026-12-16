@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v151</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v152</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -143,6 +143,7 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
   'tnpc_pipD','tnpc_pipS','tnpc_pipU','tnpc_oddaD','tnpc_oddaS','tnpc_oddaU',
   'tnpc_luneD','tnpc_luneS','tnpc_luneU','tnpc_garrickD','tnpc_garrickS','tnpc_garrickU'); // v144
  if(id==='templehome')keys.push('tree','pine','rotree','alt148floor','alt148pillar','alt148broken','alt148brazier','alt148statue','alt151stairs');
+ if(id==='sealhalls'&&typeof GODS!=='undefined')for(const gid in GODS)if(gid!=='seraphine')keys.push(gid,gid+'SheetD'); // v152 every prisoner visible
  if(id==='ondrelle')keys.push('vwillow','vmangrove','vbirch');
  if(id==='templehome'){keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU'); // BUILD v138 envoy war
   if(typeof GODS!=='undefined')for(const gid in GODS)if(gid!=='seraphine')keys.push(gid)} // v137 prison cells: every sealed god visible, never empty
@@ -151,7 +152,7 @@ function prefetchArea(id){const keep={};
  const ids=[id];for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]]){
   const n=(typeof neighborId==='function')?neighborId(id,dx,dy):null;if(n)ids.push(n)}
  for(const a of ids)for(const k of areaSpriteKeys(a))keep[k]=1;
- prefetchKeys(Object.keys(keep));if(id==='templehome')for(const k of areaSpriteKeys(id))ensureImg(k); // v137 prison+envoy sprites eager
+ prefetchKeys(Object.keys(keep));if(id==='templehome'||id==='sealhalls')for(const k of areaSpriteKeys(id))ensureImg(k); // v137/v152 prison sprites eager
  // evict far maps' god/monster sprites (browser file cache keeps the
  // bytes; only the decoded bitmap is freed). Companions stay.
  const comp={};try{for(const c of captured){comp['mon_'+c.id]=1;comp['mon_'+c.id+'S']=1;comp['mon_'+c.id+'U']=1}}catch(_){} // v128
@@ -357,6 +358,14 @@ REGIONS.templehome={name:'YOUR TEMPLE',god:null,arena:[2600,1900],gods:[],npc:nu
  tiles:[1,3,17],under:'#241a38',propsKinds:['rotree','tree','pine']};
 REGION_STYLE.templehome={tint:'rgba(168,85,247,.14)',accent:'#c084fc',
  flavor:'Your temple. The sealed gods watch from their cells.',amb:['#c084fc',.7,.3]};
+// BUILD v152 SEAL HALLS (Aula Segel): the other-dimension god prison —
+// floating stone platform over the void, master seal pillar with 18
+// gems, 3 rings x 6 reusable cells. Not on the world grid: reached by
+// the teleport gate in Your Temple, left by the gate on its bridge.
+REGIONS.sealhalls={name:'SEAL HALLS',god:null,arena:[2600,1900],gods:[],npc:null,
+ npcHome:[2600,3200],portals:[],tiles:[14,13,20],under:'#07040f',propsKinds:[]};
+REGION_STYLE.sealhalls={tint:'rgba(124,58,237,.16)',accent:'#c084fc',
+ flavor:'Aula Segel — the prison beyond the world. Three rings, eighteen gods.',amb:['#a78bfa',.45,-.35]};
 // BUILD v114 HAVENREACH: the one safe town (houses only here) and the
 // START AREA — south-west corner, first field of the world order.
 REGIONS.havenreach={name:'HAVENREACH TOWN',god:null,arena:[2600,1900],gods:[],
@@ -665,7 +674,9 @@ function drawGatePillar(x,y,acc){
 // entrance gates of the current map: twin pillars, glowing threshold,
 // and a plaque naming the territory beyond — the ONLY way across.
 function drawBorderSigns(){if(!P)return;
+ if(area==='sealhalls')return; // v152 void dimension: no barrier ring, bridge gate only
  drawBarriers(area);
+ if(area==='templehome')drawPortal(1800,1400,'SEAL HALLS · AULA SEGEL [E]','#c084fc'); // v152 teleport gate to the prison dimension
  for(const g of gatesOf(area)){
   const R=REGIONS[g.to],col=(REGION_STYLE[g.to]||{}).accent||'#fbbf24';
   const cx2=Math.max(120,Math.min(W-120,g.x)),cy2=Math.max(120,Math.min(H-120,g.y));
@@ -771,6 +782,7 @@ function nextGodHint(){ // where the hunt leads next, for quest/message text
  return g?'Take the '+gateDirName(g)+' ENTRANCE GATE to '+REGIONS[g.to].name+'.':
   'Head '+compassName(dl.x,dl.y)+' to '+t.label+' — check the quest pill / map [M].'}
 function spawnNextGod(quiet){if(boss||!P)return;
+ if(area==='sealhalls')return; // v152 prisoners stay sealed unless a seal weakens (escape event)
  if(area==='templehome'){ // Seraphine's scripted dawn attack
   if(stage===5&&!sealed.seraphine)spawnBoss('seraphine','SERAPHINE — Angel of War',380,
    templePoint().x+420,templePoint().y-260,'#ffe9a3');
@@ -885,6 +897,8 @@ function drawHuntPortal(){}
 // (Harper: "garis penunjuk mengganggu hapus saja"). The quest pill,
 // minimap and world map still name the next god and its gate route.
 function questText(){const n=sealedCount();
+ if(area==='sealhalls')return boss?['⚠ SEAL BROKEN — '+boss.name.split(' —')[0]+' ESCAPED!','Weaken it to 20% and reseal it into its cell!']:
+  ['SEAL HALLS — '+n+'/18 imprisoned','[E] at a cell: inspect · talk · absorb power · bridge gate returns to your temple'];
  if(area==='havenreach'&&stage<=1&&!sealed.kaelithra)return['Quest: Seal KAELITHRA (0/18)',
    'Stock up in Havenreach, then take the EAST gate through Your Temple to Eldermere'];
  if(area==='havenreach'&&!boss){const q=townQuests.find(q2=>q2.state==='active');
@@ -941,7 +955,7 @@ function godScaledHP(id){const cfg=GODS[id];if(!cfg)return 100;
  return Math.round(cfg.hp*(1+.16*sealedCount()+.03*godGate(id))*(1+.6*ngPlus))} // BUILD v106 NG+ gods return stronger
 function powerMul(key){let v=1;
  for(const id in GOD_INFO)if(sealed[id]&&GOD_INFO[id][2]===key)v+=GOD_INFO[id][3];
- if(key==='dmg'){v+=templeLv*.02;v+=relicDmgBonus()}if(key==='xp')v+=templeLv*.03;
+ if(key==='dmg'){v+=templeLv*.02;v+=relicDmgBonus();v+=absorbTotal()*.02} // v152 absorbed god powerif(key==='xp')v+=templeLv*.03;
  return v}
 function activeCompanions(){return captured.filter(c=>c.active).slice(0,3)}
 function templeWorkers(){return captured.filter(c=>!c.active)}
@@ -1131,7 +1145,7 @@ function drawPortal(x,y,label,color,hidePlaque){const pu=1+Math.sin(time/10+x)*.
   ctx.fillStyle='#fbbf24';ctx.fillRect(-4,-4,8,8);ctx.restore()}
  ctx.fillStyle='#fef3c7';ctx.textAlign='center';ctx.fillText(plabel,x,y+80)}
 function drawPortals(){drawBorderSigns()} // BUILD v108: signposts, not portals
-function regionProps(id){const R=REGIONS[id];if(R._props)return R._props;
+function regionProps(id){const R=REGIONS[id];if(id==='sealhalls')return[];if(R._props)return R._props; // v152 no trees in the void
  // BUILD v97 standing rule, ALL 18 god maps: no houses, no rivers, no roads.
  // Only altar/shrine structures, warp portals, trees and rocks remain —
  // the settlement clusters and the Thalor harbor town are gone.
@@ -1621,6 +1635,7 @@ function drawTilemap(rid){
 function drawRegionGround(){
  if(area==='havenreach'){if(!drawTilemap(area)){ctx.fillStyle='#2e4630';ctx.fillRect(0,0,W,H)}
   drawTownGround();drawPropsGround(regionProps(area));drawOrnaments(false);return} // BUILD v113 safe town
+ if(area==='sealhalls'){drawSealHallsBack();return} // BUILD v152 Aula Segel
  if(area==='templehome'){drawTempleHomeBack();drawOrnaments(false);return} // BUILD v101
  if(!drawTilemap(area)){ctx.fillStyle='#274435';ctx.fillRect(0,0,W,H)}
  drawGateLanes(area); // BUILD v116 paved entrance lanes (none in Virell Vale, v121)
@@ -3356,6 +3371,467 @@ function drawTempleCells(){
    ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.6;ctx.stroke();
    drawBtnIcon('seal',x+w-20,y+22,10)}});
  drawPrisonHallFront()} // v130 twin hall towers flank the cells
+// ===== BUILD v152: SEAL HALLS (AULA SEGEL) =====
+// Harper's idea: a prison in another dimension, dark and empty at
+// first, alive with every god sealed. Floating stone platform over
+// the void (cliff sides, star/fog parallax below), master seal
+// pillar at the centre with 18 gems and glowing chains running to
+// every cell, teleport gate + stone bridge at the south. Cells sit
+// in 3 semicircle rings of 6 reusable shrine-niche cells: ring 1
+// open, ring 2 opens after the first 6 gods are sealed, ring 3
+// after 12. Empty cell = dark, hanging chains, dead runes. Filled
+// cell = god bound behind an element barrier, its element alive in
+// the cell (fire, water, roots, frost...); strong gods get bigger
+// cells, layered chains and cracked floors. [E] at a cell opens the
+// zoom inspect panel: talk to the god (threats, bargains) or absorb
+// its power for a permanent damage blessing. Sometimes a seal
+// weakens — the god breaks out and must be resealed in a rematch.
+let absorbLv={},sealTalk={},sealPanel=null,sealWeak=null,sealEscapeAt=0;
+const SH={cx:2600,cy:1900,rx:2050,ry:1500,
+ ringRX:[820,1240,1660],ringRY:[600,920,1240],gateX:2600,gateY:3520};
+function absorbTotal(){let n=0;for(const id in absorbLv)n+=absorbLv[id]||0;return n}
+function sealRingOpen(ring){return sealedCount()>=ring*6} // ring2 after 6, ring3 after 12
+function sealCells(){ // 18 reusable cells, field order = ring order
+ return MAP_DEFS.map((d,i)=>{const ring=Math.floor(i/6),slot=i%6;
+  const a=Math.PI*(1-slot/5),cfg=GODS[d[1]];
+  const x=SH.cx+Math.cos(a)*SH.ringRX[ring],y=SH.cy-Math.sin(a)*SH.ringRY[ring];
+  const w=cfg.tier>=3?404:cfg.tier===2?364:324,h=cfg.tier>=3?472:cfg.tier===2?428:384;
+  const dx=SH.cx-x,dy=SH.cy-y,dl=Math.hypot(dx,dy)||1;
+  return{id:d[1],ring,slot,x,y,w,h,cfg,frontX:x+dx/dl*(h*.42+90),frontY:y+dy/dl*(h*.42+90)+60}})}
+function sealCellOf(id){return sealCells().find(c=>c.id===id)}
+const SEAL_LINES={ // talk: threat / bargain / plea, per element family
+ Fire:['"Release me and I will burn your enemies instead, little hunter."','"Every hearth you pass will whisper my name until you free me."','"The chains are cold. I was never meant to be cold."'],
+ River:['"Let the river take these chains, hunter. I will owe you a flood."','"I counted every stone of my river. Now I count chain links."','"Free me, and no drought will ever touch your temple."'],
+ Lightning:['"One bolt, hunter. That is all I need. Open the gate."','"The sky is writing my name without me. It spells it wrong."','"Trade: my storm for your enemies. Think on it."'],
+ Void:['"You gathered us so neatly. Someone is coming to collect."','"Hunger does not sleep in a cell, hunter. It waits."','"Open this, and I will eat the heaven that hunts you."'],
+ _def:['"You dare cage a god, mortal? Heaven will answer for this."','"Free me and name your price — gold, power, years of life."','"The chains sing at night. Do you hear them too, hunter?"']};
+function sealTalkLine(id){const el=(GOD_INFO[id]||[])[0]||'';
+ const lines=SEAL_LINES[el]||SEAL_LINES._def;
+ const i=(sealTalk[id]=(sealTalk[id]||0)+1)-1;
+ return GODS[id].name+': '+lines[i%lines.length]}
+function absorbCost(id){const lv=absorbLv[id]||0;return{coins:120*(lv+1),mat:4*(lv+1)}}
+function sealPanelAction(act){if(!sealPanel)return;const id=sealPanel.id,cfg=GODS[id];
+ if(act==='close'){sealPanel=null;sfx('ui');return}
+ if(act==='talk'){sealPanel.line=sealTalkLine(id);sfx('ui');
+  const c=sealCellOf(id);if(c)burst(c.x,c.y-60,cfg.color,14,2.6);return}
+ if(act==='absorb'){const lv=absorbLv[id]||0;
+  if(lv>=3){sealPanel.line=cfg.name+' has given all it can — absorb MAX (3/3).';sfx('ui');return}
+  const cost=absorbCost(id);
+  if(RPG.coins<cost.coins||matTotal()<cost.mat){
+   sealPanel.line='Absorb needs '+cost.coins+' coins + '+cost.mat+' hunting materials (you have '+RPG.coins+'c, '+matTotal()+' mat).';sfx('ui');return}
+  RPG.coins-=cost.coins;let need=cost.mat;
+  for(const k in mats){if(need<=0)break;const take=Math.min(mats[k]||0,need);mats[k]-=take;need-=take}
+  absorbLv[id]=lv+1;sfx('levelup');sfx('seal');
+  const c=sealCellOf(id);
+  if(c){fxPillar(c.x,c.y+40,cfg.color,760,80,64);burst(c.x,c.y-80,cfg.color,46,4.6);
+   ring(c.x,c.y+30,cfg.color,190)}
+  sealPanel.line='You absorb '+cfg.name+'’s power ('+(lv+1)+'/3) — permanent +2% damage. Total absorbed: +'+(absorbTotal()*2)+'%.';
+  autosave('absorb');return}}
+function sealHallInteract(){if(!P||warp)return false;
+ if(area==='templehome'&&Math.hypot(P.x-1800,P.y-1400)<300){
+  say('The gate tears open — SEAL HALLS, the prison beyond the world.',300);
+  travelTo('sealhalls',2600,3300,true);return true}
+ if(area!=='sealhalls')return false;
+ if(Math.hypot(P.x-SH.gateX,P.y-SH.gateY)<300){
+  say('Back through the gate — YOUR TEMPLE.',260);
+  travelTo('templehome',1800,1620,true);return true}
+ if(boss)return false;
+ const c=sealCells().find(q=>Math.hypot(P.x-q.frontX,P.y-q.frontY)<250);
+ if(!c)return false;
+ if(!sealRingOpen(c.ring)){say('RING '+(c.ring+1)+' IS CHAINED SHUT — seal '+(c.ring*6)+' gods to open it ('+sealedCount()+'/'+(c.ring*6)+').',340);sfx('chainbreak');return true}
+ if(!sealed[c.id]){say('An empty cell waits for '+c.cfg.name+' — dark, chains hanging, runes dead. Hunt it in Aevharis.',340);return true}
+ sealPanel={id:c.id,line:sealTalkLine(c.id)};queueGodAnim(c.id);sfx('portal');return true}
+function updateSealHalls(){if(area!=='sealhalls'||!P)return;
+ if(sealWeak&&!boss){sealWeak.t--;
+  if(sealWeak.t%60===0&&sealWeak.t>0)say('⚠ THE SEAL ON '+GODS[sealWeak.id].name+' CRACKS — '+Math.ceil(sealWeak.t/60)+'s!',170);
+  if(sealWeak.t<=0){const id=sealWeak.id,c=sealCellOf(id);sealWeak=null;
+   spawnBoss(id,GODS[id].name,GODS[id].hp,c.frontX,c.frontY,GODS[id].color);
+   if(boss){boss.escape=true;boss.homeX=c.frontX;boss.homeY=c.frontY;
+    boss.hp=Math.round(boss.maxhp*.75)}
+   shake=Math.max(shake,16);flashT=Math.max(flashT,12);flashColor='#ef4444';
+   fxNova(c.x,c.y,'#ef4444',520);burst(c.x,c.y-60,GODS[id].color,70,5.6);
+   say('💥 '+GODS[id].name+' BROKE ITS SEAL! Weaken it to 20% and reseal it into its cell!',520);sfx('roar');sfx('boom')}}
+ else if(!boss&&!sealPanel&&sealedCount()>=3&&playTime>=sealEscapeAt){
+  const pool=MAP_DEFS.map(d=>d[1]).filter(id=>sealed[id]);
+  if(pool.length){const id=pool[Math.floor(Math.random()*pool.length)];
+   sealWeak={id,t:20*60};sealEscapeAt=playTime+28800;
+   say('⚠ A seal weakens in the halls — '+GODS[id].name+' strains against its chains!',460);sfx('chainbreak')}}
+ if(time%5===0){const c=sealCells()[Math.floor(Math.random()*18)];
+  if(sealed[c.id])addPart({x:c.x+(Math.random()*160-80),y:c.y+40,vx:0,vy:-1.6,l:44,color:c.cfg.color,sz:11})}}
+function collideSealHalls(f,prev){
+ // walkable: platform ellipse + south bridge; everything else is void
+ const inBridge=f.x>2410&&f.x<2790&&f.y>3050&&f.y<3720;
+ const q=Math.hypot((f.x-SH.cx)/SH.rx,(f.y-SH.cy)/SH.ry);
+ if(!inBridge&&q>1){const k=1/q;f.x=SH.cx+(f.x-SH.cx)*k;f.y=SH.cy+(f.y-SH.cy)*k}
+ // chained ring barriers (north semicircle): ring2 shut until 6 sealed,
+ // ring3 shut until 12 — the chain arc you see is the wall you hit
+ if(f.y<SH.cy+150){const lim=!sealRingOpen(1)?.505:!sealRingOpen(2)?.715:9;
+  const q2=Math.hypot((f.x-SH.cx)/SH.rx,(f.y-SH.cy)/SH.ry);
+  if(q2>lim){const k=lim/q2;f.x=SH.cx+(f.x-SH.cx)*k;f.y=SH.cy+(f.y-SH.cy)*k;
+   if(time%50===0)say('⛓ RING '+(sealRingOpen(1)?3:2)+' IS CHAINED SHUT — seal '+(sealRingOpen(1)?12:6)+' gods to open it ('+sealedCount()+'/'+(sealRingOpen(1)?12:6)+').',200)}}
+ const circles=[[SH.cx,SH.cy+40,150],[SH.gateX-150,SH.gateY,34],[SH.gateX+150,SH.gateY,34]];
+ const rects=sealCells().map(c=>[c.x-c.w/2,c.y-c.h/2,c.w,c.h*.86]);
+ for(let pass=0;pass<3;pass++){
+  for(const[rx,ry,rw,rh]of rects){
+   const qx=Math.max(rx,Math.min(rx+rw,f.x)),qy=Math.max(ry,Math.min(ry+rh,f.y));
+   const dx=f.x-qx,dy=f.y-qy,dd=Math.hypot(dx,dy);
+   if(dd>0&&dd<15){f.x=qx+dx/dd*15;f.y=qy+dy/dd*15}
+   else if(dd===0){const dl=Math.min(f.x-rx,rx+rw-f.x,f.y-ry,ry+rh-f.y);
+    if(dl===f.y-ry)f.y=ry-15;else if(dl===ry+rh-f.y)f.y=ry+rh+15;
+    else if(dl===f.x-rx)f.x=rx-15;else f.x=rx+rw+15}}
+  for(const[cx,cy,cr]of circles){const dx=f.x-cx,dy=f.y-cy,dd=Math.hypot(dx,dy),min=cr+15;
+   if(dd>0&&dd<min){f.x=cx+dx/dd*min;f.y=cy+dy/dd*min}
+   else if(dd===0)f.y=cy+min}}
+ return f}
+function _sealChainGlow(x0,y0,x1,y1,col,seed){ // glowing chain, master seal -> cell
+ const n=Math.max(8,Math.round(Math.hypot(x1-x0,y1-y0)/26));
+ for(let i=0;i<=n;i++){const t=i/n;
+  const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t+Math.sin(t*Math.PI)*46;
+  const pulse=.5+.5*Math.sin(time/7-t*9+seed);
+  ctx.strokeStyle='rgba(10,8,20,.9)';ctx.lineWidth=4.6;
+  ctx.beginPath();ctx.ellipse(x,y,7,4.4,i%2?.8:-.8,0,6.29);ctx.stroke();
+  ctx.strokeStyle=col;ctx.globalAlpha=.35+.6*pulse;ctx.lineWidth=2.2;
+  ctx.beginPath();ctx.ellipse(x,y,7,4.4,i%2?.8:-.8,0,6.29);ctx.stroke();ctx.globalAlpha=1}}
+function _sealCellFx(c){ // the god's element alive inside its cell
+ const el=(GOD_INFO[c.id]||[])[0]||'',x=c.x,y=c.y+c.h*.30,col=c.cfg.color;
+ ctx.save();ctx.beginPath();ctx.roundRect(c.x-c.w/2+16,c.y-c.h/2+16,c.w-32,c.h-70,14);ctx.clip();
+ if(el==='Fire'||el==='Volcano'||el==='Dawn'){for(let i=0;i<9;i++){
+   const fx=x-c.w*.34+i*c.w*.085,fl=44+26*Math.sin(time/5+i*1.7);
+   drawFlame(fx,y+34,30,fl,Math.sin(time/7+i)*4,i%2?'#ff7a2a':'#fbbf24',.8)}}
+ else if(el==='River'||el==='Deep Sea'||el==='Shallows'){
+  ctx.fillStyle='rgba(14,116,199,.55)';ctx.beginPath();
+  ctx.ellipse(x,y+44,c.w*.42,34,0,0,6.29);ctx.fill();
+  for(let i=0;i<12;i++){const bx=x-c.w*.36+((i*67)%(c.w*.72)),
+    by=y+40-((time*1.4+i*37)%120);
+   ctx.strokeStyle='rgba(186,230,253,.8)';ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(bx,by,4+(i%3)*2.4,0,6.29);ctx.stroke()}}
+ else if(el==='Lightning'||el==='Storm'){for(let i=0;i<3;i++){
+   if(Math.sin(time/6+i*2.4)>.25)bolt(x-c.w*.3+i*c.w*.3,y-c.h*.42,
+    x-c.w*.24+i*c.w*.26,y+30,'#facc15',4,2)}}
+ else if(el==='Forest'||el==='Hunt'||el==='Harvest'){
+  ctx.strokeStyle='#365314';ctx.lineWidth=7;ctx.lineCap='round';
+  for(let i=0;i<7;i++){const rx=x-c.w*.36+i*c.w*.12;
+   ctx.beginPath();ctx.moveTo(rx,y+52);
+   ctx.quadraticCurveTo(rx+Math.sin(i*2.2)*36,y-30,rx+Math.cos(i*1.9)*52,y-96-(i%3)*34);ctx.stroke();
+   ctx.fillStyle=i%2?'#4ade80':'#a3e635';ctx.beginPath();
+   ctx.ellipse(rx+Math.cos(i*1.9)*52,y-100-(i%3)*34,13,7,i,0,6.29);ctx.fill()}}
+ else if(el==='Mountain'){for(let i=0;i<6;i++){const ix=x-c.w*.36+i*c.w*.145;
+   ctx.fillStyle=i%2?'#bae6fd':'#e0f2fe';ctx.beginPath();
+   ctx.moveTo(ix-17,y+52);ctx.lineTo(ix,y-70-(i%3)*38);ctx.lineTo(ix+17,y+52);
+   ctx.closePath();ctx.fill()}}
+ else{for(let i=0;i<16;i++){const a=time/26+i*.39,rr=52+(i%4)*26;
+   ctx.globalAlpha=.75;ctx.drawImage(glowSprite(i%3?col:'#ffffff'),
+    x+Math.cos(a)*rr-13,y-60+Math.sin(a)*rr*.8-13,26,26)}
+  ctx.globalAlpha=1}
+ ctx.restore()}
+function drawSealCell(c){ // ONE reusable cell, every ring/god/state
+ if(!inView(c.x,c.y,560))return;
+ const got=!!sealed[c.id]&&!(boss&&boss.escape&&boss.id===c.id);
+ const locked=!sealRingOpen(c.ring),weak=sealWeak&&sealWeak.id===c.id;
+ const shakeX=weak?Math.sin(time*1.6)*3:0;
+ const x=c.x+shakeX,y=c.y,w=c.w,h=c.h,col=c.cfg.color;
+ _contactShadow(x,y+h/2,w*.52,20);
+ // niche back wall + arch (shrine cell)
+ const bg=ctx.createLinearGradient(x,y-h/2,x,y+h/2);
+ if(got){bg.addColorStop(0,'#2a1c4e');bg.addColorStop(.6,'#170d33');bg.addColorStop(1,'#0b0620')}
+ else{bg.addColorStop(0,'#17142a');bg.addColorStop(1,'#070512')}
+ ctx.fillStyle=bg;ctx.beginPath();
+ ctx.moveTo(x-w/2,y+h/2);ctx.lineTo(x-w/2,y-h*.18);
+ ctx.quadraticCurveTo(x,y-h*.72,x+w/2,y-h*.18);ctx.lineTo(x+w/2,y+h/2);
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle=got?col:'rgba(120,105,170,.55)';ctx.lineWidth=got?4:2.6;ctx.stroke();
+ if(got){ctx.save();ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=.30+.09*Math.sin(time/11+c.slot);
+  ctx.drawImage(glowSprite(col),x-w*.62,y-h*.62,w*1.24,w*1.24);ctx.restore();ctx.globalAlpha=1}
+ // floor: cracked for strong gods
+ ctx.fillStyle=got?'#241a45':'#100c22';ctx.beginPath();
+ ctx.ellipse(x,y+h*.40,w*.44,h*.085,0,0,6.29);ctx.fill();
+ if(c.cfg.tier>=2){ctx.strokeStyle=got?col:'rgba(90,80,130,.7)';ctx.lineWidth=2.4;
+  for(let i=0;i<5;i++){const a=i*1.26+c.slot;ctx.beginPath();
+   ctx.moveTo(x,y+h*.40);ctx.lineTo(x+Math.cos(a)*w*.30,y+h*.40+Math.sin(a)*h*.05);
+   ctx.lineTo(x+Math.cos(a+.4)*w*.42,y+h*.40+Math.sin(a+.4)*h*.07);ctx.stroke()}}
+ if(got)_sealCellFx(c);
+ // the prisoner, idle behind the barrier
+ const img=IMG[c.id];
+ if(got&&img&&img.complete&&img.naturalWidth){
+  const bob=Math.sin(time/16+c.slot*1.7)*4;
+  drawSprite(img,x,y+h*.16+bob,h*.66,false,false);
+  if(c.id==='ondrelle')drawOndrelleWater(x,y+h*.16+bob,.9,1,true)}
+ else if(got){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y-30,42,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.moveTo(x-58,y+h*.34);ctx.lineTo(x,y-6);ctx.lineTo(x+58,y+h*.34);
+  ctx.closePath();ctx.fill();ensureImg(c.id)}
+ else{ // empty: hanging chains + dead runes
+  for(const sx of[-w*.30,0,w*.30])_templeChain(ctx,x+sx,y-h*.44,x+sx+Math.sin(time/18+sx)*7,y+h*.05,10);
+  for(let i=0;i<5;i++){ctx.save();ctx.translate(x-w*.32+i*w*.16,y-h*.30);
+   ctx.rotate(Math.PI/4);ctx.fillStyle='rgba(110,95,160,.4)';
+   ctx.fillRect(-6,-6,12,12);ctx.restore()}
+  ctx.fillStyle='rgba(165,180,252,.55)';ctx.font='bold 34px Georgia';ctx.textAlign='center';
+  ctx.fillText('?',x,y+6)}
+ // element barrier (filled) — shimmering wall of light, layered chains
+ if(got){const layers=c.cfg.tier>=3?3:c.cfg.tier===2?2:1;
+  const vg=ctx.createLinearGradient(x-w/2,y,x+w/2,y);
+  vg.addColorStop(0,col+'14');vg.addColorStop(.5,col+'3d');vg.addColorStop(1,col+'14');
+  ctx.fillStyle=vg;ctx.beginPath();
+  ctx.moveTo(x-w/2+12,y+h/2-8);ctx.lineTo(x-w/2+12,y-h*.16);
+  ctx.quadraticCurveTo(x,y-h*.64,x+w/2-12,y-h*.16);ctx.lineTo(x+w/2-12,y+h/2-8);
+  ctx.closePath();ctx.fill();
+  for(let i=0;i<7;i++){const bx=x-w*.38+i*w*.127+Math.sin(time/8+i)*3;
+   ctx.fillStyle='rgba(255,255,255,'+(.10+.10*Math.sin(time/6+i*1.4))+')';
+   ctx.fillRect(bx,y-h*.34,5,h*.78)}
+  for(let L=0;L<layers;L++)
+   _templeChain(ctx,x-w/2+8,y-h*.12+L*h*.20,x+w/2-8,y-h*.12+L*h*.20,26)}
+ // side pillars + pediment gem
+ for(const sx of[-w/2+6,w/2-6]){ctx.fillStyle='#3a3352';ctx.fillRect(sx-17,y-h*.30,34,h*.80);
+  ctx.fillStyle='#57506b';ctx.fillRect(sx-17,y-h*.30,11,h*.80);
+  ctx.fillStyle='#241d38';ctx.fillRect(sx-21,y+h*.42,42,20);
+  ctx.fillStyle=got?col:'#4b4458';ctx.beginPath();
+  ctx.moveTo(sx,y-h*.44);ctx.lineTo(sx+13,y-h*.30);ctx.lineTo(sx-13,y-h*.30);
+  ctx.closePath();ctx.fill()}
+ ctx.save();ctx.translate(x,y-h*.52);ctx.rotate(Math.PI/4);
+ ctx.fillStyle=got?col:'#3f3a55';ctx.fillRect(-13,-13,26,26);
+ ctx.strokeStyle='#f59e0b';ctx.lineWidth=2;ctx.strokeRect(-13,-13,26,26);ctx.restore();
+ if(weak){ctx.fillStyle='#f87171';ctx.font='bold 44px Georgia';ctx.textAlign='center';
+  ctx.fillText('!',x,y-h*.62+Math.sin(time/4)*5);
+  ctx.strokeStyle='rgba(239,68,68,.85)';ctx.lineWidth=3;
+  for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(x-w*.3+i*w*.2,y-h*.4);
+   ctx.lineTo(x-w*.22+i*w*.18,y);ctx.lineTo(x-w*.3+i*w*.2,y+h*.34);ctx.stroke()}}
+ if(locked){_templeChain(ctx,x-w/2,y-h*.05,x+w/2,y+h*.22,18);
+  _templeChain(ctx,x+w/2,y-h*.05,x-w/2,y+h*.22,18);
+  ctx.fillStyle='rgba(8,5,20,.88)';ctx.beginPath();ctx.arc(x,y+h*.08,30,0,6.29);ctx.fill();
+  ctx.strokeStyle='#f59e0b';ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';ctx.textAlign='center';
+  ctx.fillText('⛓',x,y+h*.08+9)}
+ // name plaque + absorb pips
+ const label=locked?'RING '+(c.ring+1)+' — CHAINED':got?c.cfg.name+' — SEALED':c.cfg.name+' — EMPTY';
+ ctx.font='bold 17px Georgia';const lw=ctx.measureText(label).width+36;
+ ctx.fillStyle='rgba(10,8,28,.93)';ctx.beginPath();
+ ctx.roundRect(x-lw/2,y+h/2+8,lw,30,8);ctx.fill();
+ ctx.strokeStyle=got?col:'#6d6390';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle=got?'#fff7ed':'#a5b4fc';ctx.textAlign='center';
+ ctx.fillText(label,x,y+h/2+29);
+ const al=absorbLv[c.id]||0;
+ for(let i=0;i<3;i++){ctx.save();ctx.translate(x-26+i*26,y+h/2+54);ctx.rotate(Math.PI/4);
+  ctx.fillStyle=i<al?col:'rgba(90,80,130,.45)';ctx.fillRect(-7,-7,14,14);ctx.restore()}}
+function drawMasterSeal(){ // central pillar/tree + 18 gems (3 rings of 6)
+ const x=SH.cx,y=SH.cy;
+ if(!inView(x,y-200,900))return;
+ const n=sealedCount();
+ _contactShadow(x,y+70,240,42);
+ drawGlow(x,y-190,430+n*16,'#7c3aed',.34+.05*Math.sin(time/13));
+ // roots gripping the platform
+ ctx.strokeStyle='#2e2447';ctx.lineCap='round';
+ for(let i=0;i<8;i++){const a=i/8*6.283+.4;ctx.lineWidth=17-(i%3)*4;
+  ctx.beginPath();ctx.moveTo(x,y+52);
+  ctx.quadraticCurveTo(x+Math.cos(a)*170,y+86+Math.sin(a)*44,
+   x+Math.cos(a)*330,y+96+Math.sin(a)*88);ctx.stroke()}
+ // stone trunk pillar, lit west / dark east
+ const tg=ctx.createLinearGradient(x-95,0,x+95,0);
+ tg.addColorStop(0,'#6b6288');tg.addColorStop(.45,'#453b63');tg.addColorStop(1,'#241b3d');
+ ctx.fillStyle=tg;ctx.beginPath();
+ ctx.moveTo(x-104,y+72);ctx.quadraticCurveTo(x-72,y-190,x-40,y-392);
+ ctx.lineTo(x+40,y-392);ctx.quadraticCurveTo(x+72,y-190,x+104,y+72);
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(12,8,26,.8)';ctx.lineWidth=3;ctx.stroke();
+ for(let i=0;i<6;i++){ctx.strokeStyle='rgba(16,10,34,.55)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(x-78+i*7,y+40-i*76);
+  ctx.quadraticCurveTo(x,y+16-i*76,x+78-i*7,y+40-i*76);ctx.stroke()}
+ // branches + crystal canopy
+ ctx.strokeStyle='#3a2f57';ctx.lineWidth=20;
+ for(const[dx,dy]of[[-190,-470],[-90,-540],[0,-575],[95,-540],[195,-465]]){
+  ctx.beginPath();ctx.moveTo(x,y-380);
+  ctx.quadraticCurveTo(x+dx*.5,y-455,x+dx,y+dy+80);ctx.stroke()}
+ for(let i=0;i<13;i++){const a=i/13*6.283,rr=120+(i%4)*46;
+  const gx=x+Math.cos(a)*rr,gy=y-500+Math.sin(a)*rr*.42+Math.sin(time/15+i)*5;
+  drawGlow(gx,gy,58,'#a855f7',.5);
+  ctx.fillStyle=i%3?'#c084fc':'#e9d5ff';ctx.beginPath();
+  ctx.moveTo(gx,gy-34);ctx.lineTo(gx+15,gy+16);ctx.lineTo(gx-15,gy+16);
+  ctx.closePath();ctx.fill()}
+ drawGlow(x,y-505,240,'#e9d5ff',.55+.16*Math.sin(time/9));
+ ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x,y-505,17+3*Math.sin(time/8),0,6.29);ctx.fill();
+ // 18 gems of the master seal: 3 rings of 6, lit per sealed god
+ MAP_DEFS.forEach((d,i)=>{const ring=Math.floor(i/6),slot=i%6;
+  const a=Math.PI*(1-slot/5),rr=104+ring*54;
+  const gx=x+Math.cos(a)*rr,gy=y-120-Math.sin(a)*rr*.52+ring*8;
+  const got=!!sealed[d[1]],col=GODS[d[1]].color;
+  if(got)drawGlow(gx,gy,44,col,.8);
+  ctx.save();ctx.translate(gx,gy);ctx.rotate(Math.PI/4);
+  ctx.fillStyle=got?col:'#241d3d';ctx.fillRect(-13,-13,26,26);
+  ctx.strokeStyle=got?'#fbbf24':'rgba(130,115,180,.6)';ctx.lineWidth=2.2;
+  ctx.strokeRect(-13,-13,26,26);
+  if(got){ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(-13,-13,11,11)}
+  ctx.restore()});
+ ctx.textAlign='center';ctx.font='bold 19px Georgia';
+ const label='MASTER SEAL — '+n+' / 18 GEMS LIT';
+ const lw=ctx.measureText(label).width+40;
+ ctx.fillStyle='rgba(10,8,28,.93)';ctx.beginPath();
+ ctx.roundRect(x-lw/2,y+104,lw,32,9);ctx.fill();
+ ctx.strokeStyle='#a855f7';ctx.lineWidth=2.2;ctx.stroke();
+ ctx.fillStyle='#e9d5ff';ctx.fillText(label,x,y+126)}
+function drawSealHallsBack(){
+ const camX=window._camX||0,camY=window._camY||0,vw=viewW/CAM_ZOOM;
+ // void + parallax stars/fog below the platform (2.5D depth)
+ const vg=ctx.createLinearGradient(0,camY,0,camY+VIEW_H);
+ vg.addColorStop(0,'#0a0618');vg.addColorStop(.55,'#120826');vg.addColorStop(1,'#05030e');
+ ctx.fillStyle=vg;ctx.fillRect(camX-80,camY-80,vw+160,VIEW_H+160);
+ for(let layer=0;layer<3;layer++){const par=[.22,.42,.66][layer];
+  for(let i=0;i<90;i++){const sx=camX+(((i*397+layer*131-camX*par)%(vw+160))+(vw+160))%(vw+160)-80;
+   const sy=camY+(((i*271+layer*89-camY*par)%(VIEW_H+160))+(VIEW_H+160))%(VIEW_H+160)-80;
+   ctx.globalAlpha=.35+layer*.22;ctx.fillStyle=i%5?'#c4b5fd':'#ffffff';
+   ctx.fillRect(sx,sy,layer+1.4,layer+1.4)}}
+ ctx.globalAlpha=1;
+ for(let i=0;i<10;i++){const fx=camX+(((i*613+time*(.24+i*.05))%(vw+700)))-350;
+  const fy=camY+VIEW_H*.55+((i*173)%Math.max(1,VIEW_H*.5));
+  ctx.save();ctx.globalAlpha=.16;ctx.translate(fx,fy);ctx.scale(1,.30);
+  ctx.drawImage(glowSprite(i%2?'#7c3aed':'#4338ca'),-330,-330,660,660);ctx.restore()}
+ ctx.globalAlpha=1;
+ // cliff side of the floating platform (visible south/east/west faces)
+ ctx.fillStyle='#1c1433';ctx.beginPath();
+ ctx.ellipse(SH.cx,SH.cy+118,SH.rx,SH.ry,0,0,Math.PI);ctx.fill();
+ ctx.fillStyle='#2a1f4d';ctx.beginPath();
+ ctx.ellipse(SH.cx,SH.cy+74,SH.rx,SH.ry,0,0,Math.PI);ctx.fill();
+ ctx.fillStyle='#17102c'; // jagged rock teeth under the rim
+ ctx.beginPath();ctx.moveTo(SH.cx-SH.rx,SH.cy+40);
+ for(let i=0;i<=24;i++){const a=Math.PI-i/24*Math.PI;
+  const px=SH.cx+Math.cos(a)*SH.rx,py=SH.cy+74+Math.sin(a)*SH.ry;
+  ctx.lineTo(px,py+((i%2)?86:26)+((i*37)%40))}
+ ctx.lineTo(SH.cx+SH.rx,SH.cy+40);ctx.closePath();ctx.fill();
+ // bridge cliff + deck (south, to the teleport gate)
+ ctx.fillStyle='#1c1433';ctx.fillRect(2406,3180,388,560);
+ ctx.fillStyle='#2a1f4d';ctx.fillRect(2406,3180,388,44);
+ // platform top: dark stone slabs, livelier with every sealed god
+ const n=sealedCount();
+ ctx.save();ctx.beginPath();ctx.ellipse(SH.cx,SH.cy,SH.rx,SH.ry,0,0,6.29);ctx.clip();
+ const pg=ctx.createRadialGradient(SH.cx,SH.cy,120,SH.cx,SH.cy,SH.rx);
+ pg.addColorStop(0,n>=12?'#3d2c63':n>=6?'#33255a':'#2a2049');
+ pg.addColorStop(.65,'#211840');pg.addColorStop(1,'#150f2e');
+ ctx.fillStyle=pg;ctx.fillRect(SH.cx-SH.rx,SH.cy-SH.ry,SH.rx*2,SH.ry*2);
+ ctx.strokeStyle='rgba(10,6,24,.55)';ctx.lineWidth=3;
+ for(let gx=SH.cx-SH.rx;gx<SH.cx+SH.rx;gx+=190){
+  ctx.beginPath();ctx.moveTo(gx,SH.cy-SH.ry);ctx.lineTo(gx,SH.cy+SH.ry);ctx.stroke()}
+ for(let gy=SH.cy-SH.ry;gy<SH.cy+SH.ry;gy+=150){
+  ctx.beginPath();ctx.moveTo(SH.cx-SH.rx,gy);ctx.lineTo(SH.cx+SH.rx,gy);ctx.stroke()}
+ // three ring bands (filled stone arcs, north semicircle)
+ for(let r=0;r<3;r++){const open=sealRingOpen(r);
+  ctx.strokeStyle=open?(r===0?'rgba(168,85,247,.34)':r===1?'rgba(245,158,11,.30)':'rgba(56,189,248,.30)')
+   :'rgba(80,70,120,.20)';
+  ctx.lineWidth=118;ctx.beginPath();
+  ctx.ellipse(SH.cx,SH.cy,SH.ringRX[r],SH.ringRY[r],0,Math.PI,2*Math.PI);ctx.stroke();
+  ctx.fillStyle=open?'rgba(254,243,199,.92)':'rgba(165,180,252,.75)';
+  ctx.font='bold 24px Georgia';ctx.textAlign='center';
+  ctx.fillText('RING '+(r+1)+(open?' — OPEN':' — SEAL '+(r*6)+' GODS'),
+   SH.cx,SH.cy-SH.ringRY[r]+8)}
+ ctx.restore();
+ ctx.strokeStyle='#574a82';ctx.lineWidth=7;ctx.beginPath();
+ ctx.ellipse(SH.cx,SH.cy,SH.rx,SH.ry,0,0,6.29);ctx.stroke();
+ // bridge deck + rails
+ ctx.fillStyle='#2c2150';ctx.fillRect(2420,3050,360,670);
+ ctx.strokeStyle='rgba(10,6,24,.6)';ctx.lineWidth=3;
+ for(let by=3080;by<3720;by+=92){ctx.beginPath();ctx.moveTo(2420,by);ctx.lineTo(2780,by);ctx.stroke()}
+ for(const bx of[2420,2780]){ctx.fillStyle='#453b63';ctx.fillRect(bx-16,3050,32,670);
+  for(let by=3100;by<3700;by+=150){ctx.fillStyle='#6b6288';ctx.fillRect(bx-24,by,48,26);
+   drawGlow(bx,by-16,40,'#a855f7',.65);
+   ctx.fillStyle='#c084fc';ctx.beginPath();ctx.moveTo(bx,by-38);
+   ctx.lineTo(bx+11,by-12);ctx.lineTo(bx-11,by-12);ctx.closePath();ctx.fill()}}
+ // chains from the master seal to every filled cell
+ for(const c of sealCells())if(sealed[c.id])
+  _sealChainGlow(SH.cx,SH.cy-150,c.x,c.y-c.h*.30,c.cfg.color,c.slot+c.ring*2);
+ // chained ring barriers (the wall you hit is the chain you see)
+ for(let r=1;r<3;r++)if(!sealRingOpen(r)){
+  const q=r===1?.505:.715;
+  for(let i=0;i<=44;i++){const a=Math.PI-i/44*Math.PI;
+   const bx=SH.cx+Math.cos(a)*SH.rx*q,by=SH.cy-Math.sin(a)*SH.ry*q;
+   ctx.strokeStyle='rgba(12,10,22,.92)';ctx.lineWidth=5;
+   ctx.beginPath();ctx.ellipse(bx,by,10,6,i%2?.8:-.8,0,6.29);ctx.stroke();
+   ctx.strokeStyle='#9aa3b2';ctx.lineWidth=2.6;
+   ctx.beginPath();ctx.ellipse(bx,by,10,6,i%2?.8:-.8,0,6.29);ctx.stroke()}
+  ctx.fillStyle='rgba(8,5,20,.92)';ctx.beginPath();
+  ctx.arc(SH.cx,SH.cy-SH.ry*q,34,0,6.29);ctx.fill();
+  ctx.strokeStyle='#f59e0b';ctx.lineWidth=3.4;ctx.stroke();
+  ctx.fillStyle='#fbbf24';ctx.font='bold 30px Georgia';ctx.textAlign='center';
+  ctx.fillText('⛓',SH.cx,SH.cy-SH.ry*q+11)}
+ // title over the halls
+ ctx.textAlign='center';ctx.font='bold 34px Georgia';
+ ctx.lineWidth=6;ctx.strokeStyle='#000a';
+ const title='SEAL HALLS — AULA SEGEL · '+n+' / 18 SEALED';
+ ctx.strokeText(title,SH.cx,300);ctx.fillStyle='#e9d5ff';ctx.fillText(title,SH.cx,300);
+ // back pass: cells + master seal behind the hero
+ for(const c of sealCells().sort((a,b)=>a.y-b.y))if(c.y<P.y+30)drawSealCell(c);
+ if(SH.cy<P.y+30)drawMasterSeal();
+ drawPortal(SH.gateX,SH.gateY,'YOUR TEMPLE [E]','#a78bfa')}
+function drawSealHallsFront(){
+ for(const c of sealCells().sort((a,b)=>a.y-b.y))if(c.y>=P.y+30)drawSealCell(c);
+ if(SH.cy>=P.y+30)drawMasterSeal()}
+function sealPanelGeom(){return{x:90,y:36,w:780,h:528,
+ talk:{x:470,y:428,w:170,h:52},absorb:{x:652,y:428,w:190,h:52},
+ close:{x:470,y:492,w:372,h:40}}}
+function drawSealPanel(){if(!sealPanel)return;const g=sealPanelGeom(),id=sealPanel.id;
+ const cfg=GODS[id],info=GOD_INFO[id]||['—','—','',0,''];
+ ctx.fillStyle='rgba(5,2,14,.80)';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
+ const pg=ctx.createLinearGradient(0,g.y,0,g.y+g.h);
+ pg.addColorStop(0,'#241254');pg.addColorStop(.55,'#170b38');pg.addColorStop(1,'#0d0622');
+ ctx.fillStyle=pg;ctx.beginPath();ctx.roundRect(g.x,g.y,g.w,g.h,16);ctx.fill();
+ ctx.strokeStyle=cfg.color;ctx.lineWidth=3;ctx.stroke();
+ ctx.textAlign='left';ctx.fillStyle='#fef3c7';ctx.font='bold 25px Georgia';
+ ctx.fillText('SEAL HALLS — CELL INSPECTION',g.x+28,g.y+42);
+ ctx.textAlign='right';ctx.fillStyle=cfg.light;ctx.font='bold 18px Georgia';
+ ctx.fillText(info[0].toUpperCase()+' · TIER '+cfg.tier,g.x+g.w-28,g.y+42);
+ // zoom portrait: big idle animation behind barrier bars
+ const px=g.x+28,py=g.y+62,pw=330,ph=428;
+ const rg=ctx.createRadialGradient(px+pw/2,py+ph*.38,12,px+pw/2,py+ph/2,pw*.78);
+ rg.addColorStop(0,cfg.color);rg.addColorStop(.55,'#241254');rg.addColorStop(1,'#12082e');
+ ctx.fillStyle=rg;ctx.beginPath();ctx.roundRect(px,py,pw,ph,14);ctx.fill();
+ ctx.save();ctx.beginPath();ctx.roundRect(px,py,pw,ph,14);ctx.clip();
+ ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<30;i++){const pp=((time*(.9+(i%5)*.22)+i*47)%170)/170;
+  ctx.globalAlpha=(1-pp)*.85;ctx.fillStyle=i%3?cfg.light:'#ffffff';
+  ctx.beginPath();ctx.arc(px+20+((i*83)%(pw-40))+Math.sin(time/14+i*2.1)*9,
+   py+ph-16-pp*(ph-34),1.8+(i%4)*1.2,0,6.29);ctx.fill()}
+ ctx.restore();ctx.globalAlpha=1;
+ let img=IMG[id];const set=GOD_ANIM[id+'|down|idle'];
+ if(set&&set.frames.length){const fr=set.frames[Math.floor(time/9)%4];
+  if(fr&&fr.img)img=fr.img}
+ if(img&&(img.naturalWidth||img.width)){
+  const bob=Math.sin(time/15)*5;
+  if(id==='ondrelle')drawOndrelleWater(px+pw/2,py+ph-150+bob,1.05,1,false);
+  drawSprite(img,px+pw/2,py+ph-150+bob,318,false,false);
+  if(id==='ondrelle')drawOndrelleWater(px+pw/2,py+ph-150+bob,1.05,1,true)}
+ const vg=ctx.createLinearGradient(px,py,px+pw,py);
+ vg.addColorStop(0,cfg.color+'18');vg.addColorStop(.5,cfg.color+'42');vg.addColorStop(1,cfg.color+'18');
+ ctx.fillStyle=vg;ctx.fillRect(px,py,pw,ph);
+ ctx.fillStyle='rgba(10,8,20,.42)';
+ for(let b=0;b<7;b++)ctx.fillRect(px+24+b*44,py+8,9,ph-16);
+ ctx.fillStyle='rgba(255,255,255,.20)';
+ for(let b=0;b<7;b++)ctx.fillRect(px+24+b*44,py+8,3,ph-16);
+ for(let L=0;L<(cfg.tier>=3?3:cfg.tier===2?2:1);L++)
+  _templeChain(ctx,px+6,py+110+L*104,px+pw-6,py+110+L*104,30);
+ ctx.strokeStyle='#f59e0b';ctx.lineWidth=2.6;
+ ctx.beginPath();ctx.roundRect(px,py,pw,ph,14);ctx.stroke();
+ // info + dialogue + actions
+ const ix=g.x+392;let iy=g.y+104;ctx.textAlign='left';
+ ctx.fillStyle=cfg.light;ctx.font='bold 36px Georgia';ctx.fillText(cfg.name,ix,iy);iy+=32;
+ ctx.fillStyle='#e9d5ff';ctx.font='italic 18px Georgia';ctx.fillText(cfg.title,ix,iy);iy+=40;
+ const row=(k,v,col)=>{ctx.font='bold 14px Georgia';ctx.fillStyle='#a5b4fc';
+  ctx.fillText(k,ix,iy);ctx.font='bold 16px Georgia';ctx.fillStyle=col||'#fff7ed';
+  ctx.fillText(v,ix+128,iy);iy+=28};
+ row('STATUS','SEALED — RING '+(sealCellOf(id).ring+1),'#fbbf24');
+ row('POWER',info[1]);
+ row('ABSORBED',(absorbLv[id]||0)+' / 3  (+'+((absorbLv[id]||0)*2)+'% dmg)');
+ row('TOTAL','+'+(absorbTotal()*2)+'% damage from all gods');
+ iy+=8;ctx.font='italic 17px Georgia';ctx.fillStyle='#fef3c7';
+ iy=_wrapText(sealPanel.line||'',ix,iy,428,24)+14;
+ ctx.font='14px Georgia';ctx.fillStyle='rgba(231,229,228,.8)';
+ const cost=absorbCost(id);
+ ctx.fillText((absorbLv[id]||0)>=3?'Absorb MAX — this god has given all it can.':
+  'Absorb cost: '+cost.coins+' coins + '+cost.mat+' hunting materials.',ix,Math.min(iy,g.talk.y-16));
+ _panelBtn(g.talk,'TALK [1]','threats & bargains','#7e22ce','talk');
+ _panelBtn(g.absorb,'ABSORB [2]','+2% damage forever',cfg.color,'gods');
+ _panelBtn(g.close,'CLOSE [ESC]',null,'#475569','close')}
+function sealPanelTap(p){const g=sealPanelGeom();
+ const inB=b=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
+ if(inB(g.talk))sealPanelAction('talk');
+ else if(inB(g.absorb))sealPanelAction('absorb');
+ else if(inB(g.close)||p.x<g.x||p.x>g.x+g.w||p.y<g.y||p.y>g.y+g.h)sealPanelAction('close')}
+
 // BUILD v129: one god-crystal slot — lit + filled in the god's colour
 // once sealed, dim + empty while that god is still free.
 function drawTempleCrystalSlot(x,y,id,seed){
@@ -4488,6 +4964,7 @@ function spawnOneMonster(far){ // one HUNTING monster, least-represented type fi
  wildMons.push(m);return m}
 function wildCount(){return wildMons.filter(m=>m.hunt).length} // hunting only
 function spawnMonsters(){_monSeq=0;monRespawn=0;
+ if(area==='sealhalls'){wildMons=[];return} // v152 no wild monsters in the prison dimension
  window._supportDone=false;
  // BUILD v130 FRIENDLY TEMPLE (Harper bug: "monster yang ditangkap di
  // temple kita menyerang kita"): Your Temple + Havenreach are SAFE —
@@ -4501,7 +4978,7 @@ function spawnMonsters(){_monSeq=0;monRespawn=0;
  for(let i=0;i<HUNT_CAP;i++)spawnOneMonster(false); // v134 6 types x 4
  spawnEliteMonster(); // + 1 elite
  spawnSupportMonsters(2600,1900)} // exactly 3 capturable support by the god
-function spawnShards(){shards=[];if(area==='havenreach'||shardsGot[area]>=3)return; // v113 no shards in town
+function spawnShards(){shards=[];if(area==='havenreach'||area==='sealhalls'||shardsGot[area]>=3)return; // v113 no shards in town
  const spots=[[330,330],[W-330,330],[330,H-330],[W-330,H-330],[W/2,320],[W/2,H-320]];
  let s=0;for(const c of area)s=s*31+c.charCodeAt(0);
  for(let i=0;i<3-(shardsGot[area]||0);i++){const q=spots[(s+i*2)%spots.length];
@@ -5188,9 +5665,9 @@ function drawGodDetail(g,id){const cfg=GODS[id],info=GOD_INFO[id]||['—','—',
  // info column
  const ix=cx0+336;let iy=cy0+52;ctx.textAlign='left';
  ctx.fillStyle=cfg.light;ctx.font='bold 34px Georgia';
- ctx.fillText(cfg.name,ix,iy);iy+=30;
+ ctx.fillText(got?cfg.name:'??? — UNSEALED',ix,iy);iy+=30; // v152 codex silhouette until caught
  ctx.fillStyle='#e9d5ff';ctx.font='italic 17px Georgia';
- ctx.fillText(cfg.title,ix,iy);iy+=34;
+ ctx.fillText(got?cfg.title:'A silhouette in the dark. Seal it to learn its name.',ix,iy);iy+=34;
  const row=(k,v,col)=>{ctx.font='bold 14px Georgia';ctx.fillStyle='#a5b4fc';
   ctx.fillText(k,ix,iy);ctx.font='bold 16px Georgia';ctx.fillStyle=col||'#fff7ed';
   ctx.fillText(v,ix+118,iy);iy+=27};
@@ -5200,14 +5677,14 @@ function drawGodDetail(g,id){const cfg=GODS[id],info=GOD_INFO[id]||['—','—',
  row('TIER','Tier '+(cfg.tier||1)+' · Lv.'+godGate(id)+' god');
  row('HP',godScaledHP(id)+' (scaled to your hunt)');
  row('SKILL',{rain:'Skyfall rain',nova:'God nova',tornado:'Tornadoes',bolts:'Heavenly lightning',tide:'Tidal wave · vortex · rain spears'}[cfg.skill]||cfg.skill); // BUILD v122
- row('MAP',mapDef?mapDef[2]:'—');
+ row('MAP',got&&mapDef?mapDef[2]:'Unknown territory');
  iy+=6;ctx.font='bold 14px Georgia';ctx.fillStyle='#a5b4fc';
  ctx.fillText(got?'POWER GRANTED':'POWER ON SEAL',ix,iy);iy+=24;
  ctx.font='bold 17px Georgia';ctx.fillStyle='#fde68a';
  iy=_wrapText(info[1],ix,iy,320,22)+30;
  ctx.font='italic 15px Georgia';ctx.fillStyle='#e7e5e4';
- _wrapText(info[4],ix,iy,322,21);
- _panelBtn(g.back,'← CELLS',null,'#7e22ce')}
+ _wrapText(got?info[4]:'The codex page is blank — only chains, a shadow, and the element it bends. Hunt it, weaken it, seal it, and this page fills with its story.',ix,iy,322,21);
+ _panelBtn(g.back,'← CODEX',null,'#7e22ce')}
 function drawGodPanel(){const g=godPanelGeom();
  const ids=Object.keys(GODS).filter(id=>id!=='seraphine');
  const n=ids.filter(id=>sealed[id]).length;
@@ -5220,7 +5697,7 @@ function drawGodPanel(){const g=godPanelGeom();
  ctx.beginPath();ctx.roundRect(g.x+6,g.y+6,g.w-12,g.h-12,12);ctx.stroke();
   if(!drawIcon('temple',g.x+46,g.y+36,52))drawBtnIcon('temple',g.x+46,g.y+36,21);
  ctx.textAlign='left';ctx.fillStyle='#fef3c7';ctx.font='bold 27px Georgia';
- ctx.fillText('YOUR TEMPLE — PRISON CELLS',g.x+80,g.y+46);
+ ctx.fillText('GOD CODEX — SEAL HALLS',g.x+80,g.y+46); // v152 codex, open anytime [G]
   ctx.textAlign='right';ctx.fillStyle='#fbbf24';ctx.font='bold 20px Georgia';
   ctx.fillText(n+' / 18',g.x+g.w-64,g.y+45);
   drawIcon('gods',g.x+g.w-64-ctx.measureText(n+' / 18').width-20,g.y+36,34);
@@ -5228,8 +5705,8 @@ function drawGodPanel(){const g=godPanelGeom();
    ctx.beginPath();ctx.moveTo(g.x+g.w-38,g.y+24);ctx.lineTo(g.x+g.w-20,g.y+42);
    ctx.moveTo(g.x+g.w-20,g.y+24);ctx.lineTo(g.x+g.w-38,g.y+42);ctx.stroke()}
  const c=cellCost();
-  _panelBtn(g.travel,area==='templehome'?'YOU ARE HOME':'TRAVEL TO TEMPLE HOME',
-   'cells · altar · workers','#7e22ce','return');
+  _panelBtn(g.travel,area==='sealhalls'?'RETURN TO TEMPLE':area==='templehome'?'ENTER SEAL HALLS':'TRAVEL TO TEMPLE HOME',
+   area==='templehome'?'Aula Segel · 3 rings × 6 cells':'cells · altar · workers','#7e22ce','portal'); // v152
   _panelBtn(g.build,templeLv>=18?'TEMPLE COMPLETE':'BUILD CELL '+(templeLv+1)+' / 18',
    templeLv>=18?'every god imprisoned':c.wood+' wood · '+c.stone+' stone · '+c.coins+' coins · +2% dmg +3% XP','#92400e','build');
  const sx0=g.x+30,sw=(g.w-60-17*4)/18;
@@ -5239,7 +5716,7 @@ function drawGodPanel(){const g=godPanelGeom();
    ctx.beginPath();ctx.roundRect(sx0+i*(sw+4),g.y+118,sw,4,2);ctx.fill()}}
  if(godDetail&&godSel>=0&&ids[godSel]){drawGodDetail(g,ids[godSel]);
   ctx.textAlign='center';ctx.font='italic 14px Georgia';ctx.fillStyle='rgba(231,229,228,.8)';
-  ctx.fillText('Tap ← CELLS to return · tap outside to close',480,g.y+g.h-18);return}
+  ctx.fillText('Tap ← CODEX to return · tap outside to close',480,g.y+g.h-18);return}
  ids.forEach((id,i)=>{const cx=g.gx+(i%g.cols)*(g.cell+g.gap),cy=g.gy+Math.floor(i/g.cols)*(g.cell+g.gap);
   const got=!!sealed[id],cfg=GODS[id],sel=i===godSel||i===godHover;
   const cg=ctx.createRadialGradient(cx+g.cell/2,cy+g.cell*.38,8,cx+g.cell/2,cy+g.cell/2,g.cell*.72);
@@ -5278,11 +5755,11 @@ function drawGodPanel(){const g=godPanelGeom();
  ctx.textAlign='center';
  if(di>=0&&ids[di]){const id=ids[di],cfg=GODS[id],got=!!sealed[id];
   ctx.font='bold 20px Georgia';ctx.fillStyle=cfg.light;
-  ctx.fillText(cfg.name+' — '+cfg.title+' · '+(GOD_INFO[id]?GOD_INFO[id][0]:''),480,dy-6);
+  ctx.fillText(got?cfg.name+' — '+cfg.title+' · '+(GOD_INFO[id]?GOD_INFO[id][0]:''):'??? — '+(GOD_INFO[id]?GOD_INFO[id][0]:'')+' silhouette',480,dy-6); // v152
   ctx.font='bold 14px Georgia';ctx.fillStyle=got?'#fbbf24':'#a5b4fc';
   ctx.fillText(got?'SEALED — tap the card for its power & lore':'STILL FREE — tap the card, then weaken it and SEAL',480,dy+16)}
  else{ctx.font='italic 16px Georgia';ctx.fillStyle='rgba(231,229,228,.75)';
-  ctx.fillText('Tap a god card for portrait, element, power, stats & lore · tap outside to close',480,dy+4)}}
+  ctx.fillText('GOD CODEX — tap a card: sealed gods idle in full, unsealed are silhouettes · [G] anytime',480,dy+4)}}
 // ===== BUILD v101: COMPANION MANAGEMENT (PAW icon, top) =====
 function partyPanelGeom(){const x=100,y=30,w=760,h=540;
  return{x,y,w,h,rowY:y+92,rowH:64,rowGap:8,per:6,
@@ -5510,7 +5987,7 @@ function serializeSave(){const byArea={};
    potion:storage.potion,elixir:storage.elixir,mats:{...storage.mats}},
   townQuests:townQuests.map(q=>({...q})),townQuestDone, // BUILD v113 town
   townReturn:townReturn?{...townReturn}:null,townTpCd:Math.ceil(townTpCd), // BUILD v114
-  relics:{...relics},equippedRelic,guardLv,envoyDoneAt, // BUILD v135/v136
+  relics:{...relics},equippedRelic,guardLv,envoyDoneAt,absorbLv:{...absorbLv},sealEscapeAt, // BUILD v135/v136 + v152
   huntPortal:null, // BUILD v108 open world: no hunt portal to save
   boss:bossSave(boss),bossByArea:byArea,pendingSpawn,win:!!win}}
 function autosave(reason){if((screen!=='play'&&screen!=='ending')||!hero||!P)return false; // BUILD v106: ending choice saves too
@@ -5620,7 +6097,9 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  envoyWave=Math.max(0,Math.round(_num(s.envoyWave,0)));
  relics={};if(s.relics)for(const id in RELIC_BY_ID)if(s.relics[id])relics[id]=_clamp(Math.round(_num(s.relics[id],1)),1,5);
  equippedRelic=(s.equippedRelic&&relics[s.equippedRelic])?s.equippedRelic:null;
- guardLv=_clamp(Math.round(_num(s.guardLv,0)),0,5);envoyDoneAt=_clamp(Math.round(_num(s.envoyDoneAt,0)),0,18);for(const id in relics)if(relics[id])sealed[id]=true; // v137 relic owned = god sealed, prison never shows it free
+ guardLv=_clamp(Math.round(_num(s.guardLv,0)),0,5);envoyDoneAt=_clamp(Math.round(_num(s.envoyDoneAt,0)),0,18);
+ absorbLv={};if(s.absorbLv)for(const id in GODS)if(s.absorbLv[id])absorbLv[id]=_clamp(Math.round(_num(s.absorbLv[id],0)),0,3);
+ sealEscapeAt=Math.max(0,Math.round(_num(s.sealEscapeAt,0)));sealPanel=null;sealWeak=null; // v152for(const id in relics)if(relics[id])sealed[id]=true; // v137 relic owned = god sealed, prison never shows it free
 grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
   ngPlus=_clamp(Math.round(_num(s.ngPlus,0)),0,99);endingSeen=!!s.endingSeen; // BUILD v106
   endingChoice=['dawn','lastgod','warden'].includes(s.endingChoice)?s.endingChoice:null;
@@ -5675,7 +6154,7 @@ grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
  return true}
 function startGame(h){hero=h;P={x:2600,y:2420,hp:h.hp,maxhp:h.hp,face:1,atk:0,atkDur:0,atkStep:0,atkMul:1,atkDx:0,atkDy:1,atkDir:'down',cd:0,dash:0,dcd:0,stam:100,energy:0,inv:0,vx:0,vy:0,phase:0};atkQueue=0;atkChain=0;atkChainT=0;swingStep=0;faceDir='down';skillT=0;skillCd=0;skillKind='';moveTarget=null;window._moving=false;
  stage=1;wood=0;stone=0;mats={};altar=cell1=cell2=false;area='havenreach';sealed={};bossByArea={};townReturn=null;townTpCd=0;boss=null; // BUILD v114 town first
- RPG={lv:1,xp:0,next:80,coins:0};quest=null;templeLv=0;potions={hp:2,elixir:0};storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;showBag=false;templeGuards=[];fxLayers=[];townPanel=null;ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
+ RPG={lv:1,xp:0,next:80,coins:0};quest=null;templeLv=0;potions={hp:2,elixir:0};storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;absorbLv={};sealEscapeAt=0;sealPanel=null;sealWeak=null;showBag=false;templeGuards=[];fxLayers=[];townPanel=null;ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
  HEROES.forEach(hh=>{const b={varkos:[160,16],nyraelle:[105,12],morvain:[120,14]}[hh.id];hh.hp=b[0];hh.dmg=b[1]});tornadoes=[];pendingSpawn=0;initNPC();altarHp=300;win=false;ngPlus=0;endingSeen=false;endingChoice=null;playTime=0;ending=null;projs=[];parts=[];varghuls=[];floats=[];rings=[];dusts=[];sparks=[];bolts=[];clones=[];vortexes=[];meteors=[];bossNova=null;flashT=0;skillLock=false;hitstop=0;combo=0;comboT=0;shake=0;
  captured=[];shardsGot={};workT=0;sealCapture=null;sealBanner=null;huntPortal=null;autoBattle=false;autoAim=null;window._camX=undefined;window._camY=undefined;spawnMonsters();spawnShards();prefetchArea(area);prefetchKeys([hero.id+'walkD0',hero.id+'walkD1',hero.id+'walkD2',hero.id+'walkD3',hero.id+'walkS0',hero.id+'walkS1',hero.id+'walkS2',hero.id+'walkS3',hero.id+'walkU0',hero.id+'walkU1',hero.id+'walkU2',hero.id+'walkU3',hero.id+'atk0',hero.id+'atk1',hero.id+'atk2',hero.id+'atk3']);window._hintT=540;screen='play';bannerT=190;
  say('Welcome to Havenreach! EAST gate → Temple → Eldermere.',420); // BUILD v114
@@ -5706,10 +6185,10 @@ addEventListener('keydown',e=>{if(window._renaming)return;
  else if(screen==='play'){if(warp)return;const kk=e.key.toLowerCase();
   if(autoBattle&&!e.repeat&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','j','z','k','shift'].includes(kk))toggleAuto(false,'manual');
   if(kk==='f'&&!e.repeat)toggleAuto();if(e.key==='`')window._showFps=!window._showFps;
-  if(kk==='e')trySealOrBuild();if(kk==='h'&&!e.repeat)usePotion();if(kk==='m'){showMap=!showMap;showGods=false;showParty=false;showBag=false}if(kk==='g'){showGods=!showGods;showMap=false;showParty=false;showBag=false}if(kk==='c'){showParty=!showParty;showGods=false;showMap=false;showBag=false}if(kk==='i'&&!e.repeat){showBag=!showBag;showGods=false;showParty=false;showMap=false;sfx('ui')}if(kk==='r'&&!e.repeat)tryRelicSkill();if(kk==='t'&&screen==='play')travelToTemple();if(kk==='b'&&!e.repeat)townTeleport();if(kk==='v'&&!e.repeat)cycleCamera(); // BUILD v114 + v130 camera [V]
+  if(sealPanel&&(kk==='1'||kk==='2')){sealPanelAction(kk==='1'?'talk':'absorb');return}if(kk==='e')trySealOrBuild();if(kk==='h'&&!e.repeat)usePotion();if(kk==='m'){showMap=!showMap;showGods=false;showParty=false;showBag=false}if(kk==='g'){showGods=!showGods;showMap=false;showParty=false;showBag=false}if(kk==='c'){showParty=!showParty;showGods=false;showMap=false;showBag=false}if(kk==='i'&&!e.repeat){showBag=!showBag;showGods=false;showParty=false;showMap=false;sfx('ui')}if(kk==='r'&&!e.repeat)tryRelicSkill();if(kk==='t'&&screen==='play')travelToTemple();if(kk==='b'&&!e.repeat)townTeleport();if(kk==='v'&&!e.repeat)cycleCamera(); // BUILD v114 + v130 camera [V]
   if(showGods&&(e.key==='['||e.key===']')){const ids=Object.keys(GODS).filter(id=>id!=='seraphine');
    godSel=((godSel<0?0:godSel)+(e.key===']'?1:-1)+18)%18;godDetail=true;
-   if(!boss)queueGodAnim(ids[godSel]);sfx('ui')}if(e.key==='Escape'){if(townPanel){townPanel=null}else if(showMap||showGods||showParty||showBag||godDetail){showMap=false;showGods=false;showParty=false;showBag=false;godDetail=false}else setPaused(true,'manual')}if(kk==='p'&&!e.repeat)setPaused(true,'manual');if(e.key===' ')trySealHit();if((kk==='j'||kk==='z')&&!e.repeat)atkQueue=16;if(kk==='k'&&!e.repeat)trySkill()}
+   if(!boss)queueGodAnim(ids[godSel]);sfx('ui')}if(e.key==='Escape'){if(sealPanel){sealPanel=null}else if(townPanel){townPanel=null}else if(showMap||showGods||showParty||showBag||godDetail){showMap=false;showGods=false;showParty=false;showBag=false;godDetail=false}else setPaused(true,'manual')}if(kk==='p'&&!e.repeat)setPaused(true,'manual');if(e.key===' ')trySealHit();if((kk==='j'||kk==='z')&&!e.repeat)atkQueue=16;if(kk==='k'&&!e.repeat)trySkill()}
  if([' ','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault()});
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='q'&&screen==='play'){const i=HEROES.indexOf(hero);hero=HEROES[(i+1)%3];sfx('ui');say('Hero: '+hero.name,120)}});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
@@ -5773,6 +6252,7 @@ let _lastTap={t:0,kind:'',x:0,y:0};function onTap(e,kind){const now=performance.
  // BUILD v94: prison-cells panel — tap a cell to see its name, tap
  // outside (or the X) to close. World map likewise closes on tap.
  if(townPanel){townPanelTap(p);return} // BUILD v113 town panels
+ if(sealPanel){sealPanelTap(p);return} // v152
  if(showBag){bagTap(p);return} // v134 inventory
  if(showParty){const g=partyPanelGeom();
   const inBtn=b=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
@@ -5799,7 +6279,7 @@ let _lastTap={t:0,kind:'',x:0,y:0};function onTap(e,kind){const now=performance.
   const inBtn=b=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
   if(p.x<g.x||p.x>g.x+g.w||p.y<g.y||p.y>g.y+g.h||(p.x>g.x+g.w-52&&p.y<g.y+60)){
    showGods=false;godDetail=false;if(boss)queueGodAnim(boss.id);return}
-  if(inBtn(g.travel)){sfx('ui');travelToTemple();return}
+  if(inBtn(g.travel)){sfx('ui');showGods=false;if(area==='templehome')travelTo('sealhalls',2600,3300,true);else travelToTemple();return} // v152
   if(inBtn(g.build)){buildTempleCell();sfx('ui');return}
   if(godDetail){if(inBtn(g.back)||p.y>g.y+136){godDetail=false;
     if(boss)queueGodAnim(boss.id);sfx('ui')}return}
@@ -5876,7 +6356,7 @@ function trySealOrBuild(){
  if(sealing){trySealHit();return}
  {const need=monDocile()?.5:.3; // v124 capture the companion at your feet first
   if(wildMons.some(m=>m.support&&m.hp<=m.maxhp*need&&Math.hypot(P.x-m.x,P.y-m.y)<165)&&tryMinorSeal())return}
- if(boss&&boss.weak&&dist(P,boss)<260){sealing={n:0,need:(GODS[boss.id]?GODS[boss.id].tier+2:3)+(sealedCount()>=12?1:0),r:SEAL_R0,hold:22};
+ if(boss&&boss.weak&&dist(P,boss)<260){sealing={n:0,need:(GODS[boss.id]?GODS[boss.id].tier+2:3)+(sealedCount()>=12?1:0),r:SEAL_R0,hold:22,escape:!!boss.escape};
   say('SEAL! Tap SEAL / SPACE when the chains reach the wide golden glow — landed chains never break!');beep(180,.4,'sawtooth',.06);return}
  // BUILD v108: no portals to enter — borders are walked across
  if(area==='havenreach'&&townInteract())return; // BUILD v113 shop/inn/quest/storage/talk
@@ -5890,6 +6370,7 @@ function trySealOrBuild(){
    ring(P.x,P.y+30,GODS[sh.id].light,120);
    say('You rest at the '+sh.name+'. HP full!',180);return}}
  if(boss&&boss.weak){say(boss.name.split(' ')[0]+' IS WEAK — get closer, then press E / tap SEAL!',240);return}
+ if(sealHallInteract())return; // v152 gates + cell inspect/talk/absorb panel
  if(area==='templehome'&&stage===2&&dist(P,templePoint())<300){if(!altar){if(wood>=3&&stone>=3){wood-=3;stone-=3;altar=true;say('Void Seal Altar built! Now the Fire Cell (E) — 2 wood, 2 stone.');burst(templePoint().x,templePoint().y,'#c084fc',30);autosave('build')}else say('Need 3 wood + 3 stone. Attack trees and rocks near the temple!')}
   else if(!cell1){if(wood>=2&&stone>=2){wood-=2;stone-=2;cell1=true;stage=3;gainXP(220);questProgress('script1',1);lootDrop(P.x,P.y);say('Kaelithra imprisoned! Her fire is yours. Vaelthorne stalks the Hunting Grounds east of Eldermere!');
    burst(templePoint().x,templePoint().y,'#ff7a2a',40);autosave('build')}else say('Fire Cell needs 2 wood + 2 stone.')}return} // BUILD v100: hunt portal to Vaelthorne, no duplicate spawn in Eldermere
@@ -5912,12 +6393,12 @@ function trySealHit(){if(!sealing||sealing.hold>0)return;const r=sealing.r;
 // shrinks into a void orb with a flash, then the temple-cell banner
 // announces the imprisonment.
 function finishSeal(){const id=boss.id,cfg=GODS[id]||{color:'#c084fc',name:id.toUpperCase()};
- sealing=null;sealCapture={t:0,dur:118,id,cfg,need:(cfg.tier||1)+2+(sealedCount()>=12?1:0)};
+ sealing=null;sealCapture={t:0,dur:118,id,cfg,escape:!!boss.escape,need:(cfg.tier||1)+2+(sealedCount()>=12?1:0)};
  boss.weak=true;boss.atkState='idle';boss.vx=0;boss.vy=0;
  meteors=[];bossNova=null;tornadoes=[];
  shake=Math.max(shake,10);sfx('seal');sfx('roar');
  say('THE CHAINS CLOSE — '+cfg.name+' IS BEING SEALED INTO THE VOID ORB!',240)}
-function completeSeal(){const id=sealCapture.id,cfg=sealCapture.cfg;
+function completeSeal(){const id=sealCapture.id,cfg=sealCapture.cfg,wasEscape=!!sealCapture.escape;
  sealCapture=null;
  burst(boss.x,boss.y-40,cfg.color,80,5.4);burst(boss.x,boss.y-40,'#c084fc',50,4);
  burst(boss.x,boss.y-40,'#ffffff',30,6);
@@ -5934,9 +6415,12 @@ function completeSeal(){const id=sealCapture.id,cfg=sealCapture.cfg;
  gainXP(300+70*sealedCount()+(cfg.tier>=2?120:0));lootDrop(P.x,P.y);wood+=3;stone+=3;
  compGainXP(120+30*sealedCount());
  const n=sealedCount();
+ if(wasEscape){sealEscapeAt=playTime+28800;RPG.coins+=150+40*n;
+  say(cfg.name+' RESEALED into the Seal Halls! The master seal drinks deep. +'+(150+40*n)+' coins.',520)}
+ else{
  if(id==='kaelithra')stage=2;
  else if(id==='vaelthorne'&&stage<4)stage=4;
- assignQuest(id); // side quest / envoy wave between seals
+ assignQuest(id)} // side quest / envoy wave between seals (not on escape reseal)
  // BUILD v108: no portal tears open. The gold arrow now points
  // across the open world at the nearest unsealed god.
  const t=(id==='vorathiel'||n>=18)?null:huntTarget();
@@ -5946,9 +6430,9 @@ function completeSeal(){const id=sealCapture.id,cfg=sealCapture.cfg;
    t?'✦ Next hunt: '+t.label+' — through the entrance gates ✦':
    info?'Power granted: '+info[1]:'')+
   (info&&id!=='kaelithra'&&id!=='vaelthorne'?' · Power granted: '+info[1]:'');
- sealBanner={t:300,max:300,title:''+cfg.name+' SEALED',sub,color:cfg.color,
-  onDone:n>=18?'ending':null}; // BUILD v106: ending cinematic, not the old static card
- if(n>=18){win=true;autosave('seal');return}
+ sealBanner={t:300,max:300,title:''+cfg.name+(wasEscape?' RESEALED':' SEALED'),sub:wasEscape?'Back into its cell in the Seal Halls':sub,color:cfg.color,
+  onDone:(!wasEscape&&n>=18)?'ending':null}; // BUILD v106: ending cinematic, not the old static card
+ if(n>=18&&!wasEscape){win=true;autosave('seal');return}
  say(cfg.name+' SEALED! ('+n+'/18) '+(t?'Take the entrance gates to the next hunt — '+t.label+'!':'')+
   (quest?' Side quest: '+questTitle(quest)[1]:''),520);autosave('seal')}
 function updateSealCapture(){if(sealPulse>0)sealPulse--;
@@ -6141,7 +6625,7 @@ function update(){time++;godAnimPump();npcWalkPump(); // BUILD v120if(skillMsgT>
     autoLastX=P.x;autoLastY=P.y}}
   if(dodge){dx=dodge.x;dy=dodge.y;
    if(dodge.urgent&&P.dcd<=0&&P.stam>25)autoDash=true}}
- if(townPanel){dx=0;dy=0} // BUILD v113 panel open = hero stands still
+ if(townPanel||sealPanel){dx=0;dy=0} // BUILD v113/v152 panel open = hero stands still
  const m=Math.hypot(dx,dy);if(m>0){dx/=Math.max(1,m);dy/=Math.max(1,m)}
  if((keys['shift']||btns.dash||autoDash)&&P.dcd<=0&&P.stam>25){if(m===0){const fv=faceVec();dx=fv.x;dy=fv.y}P.dash=10;P.dcd=45;P.stam-=25;autoDash=false;sfx('dash');dust(P.x,P.y+48,8)}
  const atkT0=atkPhase(),atkSlow=P.atk>0&&P.dash<=0?(atkT0<.28?.3:atkT0<.72?.12:.55):1;
@@ -6166,6 +6650,7 @@ function update(){time++;godAnimPump();npcWalkPump(); // BUILD v120if(skillMsgT>
   else if(ax>ay*.75){faceDir='side';P.face=P.vx>0?1:-1}}
  checkWorldCrossing(); // BUILD v109: cross ONLY through an entrance gate
  {const fy=P.y+34; // barrier rescue: never leave the hero stuck in the band
+  if(area!=='sealhalls'){
   const openW=neighborId(area,-1,0)&&Math.abs(fy-H/2)<GATE_HALF;
   const openE=neighborId(area,1,0)&&Math.abs(fy-H/2)<GATE_HALF;
   const gn=gatePos(area,0,-1),gs=gatePos(area,0,1);
@@ -6176,7 +6661,7 @@ function update(){time++;godAnimPump();npcWalkPump(); // BUILD v120if(skillMsgT>
   if(fy<BARRIER&&!openN)P.y=BARRIER-32;
   if(fy>H-BARRIER&&!openS)P.y=H-BARRIER-36;
   P.x=Math.max(-40,Math.min(W+40,P.x));
-  P.y=Math.max(-60,Math.min(H+10,P.y))}
+  P.y=Math.max(-60,Math.min(H+10,P.y))}}
  // collision: circle push-out vs props/buildings/altar
  {const solids=[];
   if(area==='eldermere'){
@@ -6191,6 +6676,8 @@ function update(){time++;godAnimPump();npcWalkPump(); // BUILD v120if(skillMsgT>
    P.x=feet3.x;P.y=feet3.y-40}
   if(area==='havenreach'){const feet4=collideTown({x:P.x,y:P.y+40}); // BUILD v113 buildings/fountain
    P.x=feet4.x;P.y=feet4.y-40}
+  if(area==='sealhalls'){const feet5=collideSealHalls({x:P.x,y:P.y+40},{x:ox,y:oy+40}); // v152 platform/bridge/cells
+   P.x=feet5.x;P.y=feet5.y-40}
   for(const s of solids){const dx2=P.x-s[0],dy2=P.y-s[1],dd=Math.hypot(dx2,dy2),min=s[2]+14;
    if(dd>0&&dd<min){P.x=s[0]+dx2/dd*min;P.y=s[1]+dy2/dd*min}}
   window._solids=area==='eldermere'?solids.concat(ALTAR_CIRCLES):solids}
@@ -6266,7 +6753,7 @@ function update(){time++;godAnimPump();npcWalkPump(); // BUILD v120if(skillMsgT>
   }
   else boss.atkState='idle'}
  if(pendingSpawn>0&&--pendingSpawn<=0&&!boss&&screen==='play')spawnNextGod();
- updateNPC();updateTownNPCs();updateMonsters(); // BUILD v113
+ updateNPC();updateTownNPCs();updateMonsters();updateSealHalls(); // BUILD v113 + v152 escape event tick
  for(const tn of tornadoes){if(tn.t>0){tn.t--;continue}tn.life--;
   const dx=P.x-tn.x,dy=P.y-tn.y,dd=Math.hypot(dx,dy)||1;
   if(tn.kind==='vortex'){ // BUILD v122 water vortex: slow hunt, drags hero in
@@ -6493,7 +6980,7 @@ function bossStartTele(rage,combo){const l=Math.hypot(P.x-boss.x,P.y-boss.y)||1;
 function updateGodBoss(d,a,rage){const cfg=GODS[boss.id]||{color:boss.color,light:'#fff'};
  if(d>1550&&boss.id!=='seraphine'){ // BUILD v109 leash: hero left the
   // shrine grounds — the god drifts home and waits, no cross-world chase
-  const sp=shrineSpawn(boss.id),hx=sp[0]-boss.x,hy=sp[1]-boss.y,hl=Math.hypot(hx,hy)||1;
+  const sp=boss.escape?[boss.homeX,boss.homeY]:shrineSpawn(boss.id),hx=sp[0]-boss.x,hy=sp[1]-boss.y,hl=Math.hypot(hx,hy)||1; // v152 escapee leashes to its cell
   boss.atkState='idle';boss.aiMode='approach';
   if(hl>24){boss.vx+=(hx/hl*1.4-boss.vx)*.06;boss.vy+=(hy/hl*1.4-boss.vy)*.06;
    bossSetFacing(hx,hy)}else{boss.vx*=.9;boss.vy*=.9}
@@ -7854,7 +8341,7 @@ function drawEnvoyBanner(){if(envoyBannerT<=0||screen!=='play')return;
  ctx.restore()}
 
 window.__gh={get P(){return P},get hero(){return hero},get boss(){return boss},get screen(){return screen},
- get varghuls(){return varghuls},get area(){return area},get stage(){return stage},get faceDir(){return faceDir},get skillT(){return skillT},get skillCd(){return skillCd},get skillKind(){return skillKind},get wildMonsCount(){return wildMons.length},get camMode(){return camMode},get camZoom(){return CAM_ZOOM},CAM_MODES,cycleCamera,setCamMode,get moving(){return !!window._moving},get phase(){return P?P.phase:0},get hitstop(){return hitstop},get combo(){return combo},get shake(){return shake},get paused(){return paused},get worldGrid(){return WORLD_GRID},get neighborId(){return neighborId},get huntTarget(){return huntTarget()},get cam(){return{x:window._camX,y:window._camY}},get tmCanvases(){return Object.keys(_tmCanvas).length},get shrineBases(){return Object.keys(_shrineBase).length},get portals(){return REGIONS[area]?REGIONS[area].portals:[]},get huntPortal(){return huntPortal},get sealed(){return sealed},get regions(){return REGIONS},get sealing(){return sealing},get swingStep(){return swingStep},get atkQueue(){return atkQueue},get atkChain(){return atkChain},get atkStep(){return P?P.atkStep:0},get atkDir(){return P?P.atkDir:null},get atkDx(){return P?P.atkDx:0},get atkDy(){return P?P.atkDy:0},get skillCd(){return skillCd},get skillKind(){return skillKind},get skillDx(){return skillDx},get skillDy(){return skillDy},get skillDir(){return skillDir},get skillLock(){return skillLock},get flashT(){return flashT},get meteors(){return meteors.length},get bossNova(){return !!bossNova},get godT(){return boss?boss.godT:null},get bossAtkT(){return boss?boss.atkT:null},get bossFaceDir(){return boss?boss.faceDir:null},get bossAtkState(){return boss?boss.atkState:null},get wildMons(){return wildMons},get captured(){return captured},get shards(){return shards},bossSpriteKey,bossDir,monSpriteKey,tilemap,tileObjects,tileBlocked,drawTilemap,spawnMonsters,tryMinorSeal,get W(){return W},get H(){return H},get bossAtkDir(){return boss?boss.atkDir:null},get projs(){return projs},bossSpriteKey,get energy(){return P?P.energy:0},trySkill,startAttack,SKILLS,fxHeroSkill,drawHeroSkillFx,drawHeroSkillAura,get fxCounts(){return{rings:rings.length,dusts:dusts.length,sparks:sparks.length,parts:parts.length,bolts:bolts.length,clones:clones.length,vortexes:vortexes.length,meteors:meteors.length}},get fps(){return _fps},get frameMs(){return _frameMs},get fxCap(){return FX_CAP},sfx,damageBoss,get spriteKeys(){return Object.keys(SRC)},startGame,HEROES,atkFrame,atkPhase,damageVarghul,heroSpriteKey,get sealed(){return sealed},get sealedCount(){return sealedCount()},get tornadoes(){return tornadoes.length},get npc(){return npcState},REGIONS,GODS,travelTo,spawnNextGod,questText,get loaded(){return loaded},get loadFade(){return loadFade},get warp(){return warp},get bannerT(){return bannerT},get area(){return area},get sealing(){return sealing},get sealCapture(){return sealCapture},get sealBanner(){return sealBanner},get autoBattle(){return autoBattle},toggleAuto,bossAnimState,bossAnimFrame,get godAnim(){const sets={};for(const k in GOD_ANIM)sets[k]=GOD_ANIM[k].frames.filter(Boolean).length;return{for:godAnimFor,queued:GOD_ANIM_Q.length,sets}},autoPickTarget,trySealOrBuild,trySealHit,spawnBoss,spawnGodGuards,GOD_SUPPORT,get wildMons2(){return wildMons},get mats(){return mats},get matTotal(){return matTotal()},get wildCount(){return wildCount()},spawnOneMonster,MON_CAP,get relics(){return relics},get equippedRelic(){return equippedRelic},get guardLv(){return guardLv},get templeGuards(){return templeGuards},get fxLayers(){return fxLayers},get showBag(){return showBag},tryRelicSkill,grantRelic,upgradeRelic,equipRelic,spawnEnvoyWave,maybeStartEnvoy,assignQuest,startEnvoyQuest,get envoyDoneAt(){return envoyDoneAt},get quest(){return quest}};
+ get varghuls(){return varghuls},get area(){return area},get stage(){return stage},get faceDir(){return faceDir},get skillT(){return skillT},get skillCd(){return skillCd},get skillKind(){return skillKind},get wildMonsCount(){return wildMons.length},get camMode(){return camMode},get camZoom(){return CAM_ZOOM},CAM_MODES,cycleCamera,setCamMode,get moving(){return !!window._moving},get phase(){return P?P.phase:0},get hitstop(){return hitstop},get combo(){return combo},get shake(){return shake},get paused(){return paused},get worldGrid(){return WORLD_GRID},get neighborId(){return neighborId},get huntTarget(){return huntTarget()},get cam(){return{x:window._camX,y:window._camY}},get tmCanvases(){return Object.keys(_tmCanvas).length},get shrineBases(){return Object.keys(_shrineBase).length},get portals(){return REGIONS[area]?REGIONS[area].portals:[]},get huntPortal(){return huntPortal},get sealed(){return sealed},get regions(){return REGIONS},get sealing(){return sealing},get swingStep(){return swingStep},get atkQueue(){return atkQueue},get atkChain(){return atkChain},get atkStep(){return P?P.atkStep:0},get atkDir(){return P?P.atkDir:null},get atkDx(){return P?P.atkDx:0},get atkDy(){return P?P.atkDy:0},get skillCd(){return skillCd},get skillKind(){return skillKind},get skillDx(){return skillDx},get skillDy(){return skillDy},get skillDir(){return skillDir},get skillLock(){return skillLock},get flashT(){return flashT},get meteors(){return meteors.length},get bossNova(){return !!bossNova},get godT(){return boss?boss.godT:null},get bossAtkT(){return boss?boss.atkT:null},get bossFaceDir(){return boss?boss.faceDir:null},get bossAtkState(){return boss?boss.atkState:null},get wildMons(){return wildMons},get captured(){return captured},get shards(){return shards},bossSpriteKey,bossDir,monSpriteKey,tilemap,tileObjects,tileBlocked,drawTilemap,spawnMonsters,tryMinorSeal,get W(){return W},get H(){return H},get bossAtkDir(){return boss?boss.atkDir:null},get projs(){return projs},bossSpriteKey,get energy(){return P?P.energy:0},trySkill,startAttack,SKILLS,fxHeroSkill,drawHeroSkillFx,drawHeroSkillAura,get fxCounts(){return{rings:rings.length,dusts:dusts.length,sparks:sparks.length,parts:parts.length,bolts:bolts.length,clones:clones.length,vortexes:vortexes.length,meteors:meteors.length}},get fps(){return _fps},get frameMs(){return _frameMs},get fxCap(){return FX_CAP},sfx,damageBoss,get spriteKeys(){return Object.keys(SRC)},startGame,HEROES,atkFrame,atkPhase,damageVarghul,heroSpriteKey,get sealed(){return sealed},get sealedCount(){return sealedCount()},get tornadoes(){return tornadoes.length},get npc(){return npcState},REGIONS,GODS,travelTo,spawnNextGod,questText,get loaded(){return loaded},get loadFade(){return loadFade},get warp(){return warp},get bannerT(){return bannerT},get area(){return area},get sealing(){return sealing},get sealCapture(){return sealCapture},get sealBanner(){return sealBanner},get autoBattle(){return autoBattle},toggleAuto,bossAnimState,bossAnimFrame,get godAnim(){const sets={};for(const k in GOD_ANIM)sets[k]=GOD_ANIM[k].frames.filter(Boolean).length;return{for:godAnimFor,queued:GOD_ANIM_Q.length,sets}},autoPickTarget,trySealOrBuild,trySealHit,spawnBoss,spawnGodGuards,GOD_SUPPORT,get wildMons2(){return wildMons},get mats(){return mats},get matTotal(){return matTotal()},get wildCount(){return wildCount()},spawnOneMonster,MON_CAP,get relics(){return relics},get equippedRelic(){return equippedRelic},get guardLv(){return guardLv},get templeGuards(){return templeGuards},get fxLayers(){return fxLayers},get showBag(){return showBag},tryRelicSkill,grantRelic,upgradeRelic,equipRelic,spawnEnvoyWave,maybeStartEnvoy,assignQuest,startEnvoyQuest,get envoyDoneAt(){return envoyDoneAt},get quest(){return quest},get absorbLv(){return absorbLv},get sealPanel(){return sealPanel},get sealWeak(){return sealWeak},sealCells,sealRingOpen,drawSealCell};
 // BUILD v73 hero sprite selection: RO walk sets in 3 directions plus true
 // 4-frame attack sets for every hero, same style and scale. SKILL reuses
 // the windup/strike/impact attack poses. Old broken frames are purged.
@@ -7931,7 +8418,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v151 — ALTAR STAIRS RESTORED');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v152 — SEAL HALLS');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -8278,7 +8765,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v151 — ALTAR STAIRS RESTORED',586,572);
+  ctx.fillText('BUILD v152 — SEAL HALLS',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -8303,11 +8790,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v151 — ALTAR STAIRS RESTORED · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v152 — SEAL HALLS · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v151 — ALTAR STAIRS RESTORED · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v152 — SEAL HALLS · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
@@ -8635,6 +9122,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  drawPropsFore(currentProps());drawOrnaments(true);drawMonsters(true);drawTownFront(); // BUILD v98 Y-sort ornaments + v113 town front
  drawShrinesFront(); // BUILD v97: shrine front pieces + element orb
  if(area==='templehome')drawTempleHomeFront(); // BUILD v101 front pieces + black orb
+ if(area==='sealhalls')drawSealHallsFront(); // v152 cells/pillar in front of hero (Y-sort)
  if(area==='eldermere'){drawFireAltarFront();drawFireballOrb()}
 
  {const at=atkPhase();if(at>=.24&&at<.88){const sw=(at-.24)/.64,fin=P.atkStep===2;
@@ -8844,7 +9332,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  drawBtn(HG.hero[0],HG.hero[1],25,'hero','HERO','#0ea5e9','#082f49',{labelLeft:1});
  drawBtn(HG.pause[0],HG.pause[1],25,'pause','PAUSE','#475569','#0f172a',{labelLeft:1}); // BUILD v107
  // TEMPLE at the top, right beside the hero profile/status window
- drawBtn(HG.temple[0],HG.temple[1],26,'temple','TEMPLE','#7c3aed','#2e1065',
+ drawBtn(HG.temple[0],HG.temple[1],26,'temple','CODEX [G]','#7c3aed','#2e1065',
   {pulse:true,glow:showGods?'#a855f7':null});
  drawBtn(HG.party[0],HG.party[1],26,'party','PARTY','#0ea5e9','#082f49',
   {pulse:!!captured.length,glow:showParty?'#38bdf8':null}); // BUILD v101 companion menu
@@ -8968,6 +9456,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  if(showGods)drawGodPanel(); // BUILD v101 temple panel + animated god cards
  if(showParty)drawPartyPanel(); // BUILD v101 companion management
  if(showBag)drawBagPanel(); // BUILD v135 inventory
+ if(sealPanel)drawSealPanel(); // v152 prison zoom inspect panel
  drawEnvoyBanner(); // BUILD v135 warning
  if(townPanel)drawTownPanel(); // BUILD v113 shop/inn/quest/storage
  // BUILD v85 arrival banner: big region name as the new map fades in
