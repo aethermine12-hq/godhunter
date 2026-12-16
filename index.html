@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v136</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v137</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -99,7 +99,7 @@ function prefetchKeys(keys){for(const k of keys)
   while(n-->0&&_prefetchQ.length)ensureImg(_prefetchQ.shift());
   if(_prefetchQ.length)_prefetchT=setTimeout(step,50)};
  _prefetchT=setTimeout(step,30)}
-function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undefined')?REGIONS[id]:null; // BUILD v136: relic icons prefetched in every area (BAG/RELIC button anywhere)
+function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undefined')?REGIONS[id]:null; // BUILD v137: relic icons prefetched in every area (BAG/RELIC button anywhere)
  if(!R)return keys;
  const god=R.god;if(god)keys.push(god,god+'S',god+'U',god+'SheetD',god+'SheetS',god+'SheetU'); // BUILD v127 sheets
  for(const sp of (typeof MONSTERS!=='undefined'&&MONSTERS[id])||[])
@@ -115,13 +115,14 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
   'tnpc_seraD','tnpc_seraS','tnpc_seraU','tnpc_wrenD','tnpc_wrenS','tnpc_wrenU');
  if(id==='templehome')keys.push('tree','pine','rotree');
  if(id==='ondrelle')keys.push('vwillow','vmangrove','vbirch');
- if(id==='templehome')keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU'); // BUILD v135 envoy war
+ if(id==='templehome'){keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU'); // BUILD v137 envoy war
+  if(typeof GODS!=='undefined')for(const gid in GODS)if(gid!=='seraphine')keys.push(gid)} // v137 prison cells: every sealed god visible, never empty
  return keys}
 function prefetchArea(id){const keep={};
  const ids=[id];for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]]){
   const n=(typeof neighborId==='function')?neighborId(id,dx,dy):null;if(n)ids.push(n)}
  for(const a of ids)for(const k of areaSpriteKeys(a))keep[k]=1;
- prefetchKeys(Object.keys(keep));
+ prefetchKeys(Object.keys(keep));if(id==='templehome')for(const k of areaSpriteKeys(id))ensureImg(k); // v137 prison+envoy sprites eager
  // evict far maps' god/monster sprites (browser file cache keeps the
  // bytes; only the decoded bitmap is freed). Companions stay.
  const comp={};try{for(const c of captured){comp['mon_'+c.id]=1;comp['mon_'+c.id+'S']=1;comp['mon_'+c.id+'U']=1}}catch(_){} // v128
@@ -900,7 +901,7 @@ const GOD_INFO={ // element, power granted when sealed [stat,value], lore
  sylvarune:['Forest','Rootheart — +35 max HP','hp',35,'Mother of the Ancient Forest. Every root is a finger, every canopy her hair, every seed a promise kept.'],
  caelivorn:['Storm','Skybreaker — skills recharge 14% faster','skill',.14,'He rides the storm\u2019s crown above the clouds, laughing at thunder for trying to keep up.'],
  vorathiel:['Void','God-Eater\u2019s Hunger — +12% damage','dmg',.12,'The last god, who ate the others\u2019 names from the sky. Seal him, and heaven itself goes quiet.']};
-let quest=null,templeLv=0,cellBuilt={},envoyWave=0,templeReturn=null,envoyDoneAt=0; // BUILD v136: sealed count when an envoy war was last completed (0 = never; old saves default 0)
+let quest=null,templeLv=0,cellBuilt={},envoyWave=0,templeReturn=null,envoyDoneAt=0; // BUILD v137: sealed count when an envoy war was last completed (0 = never; old saves default 0)
 let showParty=false,partyPage=0,partyReleaseArm=-1,godDetail=false;
 function godGate(id){const i=MAP_DEFS.findIndex(d=>d[1]===id);
  return i<0?1:1+Math.round(i*.95)} // recommended hero level for this god
@@ -944,16 +945,16 @@ function questTitle(q){const p=' ('+Math.min(q.have,q.need)+'/'+q.need+')';
   case 'build':return['Quest: Raise a Cell'+p,'Build or upgrade a prison cell (TEMPLE icon)'];
   case 'shard':return['Quest: Shard Hunt'+p,'Find Aevharis Shards at the field corners'];
   case 'surge':return['Quest: MONSTER SURGE'+p,'The sealed god\'s world erupts — slay the hunting monsters for relic materials!']}}
-function startEnvoyQuest(){const n=sealedCount(); // BUILD v136: start an envoy war on demand (load fix + BAG button)
+function startEnvoyQuest(){const n=sealedCount(); // BUILD v137: start an envoy war on demand (load fix + BAG button)
  if(n<3||(quest&&quest.type==='envoy'))return false;
  quest={type:'envoy',have:0,need:0,wave:0,waves:1+Math.floor(n/6),sealedId:null,fromMap:area};
  envoyBannerT=300;maybeStartEnvoy(); // at temple: wave spawns now; elsewhere banner + message to return
  autosave('envoy');return true}
-function maybeAssignEnvoyOnLoad(){const n=sealedCount(); // BUILD v136: old saves (pre-v134, or 18/18) never got an envoy quest — assign one on continue
+function maybeAssignEnvoyOnLoad(){const n=sealedCount(); // BUILD v137: old saves (pre-v134, or 18/18) never got an envoy quest — assign one on continue
  if(n>=3&&!quest&&envoyDoneAt<n)return startEnvoyQuest();
  maybeStartEnvoy();return false}
 function assignQuest(sealedId){const n=sealedCount();
- if(quest&&quest.type==='envoy')return; // BUILD v136: envoy war persists until defended — even through the 18th seal (heaven's last attempt), never orphaned
+ if(quest&&quest.type==='envoy')return; // BUILD v137: envoy war persists until defended — even through the 18th seal (heaven's last attempt), never orphaned
  if(sealedId==='vorathiel'||n>=18){quest=null;return}
  if(n===1)quest={type:'script1',have:0,need:1,sealedId,fromMap:area};
  else if(n===2)quest={type:'script2',have:0,need:1,sealedId,fromMap:area};
@@ -984,7 +985,8 @@ function spawnTempleGuards(){const n=sealedCount();
    atk:Math.round(21+n*4.2+templeLv*1.6+guardLv*6),dir:'down',face:1,atkCd:i*17,phase:Math.random()*6,amp:0,flash:0,lv:1+Math.floor(n/2)})}
  for(const c of captured){c.hp=compMaxHp(c);c.maxhp=compMaxHp(c)} // companions enter the war fresh + buffed
 }
-function spawnEnvoyWave(){if(!quest||quest.type!=='envoy'||area!=='templehome')return;
+function preloadEnvoySprites(){for(const k of['seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU'])ensureImg(k)} // v137 eager, not staggered queue
+function spawnEnvoyWave(){if(!quest||quest.type!=='envoy'||area!=='templehome')return;preloadEnvoySprites();
  if(wildMons.some(m=>m.envoy))return;
  quest.wave++;const n=sealedCount(),count=3+Math.floor(n/3)+(quest.wave>1?1:0);
  quest.need=count;quest.have=0;envoyWave=quest.wave;envoyBannerT=340;
@@ -994,13 +996,13 @@ function spawnEnvoyWave(){if(!quest||quest.type!=='envoy'||area!=='templehome')r
  for(let i=0;i<count;i++){const a=i/count*6.283+.4;
   const leader=quest.wave>=quest.waves&&i===0;
   const kind=leader?['seraphine','SERAPHINE — Angel of War']:kinds[i%2];
-  const x=2600+Math.cos(a)*(560+(i%3)*130),y=1900+Math.sin(a)*430;
+  const cx=(2600+P.x)/2,cy=(1900+P.y)/2,x=cx+Math.cos(a)*(330+(i%3)*90),y=cy+Math.sin(a)*260; // v137 descend in view, not far ring
   const hp=Math.round((leader?620:250)+n*(leader?72:46));
   wildMons.push({id:kind[0],name:kind[1],role:'fighter',job:'envoy',x,y,hx:x,hy:y,tx:x,ty:y,
    hp,maxhp:hp,rare:true,elite:true,envoy:true,leader,
    dmg:Math.round((leader?17:11)+n*1.15),dir:'down',face:x<2600?1:-1,t:Math.random()*200,
-   atkCd:110+i*35,atkT:0,skillCd:260+i*70,skillT:0,descendT:105+i*34,descendMax:105+i*34,
-   flash:0,phase:Math.random()*6,amp:0,size:leader?188:158});
+   atkCd:110+i*35,atkT:0,skillCd:260+i*70,skillT:0,descendT:70+i*22,descendMax:70+i*22,
+   flash:0,phase:Math.random()*6,amp:0,size:leader?224:192}); // v137 bigger angels
   fxPillar(x,y+42,'#fbbf24',620,150+i*10,54);fxFeathers(x,y-260,16,'#fff7d6')}
  say('⚠ ENVOY WAR — WAVE '+quest.wave+'/'+quest.waves+'! Heaven descends on your temple to free its gods!',460);
  sfx('roar');sfx('portal');shake=Math.max(shake,13);flashT=Math.max(flashT,9);flashColor='#fde68a'}
@@ -1014,7 +1016,7 @@ function questProgress(type,amt){if(!quest||quest.done)return;
  if(quest.type==='envoy'&&quest.wave<quest.waves){spawnEnvoyWave();return}
  completeQuest()}
 function completeQuest(){const q=quest;quest=null;const n=sealedCount();
- if(q&&q.type==='envoy'){envoyDoneAt=n;templeGuards=[];for(const c of captured)c.hp=compMaxHp(c);fxNova(2600,1900,'#fbbf24',520)} // BUILD v136: reloads don't re-trigger this war; BAG button restarts it
+ if(q&&q.type==='envoy'){envoyDoneAt=n;templeGuards=[];for(const c of captured)c.hp=compMaxHp(c);fxNova(2600,1900,'#fbbf24',520)} // BUILD v137: reloads don't re-trigger this war; BAG button restarts it
  if(q&&q.type==='surge'){const mat=MATS[q.fromMap]||'material';mats[q.fromMap]=(mats[q.fromMap]||0)+4;
   say('MONSTER SURGE CLEARED! +4× '+mat+' for relic upgrades (BAG [I]).',420)}
  const xp=240+55*n,coins=60+25*n;
@@ -2747,8 +2749,13 @@ function drawTempleCells(){
    const bob=got?Math.sin(time/16+i*1.7)*3:0;
    ctx.save();ctx.beginPath();ctx.roundRect(x+6,y+6,w-12,h-34,9);ctx.clip();
    if(!got)ctx.globalAlpha=.5;
-   drawSprite(got?img:tintSprite(img,'#07040f'),x+w/2,y+h-58+bob,got?118:104,false,false);
+   drawSprite(got?img:tintSprite(img,'#07040f'),x+w/2,y+h-58+bob,got?136:104,false,false);
    ctx.globalAlpha=1;ctx.restore()}
+  if(got&&!(img&&img.complete&&img.naturalWidth)){ // v137 sealed god never looks empty while loading
+   ctx.save();ctx.fillStyle=cfg.color;ctx.globalAlpha=.9;
+   ctx.beginPath();ctx.arc(x+w/2,y+62,30,0,6.29);ctx.fill();
+   ctx.beginPath();ctx.moveTo(x+w/2-42,y+h-38);ctx.lineTo(x+w/2,y+72);ctx.lineTo(x+w/2+42,y+h-38);ctx.closePath();ctx.fill();
+   ctx.restore();ensureImg(id)}
   // bars
   ctx.fillStyle='rgba(10,8,20,.55)';
   for(let b=0;b<6;b++)ctx.fillRect(x+16+b*30,y+6,8,h-40);
@@ -2762,7 +2769,7 @@ function drawTempleCells(){
   ctx.beginPath();ctx.roundRect(x+18,y+h-30,w-36,24,7);ctx.fill();
   ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.4;ctx.stroke();
   ctx.fillStyle=got?'#fff7ed':'#a5b4fc';ctx.font='bold 14px Georgia';
-  ctx.fillText(got?cfg.name+'':cfg.name+' — FREE',x+w/2,y+h-13);
+  ctx.fillText(got?cfg.name+' — SEALED':cfg.name+' — FREE',x+w/2,y+h-13); // v137 clear prison state
   if(got){ctx.fillStyle='rgba(10,6,24,.88)';ctx.beginPath();
    ctx.arc(x+w-20,y+22,14,0,6.29);ctx.fill();
    ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.6;ctx.stroke();
@@ -4908,7 +4915,8 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  envoyWave=Math.max(0,Math.round(_num(s.envoyWave,0)));
  relics={};if(s.relics)for(const id in RELIC_BY_ID)if(s.relics[id])relics[id]=_clamp(Math.round(_num(s.relics[id],1)),1,5);
  equippedRelic=(s.equippedRelic&&relics[s.equippedRelic])?s.equippedRelic:null;
- guardLv=_clamp(Math.round(_num(s.guardLv,0)),0,5);envoyDoneAt=_clamp(Math.round(_num(s.envoyDoneAt,0)),0,18);grantSealedRelics(); // v134 old saves get relics; v136 old saves: envoyDoneAt defaults 0
+ guardLv=_clamp(Math.round(_num(s.guardLv,0)),0,5);envoyDoneAt=_clamp(Math.round(_num(s.envoyDoneAt,0)),0,18);for(const id in relics)if(relics[id])sealed[id]=true; // v137 relic owned = god sealed, prison never shows it free
+grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
   ngPlus=_clamp(Math.round(_num(s.ngPlus,0)),0,99);endingSeen=!!s.endingSeen; // BUILD v106
   endingChoice=['dawn','lastgod','warden'].includes(s.endingChoice)?s.endingChoice:null;
   playTime=Math.max(0,Math.round(_num(s.playTime,0)));ending=null;
@@ -4940,7 +4948,7 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  initNPC();spawnMonsters();spawnShards();prefetchArea(area); // v124
  activeCompanions().forEach((c,i)=>{c.x=P.x-86+i*86;c.y=P.y+74});
  if(area==='templehome')templeWorkers().forEach((c,i)=>{c.x=1800+i*220;c.y=2400+(i%3)*90});
- // BUILD v136: envoy assignment happens below, once screen='play'
+ // BUILD v137: envoy assignment happens below, once screen='play'
  const bs=s.boss;
  if(bs&&GODS[bs.id]&&!sealed[bs.id]){
   spawnBoss(bs.id,GODS[bs.id].name,bossMaxHp(bs.id),
@@ -4955,7 +4963,7 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  else spawnNextGod(true);
  streamChunks();
  screen='play';bannerT=170;
- const envoyAssigned=maybeAssignEnvoyOnLoad(); // BUILD v136: reachable envoy war for old saves
+ const envoyAssigned=maybeAssignEnvoyOnLoad(); // BUILD v137: reachable envoy war for old saves
  if(sealedCount()>=18&&!endingSeen)startEnding(); // BUILD v106: 18/18 save that never saw the ending
  else if(!envoyAssigned)say('Welcome back, '+hero.name+' — autosave loaded · '+sealedCount()+
   '/18 gods sealed · Lv.'+RPG.lv,380);
@@ -6332,13 +6340,23 @@ function envoyFrame(m){const dir=m.dir==='up'?'U':m.dir==='side'?'S':'D';
   const c=document.createElement('canvas');c.width=cw;c.height=ch;
   c.getContext('2d').drawImage(img,frame*cw,row*ch,cw,ch,0,0,cw,ch);ENVOY_ANIM[ck]=c}
  return ENVOY_ANIM[ck]}
-function drawEnvoy(m){const fr=envoyFrame(m),h=m.size||158;
- const descend=m.descendT>0?Math.pow(m.descendT/(m.descendMax||105),1.35)*640:0;
+function drawEnvoy(m){const fr=envoyFrame(m),h=m.size||192;
+ const descend=m.descendT>0?Math.pow(m.descendT/(m.descendMax||70),1.35)*340:0; // v137 stay in camera
  const hover=Math.sin(time/13+m.phase)*7;
  if(m.descendT>0)drawGlow(m.x,m.y+42,150,'#fbbf24',.75);
  ctx.save();ctx.globalAlpha=.9;drawGlow(m.x,m.y-54-descend+hover,h*1.25,'#fde68a',.5);ctx.restore();
  const img=fr||IMG[m.id+(m.dir==='up'?'U':m.dir==='side'?'S':'')];
- drawSprite(img,m.x,m.y-8-descend+hover,h,m.dir==='side'&&m.face<0,m.flash>0)}
+ if(img&&(img.naturalWidth||img.width))drawSprite(img,m.x,m.y-8-descend+hover,h,m.dir==='side'&&m.face<0,m.flash>0);
+ else{ // v137 never invisible: winged angel silhouette while sprite loads
+  const y=m.y-8-descend+hover;ctx.save();ctx.translate(m.x,y);
+  ctx.fillStyle='#fff7d6';for(const sd of[-1,1]){ctx.beginPath();ctx.moveTo(sd*14,-h*.28);
+   ctx.quadraticCurveTo(sd*h*.62,-h*.62,sd*h*.5,-h*.05);ctx.quadraticCurveTo(sd*h*.3,h*.12,sd*12,h*.05);ctx.closePath();ctx.fill()}
+  ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.ellipse(0,-h*.52,h*.2,h*.07,0,0,6.29);ctx.strokeStyle='#fbbf24';ctx.lineWidth=7;ctx.stroke();
+  ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(-h*.2,h*.42);ctx.lineTo(0,-h*.42);ctx.lineTo(h*.2,h*.42);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#d97706';ctx.lineWidth=5;ctx.stroke();ctx.restore()}
+ ctx.font='bold 15px Georgia';ctx.textAlign='center';ctx.fillStyle='#fef3c7';
+ ctx.strokeStyle='#000a';ctx.lineWidth=4;const nm=m.name.split(' —')[0];
+ ctx.strokeText(nm,m.x,m.y-h*.72-descend+hover);ctx.fillText(nm,m.x,m.y-h*.72-descend+hover)}
 function envoyUpdate(m){if(m.flash>0)m.flash--;if(m.atkCd>0)m.atkCd--;
  if(m.skillCd>0)m.skillCd--;if(m.skillT>0)m.skillT--;
  if(m.descendT>0){m.descendT--;
@@ -6416,7 +6434,7 @@ function upgradeGuards(){sfx('ui');if(guardLv>=5){say('Temple guards are MAX lev
  fxNova(P.x,P.y,'#f59e0b',460);sfx('levelup');autosave('guards')}
 // ---- inventory panel ----
 function bagGeom(){return{x:70,y:26,w:820,h:548}}
-// BUILD v136 RELIC ICON CROPS: the sheet is RGB with NO alpha and the 18
+// BUILD v137 RELIC ICON CROPS: the sheet is RGB with NO alpha and the 18
 // medallions drift inside their 256px cells (centres y 99..157, rim radius
 // 90..97 on the 1536x768 sheet), so drawing the whole cell showed black
 // squares. Table = [centreX,centreY,rimRadius] per icon, cell-relative,
@@ -6469,7 +6487,7 @@ function drawBagPanel(){const g=bagGeom();
  ctx.fillText(guardLv>=5?'Legendary defenders of the altar.':
   'Quest: '+gc.wood+' wood · '+gc.stone+' stone · '+gc.mat+' materials · '+gc.coins+' coins',g.x+32,g.y+492);
  _panelBtn({x:g.x+32,y:g.y+498,w:150,h:24},guardLv>=5?'MAXED':'UPGRADE GUARDS',null,'#92400e');
- if(sealedCount()>=3&&!(quest&&quest.type==='envoy')) // BUILD v136: repeatable envoy war on demand
+ if(sealedCount()>=3&&!(quest&&quest.type==='envoy')) // BUILD v137: repeatable envoy war on demand
   _panelBtn({x:g.x+190,y:g.y+498,w:118,h:24},'⚔ ENVOY WAR',null,'#991b1b');
  // relics grid (right)
  ctx.font='bold 16px Georgia';ctx.fillStyle='#fde68a';
@@ -6510,7 +6528,7 @@ function bagTap(p){const g=bagGeom();
  const inB=b=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
  if(inB({x:g.x+32,y:g.y+498,w:150,h:24})){upgradeGuards();return}
  if(sealedCount()>=3&&!(quest&&quest.type==='envoy')&&
-  inB({x:g.x+190,y:g.y+498,w:118,h:24})){showBag=false;startEnvoyQuest();return} // BUILD v136
+  inB({x:g.x+190,y:g.y+498,w:118,h:24})){showBag=false;startEnvoyQuest();return} // BUILD v137
  for(let i=0;i<18;i++){const cx=g.x+344+(i%6)*76,cy=g.y+122+Math.floor(i/6)*76;
   if(p.x>cx&&p.x<cx+68&&p.y>cy&&p.y<cy+68){bagSel=i;sfx('ui');return}}
  const r=RELIC_BY_ID[RELIC_DEFS[bagSel][0]];
@@ -6610,7 +6628,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v136 — ENVOY WAR · RELIC ICONS · UNIQUE RELIC SKILLS');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v137 — ENVOY WAR · RELIC ICONS · UNIQUE RELIC SKILLS');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -6683,14 +6701,14 @@ function endingKey(ev){if(!ending)return;const e=ending,k=ev.key.toLowerCase();
  if(k==='escape'&&(e.phase==='intro'||e.phase==='gods')){e.phase='choice';e.t=0;sfx('ui');return}
  if((ev.key==='Enter'||ev.key===' '||k==='e')&&e.t>16)endingAdvance()}
 function endingKeepExploring(){ending=null;screen='play';bannerT=170;
- if(area!=='templehome')travelToTemple(); // BUILD v136: travelTo -> maybeStartEnvoy resumes heaven's last attempt
+ if(area!=='templehome')travelToTemple(); // BUILD v137: travelTo -> maybeStartEnvoy resumes heaven's last attempt
  else if(quest&&quest.type==='envoy')maybeStartEnvoy();
  else say('Your temple stands eternal, Warden. Press E at the altar to relive the ending.',380);
  autosave('ending')}
 function endingToTitle(){ending=null;screen='title';newGameConfirm=false;
  const s=readSave();if(s)saveMeta=s}
 function startNGPlus(){ngPlus++;ending=null;endingSeen=false;win=false;
- sealed={};cellBuilt={};bossByArea={};quest=null;envoyWave=0;envoyDoneAt=0;templeGuards=[];wildMons=wildMons.filter(m=>!m.envoy);stage=1; // BUILD v136: NG+ envoy cycle resets, no orphan war
+ sealed={};cellBuilt={};bossByArea={};quest=null;envoyWave=0;envoyDoneAt=0;templeGuards=[];wildMons=wildMons.filter(m=>!m.envoy);stage=1; // BUILD v137: NG+ envoy cycle resets, no orphan war
  altar=false;cell1=false;cell2=false; // templeLv kept: the cells stand ready
  area='eldermere';templeReturn=null;huntPortal=null;
  sealCapture=null;sealBanner=null;sealing=null;altarHp=300+templeLv*40;
@@ -6957,7 +6975,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v136 — ENVOY WAR · RELIC ICONS',586,572);
+  ctx.fillText('BUILD v137 — ENVOY WAR · RELIC ICONS',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -6982,11 +7000,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v136 — ENVOY WAR · RELIC ICONS · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v137 — ENVOY WAR · RELIC ICONS · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v136 — ENVOY WAR · RELIC ICONS · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v137 — ENVOY WAR · RELIC ICONS · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
