@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>GODHUNTER — Prototipe</title>
 <style>
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v137</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v138</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -49,6 +49,32 @@ function fit(){fitRotated=innerHeight>innerWidth;
  cv.style.transform='translate(-50%,-50%)'+(fitRotated?' rotate(90deg)':'');
  try{VIEW_W=viewW/CAM_ZOOM;VIEW_H=viewH/CAM_ZOOM}catch(_){/* first call: consts below sync */}}
 addEventListener('resize',fit);addEventListener('orientationchange',fit);applyQuality();
+// BUILD v138 HUD EDGE ANCHOR (Harper: tombol melenceng tidak pas di pinggir
+// layar): on wide phones viewW grows past 960 but the HUD was hard-coded
+// to the centred 960x600 box, so every button floated ~190 units in from
+// the real screen edge. All HUD elements now anchor to the actual view
+// edges (plus the device safe-area inset) via hudGeom(), shared by the
+// draw code and the tap hit-test so they can never drift apart.
+let _safe={l:0,r:0,t:0,b:0};
+try{const _sp=document.createElement('div');
+ _sp.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+ document.body.appendChild(_sp);const _cs=getComputedStyle(_sp);
+ _safe={t:parseFloat(_cs.paddingTop)||0,r:parseFloat(_cs.paddingRight)||0,
+  b:parseFloat(_cs.paddingBottom)||0,l:parseFloat(_cs.paddingLeft)||0};_sp.remove()}catch(_){}
+function hudGeom(){const ox=(viewW-960)/2,oy=(viewH-600)/2,sc=Math.max(.2,fitScale);
+ // rotated canvas: game L/R/T/B = physical top/bottom/right/left
+ const ins=fitRotated?{l:_safe.t,r:_safe.b,t:_safe.r,b:_safe.l}:_safe;
+ const m=k=>14+Math.min(46,(ins[k]||0)/sc);
+ const L=-ox+m('l'),R=960+ox-m('r'),T=-oy+m('t'),B=600+oy-m('b');
+ return{L,R,T,B,
+  joy:[L+78,B-80],
+  atk:[R-268,B-64],dash:[R-160,B-104],seal:[R-52,B-64],
+  skill:[R-52,B-180],auto:[R-268,B-180],
+  potion:[R-268,B-268],relic:[R-160,B-268],
+  map:[R-34,T+186],hero:[R-34,T+248],pause:[R-34,T+310],
+  temple:[L+288,T+40],party:[L+356,T+40],town:[L+424,T+40],
+  camera:[L+508,T+40],bag:[L+576,T+40],
+  mini:[R-132,T+16],quest:[R-240,T+122]}}
 function tryLandscapeLock(){if(lockTried||innerHeight<=innerWidth)return;lockTried=true;
  try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
   if(p&&p.then)p.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{});
@@ -99,7 +125,7 @@ function prefetchKeys(keys){for(const k of keys)
   while(n-->0&&_prefetchQ.length)ensureImg(_prefetchQ.shift());
   if(_prefetchQ.length)_prefetchT=setTimeout(step,50)};
  _prefetchT=setTimeout(step,30)}
-function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undefined')?REGIONS[id]:null; // BUILD v137: relic icons prefetched in every area (BAG/RELIC button anywhere)
+function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undefined')?REGIONS[id]:null; // BUILD v138: relic icons prefetched in every area (BAG/RELIC button anywhere)
  if(!R)return keys;
  const god=R.god;if(god)keys.push(god,god+'S',god+'U',god+'SheetD',god+'SheetS',god+'SheetU'); // BUILD v127 sheets
  for(const sp of (typeof MONSTERS!=='undefined'&&MONSTERS[id])||[])
@@ -115,7 +141,7 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
   'tnpc_seraD','tnpc_seraS','tnpc_seraU','tnpc_wrenD','tnpc_wrenS','tnpc_wrenU');
  if(id==='templehome')keys.push('tree','pine','rotree');
  if(id==='ondrelle')keys.push('vwillow','vmangrove','vbirch');
- if(id==='templehome'){keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU'); // BUILD v137 envoy war
+ if(id==='templehome'){keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU'); // BUILD v138 envoy war
   if(typeof GODS!=='undefined')for(const gid in GODS)if(gid!=='seraphine')keys.push(gid)} // v137 prison cells: every sealed god visible, never empty
  return keys}
 function prefetchArea(id){const keep={};
@@ -901,7 +927,7 @@ const GOD_INFO={ // element, power granted when sealed [stat,value], lore
  sylvarune:['Forest','Rootheart — +35 max HP','hp',35,'Mother of the Ancient Forest. Every root is a finger, every canopy her hair, every seed a promise kept.'],
  caelivorn:['Storm','Skybreaker — skills recharge 14% faster','skill',.14,'He rides the storm\u2019s crown above the clouds, laughing at thunder for trying to keep up.'],
  vorathiel:['Void','God-Eater\u2019s Hunger — +12% damage','dmg',.12,'The last god, who ate the others\u2019 names from the sky. Seal him, and heaven itself goes quiet.']};
-let quest=null,templeLv=0,cellBuilt={},envoyWave=0,templeReturn=null,envoyDoneAt=0; // BUILD v137: sealed count when an envoy war was last completed (0 = never; old saves default 0)
+let quest=null,templeLv=0,cellBuilt={},envoyWave=0,templeReturn=null,envoyDoneAt=0; // BUILD v138: sealed count when an envoy war was last completed (0 = never; old saves default 0)
 let showParty=false,partyPage=0,partyReleaseArm=-1,godDetail=false;
 function godGate(id){const i=MAP_DEFS.findIndex(d=>d[1]===id);
  return i<0?1:1+Math.round(i*.95)} // recommended hero level for this god
@@ -945,16 +971,16 @@ function questTitle(q){const p=' ('+Math.min(q.have,q.need)+'/'+q.need+')';
   case 'build':return['Quest: Raise a Cell'+p,'Build or upgrade a prison cell (TEMPLE icon)'];
   case 'shard':return['Quest: Shard Hunt'+p,'Find Aevharis Shards at the field corners'];
   case 'surge':return['Quest: MONSTER SURGE'+p,'The sealed god\'s world erupts — slay the hunting monsters for relic materials!']}}
-function startEnvoyQuest(){const n=sealedCount(); // BUILD v137: start an envoy war on demand (load fix + BAG button)
+function startEnvoyQuest(){const n=sealedCount(); // BUILD v138: start an envoy war on demand (load fix + BAG button)
  if(n<3||(quest&&quest.type==='envoy'))return false;
  quest={type:'envoy',have:0,need:0,wave:0,waves:1+Math.floor(n/6),sealedId:null,fromMap:area};
  envoyBannerT=300;maybeStartEnvoy(); // at temple: wave spawns now; elsewhere banner + message to return
  autosave('envoy');return true}
-function maybeAssignEnvoyOnLoad(){const n=sealedCount(); // BUILD v137: old saves (pre-v134, or 18/18) never got an envoy quest — assign one on continue
+function maybeAssignEnvoyOnLoad(){const n=sealedCount(); // BUILD v138: old saves (pre-v134, or 18/18) never got an envoy quest — assign one on continue
  if(n>=3&&!quest&&envoyDoneAt<n)return startEnvoyQuest();
  maybeStartEnvoy();return false}
 function assignQuest(sealedId){const n=sealedCount();
- if(quest&&quest.type==='envoy')return; // BUILD v137: envoy war persists until defended — even through the 18th seal (heaven's last attempt), never orphaned
+ if(quest&&quest.type==='envoy')return; // BUILD v138: envoy war persists until defended — even through the 18th seal (heaven's last attempt), never orphaned
  if(sealedId==='vorathiel'||n>=18){quest=null;return}
  if(n===1)quest={type:'script1',have:0,need:1,sealedId,fromMap:area};
  else if(n===2)quest={type:'script2',have:0,need:1,sealedId,fromMap:area};
@@ -1016,7 +1042,7 @@ function questProgress(type,amt){if(!quest||quest.done)return;
  if(quest.type==='envoy'&&quest.wave<quest.waves){spawnEnvoyWave();return}
  completeQuest()}
 function completeQuest(){const q=quest;quest=null;const n=sealedCount();
- if(q&&q.type==='envoy'){envoyDoneAt=n;templeGuards=[];for(const c of captured)c.hp=compMaxHp(c);fxNova(2600,1900,'#fbbf24',520)} // BUILD v137: reloads don't re-trigger this war; BAG button restarts it
+ if(q&&q.type==='envoy'){envoyDoneAt=n;templeGuards=[];for(const c of captured)c.hp=compMaxHp(c);fxNova(2600,1900,'#fbbf24',520)} // BUILD v138: reloads don't re-trigger this war; BAG button restarts it
  if(q&&q.type==='surge'){const mat=MATS[q.fromMap]||'material';mats[q.fromMap]=(mats[q.fromMap]||0)+4;
   say('MONSTER SURGE CLEARED! +4× '+mat+' for relic upgrades (BAG [I]).',420)}
  const xp=240+55*n,coins=60+25*n;
@@ -4948,7 +4974,7 @@ grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
  initNPC();spawnMonsters();spawnShards();prefetchArea(area); // v124
  activeCompanions().forEach((c,i)=>{c.x=P.x-86+i*86;c.y=P.y+74});
  if(area==='templehome')templeWorkers().forEach((c,i)=>{c.x=1800+i*220;c.y=2400+(i%3)*90});
- // BUILD v137: envoy assignment happens below, once screen='play'
+ // BUILD v138: envoy assignment happens below, once screen='play'
  const bs=s.boss;
  if(bs&&GODS[bs.id]&&!sealed[bs.id]){
   spawnBoss(bs.id,GODS[bs.id].name,bossMaxHp(bs.id),
@@ -4963,7 +4989,7 @@ grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
  else spawnNextGod(true);
  streamChunks();
  screen='play';bannerT=170;
- const envoyAssigned=maybeAssignEnvoyOnLoad(); // BUILD v137: reachable envoy war for old saves
+ const envoyAssigned=maybeAssignEnvoyOnLoad(); // BUILD v138: reachable envoy war for old saves
  if(sealedCount()>=18&&!endingSeen)startEnding(); // BUILD v106: 18/18 save that never saw the ending
  else if(!envoyAssigned)say('Welcome back, '+hero.name+' — autosave loaded · '+sealedCount()+
   '/18 gods sealed · Lv.'+RPG.lv,380);
@@ -5111,11 +5137,11 @@ let _lastTap={t:0,kind:'',x:0,y:0};function onTap(e,kind){const now=performance.
      showMap=false;returnToField();return}
     break}}
   showMap=false;return}
- if(p.x>816&&p.x<956&&p.y>18&&p.y<126){showMap=true;sfx('ui');return} // tap minimap = open map
- if(p.x<190&&p.y<120){const i=HEROES.indexOf(hero);hero=HEROES[(i+1)%3];say('Hero: '+hero.name,120);return}
+ {const _hg=hudGeom();if(p.x>_hg.mini[0]-4&&p.x<_hg.R+4&&p.y>_hg.T&&p.y<_hg.mini[1]+102){showMap=true;sfx('ui');return} // tap minimap = open map
+ if(p.x<_hg.L+190&&p.y<_hg.T+112){const i=HEROES.indexOf(hero);hero=HEROES[(i+1)%3];say('Hero: '+hero.name,120);return}}
  // BUILD v74: buttons are hit-tested as circles BEFORE joystick/move-target
  // (the old y<400 rule swallowed every SKILL tap as a move order).
- const BTN=[[856,384,40,'skill'],[856,492,48,'seal'],[748,452,44,'dash'],[648,492,40,'atk'],[648,384,40,'auto'],[916,196,30,'map'],[288,48,32,'temple'],[356,48,32,'party'],[424,48,32,'town'],[916,258,30,'hero'],[916,320,30,'pause'],[648,296,33,'potion'],[508,48,32,'camera'],[576,48,32,'bag'],[748,296,33,'relic']]; // BUILD v114 town + v130 camera
+ const _hg2=hudGeom(),BTN=[[..._hg2.skill,40,'skill'],[..._hg2.seal,48,'seal'],[..._hg2.dash,44,'dash'],[..._hg2.atk,40,'atk'],[..._hg2.auto,40,'auto'],[..._hg2.map,30,'map'],[..._hg2.temple,32,'temple'],[..._hg2.party,32,'party'],[..._hg2.town,32,'town'],[..._hg2.hero,30,'hero'],[..._hg2.pause,30,'pause'],[..._hg2.potion,33,'potion'],[..._hg2.camera,32,'camera'],[..._hg2.bag,32,'bag'],[..._hg2.relic,33,'relic']]; // BUILD v138 same geometry as draw
  const hitBtn=BTN.find(b=>Math.hypot(p.x-b[0],p.y-b[1])<b[2]);
  if(hitBtn){const b=hitBtn[3];btns[b]=true;
   if(b==='auto'){toggleAuto();return}
@@ -5132,8 +5158,8 @@ let _lastTap={t:0,kind:'',x:0,y:0};function onTap(e,kind){const now=performance.
   if(autoBattle&&b!=='seal')toggleAuto(false,'manual');
   if(b==='skill')trySkill();else if(b==='atk')atkQueue=16;else if(b==='seal')trySealOrBuild();return}
  if(autoBattle)toggleAuto(false,'manual');
- if(p.x<420&&p.y>300){joy={x:110,y:490,dx:p.x-110,dy:p.y-490,id:e.pointerId};try{if(e.pointerId!==undefined)cv.setPointerCapture(e.pointerId)}catch(_){}}
- else{const cam=camPos();moveTarget={x:(p.x+(viewW-960)/2)/CAM_ZOOM+cam.x,y:(p.y+(viewH-600)/2)/CAM_ZOOM+cam.y}}} // BUILD v115 tap = tapped ground
+ {const _hg3=hudGeom();if(p.x<_hg3.L+420&&p.y>_hg3.B-300){joy={x:_hg3.joy[0],y:_hg3.joy[1],dx:p.x-_hg3.joy[0],dy:p.y-_hg3.joy[1],id:e.pointerId};try{if(e.pointerId!==undefined)cv.setPointerCapture(e.pointerId)}catch(_){}}
+ else{const cam=camPos();moveTarget={x:(p.x+(viewW-960)/2)/CAM_ZOOM+cam.x,y:(p.y+(viewH-600)/2)/CAM_ZOOM+cam.y}}}} // BUILD v115 tap = tapped ground
 addEventListener('pointerdown',e=>{if(window._renaming)return;onTap(e,'pointer')});
 addEventListener('touchstart',e=>{if(window._renaming)return;e.preventDefault();const t=e.changedTouches[0];onTap({clientX:t.clientX,clientY:t.clientY,pointerId:t.identifier},'touch')},{passive:false});
 addEventListener('pointermove',e=>{if(joy)lastInputAt=Date.now();const p=cpos(e);
@@ -6434,7 +6460,7 @@ function upgradeGuards(){sfx('ui');if(guardLv>=5){say('Temple guards are MAX lev
  fxNova(P.x,P.y,'#f59e0b',460);sfx('levelup');autosave('guards')}
 // ---- inventory panel ----
 function bagGeom(){return{x:70,y:26,w:820,h:548}}
-// BUILD v137 RELIC ICON CROPS: the sheet is RGB with NO alpha and the 18
+// BUILD v138 RELIC ICON CROPS: the sheet is RGB with NO alpha and the 18
 // medallions drift inside their 256px cells (centres y 99..157, rim radius
 // 90..97 on the 1536x768 sheet), so drawing the whole cell showed black
 // squares. Table = [centreX,centreY,rimRadius] per icon, cell-relative,
@@ -6487,7 +6513,7 @@ function drawBagPanel(){const g=bagGeom();
  ctx.fillText(guardLv>=5?'Legendary defenders of the altar.':
   'Quest: '+gc.wood+' wood · '+gc.stone+' stone · '+gc.mat+' materials · '+gc.coins+' coins',g.x+32,g.y+492);
  _panelBtn({x:g.x+32,y:g.y+498,w:150,h:24},guardLv>=5?'MAXED':'UPGRADE GUARDS',null,'#92400e');
- if(sealedCount()>=3&&!(quest&&quest.type==='envoy')) // BUILD v137: repeatable envoy war on demand
+ if(sealedCount()>=3&&!(quest&&quest.type==='envoy')) // BUILD v138: repeatable envoy war on demand
   _panelBtn({x:g.x+190,y:g.y+498,w:118,h:24},'⚔ ENVOY WAR',null,'#991b1b');
  // relics grid (right)
  ctx.font='bold 16px Georgia';ctx.fillStyle='#fde68a';
@@ -6528,7 +6554,7 @@ function bagTap(p){const g=bagGeom();
  const inB=b=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
  if(inB({x:g.x+32,y:g.y+498,w:150,h:24})){upgradeGuards();return}
  if(sealedCount()>=3&&!(quest&&quest.type==='envoy')&&
-  inB({x:g.x+190,y:g.y+498,w:118,h:24})){showBag=false;startEnvoyQuest();return} // BUILD v137
+  inB({x:g.x+190,y:g.y+498,w:118,h:24})){showBag=false;startEnvoyQuest();return} // BUILD v138
  for(let i=0;i<18;i++){const cx=g.x+344+(i%6)*76,cy=g.y+122+Math.floor(i/6)*76;
   if(p.x>cx&&p.x<cx+68&&p.y>cy&&p.y<cy+68){bagSel=i;sfx('ui');return}}
  const r=RELIC_BY_ID[RELIC_DEFS[bagSel][0]];
@@ -6628,7 +6654,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v137 — ENVOY WAR · RELIC ICONS · UNIQUE RELIC SKILLS');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v138 — ENVOY WAR · RELIC ICONS · UNIQUE RELIC SKILLS');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -6701,14 +6727,14 @@ function endingKey(ev){if(!ending)return;const e=ending,k=ev.key.toLowerCase();
  if(k==='escape'&&(e.phase==='intro'||e.phase==='gods')){e.phase='choice';e.t=0;sfx('ui');return}
  if((ev.key==='Enter'||ev.key===' '||k==='e')&&e.t>16)endingAdvance()}
 function endingKeepExploring(){ending=null;screen='play';bannerT=170;
- if(area!=='templehome')travelToTemple(); // BUILD v137: travelTo -> maybeStartEnvoy resumes heaven's last attempt
+ if(area!=='templehome')travelToTemple(); // BUILD v138: travelTo -> maybeStartEnvoy resumes heaven's last attempt
  else if(quest&&quest.type==='envoy')maybeStartEnvoy();
  else say('Your temple stands eternal, Warden. Press E at the altar to relive the ending.',380);
  autosave('ending')}
 function endingToTitle(){ending=null;screen='title';newGameConfirm=false;
  const s=readSave();if(s)saveMeta=s}
 function startNGPlus(){ngPlus++;ending=null;endingSeen=false;win=false;
- sealed={};cellBuilt={};bossByArea={};quest=null;envoyWave=0;envoyDoneAt=0;templeGuards=[];wildMons=wildMons.filter(m=>!m.envoy);stage=1; // BUILD v137: NG+ envoy cycle resets, no orphan war
+ sealed={};cellBuilt={};bossByArea={};quest=null;envoyWave=0;envoyDoneAt=0;templeGuards=[];wildMons=wildMons.filter(m=>!m.envoy);stage=1; // BUILD v138: NG+ envoy cycle resets, no orphan war
  altar=false;cell1=false;cell2=false; // templeLv kept: the cells stand ready
  area='eldermere';templeReturn=null;huntPortal=null;
  sealCapture=null;sealBanner=null;sealing=null;altarHp=300+templeLv*40;
@@ -6975,7 +7001,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v137 — ENVOY WAR · RELIC ICONS',586,572);
+  ctx.fillText('BUILD v138 — ENVOY WAR · RELIC ICONS',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -7000,11 +7026,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v137 — ENVOY WAR · RELIC ICONS · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v138 — ENVOY WAR · RELIC ICONS · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v137 — ENVOY WAR · RELIC ICONS · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v138 — ENVOY WAR · RELIC ICONS · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
@@ -7433,48 +7459,49 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  // HUD — BUILD v92 decluttered: one compact status window, one quest
  // pill, small minimap. No FPS (toggle with `), no hotkey bar, no
  // duplicate objective/skill/resource strips stacking on screen.
- ctx.fillStyle='rgba(248,250,252,.92)';ctx.beginPath();ctx.roundRect(8,8,252,102,9);ctx.fill();
+ const HG=hudGeom(),HX=HG.L,HY=HG.T; // BUILD v138 edge-anchored HUD
+ ctx.fillStyle='rgba(248,250,252,.92)';ctx.beginPath();ctx.roundRect(HX,HY,252,102,9);ctx.fill();
  ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.stroke();
- ctx.fillStyle='#dbeafe';ctx.beginPath();ctx.roundRect(8,8,252,20,9);ctx.fill();
- drawSprite(IMG[hero.id],36,58,56,false,false);
+ ctx.fillStyle='#dbeafe';ctx.beginPath();ctx.roundRect(HX,HY,252,20,9);ctx.fill();
+ drawSprite(IMG[hero.id],HX+28,HY+50,56,false,false);
  ctx.fillStyle='#1e3a5f';ctx.font='bold 13px Georgia';ctx.textAlign='left';
- ctx.fillText(hero.name+'  Lv.'+RPG.lv,66,23);
+ ctx.fillText(hero.name+'  Lv.'+RPG.lv,HX+58,HY+15);
   ctx.font='bold 12px Georgia';ctx.textAlign='right';ctx.fillStyle='#92400e';
-  ctx.fillText(RPG.coins,252,23);drawIcon('coin',252-ctx.measureText(''+RPG.coins).width-11,18,19); // BUILD v123 coin icon
- bar(66,32,186,12,P.hp,P.maxhp,'#dc2626');bar(66,48,186,7,P.stam,100,'#22c55e');
- bar(66,58,186,7,P.energy,100,'#7c3aed');
- bar(66,68,186,5,SKILL_CD-Math.max(skillCd,0),SKILL_CD,SKILLS[hero.id].color);
-  bar(66,76,186,4,RPG.xp,RPG.next,'#4ade80');
+  ctx.fillText(RPG.coins,HX+244,HY+15);drawIcon('coin',HX+244-ctx.measureText(''+RPG.coins).width-11,HY+10,19); // BUILD v123 coin icon
+ bar(HX+58,HY+24,186,12,P.hp,P.maxhp,'#dc2626');bar(HX+58,HY+40,186,7,P.stam,100,'#22c55e');
+ bar(HX+58,HY+50,186,7,P.energy,100,'#7c3aed');
+ bar(HX+58,HY+60,186,5,SKILL_CD-Math.max(skillCd,0),SKILL_CD,SKILLS[hero.id].color);
+  bar(HX+58,HY+68,186,4,RPG.xp,RPG.next,'#4ade80');
   {const res=[['wood',wood],['stone',stone],['bag',matTotal()],['potion',potions.hp]];
    ctx.font='bold 11.5px Georgia';ctx.textAlign='left';ctx.fillStyle='#334155';
-   res.forEach((r2,i)=>{const rx=64+i*50;drawIcon(r2[0],rx+8,96,19);ctx.fillText(r2[1],rx+20,100)})} // BUILD v123 resource icons
+   res.forEach((r2,i)=>{const rx=HX+56+i*50;drawIcon(r2[0],rx+8,HY+88,19);ctx.fillText(r2[1],rx+20,HY+92)})} // BUILD v123 resource icons
  // compact party: companions only, workers as one line
  if(captured.length){const comp=activeCompanions(),work=captured.length-comp.length;
   const ph=18+comp.length*15+(work?15:0);
-   ctx.fillStyle='rgba(248,250,252,.88)';ctx.beginPath();ctx.roundRect(8,118,158,ph,8);ctx.fill();
+   ctx.fillStyle='rgba(248,250,252,.88)';ctx.beginPath();ctx.roundRect(HX,HY+110,158,ph,8);ctx.fill();
   ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.stroke();
   ctx.fillStyle='#1e3a5f';ctx.font='bold 11px Georgia';ctx.textAlign='left';
-   drawIcon('party',24,127,19);ctx.fillText('PARTY',38,132);
+   drawIcon('party',HX+16,HY+119,19);ctx.fillText('PARTY',HX+30,HY+124);
   ctx.font='11px Georgia';comp.forEach((c,i)=>{ctx.fillStyle='#0369a1';
-     ctx.fillText(c.name+' Lv.'+(c.lv||1)+' · '+c.job,15,147+i*15)});
-   if(work){ctx.fillStyle='#475569';drawIcon('build',22,143+comp.length*15,16);ctx.fillText(work+' temple worker'+(work>1?'s':''),34,147+comp.length*15)}}
+     ctx.fillText(c.name+' Lv.'+(c.lv||1)+' · '+c.job,HX+7,HY+139+i*15)});
+   if(work){ctx.fillStyle='#475569';drawIcon('build',HX+14,HY+135+comp.length*15,16);ctx.fillText(work+' temple worker'+(work>1?'s':''),HX+26,HY+139+comp.length*15)}}
  // world minimap (top-right): all 19 chunks, region name above it,
  // quest pill below it. Tap it for the full world map.
- {const mx=820,my=24,mw=132,mh=98;
+ {const mx=HG.mini[0],my=HG.mini[1],mw=132,mh=98;
   ctx.fillStyle='#fef3c7';ctx.font='bold 11px Georgia';ctx.textAlign='right';
   ctx.lineWidth=3;ctx.strokeStyle='#000a';
   const rn=(REGIONS[area]?REGIONS[area].name:area).split(' —')[0];
-  ctx.strokeText(rn,952,16);ctx.fillText(rn,952,16);
+  ctx.strokeText(rn,HG.R,HG.T+10);ctx.fillText(rn,HG.R,HG.T+10);
   ctx.fillStyle='#000c';ctx.fillRect(mx-3,my-3,mw+6,mh+6);
   drawWorldMinimap(mx,my,mw,mh);
   ctx.strokeStyle=(REGION_STYLE[area]||{}).accent||'#f59e0b';ctx.lineWidth=1.5;ctx.strokeRect(mx,my,mw,mh);
   const q=questText()[0].replace(/^Quest: /,'');
-   ctx.fillStyle='rgba(0,0,0,.66)';ctx.beginPath();ctx.roundRect(712,126,240,28,8);ctx.fill();
+   ctx.fillStyle='rgba(0,0,0,.66)';ctx.beginPath();ctx.roundRect(HG.quest[0],HG.quest[1],240,28,8);ctx.fill();
    ctx.strokeStyle='rgba(245,158,11,.8)';ctx.lineWidth=1.5;ctx.stroke();
-   drawIcon('quest',730,140,24);
+   drawIcon('quest',HG.quest[0]+18,HG.quest[1]+14,24);
    ctx.fillStyle='#fef3c7';ctx.font='bold 11.5px Georgia';ctx.textAlign='center';
-   ctx.fillText(q,848,144)}
- if(combo>=2){const pop=comboPop>0?1+comboPop*.045:1;ctx.save();ctx.translate(792,182);ctx.scale(pop,pop);ctx.textAlign='center';ctx.font='bold 23px Georgia';ctx.lineWidth=4;ctx.strokeStyle='#000a';const ct=combo+' HITS';ctx.strokeText(ct,0,0);ctx.fillStyle=combo>=8?'#fbbf24':'#fff';ctx.fillText(ct,0,0);ctx.fillStyle='#000a';ctx.fillRect(-38,8,76,5);ctx.fillStyle='#f59e0b';ctx.fillRect(-38,8,76*Math.max(0,comboT/170),5);ctx.restore()}
+   ctx.fillText(q,HG.quest[0]+136,HG.quest[1]+18)}
+ if(combo>=2){const pop=comboPop>0?1+comboPop*.045:1;ctx.save();ctx.translate(HG.R-170,HG.T+176);ctx.scale(pop,pop);ctx.textAlign='center';ctx.font='bold 23px Georgia';ctx.lineWidth=4;ctx.strokeStyle='#000a';const ct=combo+' HITS';ctx.strokeText(ct,0,0);ctx.fillStyle=combo>=8?'#fbbf24':'#fff';ctx.fillText(ct,0,0);ctx.fillStyle='#000a';ctx.fillRect(-38,8,76,5);ctx.fillStyle='#f59e0b';ctx.fillRect(-38,8,76*Math.max(0,comboT/170),5);ctx.restore()}
  // message: one slim pill, top-center, auto-sized — never a wide banner
  if(msgT>0){let fs=13.5;ctx.font='bold '+fs+'px Georgia';
   while(ctx.measureText(msg).width>412&&fs>10){fs-=.5;ctx.font='bold '+fs+'px Georgia'}
@@ -7492,9 +7519,9 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.fillText(saveError?'⚠ SAVE FAILED':'✓ SAVED '+(saveMeta?new Date(saveMeta.savedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''),665,60);
   ctx.globalAlpha=1}
  if(boss){ctx.fillStyle='#fff';ctx.font='bold 15px Georgia';ctx.textAlign='center';
-  ctx.lineWidth=4;ctx.strokeStyle='#000a';ctx.strokeText(boss.name,435,508);ctx.fillText(boss.name,435,508);
-  bar(270,514,330,13,boss.hp,boss.maxhp,boss.weak?'#c084fc':'#dc2626');
-  ctx.fillStyle='#fbbf24';ctx.fillRect(270+330*.2-2,512,4,17)}
+  ctx.lineWidth=4;ctx.strokeStyle='#000a';ctx.strokeText(boss.name,435,HG.B-78);ctx.fillText(boss.name,435,HG.B-78);
+  bar(270,HG.B-72,330,13,boss.hp,boss.maxhp,boss.weak?'#c084fc':'#dc2626');
+  ctx.fillStyle='#fbbf24';ctx.fillRect(270+330*.2-2,HG.B-74,4,17)}
  if(sealing){drawChainTiming(480,300,sealing.r,1.25);
   ctx.fillStyle=sealInGold(sealing.r)?'#fbbf24':'#fff';ctx.font='bold 19px Georgia';ctx.textAlign='center';
   ctx.lineWidth=4;ctx.strokeStyle='#000a';
@@ -7503,9 +7530,9 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  // controls hint: first seconds of a run only, then the screen is clean
  if(window._hintT>0){window._hintT--;
   ctx.globalAlpha=Math.min(.85,window._hintT/60);
-  ctx.fillStyle='rgba(10,6,24,.75)';ctx.beginPath();ctx.roundRect(245,556,470,26,8);ctx.fill();
+  ctx.fillStyle='rgba(10,6,24,.75)';ctx.beginPath();ctx.roundRect(245,HG.B-30,470,26,8);ctx.fill();
   ctx.fillStyle='#e7e5e4';ctx.font='12.5px Georgia';ctx.textAlign='center';
-  ctx.fillText('WASD move · J attack · K skill · E seal · H potion · B town · M map · V camera',480,573);
+  ctx.fillText('WASD move · J attack · K skill · E seal · H potion · B town · M map · V camera',480,HG.B-13);
   ctx.globalAlpha=1}
  if(window._showFps){const fxN=parts.length+sparks.length+rings.length+bolts.length+clones.length+dusts.length;
   ctx.fillStyle='rgba(10,6,24,.72)';ctx.beginPath();ctx.roundRect(418,44,124,24,8);ctx.fill();
@@ -7513,7 +7540,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.fillStyle='#fff';ctx.font='bold 13px Georgia';ctx.textAlign='center';
   ctx.fillText(_fps+' FPS · FX '+fxN,480,60)}
  // analog joystick RO style
- {const jx=118,jy=468;ctx.globalAlpha=.9;
+ {const jx=HG.joy[0],jy=HG.joy[1];ctx.globalAlpha=.9;
   if(!window._joyGrad){const jg=ctx.createRadialGradient(jx,jy,10,jx,jy,62);
    jg.addColorStop(0,'rgba(30,20,60,.5)');jg.addColorStop(.8,'rgba(30,20,60,.75)');jg.addColorStop(1,'rgba(245,158,11,.9)');
    window._joyGrad=jg}
@@ -7526,26 +7553,26 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
     ctx.strokeStyle='#fbbf24';ctx.lineWidth=2.5;ctx.stroke();iconStar4(kx,ky,10,'#fde68a')}
    ctx.globalAlpha=1}
  // BUILD v94: glossy RO buttons with drawn vector icons + label pills
-  drawBtn(648,492,34,'atk','ATK','#ef4444','#450a0a');
- drawBtn(748,452,38,'dash','DASH','#3b82f6','#172554');
- drawBtn(856,492,42,'seal',area==='havenreach'?'TALK':'SEAL','#8b5cf6','#2e1065'); // BUILD v113
+  drawBtn(HG.atk[0],HG.atk[1],34,'atk','ATK','#ef4444','#450a0a');
+ drawBtn(HG.dash[0],HG.dash[1],38,'dash','DASH','#3b82f6','#172554');
+ drawBtn(HG.seal[0],HG.seal[1],42,'seal',area==='havenreach'?'TALK':'SEAL','#8b5cf6','#2e1065'); // BUILD v113
  {const ready=skillCd<=0&&skillT<=0;
-  drawBtn(856,384,34,'skill','SKILL',SKILLS[hero.id].color,'#1e1b2e',
+  drawBtn(HG.skill[0],HG.skill[1],34,'skill','SKILL',SKILLS[hero.id].color,'#1e1b2e',
    {alpha:skillCd>0?.66:.94,pulse:ready,ring:ready?'#fde68a':'#f59e0b',
     cd:skillCd>0?skillCd/SKILL_CD:0,cdText:skillCd.toFixed(1)})}
- drawBtn(648,384,34,'auto',autoBattle?'AUTO ON':'AUTO OFF','#14b8a6','#042f2e',
+ drawBtn(HG.auto[0],HG.auto[1],34,'auto',autoBattle?'AUTO ON':'AUTO OFF','#14b8a6','#042f2e',
   {glow:autoBattle?'#2dd4bf':null,labelColor:autoBattle?'#5eead4':'#fef3c7'});
  // small utility buttons, right column under the quest pill
- drawBtn(916,196,25,'map','MAP','#b45309','#451a03',{labelLeft:1});
- drawBtn(916,258,25,'hero','HERO','#0ea5e9','#082f49',{labelLeft:1});
- drawBtn(916,320,25,'pause','PAUSE','#475569','#0f172a',{labelLeft:1}); // BUILD v107
+ drawBtn(HG.map[0],HG.map[1],25,'map','MAP','#b45309','#451a03',{labelLeft:1});
+ drawBtn(HG.hero[0],HG.hero[1],25,'hero','HERO','#0ea5e9','#082f49',{labelLeft:1});
+ drawBtn(HG.pause[0],HG.pause[1],25,'pause','PAUSE','#475569','#0f172a',{labelLeft:1}); // BUILD v107
  // TEMPLE at the top, right beside the hero profile/status window
- drawBtn(288,48,26,'temple','TEMPLE','#7c3aed','#2e1065',
+ drawBtn(HG.temple[0],HG.temple[1],26,'temple','TEMPLE','#7c3aed','#2e1065',
   {pulse:true,glow:showGods?'#a855f7':null});
- drawBtn(356,48,26,'party','PARTY','#0ea5e9','#082f49',
+ drawBtn(HG.party[0],HG.party[1],26,'party','PARTY','#0ea5e9','#082f49',
   {pulse:!!captured.length,glow:showParty?'#38bdf8':null}); // BUILD v101 companion menu
  {const inTown=area==='havenreach'; // BUILD v114 town teleport / return
-  drawBtn(424,48,26,'town',
+  drawBtn(HG.town[0],HG.town[1],26,'town',
    townTpCd>0?(inTown?'RETURN ':'TOWN ')+Math.ceil(townTpCd)+'s':
     inTown?(townReturn?'RETURN':'TOWN'):'TOWN '+TOWN_TP_COST+'c',
    '#f59e0b','#451a03',
@@ -7553,20 +7580,20 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
     glow:townTpCd<=0?'#fbbf24':null,
     cd:townTpCd>0?townTpCd/TOWN_TP_CD:0,
     cdText:townTpCd>0?Math.ceil(townTpCd)+'':''})}
- drawBtn(648,296,27,'potion','POTION ×'+potions.hp,'#dc2626','#450a0a',
+ drawBtn(HG.potion[0],HG.potion[1],27,'potion','POTION ×'+potions.hp,'#dc2626','#450a0a',
   {pulse:P.hp<P.maxhp*.35&&potions.hp>0}); // BUILD v113 drink with tap or [H]
  // BUILD v130 CAMERA mode button beside TEMPLE/PARTY/TOWN (top row)
- drawBtn(508,48,26,'camera','CAMERA '+CAM_MODES[camMode].label,'#0e7490','#082f49',
+ drawBtn(HG.camera[0],HG.camera[1],26,'camera','CAMERA '+CAM_MODES[camMode].label,'#0e7490','#082f49',
   {glow:'#22d3ee',labelColor:'#a5f3fc'});
- drawBtn(576,48,26,'bag','BAG [I]','#92400e','#451a03',{pulse:true,glow:showBag?'#f59e0b':null}); // v134 inventory
+ drawBtn(HG.bag[0],HG.bag[1],26,'bag','BAG [I]','#92400e','#451a03',{pulse:true,glow:showBag?'#f59e0b':null}); // v134 inventory
  {const rr=equippedRelic?RELIC_BY_ID[equippedRelic]:null;
-  drawBtn(748,296,27,'gods',rr?'RELIC [R]':'NO RELIC',rr?rr.color:'#475569','#1e1b2e',
+  drawBtn(HG.relic[0],HG.relic[1],27,'gods',rr?'RELIC [R]':'NO RELIC',rr?rr.color:'#475569','#1e1b2e',
    {alpha:relicCd>0?.62:.96,pulse:!!rr&&relicCd<=0,glow:rr?rr.color:null,
     cd:relicCd>0?relicCd/11:0,cdText:relicCd>0?relicCd.toFixed(1):''});
-  if(rr)drawRelicIcon(rr.id,748,296,44,false)}
+  if(rr)drawRelicIcon(rr.id,HG.relic[0],HG.relic[1],44,false)}
  {ctx.fillStyle='#0b0714'; // zoom pips: filled = current mode (near/mid/far)
   for(let i=0;i<3;i++){ctx.beginPath();
-   ctx.arc(508+(i-1)*13,48+21,3.4,0,6.29);
+   ctx.arc(HG.camera[0]+(i-1)*13,HG.camera[1]+21,3.4,0,6.29);
    ctx.fillStyle=i===camMode?'#fde68a':'rgba(165,243,252,.45)';ctx.fill()}}
  if(sealBanner){const bp=1-sealBanner.t/sealBanner.max;
   const ba=Math.min(1,bp*7,sealBanner.t/46),bs=.86+.14*Math.min(1,bp*5);
