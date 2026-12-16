@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER Test Room — BUILD v128</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER Test Room — BUILD v129</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -75,7 +75,7 @@ function loadAsset(path,cb){
  s.onerror=()=>{_assetUrl[path]='';done('')};
  document.head.appendChild(s)}
 
-const SRC={tpaving:'assets/town-paving.webp',tshop:'assets/town-shop.webp',tinn:'assets/town-inn.webp',tquest:'assets/town-quest.webp',tstorage:'assets/town-storage.webp',tfountain:'assets/town-fountain.webp',tstallr:'assets/town-stall-red.webp',tstallb:'assets/town-stall-blue.webp',tlamp:'assets/town-lamp.webp',tpot:'assets/town-pot.webp',tbench:'assets/town-bench.webp',tboard:'assets/town-board.webp',tnpc_miraD:'assets/town-npc-miraD.webp',tnpc_miraS:'assets/town-npc-miraS.webp',tnpc_miraU:'assets/town-npc-miraU.webp',tnpc_bramD:'assets/town-npc-bramD.webp',tnpc_bramS:'assets/town-npc-bramS.webp',tnpc_bramU:'assets/town-npc-bramU.webp',tnpc_seraD:'assets/town-npc-seraD.webp',tnpc_seraS:'assets/town-npc-seraS.webp',tnpc_seraU:'assets/town-npc-seraU.webp',tnpc_wrenD:'assets/town-npc-wrenD.webp',tnpc_wrenS:'assets/town-npc-wrenS.webp',tnpc_wrenU:'assets/town-npc-wrenU.webp',voidaltar:'assets/void-seal-altar.webp',varkos:'assets/spr-varkos.webp',nyraelle:'assets/spr-nyraelle.webp',morvain:'assets/spr-morvain.webp',kaelithra:'assets/god-v127-kaelithra-front.webp',vaelthorne:'assets/god-v127-vaelthorne-front.webp',seraphine:'assets/god-v127-seraphine-front.webp',logo:'assets/spr-logo.webp',tree:'assets/tree-fruit.webp',pine:'assets/tree-pine.webp',rock:'assets/spr-rock.webp',altar:'assets/spr-altar.webp',grass:'assets/spr-grass.webp',varkos_td:'assets/spr-varkos.webp',nyraelle_td:'assets/spr-nyraelle.webp',morvain_td:'assets/spr-morvain.webp',kaelithra_td:'assets/god-v127-kaelithra-front.webp',godaltar:'assets/spr-godaltar.webp',rotree:'assets/tree-oak.webp',vwillow:'assets/tree-virell-willow.webp',vmangrove:'assets/tree-virell-mangrove.webp',vbirch:'assets/tree-virell-birch.webp', // BUILD v121 Virell water trees
+const SRC={tpaving:'assets/town-paving.webp',tshop:'assets/town-shop.webp',tinn:'assets/town-inn.webp',tquest:'assets/town-quest.webp',tstorage:'assets/town-storage.webp',tfountain:'assets/town-fountain.webp',tstallr:'assets/town-stall-red.webp',tstallb:'assets/town-stall-blue.webp',tlamp:'assets/town-lamp.webp',tpot:'assets/town-pot.webp',tbench:'assets/town-bench.webp',tboard:'assets/town-board.webp',tnpc_miraD:'assets/town-npc-miraD.webp',tnpc_miraS:'assets/town-npc-miraS.webp',tnpc_miraU:'assets/town-npc-miraU.webp',tnpc_bramD:'assets/town-npc-bramD.webp',tnpc_bramS:'assets/town-npc-bramS.webp',tnpc_bramU:'assets/town-npc-bramU.webp',tnpc_seraD:'assets/town-npc-seraD.webp',tnpc_seraS:'assets/town-npc-seraS.webp',tnpc_seraU:'assets/town-npc-seraU.webp',tnpc_wrenD:'assets/town-npc-wrenD.webp',tnpc_wrenS:'assets/town-npc-wrenS.webp',tnpc_wrenU:'assets/town-npc-wrenU.webp',varkos:'assets/spr-varkos.webp',nyraelle:'assets/spr-nyraelle.webp',morvain:'assets/spr-morvain.webp',kaelithra:'assets/god-v127-kaelithra-front.webp',vaelthorne:'assets/god-v127-vaelthorne-front.webp',seraphine:'assets/god-v127-seraphine-front.webp',logo:'assets/spr-logo.webp',tree:'assets/tree-fruit.webp',pine:'assets/tree-pine.webp',rock:'assets/spr-rock.webp',altar:'assets/spr-altar.webp',grass:'assets/spr-grass.webp',varkos_td:'assets/spr-varkos.webp',nyraelle_td:'assets/spr-nyraelle.webp',morvain_td:'assets/spr-morvain.webp',kaelithra_td:'assets/god-v127-kaelithra-front.webp',godaltar:'assets/spr-godaltar.webp',rotree:'assets/tree-oak.webp',vwillow:'assets/tree-virell-willow.webp',vmangrove:'assets/tree-virell-mangrove.webp',vbirch:'assets/tree-virell-birch.webp', // BUILD v121 Virell water trees
 rorock:'assets/spr-rorock.webp',rolamp:'assets/spr-rolamp.webp',varkosatk0:'assets/spr-varkosatk0.webp',varkosatk1:'assets/spr-varkosatk1.webp',varkosatk2:'assets/spr-varkosatk2.webp',varkosatk3:'assets/spr-varkosatk3.webp',nyraelleatk0:'assets/spr-nyraelleatk0.webp',nyraelleatk1:'assets/spr-nyraelleatk1.webp',nyraelleatk2:'assets/spr-nyraelleatk2.webp',nyraelleatk3:'assets/spr-nyraelleatk3.webp',morvainatk0:'assets/spr-morvainatk0.webp',morvainatk1:'assets/spr-morvainatk1.webp',morvainatk2:'assets/spr-morvainatk2.webp',morvainatk3:'assets/spr-morvainatk3.webp',eground:'assets/spr-eground.webp',kael0:'assets/god-v127-kaelithra-front.webp',kael1:'assets/god-v127-kaelithra-front.webp',kael2:'assets/god-v127-kaelithra-front.webp',kael3:'assets/god-v127-kaelithra-front.webp',varkoswalkD0:'assets/spr-varkoswalkD0.webp',varkoswalkD1:'assets/spr-varkoswalkD1.webp',varkoswalkD2:'assets/spr-varkoswalkD2.webp',varkoswalkD3:'assets/spr-varkoswalkD3.webp',varkoswalkS0:'assets/spr-varkoswalkS0.webp',varkoswalkS1:'assets/spr-varkoswalkS1.webp',varkoswalkS2:'assets/spr-varkoswalkS2.webp',varkoswalkS3:'assets/spr-varkoswalkS3.webp',varkoswalkU0:'assets/spr-varkoswalkU0.webp',varkoswalkU1:'assets/spr-varkoswalkU1.webp',varkoswalkU2:'assets/spr-varkoswalkU2.webp',varkoswalkU3:'assets/spr-varkoswalkU3.webp',nyraellewalkD0:'assets/spr-nyraellewalkD0.webp',nyraellewalkD1:'assets/spr-nyraellewalkD1.webp',nyraellewalkD2:'assets/spr-nyraellewalkD2.webp',nyraellewalkD3:'assets/spr-nyraellewalkD3.webp',nyraellewalkS0:'assets/spr-nyraellewalkS0.webp',nyraellewalkS1:'assets/spr-nyraellewalkS1.webp',nyraellewalkS2:'assets/spr-nyraellewalkS2.webp',nyraellewalkS3:'assets/spr-nyraellewalkS3.webp',nyraellewalkU0:'assets/spr-nyraellewalkU0.webp',nyraellewalkU1:'assets/spr-nyraellewalkU1.webp',nyraellewalkU2:'assets/spr-nyraellewalkU2.webp',nyraellewalkU3:'assets/spr-nyraellewalkU3.webp',morvainwalkD0:'assets/spr-morvainwalkD0.webp',morvainwalkD1:'assets/spr-morvainwalkD1.webp',morvainwalkD2:'assets/spr-morvainwalkD2.webp',morvainwalkD3:'assets/spr-morvainwalkD3.webp',morvainwalkS0:'assets/spr-morvainwalkS0.webp',morvainwalkS1:'assets/spr-morvainwalkS1.webp',morvainwalkS2:'assets/spr-morvainwalkS2.webp',morvainwalkS3:'assets/spr-morvainwalkS3.webp',morvainwalkU0:'assets/spr-morvainwalkU0.webp',morvainwalkU1:'assets/spr-morvainwalkU1.webp',morvainwalkU2:'assets/spr-morvainwalkU2.webp',morvainwalkU3:'assets/spr-morvainwalkU3.webp',kaelS:'assets/god-v127-kaelithra-side.webp',kaelSatk:'assets/god-v127-kaelithra-side.webp',kaelU:'assets/god-v127-kaelithra-back.webp',kaelDatk:'assets/god-v127-kaelithra-front.webp',aeralis:'assets/god-v127-aeralis-front.webp',ondrelle:'assets/ondrelle-v126-front.webp',durnok:'assets/god-v127-durnok-front.webp',marivelle:'assets/god-v127-marivelle-front.webp',kazerath:'assets/god-v127-kazerath-front.webp',nocthelia:'assets/god-v127-nocthelia-front.webp',aurelith:'assets/god-v127-aurelith-front.webp',goldric:'assets/god-v127-goldric-front.webp',vharos:'assets/god-v127-vharos-front.webp',vexmora:'assets/god-v127-vexmora-front.webp',thalorune:'assets/god-v127-thalorune-front.webp',ignivar:'assets/god-v127-ignivar-front.webp',sylvarune:'assets/god-v127-sylvarune-front.webp',caelivorn:'assets/god-v127-caelivorn-front.webp',aevaris:'assets/god-v127-aevaris-front.webp',vorathiel:'assets/god-v127-vorathiel-front.webp',seraphine_ro:'assets/god-v127-seraphine-front.webp',npc_seraluneD:'assets/spr-npc_seraluneD.webp',npc_seraluneS:'assets/spr-npc_seraluneS.webp',npc_seraluneU:'assets/spr-npc_seraluneU.webp',npc_corvaneD:'assets/spr-npc_corvaneD.webp',npc_corvaneS:'assets/spr-npc_corvaneS.webp',npc_corvaneU:'assets/spr-npc_corvaneU.webp',npc_aldricusD:'assets/spr-npc_aldricusD.webp',npc_aldricusS:'assets/spr-npc_aldricusS.webp',npc_aldricusU:'assets/spr-npc_aldricusU.webp',npc_veylaD:'assets/spr-npc_veylaD.webp',npc_veylaS:'assets/spr-npc_veylaS.webp',npc_veylaU:'assets/spr-npc_veylaU.webp',keyart:'assets/spr-keyart.webp',vaelthorneS:'assets/god-v127-vaelthorne-side.webp',vaelthorneU:'assets/god-v127-vaelthorne-back.webp',aeralisS:'assets/god-v127-aeralis-side.webp',aeralisU:'assets/god-v127-aeralis-back.webp',goldricS:'assets/god-v127-goldric-side.webp',goldricU:'assets/god-v127-goldric-back.webp',aurelithS:'assets/god-v127-aurelith-side.webp',aurelithU:'assets/god-v127-aurelith-back.webp',durnokS:'assets/god-v127-durnok-side.webp',durnokU:'assets/god-v127-durnok-back.webp',kazerathS:'assets/god-v127-kazerath-side.webp',kazerathU:'assets/god-v127-kazerath-back.webp',ondrelleS:'assets/ondrelle-v126-side.webp',ondrelleU:'assets/ondrelle-v126-back.webp',ondrelleSheetD:'assets/ondrelle-v126-down.webp',ondrelleSheetS:'assets/ondrelle-v126-side-sheet.webp',ondrelleSheetU:'assets/ondrelle-v126-up.webp',marivelleS:'assets/god-v127-marivelle-side.webp',marivelleU:'assets/god-v127-marivelle-back.webp',thaloruneS:'assets/god-v127-thalorune-side.webp',thaloruneU:'assets/god-v127-thalorune-back.webp',ignivarS:'assets/god-v127-ignivar-side.webp',ignivarU:'assets/god-v127-ignivar-back.webp',vharosS:'assets/god-v127-vharos-side.webp',vharosU:'assets/god-v127-vharos-back.webp',vexmoraS:'assets/god-v127-vexmora-side.webp',vexmoraU:'assets/god-v127-vexmora-back.webp',aevarisS:'assets/god-v127-aevaris-side.webp',aevarisU:'assets/god-v127-aevaris-back.webp',noctheliaS:'assets/god-v127-nocthelia-side.webp',noctheliaU:'assets/god-v127-nocthelia-back.webp',sylvaruneS:'assets/god-v127-sylvarune-side.webp',sylvaruneU:'assets/god-v127-sylvarune-back.webp',caelivornS:'assets/god-v127-caelivorn-side.webp',caelivornU:'assets/god-v127-caelivorn-back.webp',vorathielS:'assets/god-v127-vorathiel-side.webp',vorathielU:'assets/god-v127-vorathiel-back.webp',mon_sylkin:'assets/spr-mon_sylkin.webp',mon_varghul:'assets/spr-mon_varghul.webp',mon_lumivane:'assets/spr-mon_lumivane.webp',mon_durnkin:'assets/spr-mon_durnkin.webp',mon_shardling:'assets/spr-mon_shardling.webp',mon_galewing:'assets/spr-mon_galewing.webp',mon_ondrin:'assets/spr-mon_ondrin.webp',mon_reedwarden:'assets/spr-mon_reedwarden.webp',mon_virellune:'assets/spr-mon_virellune.webp',mon_emberkin:'assets/spr-mon_emberkin.webp',mon_ashwraith:'assets/spr-mon_ashwraith.webp',mon_magmavor:'assets/spr-mon_magmavor.webp',mon_goldkin:'assets/spr-mon_goldkin.webp',mon_dawnling:'assets/spr-mon_dawnling.webp',mon_zephyrin:'assets/spr-mon_zephyrin.webp',mon_coralkin:'assets/spr-mon_coralkin.webp',mon_tideclaw:'assets/spr-mon_tideclaw.webp',mon_abyssalume:'assets/spr-mon_abyssalume.webp',mon_bonekin:'assets/spr-mon_bonekin.webp',mon_graveshade:'assets/spr-mon_graveshade.webp',mon_mirrormaw:'assets/spr-mon_mirrormaw.webp',mon_tickling:'assets/spr-mon_tickling.webp',mon_glasswing:'assets/spr-mon_glasswing.webp',mon_chronovane:'assets/spr-mon_chronovane.webp',mon_cloudkin:'assets/spr-mon_cloudkin.webp',mon_stormherald:'assets/spr-mon_stormherald.webp',mon_caelivane:'assets/spr-mon_caelivane.webp',mon_sylkinS:'assets/spr-mon_sylkinS.webp',mon_sylkinU:'assets/spr-mon_sylkinU.webp',mon_varghulS:'assets/spr-mon_varghulS.webp',mon_varghulU:'assets/spr-mon_varghulU.webp',mon_lumivaneS:'assets/spr-mon_lumivaneS.webp',mon_lumivaneU:'assets/spr-mon_lumivaneU.webp',mon_durnkinS:'assets/spr-mon_durnkinS.webp',mon_durnkinU:'assets/spr-mon_durnkinU.webp',mon_shardlingS:'assets/spr-mon_shardlingS.webp',mon_shardlingU:'assets/spr-mon_shardlingU.webp',mon_galewingS:'assets/spr-mon_galewingS.webp',mon_galewingU:'assets/spr-mon_galewingU.webp',mon_ondrinS:'assets/spr-mon_ondrinS.webp',mon_ondrinU:'assets/spr-mon_ondrinU.webp',mon_reedwardenS:'assets/spr-mon_reedwardenS.webp',mon_reedwardenU:'assets/spr-mon_reedwardenU.webp',mon_virelluneS:'assets/spr-mon_virelluneS.webp',mon_virelluneU:'assets/spr-mon_virelluneU.webp',mon_emberkinS:'assets/spr-mon_emberkinS.webp',mon_emberkinU:'assets/spr-mon_emberkinU.webp',mon_ashwraithS:'assets/spr-mon_ashwraithS.webp',mon_ashwraithU:'assets/spr-mon_ashwraithU.webp',mon_magmavorS:'assets/spr-mon_magmavorS.webp',mon_magmavorU:'assets/spr-mon_magmavorU.webp',mon_goldkinS:'assets/spr-mon_goldkinS.webp',mon_goldkinU:'assets/spr-mon_goldkinU.webp',mon_dawnlingS:'assets/spr-mon_dawnlingS.webp',mon_dawnlingU:'assets/spr-mon_dawnlingU.webp',mon_zephyrinS:'assets/spr-mon_zephyrinS.webp',mon_zephyrinU:'assets/spr-mon_zephyrinU.webp',mon_coralkinS:'assets/spr-mon_coralkinS.webp',mon_coralkinU:'assets/spr-mon_coralkinU.webp',mon_tideclawS:'assets/spr-mon_tideclawS.webp',mon_tideclawU:'assets/spr-mon_tideclawU.webp',mon_abyssalumeS:'assets/spr-mon_abyssalumeS.webp',mon_abyssalumeU:'assets/spr-mon_abyssalumeU.webp',mon_bonekinS:'assets/spr-mon_bonekinS.webp',mon_bonekinU:'assets/spr-mon_bonekinU.webp',mon_graveshadeS:'assets/spr-mon_graveshadeS.webp',mon_graveshadeU:'assets/spr-mon_graveshadeU.webp',mon_mirrormawS:'assets/spr-mon_mirrormawS.webp',mon_mirrormawU:'assets/spr-mon_mirrormawU.webp',mon_ticklingS:'assets/spr-mon_ticklingS.webp',mon_ticklingU:'assets/spr-mon_ticklingU.webp',mon_glasswingS:'assets/spr-mon_glasswingS.webp',mon_glasswingU:'assets/spr-mon_glasswingU.webp',mon_chronovaneS:'assets/spr-mon_chronovaneS.webp',mon_chronovaneU:'assets/spr-mon_chronovaneU.webp',mon_cloudkinS:'assets/spr-mon_cloudkinS.webp',mon_cloudkinU:'assets/spr-mon_cloudkinU.webp',mon_stormheraldS:'assets/spr-mon_stormheraldS.webp',mon_stormheraldU:'assets/spr-mon_stormheraldU.webp',mon_caelivaneS:'assets/spr-mon_caelivaneS.webp',mon_caelivaneU:'assets/spr-mon_caelivaneU.webp',kaelithraSheetD:'assets/god-v127-kaelithra-sheet-down.webp',kaelithraSheetS:'assets/god-v127-kaelithra-sheet-side.webp',kaelithraSheetU:'assets/god-v127-kaelithra-sheet-up.webp',vaelthorneSheetD:'assets/god-v127-vaelthorne-sheet-down.webp',vaelthorneSheetS:'assets/god-v127-vaelthorne-sheet-side.webp',vaelthorneSheetU:'assets/god-v127-vaelthorne-sheet-up.webp',aeralisSheetD:'assets/god-v127-aeralis-sheet-down.webp',aeralisSheetS:'assets/god-v127-aeralis-sheet-side.webp',aeralisSheetU:'assets/god-v127-aeralis-sheet-up.webp',goldricSheetD:'assets/god-v127-goldric-sheet-down.webp',goldricSheetS:'assets/god-v127-goldric-sheet-side.webp',goldricSheetU:'assets/god-v127-goldric-sheet-up.webp',aurelithSheetD:'assets/god-v127-aurelith-sheet-down.webp',aurelithSheetS:'assets/god-v127-aurelith-sheet-side.webp',aurelithSheetU:'assets/god-v127-aurelith-sheet-up.webp',durnokSheetD:'assets/god-v127-durnok-sheet-down.webp',durnokSheetS:'assets/god-v127-durnok-sheet-side.webp',durnokSheetU:'assets/god-v127-durnok-sheet-up.webp',kazerathSheetD:'assets/god-v127-kazerath-sheet-down.webp',kazerathSheetS:'assets/god-v127-kazerath-sheet-side.webp',kazerathSheetU:'assets/god-v127-kazerath-sheet-up.webp',marivelleSheetD:'assets/god-v127-marivelle-sheet-down.webp',marivelleSheetS:'assets/god-v127-marivelle-sheet-side.webp',marivelleSheetU:'assets/god-v127-marivelle-sheet-up.webp',thaloruneSheetD:'assets/god-v127-thalorune-sheet-down.webp',thaloruneSheetS:'assets/god-v127-thalorune-sheet-side.webp',thaloruneSheetU:'assets/god-v127-thalorune-sheet-up.webp',ignivarSheetD:'assets/god-v127-ignivar-sheet-down.webp',ignivarSheetS:'assets/god-v127-ignivar-sheet-side.webp',ignivarSheetU:'assets/god-v127-ignivar-sheet-up.webp',vharosSheetD:'assets/god-v127-vharos-sheet-down.webp',vharosSheetS:'assets/god-v127-vharos-sheet-side.webp',vharosSheetU:'assets/god-v127-vharos-sheet-up.webp',vexmoraSheetD:'assets/god-v127-vexmora-sheet-down.webp',vexmoraSheetS:'assets/god-v127-vexmora-sheet-side.webp',vexmoraSheetU:'assets/god-v127-vexmora-sheet-up.webp',aevarisSheetD:'assets/god-v127-aevaris-sheet-down.webp',aevarisSheetS:'assets/god-v127-aevaris-sheet-side.webp',aevarisSheetU:'assets/god-v127-aevaris-sheet-up.webp',noctheliaSheetD:'assets/god-v127-nocthelia-sheet-down.webp',noctheliaSheetS:'assets/god-v127-nocthelia-sheet-side.webp',noctheliaSheetU:'assets/god-v127-nocthelia-sheet-up.webp',sylvaruneSheetD:'assets/god-v127-sylvarune-sheet-down.webp',sylvaruneSheetS:'assets/god-v127-sylvarune-sheet-side.webp',sylvaruneSheetU:'assets/god-v127-sylvarune-sheet-up.webp',caelivornSheetD:'assets/god-v127-caelivorn-sheet-down.webp',caelivornSheetS:'assets/god-v127-caelivorn-sheet-side.webp',caelivornSheetU:'assets/god-v127-caelivorn-sheet-up.webp',vorathielSheetD:'assets/god-v127-vorathiel-sheet-down.webp',vorathielSheetS:'assets/god-v127-vorathiel-sheet-side.webp',vorathielSheetU:'assets/god-v127-vorathiel-sheet-up.webp',seraphineSheetD:'assets/god-v127-seraphine-sheet-down.webp',seraphineSheetS:'assets/god-v127-seraphine-sheet-side.webp',seraphineSheetU:'assets/god-v127-seraphine-sheet-up.webp',kaelithraS:'assets/god-v127-kaelithra-side.webp',kaelithraU:'assets/god-v127-kaelithra-back.webp',seraphineS:'assets/god-v127-seraphine-side.webp',seraphineU:'assets/god-v127-seraphine-back.webp',tileset:'assets/spr-tileset.webp'};
 // BUILD v124 LAZY SPRITES: the 217 sprites that used to be embedded as
 // base64 in this file (9.2MB HTML, ~24MP decoded up front) are now
@@ -111,7 +111,7 @@ function areaSpriteKeys(id){const keys=[],R=(typeof REGIONS!=='undefined')?REGIO
   'tfountain','tstallr','tstallb','tlamp','tpot','tbench','tboard','tree','pine','rotree',
   'tnpc_miraD','tnpc_miraS','tnpc_miraU','tnpc_bramD','tnpc_bramS','tnpc_bramU',
   'tnpc_seraD','tnpc_seraS','tnpc_seraU','tnpc_wrenD','tnpc_wrenS','tnpc_wrenU');
- if(id==='templehome')keys.push('voidaltar','tree','pine','rotree');
+ if(id==='templehome')keys.push('tree','pine','rotree');
  if(id==='ondrelle')keys.push('vwillow','vmangrove','vbirch');
  if(id==='templehome')keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU'); // BUILD v127
  return keys}
@@ -130,7 +130,7 @@ function prefetchArea(id){const keep={};
  try{if(typeof NPC_WALK!=='undefined')for(const k in NPC_WALK.cache){
   if(/^(mon_|hunt_)/.test(k)&&!keep[k]&&!comp[k]){delete NPC_WALK.cache[k];delete NPC_WALK.prep[k]}}}catch(_){}}
 const CORE_KEYS=['keyart','logo','tileset','varkos','nyraelle','morvain',
- 'grass','rock','rorock','rolamp','tree','pine','rotree','voidaltar',
+ 'grass','rock','rorock','rolamp','tree','pine','rotree',
  'tpaving','tshop','tinn','tquest','tstorage','tfountain','tstallr','tstallb',
  'tlamp','tpot','tbench','tboard',
  'tnpc_miraD','tnpc_miraS','tnpc_miraU','tnpc_bramD','tnpc_bramS','tnpc_bramU',
@@ -656,7 +656,7 @@ function drawNeighborChunks(camX,camY){const vw=viewW/CAM_ZOOM;
   if(id==='templehome'){drawTempleCells();
    const base=buildTempleBase();
    if(base)ctx.drawImage(base.canvas,base.ox,base.oy,base.w,base.h);
-   drawVoidAltar()}
+   drawTempleAltarPieces(false);drawTempleAltarPieces(true);drawTempleAltarPlaque()}
   else if(id==='eldermere'){drawFireAltarBack();
    drawPropsGround(window._elderProps||regionProps(id))}
   else drawPropsGround(regionProps(id));
@@ -1519,59 +1519,55 @@ function drawRegionGround(){
  drawShrinesBack(); // BUILD v97: this god's own shrine altar, heart of its map
  drawPropsGround(regionProps(area));drawOrnaments(false); // BUILD v98 element ornaments
  } // v92: no region name painted in the world (banner + minimap carry it)
-// ===== BUILD v89: FIRE-GOD ALTAR, BUILT TILE BY TILE =====
-// Kaelithra's altar is no longer a single picture. It is assembled piece
-// by piece in code: three stepped platform tiers laid from tileset tiles
-// on the 40px grid (ash / gravel / sand / brick / lava-crack), a south
-// staircase, four stacked-block pillars with fire-crystal finials, four
-// braziers, a ring of rune-circle stones and a central pedestal. The
-// static tile work is pre-rendered once (BUILD v84 anti-lag); the rune
-// glow, brazier flames and the great fireball orb floating above the
-// pedestal (flame tongues, embers, pulse, glow) animate every frame.
-// BUILD v111: the grand altar moved from the NW corner (800,466) to the
-// EXACT centre of Eldermere (2600,1900): every piece shifts +1800,+1434.
-const ALTAR_DX=1800,ALTAR_DY=1434;
-const ALTAR_PILLARS_BACK=[[545+ALTAR_DX,415+ALTAR_DY,300],[1055+ALTAR_DX,415+ALTAR_DY,300]];
-const ALTAR_PILLARS_FRONT=[[435+ALTAR_DX,795+ALTAR_DY,190],[1165+ALTAR_DX,795+ALTAR_DY,190]];
-const ALTAR_BRAZIERS_BACK=[[635+ALTAR_DX,410+ALTAR_DY,.9],[965+ALTAR_DX,410+ALTAR_DY,.9]];
-const ALTAR_BRAZIERS_FRONT=[[525+ALTAR_DX,770+ALTAR_DY,1.05],[1075+ALTAR_DX,770+ALTAR_DY,1.05]];
-// BUILD v95: altar collision + grounding. The fire altar is a raised
-// platform, not a pasted picture: every tier wall is solid and the only
-// way up is the south staircase (gap x660-940 in each south wall), the
-// pedestal is a solid block, pillars/braziers are solid at their bases,
-// and each piece Y-sorts against the hero's feet. ALTAR_CX is the exact
-// centre axis of the whole structure — tiers, steps, pedestal, bowl and
-// the fireball orb all sit on x=2600. BUILD v102: the small temple
-// altar that also stood in Eldermere is DELETED (Harper: "hapus altar
-// kecilnya") — Eldermere holds only Kaelithra's grand altar and the
-// YOUR TEMPLE portal; the temple altar lives on the temple map.
-const ALTAR_CX=2600,ALTAR_CY=1900,STAIR_GAP=[620+ALTAR_DX,980+ALTAR_DX]; // BUILD v111 centre; 360-wide staircase
-const ALTAR_TIERS=[[320+ALTAR_DX,215+ALTAR_DY,960,500,100],[390+ALTAR_DX,265+ALTAR_DY,820,400,90],[460+ALTAR_DX,315+ALTAR_DY,680,300,80]]; // BUILD v111 grand platform at centre
-function altarWalls(){const segs=[];
- for(const[x,y,w,h,ch]of ALTAR_TIERS){const x2=x+w,y2=y+h;
-  segs.push([x+ch,y,x2-ch,y]);                 // north wall
-  segs.push([x2-ch,y,x2,y+ch]);               // NE chamfer
-  segs.push([x2,y+ch,x2,y2-ch]);              // east wall
-  segs.push([x2,y2-ch,x2-ch,y2]);             // SE chamfer
-  segs.push([x+ch,y2,STAIR_GAP[0],y2]);       // south wall, west of stairs
-  segs.push([STAIR_GAP[1],y2,x2-ch,y2]);      // south wall, east of stairs
-  segs.push([x,y2-ch,x+ch,y2]);               // SW chamfer
-  segs.push([x,y+ch,x,y2-ch]);                // west wall
-  segs.push([x,y+ch,x+ch,y])}                 // NW chamfer
+// ===== BUILD v129: GOD ALTARS REBUILT TOP-DOWN 2D (concept match) =====
+// Harper: "Ini keren tapi apa bisa dibuat di game top down 2D" + "Bukan
+// gambar tempelan ya — altar harus dibangun dari tileset/potongan sprite
+// terpisah yang menyatu dengan ground, Y-sort, bayangan kontak, collision
+// per bagian, bukan satu gambar besar ditempel."
+// So every god altar (Eldermere grand + 17 shrines) is now ASSEMBLED
+// piece by piece in code, top-down: a wide blue-grey stone-slab apron
+// blending into the field, THREE stepped chamfered tiers laid slab by
+// slab (bevels, grout, cracks, gold-diamond border tiles, element trim),
+// a grand south staircase with cheek rails + indigo/gold runner, a low
+// arched back wall, SIX chained stone pillars (star finials, element
+// gems, sagging iron chains with gold pendants), six bronze braziers,
+// two small element-crystal accents ONLY (Harper: "kristal kebanyakan —
+// kurangi drastis, cukup sedikit kristal elemen sebagai aksen"), lanterns
+// at the stair foot, candles around the offering pedestal, a gold diamond
+// inlay field on the inner tier (NO circle lines), and the BLACK ORB
+// floating dead-centre over the offering bowl with an element rim.
+// Static stone work pre-renders once per altar (anti-lag); pillars,
+// braziers, crystals, lanterns, candles and chains are separate pieces
+// Y-sorted against the hero's feet with contact shadows, and every part
+// is solid: tier walls (staircase gap only), back wall, pedestal block,
+// pillar/brazier/crystal/lantern bases — anti-stuck resolver kept.
+const ALTAR_CX=2600,ALTAR_CY=1900;
+function godAltarGeom(cx,cy){return{cx,cy,
+ tiers:[[cx-560,cy-330,1120,660,150],[cx-470,cy-260,940,520,120],[cx-380,cy-190,760,380,95]],
+ gap:[cx-180,cx+180],ped:[cx-80,cy-55,160,95],backWall:[cx-300,cy-192,600,36],
+ pillars:[[cx-335,cy-170,295],[cx+335,cy-170,295],[cx-335,cy+95,225],[cx+335,cy+95,225],[cx-340,cy+350,205],[cx+340,cy+350,205]],
+ chains:[[0,1],[0,2],[2,4],[1,3],[3,5]],
+ braziers:[[cx-195,cy-150,.95],[cx+195,cy-150,.95],[cx-350,cy-25,1],[cx+350,cy-25,1],[cx-285,cy+200,1.05],[cx+285,cy+200,1.05]],
+ crystals:[[cx-305,cy-115,.85],[cx+305,cy-115,.85]],
+ lanterns:[[cx-285,cy+392],[cx+285,cy+392]],
+ candles:[[cx-112,cy-52],[cx+112,cy-52],[cx-112,cy+62],[cx+112,cy+62]]}}
+function altarWallsOf(G){const segs=[];
+ for(const[x,y,w,h,ch]of G.tiers){const x2=x+w,y2=y+h;
+  segs.push([x+ch,y,x2-ch,y],[x2-ch,y,x2,y+ch],[x2,y+ch,x2,y2-ch],
+   [x2,y2-ch,x2-ch,y2],[x+ch,y2,G.gap[0],y2],[G.gap[1],y2,x2-ch,y2],
+   [x,y2-ch,x+ch,y2],[x,y+ch,x,y2-ch],[x,y+ch,x+ch,y])}
  return segs}
-const ALTAR_WALLS=altarWalls();
-// solid circles at piece bases [x,y,r] (feet space) + pedestal block
-const ALTAR_CIRCLES=[[545+ALTAR_DX,407+ALTAR_DY,28],[1055+ALTAR_DX,407+ALTAR_DY,28],[435+ALTAR_DX,787+ALTAR_DY,28],[1165+ALTAR_DX,787+ALTAR_DY,28],
- [635+ALTAR_DX,404+ALTAR_DY,24],[965+ALTAR_DX,404+ALTAR_DY,24],[525+ALTAR_DX,764+ALTAR_DY,26],[1075+ALTAR_DX,764+ALTAR_DY,26]];
-const PEDESTAL_RECT=[720+ALTAR_DX,410+ALTAR_DY,160,95]; // BUILD v111 offering pedestal at the map centre
-// BUILD v101 ANTI-STUCK: the old shrine trapped the hero in a corner
-// pocket (pillar + brazier circles overlapped the tier walls and sealed
-// a small free cell; a squeeze/knockback popped the hero inside and
-// every exit was blocked). The grand geometry below has NO enclosed
-// pocket (flood-fill verified), and this resolver can never leave the
-// hero penetrating a solid: if the push-outs still penetrate, the hero
-// reverts to the previous free spot; if that spot itself penetrates
-// (knockback teleport), the hero is ejected to the nearest free ground.
+function altarCirclesOf(G){return[
+ ...G.pillars.map(p=>[p[0],p[1]-6,27]),
+ ...G.braziers.map(b=>[b[0],b[1]-6,23]),
+ ...(G.crystals||[]).map(c=>[c[0],c[1]-4,17]),
+ ...(G.lanterns||[]).map(l=>[l[0],l[1]-4,13])]}
+const _GRAND_G=godAltarGeom(ALTAR_CX,ALTAR_CY);
+const ALTAR_TIERS=_GRAND_G.tiers,STAIR_GAP=_GRAND_G.gap,PEDESTAL_RECT=_GRAND_G.ped;
+const ALTAR_WALLS=altarWallsOf(_GRAND_G),ALTAR_CIRCLES=altarCirclesOf(_GRAND_G);
+// BUILD v101 ANTI-STUCK resolver (kept): push-outs can never leave the
+// hero penetrating a solid — revert to the previous free spot, else
+// eject to the nearest free ground.
 function _segDist(px,py,a,b,c,d){const ux=c-a,uy=d-b,l2=ux*ux+uy*uy;
  let t=l2?((px-a)*ux+(py-b)*uy)/l2:0;t=Math.max(0,Math.min(1,t));
  return Math.hypot(px-(a+ux*t),py-(b+uy*t))}
@@ -1592,37 +1588,36 @@ function _unstick(f,prev,walls,circles,rects,ellipse){
   const cand={x,y};
   if(_penDepth(cand,walls,circles,rects,ellipse)<=.5&&!tileBlocked(x,y-6))return cand}
  return{x:prev.x,y:prev.y}}
-// Resolve altar collision for a feet point f={x,y} that came from prev.
-// Walls push back to the side the hero came from (no tunnelling on dash,
-// sliding along the wall still works). Pure: returns the corrected point.
-function collideAltar(f,prev){const R=15; // BUILD v102 no small temple altar disc
+// solid collision per altar part, resolved in feet space. Walls push
+// back to the side the hero came from (no tunnelling, sliding works).
+function collideGodAltar(f,prev,G){
+ const R=15,walls=altarWallsOf(G),circles=altarCirclesOf(G),
+  rects=G.backWall?[G.ped,G.backWall]:[G.ped];
  for(let pass=0;pass<3;pass++){
-  for(const[a,b,c,d]of ALTAR_WALLS){
+  for(const[a,b,c,d]of walls){
    const ux=c-a,uy=d-b,len2=ux*ux+uy*uy;
    let t=((f.x-a)*ux+(f.y-b)*uy)/len2;t=Math.max(0,Math.min(1,t));
    const qx=a+ux*t,qy=b+uy*t,dx=f.x-qx,dy=f.y-qy,dd=Math.hypot(dx,dy);
-   // did the feet cross the wall segment this step?
    const sPrev=(prev.x-a)*uy-(prev.y-b)*ux,sNow=(f.x-a)*uy-(f.y-b)*ux;
    const crossed=sPrev!==0&&sNow!==0&&(sPrev<0)!==(sNow<0)&&t>0&&t<1;
    if(dd<R||crossed){
-    // unit normal pointing back to the side the hero came from
     let nx=-uy/Math.sqrt(len2),ny=ux/Math.sqrt(len2);
     if((prev.x-qx)*nx+(prev.y-qy)*ny<0){nx=-nx;ny=-ny}
     f.x=qx+nx*R;f.y=qy+ny*R}}
-  // pedestal block: push out of the rect (expanded by hero radius)
-  {const[rx,ry,rw,rh]=PEDESTAL_RECT;
+  for(const[rx,ry,rw,rh]of rects){
    const qx=Math.max(rx,Math.min(rx+rw,f.x)),qy=Math.max(ry,Math.min(ry+rh,f.y));
    const dx=f.x-qx,dy=f.y-qy,dd=Math.hypot(dx,dy);
    if(dd>0&&dd<R){f.x=qx+dx/dd*R;f.y=qy+dy/dd*R}
    else if(dd===0){const dl=Math.min(f.x-rx,rx+rw-f.x,f.y-ry,ry+rh-f.y);
     if(dl===f.y-ry)f.y=ry-R;else if(dl===ry+rh-f.y)f.y=ry+rh+R;
     else if(dl===f.x-rx)f.x=rx-R;else f.x=rx+rw+R}}
-  for(const[cx,cy,cr]of ALTAR_CIRCLES){
+  for(const[cx,cy,cr]of circles){
    const dx=f.x-cx,dy=f.y-cy,dd=Math.hypot(dx,dy),min=cr+R;
    if(dd>0&&dd<min){f.x=cx+dx/dd*min;f.y=cy+dy/dd*min}
-   else if(dd===0)f.y=cy+min}
- }
- return _unstick(f,prev,ALTAR_WALLS,ALTAR_CIRCLES,[PEDESTAL_RECT],null)}
+   else if(dd===0)f.y=cy+min}}
+ return _unstick(f,prev,walls,circles,rects,null)}
+function collideAltar(f,prev){return collideGodAltar(f,prev,_GRAND_G)}
+// ---- static stone work: slab-by-slab tileset construction ----
 let _altarBase=null;
 function _altarHash(x,y){let n=(x*374761393+y*668265263)^0x5bf03635;n=(n^(n>>13))*1274126177;return((n^(n>>16))>>>0)/4294967295}
 function _altarTile(g,t,x,y,w,h){const sx=((t-1)%8)*64,sy=Math.floor((t-1)/8)*64;
@@ -1630,98 +1625,222 @@ function _altarTile(g,t,x,y,w,h){const sx=((t-1)%8)*64,sy=Math.floor((t-1)/8)*64
 function _chamferPath(g,x,y,w,h,ch){g.beginPath();g.moveTo(x+ch,y);g.lineTo(x+w-ch,y);
  g.lineTo(x+w,y+ch);g.lineTo(x+w,y+h-ch);g.lineTo(x+w-ch,y+h);g.lineTo(x+ch,y+h);
  g.lineTo(x,y+h-ch);g.lineTo(x,y+ch);g.closePath()}
-// one platform tier: front brick wall band + tiled top, tile by tile
-function _altarTier(g,x,y,w,h,ch,lift,palette,edgeTile,lava){
- // front + chamfer wall band (brick tiles, darkened, vertical seams)
- g.save();g.beginPath();
- g.moveTo(x,y+ch);g.lineTo(x,y+h-ch);g.lineTo(x+ch,y+h);g.lineTo(x+w-ch,y+h);
- g.lineTo(x+w,y+h-ch);g.lineTo(x+w,y+ch);g.lineTo(x+w,y+h-ch+lift);
- g.lineTo(x+w-ch,y+h+lift);g.lineTo(x+ch,y+h+lift);g.lineTo(x,y+h-ch+lift);
- g.closePath();g.clip();
- for(let ty=y+h-40;ty<y+h+lift;ty+=40)for(let tx=Math.floor(x/40)*40;tx<x+w;tx+=40)
-  _altarTile(g,_altarHash(tx,ty)>.5?16:11,tx+1,ty+1,38,38);
- g.fillStyle='rgba(20,10,6,.42)';g.fillRect(x,y+h-40,w,40+lift);
- g.fillStyle='rgba(0,0,0,.35)';
- for(let tx=Math.ceil(x/40)*40;tx<x+w;tx+=40)g.fillRect(tx-1,y+h-6,2,lift+6);
- g.restore();
- // tiled top on the global 40px grid, grout showing between tiles
+const _STONE=['#8fa3b8','#7e93a9','#9db1c4','#869cb2','#758aa0','#93a7bc'];
+const _STONE_D=['#6d8099','#61758e','#778da6','#5a6d85'];
+function _star4(g,x,y,r,col){g.fillStyle=col;g.beginPath();
+ g.moveTo(x,y-r);g.quadraticCurveTo(x,y,x+r,y);g.quadraticCurveTo(x,y,x,y+r);
+ g.quadraticCurveTo(x,y,x-r,y);g.quadraticCurveTo(x,y,x,y-r);g.fill()}
+function _diamond(g,x,y,r,col){g.fillStyle=col;g.beginPath();
+ g.moveTo(x,y-r);g.lineTo(x+r*.72,y);g.lineTo(x,y+r);g.lineTo(x-r*.72,y);
+ g.closePath();g.fill()}
+// one chamfered stone-slab surface: offset slab rows, bevels, grout,
+// speckle, rare cracks, dark border band with gold diamonds, gold +
+// element trim lines. This is the tileset the altar is built from.
+function _stoneSlabs(g,x,y,w,h,ch,col,dark){
+ g.save();_chamferPath(g,x,y+14,w,h,ch);g.fillStyle='rgba(5,8,14,.30)';g.fill();g.restore();
  g.save();_chamferPath(g,x,y,w,h,ch);g.clip();
- g.fillStyle='#241a12';g.fillRect(x,y,w,h);
- for(let ty=Math.floor(y/40)*40;ty<y+h;ty+=40)for(let tx=Math.floor(x/40)*40;tx<x+w;tx+=40){
-  const cx2=tx+20,cy2=ty+20,hs=_altarHash(tx,ty);
-  const border=cx2<x+44||cx2>x+w-44||cy2<y+44||cy2>y+h-44;
-  let t=border?edgeTile:palette[Math.floor(hs*palette.length)%palette.length];
-  if(lava&&!border&&hs>.962)t=12; // lava-crack accent tile
-  _altarTile(g,t,tx+1.5,ty+1.5,37,37);
-  g.fillStyle=hs>.5?'rgba(255,160,70,.11)':'rgba(30,16,8,.10)';
-  g.fillRect(tx+1.5,ty+1.5,37,37)}
+ g.fillStyle='#39465a';g.fillRect(x,y,w,h);
+ const pal=dark?_STONE_D:_STONE;let row=0;
+ for(let ty=y-54;ty<y+h;ty+=54,row++){
+  const off=(row%2)*46;
+  for(let tx=x-92+off;tx<x+w;tx+=92){
+   const hs=_altarHash(tx,ty);
+   g.fillStyle=pal[Math.floor(hs*pal.length)%pal.length];
+   g.fillRect(tx+2,ty+2,88,50);
+   g.fillStyle='rgba(255,255,255,.20)';g.fillRect(tx+2,ty+2,88,3);g.fillRect(tx+2,ty+2,3,50);
+   g.fillStyle='rgba(10,16,28,.28)';g.fillRect(tx+2,ty+49,88,3);g.fillRect(tx+87,ty+2,3,50);
+   for(let s=0;s<3;s++){const hx=_altarHash(tx+s*31,ty+s*17);
+    g.fillStyle=hx>.5?'rgba(255,255,255,.13)':'rgba(10,16,28,.16)';
+    g.fillRect(tx+8+hx*72,ty+7+_altarHash(ty,tx+s)*38,3,2)}
+   if(hs>.93){g.strokeStyle='rgba(20,28,42,.55)';g.lineWidth=1.6;g.beginPath();
+    g.moveTo(tx+18+hs*40,ty+6);g.lineTo(tx+30+hs*30,ty+24);g.lineTo(tx+22+hs*36,ty+44);g.stroke()}
+   if(hs<.07){g.globalAlpha=.20;g.fillStyle=col;
+    g.beginPath();g.ellipse(tx+46,ty+27,20,9,0,0,6.29);g.fill();g.globalAlpha=1}}}
+ g.globalAlpha=.07;g.fillStyle=col;g.fillRect(x,y,w,h);g.globalAlpha=1;
  g.restore();
- // basalt edge + gold trim line
- _chamferPath(g,x+3,y+3,w-6,h-6,ch);g.strokeStyle='rgba(26,18,12,.9)';g.lineWidth=6;g.stroke();
- _chamferPath(g,x+8,y+8,w-16,h-16,Math.max(10,ch-8));
- g.strokeStyle='rgba(245,158,11,.55)';g.lineWidth=2.5;g.stroke()}
-function buildAltarBase(){
- if(_altarBase)return _altarBase;
- if(!IMG.tileset||!IMG.tileset.complete||!IMG.tileset.naturalWidth)return null;
- const OX=240+ALTAR_DX,OY=40+ALTAR_DY,W2=1120,H2=820,SS=1; // BUILD v111 grand canvas at centre
- const c=document.createElement('canvas');c.width=W2*SS;c.height=H2*SS;
- const g=c.getContext('2d');g.scale(SS,SS);g.translate(-OX,-OY);
- g.translate(ALTAR_DX,ALTAR_DY); // authored local coords -> map centre
- // scorched earth + soft shadow under the whole structure
- g.fillStyle='rgba(8,10,6,.40)';g.beginPath();g.ellipse(800,516,548,292,0,0,6.29);g.fill();
- g.fillStyle='rgba(52,28,14,.45)';g.beginPath();g.ellipse(800,500,522,272,0,0,6.29);g.fill();
- // BUILD v95 contact shadow: dark ground-hugging shade spilling south
- // of the front wall so the platform sits ON the field, not pasted over it
- g.fillStyle='rgba(6,8,4,.42)';g.beginPath();g.ellipse(800,732,516,56,0,0,6.29);g.fill();
- g.fillStyle='rgba(6,8,4,.30)';g.beginPath();g.ellipse(800,718,488,44,0,0,6.29);g.fill();
- // three stepped tiers, bottom to top
- _altarTier(g,320,215,960,500,100,20,[5,5,4,11],11,false);
- _altarTier(g,390,265,820,400,90,26,[5,6,5,4],11,false);
- _altarTier(g,460,315,680,300,80,26,[6,5,6,15],5,true);
- // south staircase: three tile steps + ground slab, over the tier walls
- const steps=[[620,580,360,40],[600,630,400,40],[575,680,450,42]]; // BUILD v101 wide staircase
+ // border band + gold diamond tiles + trims
+ _chamferPath(g,x+13,y+13,w-26,h-26,Math.max(8,ch-13));
+ g.strokeStyle=dark?'#2e3c50':'#43536a';g.lineWidth=24;g.stroke();
+ const cxm=x+w/2;
+ const dia=(px,py)=>{_diamond(g,px,py,8,'#c9a227');_diamond(g,px,py,3.4,'#2b2a55')};
+ for(let px=x+70;px<x+w-40;px+=92){dia(px,y+13);if(Math.abs(px-cxm)>205)dia(px,y+h-13)}
+ for(let py=y+70;py<y+h-40;py+=92){dia(x+13,py);dia(x+w-13,py)}
+ _chamferPath(g,x+28,y+28,w-56,h-56,Math.max(8,ch-28));
+ g.strokeStyle='rgba(201,162,39,.85)';g.lineWidth=2.5;g.stroke();
+ _chamferPath(g,x+35,y+35,w-70,h-70,Math.max(8,ch-35));
+ g.strokeStyle=col;g.globalAlpha=.65;g.lineWidth=2;g.stroke();g.globalAlpha=1;
+ _chamferPath(g,x+2,y+2,w-4,h-4,ch);g.strokeStyle='rgba(16,22,36,.9)';g.lineWidth=4;g.stroke()}
+// raised front wall band of a tier (south face + chamfers): vertical
+// stone blocks, gold cap, element diamonds — the tier reads as built up
+// from the ground, and its contact shadow spills onto the tier below.
+function _tierFrontBand(g,x,y,w,h,ch,lift,col,cxm){
+ g.save();g.beginPath();
+ g.moveTo(x,y+h-ch);g.lineTo(x+ch,y+h);g.lineTo(x+w-ch,y+h);g.lineTo(x+w,y+h-ch);
+ g.lineTo(x+w,y+h-ch+lift);g.lineTo(x+w-ch,y+h+lift);g.lineTo(x+ch,y+h+lift);
+ g.lineTo(x,y+h-ch+lift);g.closePath();g.clip();
+ g.fillStyle='#55657a';g.fillRect(x,y+h-ch,w,ch+lift);
+ for(let tx=Math.floor(x/64)*64;tx<x+w;tx+=64){
+  const hs=_altarHash(tx,y+h);
+  g.fillStyle=hs>.5?'rgba(255,255,255,.10)':'rgba(10,16,28,.14)';
+  g.fillRect(tx+2,y+h-ch,60,ch+lift);
+  g.fillStyle='rgba(14,20,34,.75)';g.fillRect(tx-1.5,y+h-ch,3,ch+lift)}
+ g.fillStyle='rgba(14,20,34,.5)';g.fillRect(x,y+h+lift*.45,w,3);
+ const sh=g.createLinearGradient(0,y+h,0,y+h+lift);
+ sh.addColorStop(0,'rgba(8,12,22,.05)');sh.addColorStop(1,'rgba(8,12,22,.55)');
+ g.fillStyle=sh;g.fillRect(x,y+h,w,lift);
+ g.restore();
+ g.strokeStyle='#c9a227';g.lineWidth=4;g.beginPath();
+ g.moveTo(x,y+h-ch);g.lineTo(x+ch,y+h);g.lineTo(x+w-ch,y+h);g.lineTo(x+w,y+h-ch);g.stroke();
+ for(let px=x+110;px<x+w-60;px+=128)if(Math.abs(px-cxm)>215)
+  _diamond(g,px,y+h+lift/2,7,col)}
+function _stoneTier(g,tier,lift,col,cxm,dark){
+ const[x,y,w,h,ch]=tier;
+ _stoneSlabs(g,x,y,w,h,ch,col,dark);
+ _tierFrontBand(g,x,y,w,h,ch,lift,col,cxm)}
+// gold diamond inlay field on the inner tier (concept's sigil floor,
+// rebuilt as diamonds — no circle lines at the landmark centre)
+function _drawInlay(g,cx,cy,col,light,rx,ry){
+ const diaPath=s=>{g.beginPath();g.moveTo(cx,cy-ry*s);g.lineTo(cx+rx*s,cy);
+  g.lineTo(cx,cy+ry*s);g.lineTo(cx-rx*s,cy);g.closePath()};
+ diaPath(1);g.fillStyle='rgba(38,36,82,.88)';g.fill();
+ g.strokeStyle='#c9a227';g.lineWidth=3;g.stroke();
+ diaPath(.84);g.strokeStyle='rgba(201,162,39,.75)';g.lineWidth=2;g.stroke();
+ diaPath(.62);g.strokeStyle=col;g.globalAlpha=.8;g.stroke();g.globalAlpha=1;
+ diaPath(.4);g.strokeStyle='rgba(201,162,39,.55)';g.stroke();
+ _star4(g,cx-rx*.6,cy,13,'#e7c65a');_star4(g,cx+rx*.6,cy,13,'#e7c65a');
+ _star4(g,cx,cy-ry*.62,11,'#e7c65a');_star4(g,cx,cy+ry*.62,11,'#e7c65a');
+ _diamond(g,cx-rx*.3,cy-ry*.3,7,light);_diamond(g,cx+rx*.3,cy-ry*.3,7,light);
+ _diamond(g,cx-rx*.3,cy+ry*.3,7,light);_diamond(g,cx+rx*.3,cy+ry*.3,7,light)}
+// grand south staircase: slab steps, riser bands, cheek rails, and the
+// indigo runner with gold diamonds running down the middle
+function _drawStairs(g,cx,steps,col,runnerW){
  for(const[sx,sy,sw,sh]of steps){
-  g.save();g.beginPath();g.rect(sx,sy,sw,sh+22);g.clip();
-  for(let ty=sy;ty<sy+sh;ty+=40)for(let tx=Math.floor(sx/40)*40;tx<sx+sw;tx+=40)
-   _altarTile(g,_altarHash(tx,ty)>.45?6:5,tx+1.5,ty+1.5,37,37);
-  for(let tx=Math.floor(sx/40)*40;tx<sx+sw;tx+=40)
-   _altarTile(g,16,tx+1,sy+sh,38,22);
-  g.fillStyle='rgba(20,10,6,.35)';g.fillRect(sx,sy+sh,sw,22);g.restore();
-  g.fillStyle='#f59e0b';g.fillRect(sx,sy+sh-3,sw,3);
-  g.strokeStyle='rgba(26,18,12,.85)';g.lineWidth=3;g.strokeRect(sx,sy,sw,sh+22)}
- g.save();g.beginPath();g.rect(550,726,500,18);g.clip();
- for(let tx=540;tx<1060;tx+=40)_altarTile(g,11,tx+1.5,712,37,37);
- g.restore();g.strokeStyle='rgba(245,158,11,.6)';g.lineWidth=2.5;
- g.strokeRect(550,726,500,18);
- // BUILD v120: rune-stone ring removed from the altar centre
- // central pedestal: plinth, brick block, slab, bronze fire bowl
- const block=(x,y,w,h,tile)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
-  for(let ty=y-((y%40)+40)%40;ty<y+h;ty+=40)
-   for(let tx=x-((x%40)+40)%40;tx<x+w;tx+=40)_altarTile(g,tile,tx+1,ty+1,38,38);
-  g.restore();g.strokeStyle='rgba(20,12,6,.9)';g.lineWidth=3;g.strokeRect(x,y,w,h)};
- block(708,483,184,24,11);                       // plinth (centre offering place)
- block(724,443,152,42,16);                       // brick block
- g.fillStyle='rgba(255,190,110,.16)';g.fillRect(724,443,40,42);
- block(716,419,168,26,5);                        // top slab
- g.fillStyle='#f59e0b';g.fillRect(716,419,168,4);
- // lava rune diamond inlaid in the pedestal front
- g.save();g.translate(800,463);g.rotate(Math.PI/4);
- g.beginPath();g.rect(-13,-13,26,26);g.clip();_altarTile(g,12,-20,-20,40,40);g.restore();
- g.save();g.translate(800,463);g.rotate(Math.PI/4);
- g.strokeStyle='#fbbf24';g.lineWidth=2.5;g.strokeRect(-13,-13,26,26);g.restore();
- // fire bowl the orb rises from
- g.fillStyle='#3a2413';g.beginPath();
- g.moveTo(744,387);g.lineTo(856,387);g.lineTo(834,419);g.lineTo(766,419);g.closePath();g.fill();
- g.fillStyle='#7c4a1e';g.beginPath();g.ellipse(800,387,56,12,0,0,6.29);g.fill();
- g.fillStyle='#ea580c';g.beginPath();g.ellipse(800,387,45,8.5,0,0,6.29);g.fill();
- g.fillStyle='#fbbf24';g.beginPath();g.ellipse(800,387,27,5,0,0,6.29);g.fill();
- g.strokeStyle='#f59e0b';g.lineWidth=3;g.beginPath();g.ellipse(800,387,56,12,0,0,6.29);g.stroke();
- // sagging chains from the back pillars to the pedestal slab
- g.fillStyle='#57534e';
- for(const px of[545,1055])for(let i=0;i<=16;i++){const t=i/16;
-  const cx3=px+(800-px)*t,cy3=150+(425-150)*t+Math.sin(t*Math.PI)*46;
-  g.beginPath();g.arc(cx3,cy3,3.4,0,6.29);g.fill()}
- return _altarBase={canvas:c,ox:OX,oy:OY,w:W2,h:H2}}
+  g.save();g.beginPath();g.rect(sx,sy,sw,sh+20);g.clip();
+  g.fillStyle='#39465a';g.fillRect(sx,sy,sw,sh+20);
+  for(let tx=Math.floor(sx/92)*92;tx<sx+sw;tx+=92){
+   const hs=_altarHash(tx,sy);
+   g.fillStyle=_STONE[Math.floor(hs*_STONE.length)%_STONE.length];
+   g.fillRect(tx+2,sy+2,88,sh-4);
+   g.fillStyle='rgba(255,255,255,.20)';g.fillRect(tx+2,sy+2,88,3)}
+  g.fillStyle='#46586e';g.fillRect(sx,sy+sh,sw,20);
+  for(let tx=Math.floor(sx/64)*64;tx<sx+sw;tx+=64){
+   g.fillStyle='rgba(14,20,34,.7)';g.fillRect(tx-1.5,sy+sh,3,20)}
+  g.fillStyle='rgba(8,12,22,.45)';g.fillRect(sx,sy+sh+13,sw,7);
+  g.restore();
+  g.fillStyle='#c9a227';g.fillRect(sx,sy+sh-3,sw,3);
+  g.strokeStyle='rgba(16,22,36,.85)';g.lineWidth=3;g.strokeRect(sx,sy,sw,sh+20)}
+ // cheek rails flanking the flight
+ const top=steps[0],bot=steps[steps.length-1];
+ for(const sgn of[-1,1]){
+  const x1=cx+sgn*(top[2]/2+4),y1=top[1]-6,x2=cx+sgn*(bot[2]/2+10),y2=bot[1]+bot[3]+26;
+  g.fillStyle='rgba(5,8,14,.35)';g.beginPath();
+  g.moveTo(x1+sgn*4,y1+16);g.lineTo(x2+sgn*4,y2+10);g.lineTo(x2+sgn*30,y2+10);
+  g.lineTo(x1+sgn*30,y1+16);g.closePath();g.fill();
+  g.fillStyle='#677b94';g.beginPath();
+  g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineTo(x2+sgn*26,y2);g.lineTo(x1+sgn*26,y1);
+  g.closePath();g.fill();
+  g.strokeStyle='#c9a227';g.lineWidth=3.4;g.beginPath();
+  g.moveTo(x1+sgn*13,y1);g.lineTo(x2+sgn*13,y2);g.stroke();
+  g.strokeStyle='rgba(16,22,36,.8)';g.lineWidth=2.4;g.beginPath();
+  g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineTo(x2+sgn*26,y2);g.lineTo(x1+sgn*26,y1);
+  g.closePath();g.stroke()}
+ // runner
+ const ry0=top[1]-34,ry1=bot[1]+bot[3]+38;
+ g.fillStyle='#2b2a55';g.fillRect(cx-runnerW/2,ry0,runnerW,ry1-ry0);
+ g.fillStyle='rgba(255,255,255,.07)';g.fillRect(cx-runnerW/2,ry0,runnerW*.3,ry1-ry0);
+ g.strokeStyle='#c9a227';g.lineWidth=3;
+ g.beginPath();g.moveTo(cx-runnerW/2+5,ry0);g.lineTo(cx-runnerW/2+5,ry1);
+ g.moveTo(cx+runnerW/2-5,ry0);g.lineTo(cx+runnerW/2-5,ry1);g.stroke();
+ for(let py=ry0+34;py<ry1-16;py+=58){
+  _diamond(g,cx,py,15,'rgba(201,162,39,.9)');_diamond(g,cx,py,6,col)}
+ for(const[sx,sy,sw,sh]of steps){
+  g.fillStyle='rgba(8,12,22,.35)';g.fillRect(cx-runnerW/2,sy+sh-3,runnerW,5)}}
+// central offering pedestal: plinth, stone block, slab, bronze bowl.
+// The bowl centre is the exact altar centre axis (cx).
+function _drawPedestal(g,cx,cy,col,light){
+ const block=(x,y,w,h,base)=>{
+  g.fillStyle='rgba(5,8,14,.35)';g.fillRect(x+3,y+h-2,w,7);
+  g.fillStyle=base;g.fillRect(x,y,w,h);
+  for(let tx=x+32;tx<x+w-8;tx+=36){g.fillStyle='rgba(14,20,34,.55)';g.fillRect(tx,y+2,2.4,h-4)}
+  g.fillStyle='rgba(255,255,255,.22)';g.fillRect(x,y,w,3.4);
+  g.fillStyle='rgba(10,16,28,.30)';g.fillRect(x,y+h-4,w,4);
+  g.strokeStyle='rgba(16,22,36,.9)';g.lineWidth=2.6;g.strokeRect(x,y,w,h)};
+ block(cx-96,cy+16,192,26,'#5d7189');            // plinth (offering place)
+ block(cx-78,cy-24,156,42,'#7d92a9');            // stone block
+ g.fillStyle='rgba(255,255,255,.14)';g.fillRect(cx-78,cy-24,42,42);
+ block(cx-88,cy-50,176,28,'#93a7bc');            // top slab
+ g.fillStyle='#c9a227';g.fillRect(cx-88,cy-50,176,4.4);
+ _diamond(g,cx,cy-3,15,col);_diamond(g,cx,cy-3,6.5,light);
+ _star4(g,cx-52,cy-3,8,'#e7c65a');_star4(g,cx+52,cy-3,8,'#e7c65a');
+ // bronze offering bowl the black orb rises from
+ g.fillStyle='#3a2a16';g.beginPath();
+ g.moveTo(cx-58,cy-80);g.lineTo(cx+58,cy-80);g.lineTo(cx+36,cy-50);
+ g.lineTo(cx-36,cy-50);g.closePath();g.fill();
+ g.fillStyle='#8a5a24';g.beginPath();g.ellipse(cx,cy-80,58,12.5,0,0,6.29);g.fill();
+ g.fillStyle=col;g.beginPath();g.ellipse(cx,cy-80,46,9,0,0,6.29);g.fill();
+ g.fillStyle=light;g.beginPath();g.ellipse(cx,cy-80,28,5.4,0,0,6.29);g.fill();
+ g.strokeStyle='#c9a227';g.lineWidth=3;g.beginPath();
+ g.ellipse(cx,cy-80,58,12.5,0,0,6.29);g.stroke()}
+// low arched back wall along the inner tier's north edge (concept)
+function _drawBackWall(g,cx,cy,col,light){
+ const x0=cx-300,x1=cx+300,base=cy-152,top=cy-252;
+ g.fillStyle='rgba(5,8,14,.38)';g.fillRect(x0+4,base-4,x1-x0,12);
+ g.fillStyle='#677b94';g.fillRect(x0,top+26,x1-x0,base-top-26);
+ for(let tx=x0+40;tx<x1-10;tx+=52){g.fillStyle='rgba(14,20,34,.5)';
+  g.fillRect(tx,top+28,2.6,base-top-30)}
+ g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x0,top+26,x1-x0,4);
+ // crenellated cap + centre gable with element gem
+ g.fillStyle='#7d92a9';
+ for(let tx=x0;tx<x1;tx+=52)g.fillRect(tx,top+12,34,16);
+ g.fillStyle='#93a7bc';g.beginPath();
+ g.moveTo(cx-74,top+28);g.lineTo(cx,top-16);g.lineTo(cx+74,top+28);g.closePath();g.fill();
+ g.strokeStyle='#c9a227';g.lineWidth=3;g.beginPath();
+ g.moveTo(cx-74,top+28);g.lineTo(cx,top-16);g.lineTo(cx+74,top+28);g.stroke();
+ _diamond(g,cx,top+8,13,col);_diamond(g,cx,top+8,5.5,light);
+ g.fillStyle='#c9a227';g.fillRect(x0,top+26,x1-x0,4.4);
+ // five arched indigo panels with gold stars
+ for(let i=0;i<5;i++){const px=cx-232+i*116;
+  g.fillStyle='#2b2a55';g.beginPath();
+  g.moveTo(px-30,base-12);g.lineTo(px-30,top+66);
+  g.quadraticCurveTo(px,top+30,px+30,top+66);g.lineTo(px+30,base-12);
+  g.closePath();g.fill();
+  g.strokeStyle='rgba(201,162,39,.85)';g.lineWidth=2.4;g.stroke();
+  _star4(g,px,top+88,11,'#e7c65a');
+  _diamond(g,px,base-30,6,col)}
+ g.strokeStyle='rgba(16,22,36,.9)';g.lineWidth=3;
+ g.strokeRect(x0,top+26,x1-x0,base-top-26)}
+// pre-rendered static base for one god altar (one cached at a time)
+function buildGodAltarBase(key,G,col,light){
+ if(_altarBase&&_altarBase.key===key)return _altarBase;
+ if(_altarBase){_altarBase.canvas.width=0;_altarBase=null}
+ const cx=G.cx,cy=G.cy,OX=cx-660,OY=cy-440,W2=1320,H2=920;
+ const c=document.createElement('canvas');c.width=W2;c.height=H2;
+ const g=c.getContext('2d');g.translate(-OX,-OY);
+ // ground shadow + stone apron blending the platform into the field
+ g.fillStyle='rgba(6,10,8,.42)';g.beginPath();
+ g.ellipse(cx,cy+34,656,428,0,0,6.29);g.fill();
+ g.fillStyle='rgba(6,10,8,.34)';g.beginPath();
+ g.ellipse(cx,cy+418,620,52,0,0,6.29);g.fill();
+ _stoneSlabs(g,cx-620,cy-385,1240,800,190,col,true);
+ // three stepped tiers, bottom to top
+ _stoneTier(g,G.tiers[0],30,col,cx,false);
+ _stoneTier(g,G.tiers[1],34,col,cx,false);
+ _stoneTier(g,G.tiers[2],38,col,cx,false);
+ // corner diamond motifs on the mid tier
+ for(const sx of[-1,1])for(const sy of[-1,1]){
+  const px=cx+sx*402,py=cy+sy*196;
+  g.save();g.translate(px,py);g.rotate(Math.PI/4);
+  g.fillStyle='#2b2a55';g.fillRect(-30,-30,60,60);
+  g.strokeStyle='#c9a227';g.lineWidth=2.6;g.strokeRect(-30,-30,60,60);g.restore();
+  _star4(g,px,py,14,'#e7c65a')}
+ _drawInlay(g,cx,cy,col,light,315,158);
+ _drawBackWall(g,cx,cy,col,light);
+ _drawStairs(g,cx,[[cx-180,cy+148,360,44],[cx-205,cy+204,410,44],
+  [cx-230,cy+262,460,44],[cx-255,cy+320,510,46]],col,140);
+ _drawPedestal(g,cx,cy,col,light);
+ return _altarBase={key,canvas:c,ox:OX,oy:OY,w:W2,h:H2}}
+function buildAltarBase(){return buildGodAltarBase('kaelithra',_GRAND_G,'#ff7a2a','#fbbf24')}
+// ---- separate animated pieces, Y-sorted, contact shadows ----
 function drawFlame(x,y,w,h,lean,color,alpha){
  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();
  ctx.moveTo(x-w/2,y);
@@ -1729,319 +1848,255 @@ function drawFlame(x,y,w,h,lean,color,alpha){
  ctx.bezierCurveTo(x+w*.16+lean*.4,y-h*.72,x+w/2,y-h*.45,x+w/2,y);
  ctx.bezierCurveTo(x+w*.22,y+h*.06,x-w*.22,y+h*.06,x-w/2,y);
  ctx.fill();ctx.restore()}
+function _contactShadow(x,y,rx,ry){
+ ctx.fillStyle='rgba(5,8,14,.46)';ctx.beginPath();
+ ctx.ellipse(x+4,y+6,rx,ry,0,0,6.29);ctx.fill();
+ ctx.fillStyle='rgba(5,8,14,.34)';ctx.beginPath();
+ ctx.ellipse(x,y+2,rx*.76,ry*.72,0,0,6.29);ctx.fill()}
+// chained stone pillar: plinth, stacked blocks, arched niche with a
+// pulsing element gem, gold-banded capital, gold star finial
 function drawAltarPillar(x,baseY,h,seed,col,light){col=col||'#ff7a2a';light=light||'#fbbf24';
- const w=h>240?54:48,topY=baseY-h;
- ctx.fillStyle='rgba(8,10,6,.46)';ctx.beginPath();
- ctx.ellipse(x+4,baseY+6,w*1.02,16,0,0,6.29);ctx.fill();
- ctx.fillStyle='rgba(8,10,6,.34)';ctx.beginPath();
- ctx.ellipse(x,baseY+2,w*.78,11,0,0,6.29);ctx.fill();
- // plinth slabs
- ctx.fillStyle='#33291d';ctx.fillRect(x-w/2-15,baseY-16,w+30,16);
- ctx.fillStyle='#4a3a28';ctx.fillRect(x-w/2-15,baseY-16,w+30,5);
- ctx.fillStyle='#3d3020';ctx.fillRect(x-w/2-8,baseY-30,w+16,15);
- ctx.fillStyle='#f59e0b';ctx.fillRect(x-w/2-8,baseY-30,w+16,3);
- // stacked shaft blocks, lit face + shadow face + glowing lava groove
- const shaftTop=topY+26,shaftBot=baseY-30,seg=36;
- for(let y=shaftBot-seg;y>=shaftTop-seg+1;y-=seg){
+ const w=h>240?56:50,topY=baseY-h;
+ _contactShadow(x,baseY,w*1.05,16);
+ ctx.fillStyle='#43536a';ctx.fillRect(x-w/2-16,baseY-16,w+32,16);
+ ctx.fillStyle='#677b94';ctx.fillRect(x-w/2-16,baseY-16,w+32,5);
+ ctx.fillStyle='#55657a';ctx.fillRect(x-w/2-9,baseY-31,w+18,15);
+ ctx.fillStyle='#c9a227';ctx.fillRect(x-w/2-9,baseY-31,w+18,3.4);
+ const shaftTop=topY+30,shaftBot=baseY-31,seg=36;let bi=0;
+ for(let y=shaftBot-seg;y>=shaftTop-seg+1;y-=seg,bi++){
   const yy=Math.max(y,shaftTop),hh=Math.min(y+seg,shaftBot)-yy;
   if(hh<=2)continue;
-  const inset=((Math.round((shaftBot-y)/seg)+seed)%2)?2:0;
-  ctx.fillStyle='#5b4a36';ctx.fillRect(x-w/2+inset,yy,w-inset*2,hh);
-  ctx.fillStyle='#7d6750';ctx.fillRect(x-w/2+inset,yy,(w-inset*2)*.36,hh);
-  ctx.fillStyle='#3a2d1f';ctx.fillRect(x+w/2-(w-inset*2)*.26-inset,yy,(w-inset*2)*.26,hh);
-  ctx.fillStyle='rgba(16,10,5,.8)';ctx.fillRect(x-w/2+inset,yy+hh-2.5,w-inset*2,2.5)}
- const groove=.55+.35*Math.sin(time/9+seed*2);
- for(let gy=shaftTop+22;gy<shaftBot-12;gy+=44){ctx.save();ctx.translate(x,gy);
-  ctx.rotate(Math.PI/4);ctx.globalAlpha=groove;ctx.fillStyle=col;
-  ctx.fillRect(-5,-5,10,10);ctx.globalAlpha=groove*.85;ctx.fillStyle=light;
-  ctx.fillRect(-2.5,-2.5,5,5);ctx.globalAlpha=1;ctx.restore()}
- // capital + fire-crystal finial
- ctx.fillStyle='#3d3020';ctx.fillRect(x-w/2-11,topY+12,w+22,15);
- ctx.fillStyle='#f59e0b';ctx.fillRect(x-w/2-11,topY+12,w+22,4);
- ctx.fillStyle='#4a3a28';ctx.fillRect(x-w/2-4,topY,w+8,13);
- const bob=Math.sin(time/11+seed*3)*3,cy=topY-24+bob;
- drawGlow(x,cy,52,col,.5+.18*Math.sin(time/7+seed));
- ctx.fillStyle=col;ctx.beginPath();
- ctx.moveTo(x,cy-26);ctx.lineTo(x+13,cy);ctx.lineTo(x,cy+22);ctx.lineTo(x-13,cy);
+  const inset=((bi+seed)%2)?2:0;
+  ctx.fillStyle='#7d92a9';ctx.fillRect(x-w/2+inset,yy,w-inset*2,hh);
+  ctx.fillStyle='#9db1c4';ctx.fillRect(x-w/2+inset,yy,(w-inset*2)*.36,hh);
+  ctx.fillStyle='#55657a';ctx.fillRect(x+w/2-(w-inset*2)*.26-inset,yy,(w-inset*2)*.26,hh);
+  ctx.fillStyle='rgba(14,20,34,.8)';ctx.fillRect(x-w/2+inset,yy+hh-2.6,w-inset*2,2.6);
+  if(bi%3===2){ctx.fillStyle='rgba(201,162,39,.85)';
+   ctx.fillRect(x-w/2+inset,yy+hh-6,w-inset*2,3)}}
+ // arched niche + element gem
+ const nTop=shaftTop+34,nBot=baseY-74;
+ ctx.fillStyle='#2b2a55';ctx.beginPath();
+ ctx.moveTo(x-13,nBot);ctx.lineTo(x-13,nTop+16);
+ ctx.quadraticCurveTo(x,nTop-8,x+13,nTop+16);ctx.lineTo(x+13,nBot);
  ctx.closePath();ctx.fill();
- ctx.fillStyle=light;ctx.beginPath();
- ctx.moveTo(x,cy-17);ctx.lineTo(x+7,cy);ctx.lineTo(x,cy+14);ctx.lineTo(x-7,cy);
- ctx.closePath();ctx.fill();
- ctx.fillStyle='#fff7ed';ctx.beginPath();
- ctx.moveTo(x,cy-9);ctx.lineTo(x+3.5,cy);ctx.lineTo(x,cy+7);ctx.lineTo(x-3.5,cy);
- ctx.closePath();ctx.fill()}
+ ctx.strokeStyle='rgba(201,162,39,.9)';ctx.lineWidth=2.2;ctx.stroke();
+ const pulse=.6+.4*Math.sin(time/9+seed*2.3);
+ drawGlow(x,(nTop+nBot)/2,34,col,.34*pulse+.14);
+ _diamond(ctx,x,(nTop+nBot)/2,11,col);_diamond(ctx,x,(nTop+nBot)/2,4.6,light);
+ // capital + star finial with element crystal heart
+ ctx.fillStyle='#55657a';ctx.fillRect(x-w/2-12,topY+14,w+24,16);
+ ctx.fillStyle='#c9a227';ctx.fillRect(x-w/2-12,topY+14,w+24,4.4);
+ ctx.fillStyle='#677b94';ctx.fillRect(x-w/2-5,topY,w+10,14);
+ const bob=Math.sin(time/11+seed*3)*2.4,cy=topY-20+bob;
+ drawGlow(x,cy,46,col,.4+.16*Math.sin(time/7+seed));
+ _star4(ctx,x,cy,21,'#e7c65a');_star4(ctx,x,cy,13,'#c9a227');
+ _diamond(ctx,x,cy,8.5,col);_diamond(ctx,x,cy,3.6,light)}
+// bronze brazier with element flames + rising embers
 function drawAltarBrazier(x,y,s,seed,col,light){col=col||'#ff7a2a';light=light||'#fbbf24';
- ctx.fillStyle='rgba(8,10,6,.46)';ctx.beginPath();
- ctx.ellipse(x+3,y+5,46*s,13*s,0,0,6.29);ctx.fill();
- ctx.fillStyle='rgba(8,10,6,.34)';ctx.beginPath();
- ctx.ellipse(x,y+2,34*s,9*s,0,0,6.29);ctx.fill();
- ctx.fillStyle='#33291d';ctx.fillRect(x-26*s,y-10*s,52*s,10*s);
- ctx.fillStyle='#4a3a28';ctx.fillRect(x-26*s,y-10*s,52*s,3.5*s);
- ctx.fillStyle='#3d3020';ctx.beginPath(); // tapered stem
- ctx.moveTo(x-10*s,y-10*s);ctx.lineTo(x+10*s,y-10*s);
+ _contactShadow(x,y,46*s,13*s);
+ ctx.fillStyle='#43536a';ctx.fillRect(x-27*s,y-11*s,54*s,11*s);
+ ctx.fillStyle='#677b94';ctx.fillRect(x-27*s,y-11*s,54*s,3.6*s);
+ ctx.fillStyle='#55657a';ctx.beginPath();
+ ctx.moveTo(x-10*s,y-11*s);ctx.lineTo(x+10*s,y-11*s);
  ctx.lineTo(x+17*s,y-42*s);ctx.lineTo(x-17*s,y-42*s);ctx.closePath();ctx.fill();
- ctx.fillStyle='#f59e0b';ctx.fillRect(x-17*s,y-46*s,34*s,4*s);
- ctx.fillStyle='#2e1d0f';ctx.beginPath(); // bowl
- ctx.moveTo(x-40*s,y-62*s);ctx.lineTo(x+40*s,y-62*s);
+ ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(x-10*s,y-42*s,7*s,31*s);
+ ctx.fillStyle='#c9a227';ctx.fillRect(x-17*s,y-46*s,34*s,4*s);
+ ctx.fillStyle='#3a2a16';ctx.beginPath();
+ ctx.moveTo(x-41*s,y-63*s);ctx.lineTo(x+41*s,y-63*s);
  ctx.lineTo(x+24*s,y-44*s);ctx.lineTo(x-24*s,y-44*s);ctx.closePath();ctx.fill();
- ctx.fillStyle='#7c4a1e';ctx.beginPath();ctx.ellipse(x,y-62*s,40*s,9*s,0,0,6.29);ctx.fill();
+ ctx.fillStyle='#8a5a24';ctx.beginPath();ctx.ellipse(x,y-63*s,41*s,9.4*s,0,0,6.29);ctx.fill();
  const pu=.8+.2*Math.sin(time/6+seed*4);
- ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y-62*s,31*s,6.5*s,0,0,6.29);ctx.fill();
- ctx.fillStyle=light;ctx.beginPath();ctx.ellipse(x,y-62*s,18*s*pu,4*s,0,0,6.29);ctx.fill();
- // animated flames + rising embers
- const by=y-60*s;
- drawGlow(x,by-26*s,74*s,col,.42+.14*Math.sin(time/5+seed*2));
+ ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y-63*s,32*s,6.8*s,0,0,6.29);ctx.fill();
+ ctx.fillStyle=light;ctx.beginPath();ctx.ellipse(x,y-63*s,18*s*pu,4*s,0,0,6.29);ctx.fill();
+ const by=y-61*s;
+ drawGlow(x,by-26*s,74*s,'#f97316',.38+.12*Math.sin(time/5+seed*2));
+ drawGlow(x,by-10*s,44*s,col,.22);
  ctx.save();ctx.globalCompositeOperation='lighter';
  for(let i=-2;i<=2;i++){
-  const fl=Math.sin(time/4.2+seed*7+i*1.7),fh=(58-Math.abs(i)*11+fl*11)*s;
-  drawFlame(x+i*13*s,by,(26-Math.abs(i)*4)*s,fh,fl*7*s,
-   i===0?light:col,.82)}
- drawFlame(x,by,17*s,(42+Math.sin(time/3.4+seed)*8)*s,
-  Math.sin(time/4.6+seed)*6*s,light,.9);
- drawFlame(x,by,9*s,26*s,Math.sin(time/3.1+seed*2)*4*s,'#fff7ed',.95);
- for(let i=0;i<7;i++){const p=((time*1.7+i*29+seed*53)%90)/90;
-  ctx.globalAlpha=(1-p)*.9;ctx.fillStyle=i%2?light:col;
-  ctx.beginPath();ctx.arc(x+Math.sin(i*2.6+time/9)*22*s*(0.4+p),
-   by-14*s-p*86*s,2.6*s*(1-p*.5),0,6.29);ctx.fill()}
+  const fl=Math.sin(time/4.2+seed*7+i*1.7),fh=(56-Math.abs(i)*11+fl*11)*s;
+  drawFlame(x+i*13*s,by,(25-Math.abs(i)*4)*s,fh,fl*7*s,i===0?'#fbbf24':'#f97316',.8)}
+ drawFlame(x,by,16*s,(40+Math.sin(time/3.4+seed)*8)*s,
+  Math.sin(time/4.6+seed)*6*s,'#fde68a',.88);
+ drawFlame(x,by,9*s,25*s,Math.sin(time/3.1+seed*2)*4*s,'#fff7ed',.92);
+ for(let i=0;i<6;i++){const p=((time*1.7+i*29+seed*53)%90)/90;
+  ctx.globalAlpha=(1-p)*.85;ctx.fillStyle=i%2?light:col;
+  ctx.beginPath();ctx.arc(x+Math.sin(i*2.6+time/9)*21*s*(0.4+p),
+   by-14*s-p*82*s,2.5*s*(1-p*.5),0,6.29);ctx.fill()}
  ctx.restore();ctx.globalAlpha=1}
-// BUILD v102: small Eldermere temple altar (picture + void orb) deleted.
-function drawFireAltarBack(){
- if(!inView(ALTAR_CX,ALTAR_CY+34,780))return;
- const base=buildAltarBase();
- if(base)ctx.drawImage(base.canvas,base.ox,base.oy,base.w,base.h);
- // BUILD v120: no circular glow/ring at the altar centre
- drawAltarPieces(false);
- } // v92: altar needs no name plate
-// BUILD v95 Y-sort: each pillar/brazier draws behind the hero while its
-// base is north of the hero's feet, and in front once the hero walks
-// north of it — no more walking "through" a pillar drawn on top of you.
-function drawAltarPieces(frontPass){
- if(!inView(ALTAR_CX,ALTAR_CY+54,800))return;
- const feetY=P?P.y+40:1e9;
- const pieces=[];
- ALTAR_BRAZIERS_BACK.forEach(b=>pieces.push([b[1],()=>drawAltarBrazier(b[0],b[1],b[2],b[0])]));
- ALTAR_PILLARS_BACK.forEach((p,i)=>pieces.push([p[1],()=>drawAltarPillar(p[0],p[1],p[2],i+1)]));
- ALTAR_BRAZIERS_FRONT.forEach(b=>pieces.push([b[1],()=>drawAltarBrazier(b[0],b[1],b[2],b[0])]));
- ALTAR_PILLARS_FRONT.forEach((p,i)=>pieces.push([p[1],()=>drawAltarPillar(p[0],p[1],p[2],i+5)]));
+// ONE small element-crystal accent cluster (3 shards on a stone socket)
+function drawAltarCrystal(x,y,s,seed,col,light){
+ _contactShadow(x,y,40*s,12*s);
+ ctx.fillStyle='#43536a';ctx.fillRect(x-30*s,y-12*s,60*s,12*s);
+ ctx.fillStyle='#677b94';ctx.fillRect(x-30*s,y-12*s,60*s,4*s);
+ ctx.fillStyle='#c9a227';ctx.fillRect(x-30*s,y-12*s,60*s,2.6*s);
+ drawGlow(x,y-44*s,58*s,col,.3+.1*Math.sin(time/8+seed));
+ const shard=(sx,sh,lean)=>{
+  ctx.fillStyle=col;ctx.beginPath();
+  ctx.moveTo(sx-11*s,y-10*s);ctx.lineTo(sx+lean*s,y-sh*s);
+  ctx.lineTo(sx+11*s,y-10*s);ctx.closePath();ctx.fill();
+  ctx.fillStyle=light;ctx.beginPath();
+  ctx.moveTo(sx-11*s,y-10*s);ctx.lineTo(sx+lean*s,y-sh*s);
+  ctx.lineTo(sx+1*s,y-10*s);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(16,22,36,.65)';ctx.lineWidth=1.8;ctx.beginPath();
+  ctx.moveTo(sx-11*s,y-10*s);ctx.lineTo(sx+lean*s,y-sh*s);
+  ctx.lineTo(sx+11*s,y-10*s);ctx.stroke()};
+ shard(x-17*s,52,-7);shard(x+18*s,60,8);shard(x,86,0);
+ const tw=.5+.5*Math.sin(time/6+seed*3);
+ if(tw>.72)_star4(ctx,x+14*s,y-72*s,8*tw,'rgba(255,255,255,.9)')}
+// stair-foot lantern with element glass
+function drawAltarLantern(x,y,seed,col,light){
+ _contactShadow(x,y,30,10);
+ ctx.fillStyle='#43536a';ctx.fillRect(x-15,y-10,30,10);
+ ctx.fillStyle='#2e2a26';ctx.fillRect(x-3.4,y-64,6.8,56);
+ ctx.fillStyle='#c9a227';ctx.fillRect(x-9,y-70,18,5);
+ drawGlow(x,y-88,52,col,.42+.13*Math.sin(time/6+seed));
+ ctx.fillStyle=col;ctx.fillRect(x-11,y-104,22,32);
+ ctx.fillStyle=light;ctx.fillRect(x-6,y-99,12,22);
+ ctx.strokeStyle='#2e2a26';ctx.lineWidth=3;ctx.strokeRect(x-11,y-104,22,32);
+ ctx.beginPath();ctx.moveTo(x,y-104);ctx.lineTo(x,y-72);ctx.stroke();
+ ctx.fillStyle='#3a2a16';ctx.beginPath();
+ ctx.moveTo(x-17,y-104);ctx.lineTo(x,y-124);ctx.lineTo(x+17,y-104);
+ ctx.closePath();ctx.fill();
+ _diamond(ctx,x,y-130,6,'#e7c65a')}
+// small offering candle beside the pedestal
+function drawAltarCandle(x,y,seed){
+ _contactShadow(x,y,17,6);
+ ctx.fillStyle='#8a5a24';ctx.beginPath();ctx.ellipse(x,y-3,13,4.6,0,0,6.29);ctx.fill();
+ ctx.fillStyle='#f5eedd';ctx.fillRect(x-5,y-24,10,21);
+ ctx.fillStyle='rgba(160,130,90,.5)';ctx.fillRect(x+1.6,y-24,3.4,21);
+ const fl=Math.sin(time/3.6+seed*5);
+ drawGlow(x,y-36,30,'#f59e0b',.4+.12*fl);
+ drawFlame(x,y-24,10,21+fl*4,fl*3,'#f59e0b',.92);
+ drawFlame(x,y-24,5,12+fl*2.4,fl*2,'#fff7ed',.95)}
+// sagging iron chain between pillar tops, gold pendant at the dip
+function drawAltarChain(x1,y1,x2,y2,col,light){
+ const sag=Math.min(120,Math.hypot(x2-x1,y2-y1)*.17);
+ const mx=(x1+x2)/2,my=(y1+y2)/2+sag;
+ const n=Math.max(10,Math.floor(Math.hypot(x2-x1,y2-y1)/17));
+ for(let i=0;i<=n;i++){const t=i/n,u=1-t;
+  const px=u*u*x1+2*u*t*mx+t*t*x2,py=u*u*y1+2*u*t*my+t*t*y2;
+  const dx=2*u*(mx-x1)+2*t*(x2-mx),dy=2*u*(my-y1)+2*t*(y2-my);
+  const ang=Math.atan2(dy,dx)+(i%2?Math.PI/2:0);
+  ctx.save();ctx.translate(px,py);ctx.rotate(ang);
+  ctx.strokeStyle='#3f3a36';ctx.lineWidth=3.1;
+  ctx.beginPath();ctx.ellipse(0,0,7.4,4.4,0,0,6.29);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.30)';ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.ellipse(-1,-1.4,5.6,3,0,3.4,5.6);ctx.stroke();
+  ctx.restore()}
+ const px=mx,py=(y1+y2)/2+sag*.5+16;
+ ctx.strokeStyle='#3f3a36';ctx.lineWidth=2.6;
+ ctx.beginPath();ctx.moveTo(mx,py-16);ctx.lineTo(px,py-4);ctx.stroke();
+ _diamond(ctx,px,py+8,13,'#c9a227');_diamond(ctx,px,py+8,6,col);
+ _diamond(ctx,px,py+8,2.6,light)}
+// all separate pieces of one altar, Y-sorted against the hero's feet
+function drawGodAltarPieces(G,col,light,frontPass){
+ const feetY=P?P.y+40:1e9,pieces=[];
+ (G.chains||[]).forEach((ch,ci)=>{
+  const a=G.pillars[ch[0]],b=G.pillars[ch[1]];
+  pieces.push([Math.max(a[1],b[1]),()=>drawAltarChain(
+   a[0],a[1]-a[2]+36,b[0],b[1]-b[2]+36,col,light)])});
+ G.braziers.forEach(b=>pieces.push([b[1],
+  ()=>drawAltarBrazier(b[0],b[1],b[2],b[0]*.01,col,light)]));
+ G.pillars.forEach((p,i)=>pieces.push([p[1],
+  ()=>drawAltarPillar(p[0],p[1],p[2],i+1,col,light)]));
+ (G.crystals||[]).forEach((c,i)=>pieces.push([c[1],
+  ()=>drawAltarCrystal(c[0],c[1],c[2],i*2.7+1,col,light)]));
+ (G.lanterns||[]).forEach((l,i)=>pieces.push([l[1],
+  ()=>drawAltarLantern(l[0],l[1],i*3.1+1,col,light)]));
+ (G.candles||[]).forEach((c,i)=>pieces.push([c[1],
+  ()=>drawAltarCandle(c[0],c[1],i*1.9+1)]));
  pieces.sort((a,b)=>a[0]-b[0]);
  for(const[baseY,draw]of pieces)if(frontPass?baseY>feetY:baseY<=feetY)draw()}
-function drawFireAltarFront(){drawAltarPieces(true)}
-// the great fireball orb floating above the pedestal bowl
-function drawFireballOrb(){
- if(!inView(ALTAR_CX,ALTAR_CY-168,560))return;
- const cx=ALTAR_CX,cy=ALTAR_CY-168+Math.sin(time/22)*7; // BUILD v111: orb over the centre pedestal bowl
- const R=48*(1+Math.sin(time/13)*.045);
+// the BLACK ORB dead-centre over the offering bowl, element rim + glow
+function drawGodOrb(cx,cy,col,light,fire,done){
+ const R=(done?24:46)*(1+Math.sin(time/13+cx)*.045);
+ ctx.fillStyle='rgba(0,0,0,.34)';ctx.beginPath();
+ ctx.ellipse(cx,cy+R+34,R*.95,R*.27,0,0,6.29);ctx.fill();
  ctx.save();ctx.globalCompositeOperation='lighter';
- drawGlow(cx,cy,185,'#ff7a2a',.5+.14*Math.sin(time/9));
- drawGlow(cx,cy,112,'#fbbf24',.48+.12*Math.sin(time/7+1));
- // flame wisps rising from the bowl into the orb
- for(let i=-1;i<=1;i++){
-  const fl=Math.sin(time/4+i*2.1);
-  drawFlame(cx+i*24,ALTAR_CY-78,28,82+fl*16,fl*10,i?'#ea580c':'#f97316',.55)}
- // rotating flame tongues around the orb
- for(let i=0;i<11;i++){
-  const a=time/95+i/11*Math.PI*2;
-  const fl=Math.sin(time/3.6+i*2.4);
+ drawGlow(cx,cy,R*3.7,col,done?.12:.48+.13*Math.sin(time/9));
+ drawGlow(cx,cy,R*2.1,light,done?.07:.4+.11*Math.sin(time/7+1));
+ if(fire&&!done)for(let i=0;i<11;i++){
+  const a=time/95+i/11*Math.PI*2,fl=Math.sin(time/3.6+i*2.4);
   ctx.save();ctx.translate(cx,cy);ctx.rotate(a);
-  drawFlame(0,-R*.66,30,R*(.78+fl*.22),fl*9,i%2?'#f97316':'#ea580c',.8);
+  drawFlame(0,-R*.7,28,R*(.72+fl*.2),fl*9,i%2?'#f97316':'#ea580c',.75);
   ctx.restore()}
- for(let i=0;i<8;i++){
-  const a=-time/70+i/8*Math.PI*2+.4;
-  const fl=Math.sin(time/3.1+i*3.1);
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(a);
-  drawFlame(0,-R*.6,19,R*(.52+fl*.16),fl*7,'#fbbf24',.85);
-  ctx.restore()}
+ if(!done)for(let i=0;i<16;i++){const p=((time*1.4+i*37+cx)%120)/120;
+  const a=i*2.4+time/34+p*2.6,rad=R+13+p*44;
+  ctx.globalAlpha=(1-p)*.9;ctx.fillStyle=i%3?col:light;
+  ctx.beginPath();ctx.arc(cx+Math.cos(a)*rad*.92,cy+22-p*140+Math.sin(a)*9,
+   1.7+(i%4)*.7,0,6.29);ctx.fill()}
  ctx.restore();ctx.globalAlpha=1;
- // molten core
- const gr=ctx.createRadialGradient(cx-R*.3,cy-R*.34,R*.08,cx,cy,R);
- gr.addColorStop(0,'#fff7ed');gr.addColorStop(.28,'#fde68a');
- gr.addColorStop(.55,'#fb923c');gr.addColorStop(.82,'#ea580c');
- gr.addColorStop(1,'#991b1b');
+ // black core with a deep element-tinted heart
+ const gr=ctx.createRadialGradient(cx-R*.3,cy-R*.34,R*.06,cx,cy,R);
+ gr.addColorStop(0,done?'#3f3a36':'#241a3e');
+ gr.addColorStop(.45,'#0d0819');gr.addColorStop(1,'#020108');
  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,R,0,6.29);ctx.fill();
- // swirling surface arcs, clipped to the orb
+ // swirling element wisps clipped inside the black
  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,6.29);ctx.clip();
- for(let i=0;i<10;i++){const a=time/11+i*.63,rr=R*(.35+(i%3)*.22),sz=12+(i%3)*5;
-  ctx.globalAlpha=.55;ctx.drawImage(glowSprite(i?'#fbbf24':'#fff7ed'),
+ for(let i=0;i<8;i++){const a=time/12+i*.79,rr=R*(.34+(i%3)*.22),sz=10+(i%3)*4.4;
+  ctx.globalAlpha=done?.12:.42;
+  ctx.drawImage(glowSprite(i?col:light),
    cx+Math.cos(a)*rr-sz,cy+Math.sin(a)*rr*.8-sz,sz*2,sz*2)}
- ctx.globalAlpha=1;
- for(let i=0;i<6;i++){const a=time/16+i*1.05;
-  ctx.fillStyle='rgba(255,247,237,.5)';
-  ctx.beginPath();ctx.ellipse(cx+Math.cos(a)*R*.55,cy+Math.sin(a)*R*.4,
-   9,5,a,0,6.29);ctx.fill()}
- ctx.restore();
- // expanding flare ring every few seconds
- const phase=(time%190)/190;
- if(phase<.32){const fr=58+phase*300;ctx.save();ctx.translate(cx,cy);ctx.scale(1,.82);
-  ctx.globalAlpha=.4*(1-phase/.32);
-  ctx.drawImage(glowSprite('#fb923c'),-fr,-fr,fr*2,fr*2);ctx.restore();ctx.globalAlpha=1}
- // embers spiralling up around the orb
- ctx.save();ctx.globalCompositeOperation='lighter';
- for(let i=0;i<24;i++){
-  const p=((time*1.35+i*41)%130)/130;
-  const a=i*2.4+time/34+p*2.6,rad=R+16+p*52;
-  ctx.globalAlpha=(1-p)*.95;
-  ctx.fillStyle=i%3?'#fb923c':'#fde68a';
-  ctx.beginPath();ctx.arc(cx+Math.cos(a)*rad*.92,
-   cy+26-p*168+Math.sin(a)*10,1.8+(i%4)*.8,0,6.29);ctx.fill()}
- ctx.restore();ctx.globalAlpha=1}
-// ===== BUILD v96: GOD SHRINES (dedicated arena per god) =====
-// Same construction as Kaelithra's grand altar, shrine scale: two stepped
-// tile tiers, south staircase, four element-crystal pillars, four element
-// braziers, rune-stone ring, central pedestal and a floating element orb
-// (dim grey once the god is sealed). Static tile work pre-renders once
-// per shrine; orb, flames and rune glow animate. Solid collision: tier
-// walls with a staircase gap, pedestal block, pillar/brazier bases.
+ ctx.restore();ctx.globalAlpha=1;
+ // glowing element rim (the concept's violet ring, in god colours)
+ ctx.strokeStyle=col;ctx.lineWidth=5.4;ctx.globalAlpha=done?.4:.95;
+ ctx.beginPath();ctx.arc(cx,cy,R-1.5,0,6.29);ctx.stroke();
+ ctx.strokeStyle=light;ctx.lineWidth=2;ctx.globalAlpha=done?.25:.8;
+ ctx.beginPath();ctx.arc(cx,cy,R+2.6,0,6.29);ctx.stroke();ctx.globalAlpha=1;
+ ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();
+ ctx.arc(cx-R*.4,cy-R*.44,3.8,0,6.29);ctx.fill()}
+// Eldermere grand fire altar wrappers (call sites unchanged)
+function drawFireAltarBack(){
+ if(!inView(ALTAR_CX,ALTAR_CY+30,920))return;
+ const base=buildAltarBase();
+ if(base)ctx.drawImage(base.canvas,base.ox,base.oy,base.w,base.h);
+ drawGodAltarPieces(_GRAND_G,'#ff7a2a','#fbbf24',false)}
+function drawFireAltarFront(){
+ if(!inView(ALTAR_CX,ALTAR_CY+30,920))return;
+ drawGodAltarPieces(_GRAND_G,'#ff7a2a','#fbbf24',true)}
+function drawFireballOrb(){
+ if(!inView(ALTAR_CX,ALTAR_CY-175,620))return;
+ drawGodOrb(ALTAR_CX,ALTAR_CY-175+Math.sin(time/22)*6,'#ff7a2a','#fbbf24',true,false)}
+// ===== BUILD v129: GOD SHRINES — same construction, element colours ====
 const _shrineBase={};
-function shrineGeom(sh){const cx=sh.x,cy=sh.y;return{cx,cy, // BUILD v101 grand altar
- tiers:[[cx-480,cy-300,960,600,110],[cx-390,cy-220,780,440,90]],
- gap:[cx-170,cx+170],ped:[cx-80,cy-55,160,95],
- pillarsB:[[cx-285,cy-125,245],[cx+285,cy-125,245]],
- pillarsF:[[cx-275,cy+140,175],[cx+275,cy+140,175]],
- braziersB:[[cx-175,cy-145,.95],[cx+175,cy-145,.95]],
- braziersF:[[cx-185,cy+115,1.05],[cx+185,cy+115,1.05]]}}
+function shrineGeom(sh){return godAltarGeom(sh.x,sh.y)}
 function buildShrineBase(sh){
- if(_shrineBase[sh.id])return _shrineBase[sh.id];
- for(const k in _shrineBase)if(k!==sh.id){_shrineBase[k].canvas.width=0;delete _shrineBase[k]} // BUILD v107: one shrine canvas (~9MB) at a time
- if(!IMG.tileset||!IMG.tileset.complete||!IMG.tileset.naturalWidth)return null;
- const G=shrineGeom(sh),cfg=GODS[sh.id],OX=G.cx-560,OY=G.cy-440,W2=1120,H2=880,SS=1; // BUILD v101
- const c=document.createElement('canvas');c.width=W2*SS;c.height=H2*SS;
- const g=c.getContext('2d');g.scale(SS,SS);g.translate(-OX,-OY);
- g.fillStyle='rgba(8,10,6,.40)';g.beginPath();g.ellipse(G.cx,G.cy+22,548,332,0,0,6.29);g.fill();
- g.fillStyle='rgba(6,8,4,.38)';g.beginPath();g.ellipse(G.cx,G.cy+318,516,48,0,0,6.29);g.fill();
- _altarTier(g,G.tiers[0][0],G.tiers[0][1],G.tiers[0][2],G.tiers[0][3],G.tiers[0][4],18,sh.pal,sh.edge,false);
- _altarTier(g,G.tiers[1][0],G.tiers[1][1],G.tiers[1][2],G.tiers[1][3],G.tiers[1][4],22,sh.pal,sh.edge,!!sh.lava);
- // element trim on the inner tier
- _chamferPath(g,G.tiers[1][0]+10,G.tiers[1][1]+10,G.tiers[1][2]-20,G.tiers[1][3]-20,46);
- g.strokeStyle=cfg.color;g.globalAlpha=.75;g.lineWidth=3;g.stroke();g.globalAlpha=1;
- // south staircase over the tier walls
- const steps=[[G.cx-170,G.cy+185,340,42],[G.cx-195,G.cy+242,390,42],[G.cx-220,G.cy+300,440,44]]; // BUILD v101 wide staircase
- for(const[sx,sy,sw,sh2]of steps){
-  g.save();g.beginPath();g.rect(sx,sy,sw,sh2+18);g.clip();
-  for(let ty=sy;ty<sy+sh2;ty+=40)for(let tx=Math.floor(sx/40)*40;tx<sx+sw;tx+=40)
-   _altarTile(g,_altarHash(tx,ty)>.45?6:5,tx+1.5,ty+1.5,37,37);
-  for(let tx=Math.floor(sx/40)*40;tx<sx+sw;tx+=40)_altarTile(g,16,tx+1,sy+sh2,38,18);
-  g.fillStyle='rgba(20,10,6,.35)';g.fillRect(sx,sy+sh2,sw,18);g.restore();
-  g.fillStyle=cfg.color;g.fillRect(sx,sy+sh2-3,sw,3);
-  g.strokeStyle='rgba(26,18,12,.85)';g.lineWidth=3;g.strokeRect(sx,sy,sw,sh2+18)}
- // ground slab at the stair foot
- g.save();g.beginPath();g.rect(G.cx-240,G.cy+348,480,18);g.clip();
- for(let tx=Math.floor((G.cx-240)/40)*40;tx<G.cx+240;tx+=40)
-  _altarTile(g,11,tx+1.5,G.cy+336,37,37);
- g.restore();g.strokeStyle=cfg.color;g.globalAlpha=.65;g.lineWidth=2.5;
- g.strokeRect(G.cx-240,G.cy+348,480,18);g.globalAlpha=1;
- // BUILD v120: rune-stone ring removed from the shrine centre
- // central pedestal: plinth, block, slab, element bowl
- const block=(x,y,w,h,tile)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
-  for(let ty=y-((y%40)+40)%40;ty<y+h;ty+=40)
-   for(let tx=x-((x%40)+40)%40;tx<x+w;tx+=40)_altarTile(g,tile,tx+1,ty+1,38,38);
-  g.restore();g.strokeStyle='rgba(20,12,6,.9)';g.lineWidth=3;g.strokeRect(x,y,w,h)};
- block(G.cx-92,G.cy+18,184,24,11);
- block(G.cx-76,G.cy-22,152,42,16);
- block(G.cx-84,G.cy-46,168,26,5);
- g.fillStyle=cfg.color;g.fillRect(G.cx-84,G.cy-46,168,4);
- g.save();g.translate(G.cx,G.cy-2);g.rotate(Math.PI/4);
- g.fillStyle=cfg.color;g.fillRect(-9,-9,18,18);
- g.fillStyle=cfg.light;g.fillRect(-4.5,-4.5,9,9);g.restore();
- g.fillStyle='#2e1d0f';g.beginPath();
- g.moveTo(G.cx-56,G.cy-78);g.lineTo(G.cx+56,G.cy-78);
- g.lineTo(G.cx+34,G.cy-46);g.lineTo(G.cx-34,G.cy-46);g.closePath();g.fill();
- g.fillStyle=cfg.color;g.beginPath();g.ellipse(G.cx,G.cy-78,56,12,0,0,6.29);g.fill();
- g.fillStyle=cfg.light;g.beginPath();g.ellipse(G.cx,G.cy-78,33,7,0,0,6.29);g.fill();
- return _shrineBase[sh.id]={canvas:c,ox:OX,oy:OY,w:W2,h:H2}}
+ const cfg=GODS[sh.id];
+ return buildGodAltarBase(sh.id,shrineGeom(sh),cfg.color,cfg.light)}
 function drawShrineOrb(sh){
  const cfg=GODS[sh.id],done=!!sealed[sh.id];
- const cx=sh.x,cy=sh.y-188+Math.sin(time/22+sh.x)*6,R=done?22:38*(1+Math.sin(time/13+sh.y)*.05); // BUILD v101 orb dead-centre above the offering pedestal
- const col=done?'#57534e':cfg.color,light=done?'#a8a29e':cfg.light;
- ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();
- ctx.ellipse(cx,sh.y-70,R*.9,R*.26,0,0,6.29);ctx.fill();
- ctx.save();ctx.globalCompositeOperation='lighter';
- drawGlow(cx,cy,R*3.6,col,done?.12:.5+.14*Math.sin(time/9+sh.x));
- drawGlow(cx,cy,R*2.1,light,done?.08:.45+.12*Math.sin(time/7+sh.y));
- if(!done)for(let i=0;i<14;i++){const p=((time*1.4+i*37+sh.x)%110)/110;
-  const a=i*2.4+time/34+p*2.6,rad=R+12+p*40;
-  ctx.globalAlpha=(1-p)*.9;ctx.fillStyle=i%3?col:light;
-  ctx.beginPath();ctx.arc(cx+Math.cos(a)*rad*.92,cy+20-p*130+Math.sin(a)*9,
-   1.6+(i%4)*.7,0,6.29);ctx.fill()}
- ctx.restore();ctx.globalAlpha=1;
- const gr=ctx.createRadialGradient(cx-R*.3,cy-R*.34,R*.08,cx,cy,R);
- gr.addColorStop(0,'#ffffff');gr.addColorStop(.3,light);
- gr.addColorStop(.65,col);gr.addColorStop(1,done?'#292524':col);
- ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,R,0,6.29);ctx.fill();
- ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,6.29);ctx.clip();
- for(let i=0;i<7;i++){const a=time/11+i*.9,rr=R*(.35+(i%3)*.22),sz=9+(i%3)*4;
-  ctx.globalAlpha=done?.15:.5;
-  ctx.drawImage(glowSprite(i?light:'#ffffff'),
-   cx+Math.cos(a)*rr-sz,cy+Math.sin(a)*rr*.8-sz,sz*2,sz*2)}
- ctx.restore();ctx.globalAlpha=1}
+ drawGodOrb(sh.x,sh.y-175+Math.sin(time/22+sh.x)*6,
+  done?'#78716c':cfg.color,done?'#a8a29e':cfg.light,false,done)}
 function drawShrinesBack(){
  for(const sh of shrinesIn(area)){
-  if(!inView(sh.x,sh.y,760))continue;
-  const base=buildShrineBase(sh),cfg=GODS[sh.id],G=shrineGeom(sh);
+  if(!inView(sh.x,sh.y+30,920))continue;
+  const base=buildShrineBase(sh),cfg=GODS[sh.id];
   if(base)ctx.drawImage(base.canvas,base.ox,base.oy,base.w,base.h);
-  // BUILD v120: no circular glow/ring at the shrine centre
-  drawShrinePieces(sh,false);
-  // name plaque south of the stairs, only when the hero is near
-  if(P&&Math.hypot(P.x-sh.x,P.y-sh.y)<620){
+  drawGodAltarPieces(shrineGeom(sh),cfg.color,cfg.light,false);
+  // name plaque south of the stair foot, only when the hero is near
+  if(P&&Math.hypot(P.x-sh.x,P.y-sh.y)<680){
    const done=!!sealed[sh.id];
    const label=sh.name+' — '+(done?cfg.name+' SEALED':cfg.name+', '+cfg.title);
    ctx.font='bold 13px Georgia';const w2=ctx.measureText(label).width+34;
    ctx.fillStyle='rgba(10,8,28,.92)';ctx.beginPath();
-   ctx.roundRect(sh.x-w2/2,sh.y+386,w2,24,7);ctx.fill();
+   ctx.roundRect(sh.x-w2/2,sh.y+448,w2,24,7);ctx.fill();
    ctx.strokeStyle=done?'#a8a29e':cfg.color;ctx.lineWidth=2;ctx.stroke();
    ctx.fillStyle='#fef3c7';ctx.textAlign='center';
-   ctx.fillText(label,sh.x,sh.y+402);
-   if(P.hp<P.maxhp&&Math.hypot(P.x-sh.x,P.y-(sh.y+400))<180){
+   ctx.fillText(label,sh.x,sh.y+464);
+   if(P.hp<P.maxhp&&Math.hypot(P.x-sh.x,P.y-(sh.y+448))<190){
     ctx.fillStyle='#fde68a';ctx.font='bold 14px Georgia';
-    ctx.fillText('[E] REST AT SHRINE',sh.x,sh.y+432+Math.sin(time/6)*3)}}}}
-function drawShrinePieces(sh,frontPass){
- const cfg=GODS[sh.id],G=shrineGeom(sh),feetY=P?P.y+40:1e9,pieces=[];
- G.braziersB.forEach(b=>pieces.push([b[1],()=>drawAltarBrazier(b[0],b[1],b[2],b[0],cfg.color,cfg.light)]));
- G.pillarsB.forEach((p,i)=>pieces.push([p[1],()=>drawAltarPillar(p[0],p[1],p[2],i+1,cfg.color,cfg.light)]));
- G.braziersF.forEach(b=>pieces.push([b[1],()=>drawAltarBrazier(b[0],b[1],b[2],b[0],cfg.color,cfg.light)]));
- G.pillarsF.forEach((p,i)=>pieces.push([p[1],()=>drawAltarPillar(p[0],p[1],p[2],i+5,cfg.color,cfg.light)]));
- pieces.sort((a,b)=>a[0]-b[0]);
- for(const[baseY,draw]of pieces)if(frontPass?baseY>feetY:baseY<=feetY)draw()}
+    ctx.fillText('[E] REST AT SHRINE',sh.x,sh.y+494+Math.sin(time/6)*3)}}}}
 function drawShrinesFront(){
  for(const sh of shrinesIn(area)){
-  if(!inView(sh.x,sh.y,760))continue;
-  drawShrinePieces(sh,true);drawShrineOrb(sh)}}
-// solid shrine collision in feet space, same rules as the grand altar
+  if(!inView(sh.x,sh.y+30,920))continue;
+  const cfg=GODS[sh.id];
+  drawGodAltarPieces(shrineGeom(sh),cfg.color,cfg.light,true);
+  drawShrineOrb(sh)}}
+// solid shrine collision per part, same rules as the grand altar
 function collideShrines(f,prev){
- const R=15;
  for(const sh of shrinesIn(area)){
-  if(Math.hypot(f.x-sh.x,f.y-sh.y)>660)continue;
-  const G=shrineGeom(sh),segs=[];
-  for(const[x,y,w,h,ch]of G.tiers){const x2=x+w,y2=y+h;
-   segs.push([x+ch,y,x2-ch,y],[x2-ch,y,x2,y+ch],[x2,y+ch,x2,y2-ch],
-    [x2,y2-ch,x2-ch,y2],[x+ch,y2,G.gap[0],y2],[G.gap[1],y2,x2-ch,y2],
-    [x,y2-ch,x+ch,y2],[x,y+ch,x,y2-ch],[x,y+ch,x+ch,y])}
-  // BUILD v103 fix: circles must live OUTSIDE the pass loop — _unstick
-  // below uses it too. Declared inside the loop it threw
-  // "ReferenceError: circles is not defined" on every god map reached
-  // through a portal (Eldermere's grand altar never hit this path).
-  const circles=[...G.pillarsB.map(p=>[p[0],p[1]-8,28]),...G.pillarsF.map(p=>[p[0],p[1]-8,28]),
-   ...G.braziersB.map(b=>[b[0],b[1]-6,24]),...G.braziersF.map(b=>[b[0],b[1]-6,26])];
-  for(let pass=0;pass<2;pass++){
-   for(const[a,b,c,d]of segs){
-    const ux=c-a,uy=d-b,len2=ux*ux+uy*uy;
-    let t=((f.x-a)*ux+(f.y-b)*uy)/len2;t=Math.max(0,Math.min(1,t));
-    const qx=a+ux*t,qy=b+uy*t,dx=f.x-qx,dy=f.y-qy,dd=Math.hypot(dx,dy);
-    const sPrev=(prev.x-a)*uy-(prev.y-b)*ux,sNow=(f.x-a)*uy-(f.y-b)*ux;
-    const crossed=sPrev!==0&&sNow!==0&&(sPrev<0)!==(sNow<0)&&t>0&&t<1;
-    if(dd<R||crossed){
-     let nx=-uy/Math.sqrt(len2),ny=ux/Math.sqrt(len2);
-     if((prev.x-qx)*nx+(prev.y-qy)*ny<0){nx=-nx;ny=-ny}
-     f.x=qx+nx*R;f.y=qy+ny*R}}
-   const[rx,ry,rw,rh]=G.ped;
-   const qx=Math.max(rx,Math.min(rx+rw,f.x)),qy=Math.max(ry,Math.min(ry+rh,f.y));
-   const dx=f.x-qx,dy=f.y-qy,dd=Math.hypot(dx,dy);
-   if(dd>0&&dd<R){f.x=qx+dx/dd*R;f.y=qy+dy/dd*R}
-   else if(dd===0)f.y=ry+rh+R;
-   for(const[cx,cy,cr]of circles){
-    const ddx=f.x-cx,ddy=f.y-cy,ddd=Math.hypot(ddx,ddy),min=cr+R;
-    if(ddd>0&&ddd<min){f.x=cx+ddx/ddd*min;f.y=cy+ddy/ddd*min}
-    else if(ddd===0)f.y=cy+min}}
-  const fp=_unstick(f,prev,segs,circles,[G.ped],null);f.x=fp.x;f.y=fp.y}
+  if(Math.hypot(f.x-sh.x,f.y-sh.y)>760)continue;
+  const fp=collideGodAltar(f,prev,shrineGeom(sh));f.x=fp.x;f.y=fp.y}
  return f}
 // ===== BUILD v101: YOUR TEMPLE — the temple home map =====
 // A clear place of your own, reached from the TEMPLE icon (panel travel
@@ -2055,44 +2110,46 @@ function travelToTemple(){if(!P||warp)return;
  templeReturn={map:area,x:P.x,y:P.y};showGods=false;showParty=false;
  travelTo('templehome',2600,2540)}
 function templeHomeGeom(){const cx=2600,cy=1900;return{cx,cy,
+ // BUILD v129: the temple altar is built from the same separate pieces
+ // as the god altars (same stone, gold, indigo, light, scale) — the old
+ // pasted VOID SEAL ALTAR sprite picture is deleted.
  tiers:[[cx-480,cy-260,960,520,100],[cx-400,cy-190,800,380,90]],
- gap:[cx-170,cx+170],ped:[cx-205,cy-35,410,125], // BUILD v102 sprite footprint
- pillarsB:[[cx-275,cy-115,240],[cx+275,cy-115,240]],
- pillarsF:[[cx-270,cy+125,170],[cx+270,cy+125,170]],
- braziersB:[[cx-165,cy-135,.95],[cx+165,cy-135,.95]],
- braziersF:[[cx-175,cy+95,1.05],[cx+175,cy+95,1.05]],
+ gap:[cx-170,cx+170],ped:[cx-80,cy-55,160,95],
+ pillars:[[cx-335,cy-130,240],[cx+335,cy-130,240],[cx-335,cy+150,180],[cx+335,cy+150,180]],
+ chains:[[0,1],[0,2],[1,3]],
+ braziers:[[cx-185,cy-105,.9],[cx+185,cy-105,.9],[cx-200,cy+120,1],[cx+200,cy+120,1]],
+ crystals:[],lanterns:[[cx-255,cy+330],[cx+255,cy+330]],
+ candles:[[cx-112,cy-52],[cx+112,cy-52],[cx-112,cy+62],[cx+112,cy+62]],
  cells:[[1600,230,2000,165],[1600,445,2000,165]]}}
+// BUILD v129 GOD-CRYSTAL SLOTS (Harper): 18 crystal slots flank the
+// temple altar, one per god in field order. A slot whose god is sealed
+// is filled and lit in that god's colour; a god still free leaves its
+// slot dim and empty — lit slots always equal the sealed count.
+function templeCrystalSlots(G){
+ return MAP_DEFS.map((d,i)=>({id:d[1],
+  x:G.cx+(i<9?-248:248),y:G.cy-136+(i%9)*34}))}
 let _templeBase=null;
 function buildTempleBase(){
  if(_templeBase)return _templeBase;
- if(!IMG.tileset||!IMG.tileset.complete||!IMG.tileset.naturalWidth)return null;
- const G=templeHomeGeom(),OX=G.cx-560,OY=G.cy-360,W2=1120,H2=760,SS=1;
- const c=document.createElement('canvas');c.width=W2*SS;c.height=H2*SS;
- const g=c.getContext('2d');g.scale(SS,SS);g.translate(-OX,-OY);
- g.fillStyle='rgba(8,6,16,.45)';g.beginPath();g.ellipse(G.cx,G.cy+24,548,300,0,0,6.29);g.fill();
- g.fillStyle='rgba(6,4,12,.40)';g.beginPath();g.ellipse(G.cx,G.cy+278,516,46,0,0,6.29);g.fill();
- _altarTier(g,G.tiers[0][0],G.tiers[0][1],G.tiers[0][2],G.tiers[0][3],G.tiers[0][4],20,[14,13,6,11],14,false);
- _altarTier(g,G.tiers[1][0],G.tiers[1][1],G.tiers[1][2],G.tiers[1][3],G.tiers[1][4],24,[13,14,6,5],5,false);
- g.save();_chamferPath(g,G.tiers[1][0]+10,G.tiers[1][1]+10,G.tiers[1][2]-20,G.tiers[1][3]-20,80);
- g.strokeStyle='#a855f7';g.globalAlpha=.7;g.lineWidth=3;g.stroke();g.restore();g.globalAlpha=1;
- const steps=[[G.cx-170,G.cy+155,340,40],[G.cx-195,G.cy+205,390,40],[G.cx-220,G.cy+258,440,42]];
- for(const[sx,sy,sw,sh2]of steps){
-  g.save();g.beginPath();g.rect(sx,sy,sw,sh2+18);g.clip();
-  for(let ty=sy;ty<sy+sh2;ty+=40)for(let tx=Math.floor(sx/40)*40;tx<sx+sw;tx+=40)
-   _altarTile(g,_altarHash(tx,ty)>.45?6:5,tx+1.5,ty+1.5,37,37);
-  for(let tx=Math.floor(sx/40)*40;tx<sx+sw;tx+=40)_altarTile(g,16,tx+1,sy+sh2,38,18);
-  g.fillStyle='rgba(16,8,24,.35)';g.fillRect(sx,sy+sh2,sw,18);g.restore();
-  g.fillStyle='#c084fc';g.fillRect(sx,sy+sh2-3,sw,3);
-  g.strokeStyle='rgba(20,12,28,.85)';g.lineWidth=3;g.strokeRect(sx,sy,sw,sh2+18)}
- g.save();g.beginPath();g.rect(G.cx-240,G.cy+304,480,18);g.clip();
- for(let tx=Math.floor((G.cx-240)/40)*40;tx<G.cx+240;tx+=40)
-  _altarTile(g,11,tx+1.5,G.cy+292,37,37);
- g.restore();g.strokeStyle='#a855f7';g.globalAlpha=.65;g.lineWidth=2.5;
- g.strokeRect(G.cx-240,G.cy+304,480,18);g.globalAlpha=1;
- // BUILD v120: rune-stone ring removed from the temple centre
- // BUILD v102: the glowing stone-box pedestal is DELETED — the temple
- // centre is now the RO-style VOID SEAL ALTAR sprite (drawVoidAltar),
- // a readable chained-crystal altar with a name plaque + ground shadow.
+ const G=templeHomeGeom(),OX=G.cx-580,OY=G.cy-380,W2=1160,H2=800;
+ const c=document.createElement('canvas');c.width=W2;c.height=H2;
+ const g=c.getContext('2d');g.translate(-OX,-OY);
+ g.fillStyle='rgba(6,4,14,.45)';g.beginPath();
+ g.ellipse(G.cx,G.cy+26,566,356,0,0,6.29);g.fill();
+ _stoneSlabs(g,G.cx-540,G.cy-330,1080,700,170,'#a855f7',true);
+ _stoneTier(g,G.tiers[0],28,'#a855f7',G.cx,false);
+ _stoneTier(g,G.tiers[1],34,'#a855f7',G.cx,false);
+ _drawInlay(g,G.cx,G.cy,'#a855f7','#e9d5ff',300,150);
+ // low stone rails the 18 god-crystal slots stand on
+ for(const sgn of[-1,1]){const rx=G.cx+sgn*248;
+  g.fillStyle='rgba(5,8,14,.38)';g.fillRect(rx-22,G.cy-152,48,316);
+  g.fillStyle='#55657a';g.fillRect(rx-24,G.cy-158,48,316);
+  g.fillStyle='#7d92a9';g.fillRect(rx-24,G.cy-158,15,316);
+  g.strokeStyle='#c9a227';g.lineWidth=2.4;g.strokeRect(rx-24,G.cy-158,48,316);
+  _diamond(g,rx,G.cy-158,8,'#c9a227');_diamond(g,rx,G.cy+158,8,'#c9a227')}
+ _drawStairs(g,G.cx,[[G.cx-170,G.cy+155,340,42],[G.cx-195,G.cy+208,390,42],
+  [G.cx-220,G.cy+262,440,44]],'#a855f7',130);
+ _drawPedestal(g,G.cx,G.cy,'#a855f7','#e9d5ff');
  return _templeBase={canvas:c,ox:OX,oy:OY,w:W2,h:H2}}
 function drawTempleBanner(x,y,col,light,seed){
  ctx.fillStyle='rgba(8,6,16,.4)';ctx.beginPath();ctx.ellipse(x+3,y+4,30,9,0,0,6.29);ctx.fill();
@@ -2156,31 +2213,54 @@ function drawTempleCells(){
    ctx.arc(x+w-20,y+22,14,0,6.29);ctx.fill();
    ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.6;ctx.stroke();
    drawBtnIcon('seal',x+w-20,y+22,10)}})}
-// BUILD v102 VOID SEAL ALTAR sprite: generated RO-style altar (chained
-// pillars, void crystals, offering bowl), chroma-keyed, grounded with a
-// soft contact shadow on the platform, Y-sorted against the hero, and
-// named by a plaque so the structure reads at a glance. Before it is
-// built it stands greyed as the unbuilt altar; building lights it up.
-function drawVoidAltar(){const G=templeHomeGeom(),img=IMG.voidaltar;
- const w=470,h=img&&img.naturalWidth?w*img.naturalHeight/img.naturalWidth:401;
- const baseY=G.cy+95;
- // grounded contact shadow, hugging the platform under the sprite base
- ctx.fillStyle='rgba(5,2,12,.42)';ctx.beginPath();
- ctx.ellipse(G.cx,baseY-4,w*.52,34,0,0,6.29);ctx.fill();
- ctx.fillStyle='rgba(5,2,12,.40)';ctx.beginPath();
- ctx.ellipse(G.cx,baseY-2,w*.40,22,0,0,6.29);ctx.fill();
- if(img&&img.complete&&img.naturalWidth){
-  ctx.save();
-  if(!altar){ctx.globalAlpha=.62;try{ctx.filter='grayscale(.75) brightness(.8)'}catch(_){}}
-  ctx.drawImage(img,G.cx-w/2,baseY-h,w,h);ctx.restore()}
- // name plaque south of the altar steps
- ctx.textAlign='center';ctx.font='bold 16px Georgia';
- const lt=altar?'VOID SEAL ALTAR':'VOID SEAL ALTAR — UNBUILT';
- const lw=ctx.measureText(lt).width+40;
+// BUILD v129: one god-crystal slot — lit + filled in the god's colour
+// once sealed, dim + empty while that god is still free.
+function drawTempleCrystalSlot(x,y,id,seed){
+ const cfg=GODS[id],got=!!sealed[id];
+ _contactShadow(x,y,22,7);
+ ctx.fillStyle='#43536a';ctx.fillRect(x-16,y-9,32,9);
+ ctx.fillStyle='#677b94';ctx.fillRect(x-16,y-9,32,3.2);
+ ctx.fillStyle=got?'#c9a227':'#5b5348';ctx.fillRect(x-16,y-9,32,2.2);
+ if(got){
+  drawGlow(x,y-24,30,cfg.color,.4+.13*Math.sin(time/7+seed));
+  ctx.fillStyle=cfg.color;ctx.beginPath();
+  ctx.moveTo(x-9,y-8);ctx.lineTo(x,y-42);ctx.lineTo(x+9,y-8);
+  ctx.closePath();ctx.fill();
+  ctx.fillStyle=cfg.light;ctx.beginPath();
+  ctx.moveTo(x-9,y-8);ctx.lineTo(x,y-42);ctx.lineTo(x+1.5,y-8);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(16,22,36,.65)';ctx.lineWidth=1.6;ctx.beginPath();
+  ctx.moveTo(x-9,y-8);ctx.lineTo(x,y-42);ctx.lineTo(x+9,y-8);ctx.stroke();
+  const tw=.5+.5*Math.sin(time/5+seed*2.4);
+  if(tw>.78)_star4(ctx,x+10,y-36,7*tw,'rgba(255,255,255,.95)')}
+ else{
+  // empty socket: dark hollow + a dim unlit shard outline
+  ctx.fillStyle='#171126';ctx.beginPath();
+  ctx.ellipse(x,y-8,10,3.6,0,0,6.29);ctx.fill();
+  ctx.globalAlpha=.5;ctx.fillStyle='#4b4458';ctx.beginPath();
+  ctx.moveTo(x-7,y-8);ctx.lineTo(x,y-30);ctx.lineTo(x+7,y-8);
+  ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle='rgba(148,130,200,.45)';ctx.lineWidth=1.4;ctx.beginPath();
+  ctx.moveTo(x-7,y-8);ctx.lineTo(x,y-30);ctx.lineTo(x+7,y-8);ctx.stroke()}}
+// temple altar pieces + crystal slots, Y-sorted like the god altars.
+// Unbuilt altar stands in dim grey-violet until Harper builds it.
+function drawTempleAltarPieces(frontPass){
+ const G=templeHomeGeom();
+ const col=altar?'#a855f7':'#8b7bb8',light=altar?'#e9d5ff':'#c4b5fd';
+ drawGodAltarPieces(G,col,light,frontPass);
+ const feetY=P?P.y+40:1e9;
+ templeCrystalSlots(G).forEach((s,i)=>{
+  if(frontPass?s.y>feetY:s.y<=feetY)drawTempleCrystalSlot(s.x,s.y,s.id,i*1.37+1)})}
+function drawTempleAltarPlaque(){
+ const G=templeHomeGeom();
+ ctx.textAlign='center';ctx.font='bold 15px Georgia';
+ const lt=(altar?'VOID SEAL ALTAR':'VOID SEAL ALTAR — UNBUILT')+
+  ' · GOD CRYSTALS '+sealedCount()+' / 18 LIT';
+ const lw=ctx.measureText(lt).width+38;
  ctx.fillStyle='rgba(10,8,28,.93)';ctx.beginPath();
- ctx.roundRect(G.cx-lw/2,baseY+14,lw,30,9);ctx.fill();
- ctx.strokeStyle=altar?'#f59e0b':'#8b7bb8';ctx.lineWidth=2.2;ctx.stroke();
- ctx.fillStyle=altar?'#fef3c7':'#c4b5fd';ctx.fillText(lt,G.cx,baseY+35)}
+ ctx.roundRect(G.cx-lw/2,G.cy+112,lw,29,9);ctx.fill();
+ ctx.strokeStyle=altar?'#c9a227':'#8b7bb8';ctx.lineWidth=2.2;ctx.stroke();
+ ctx.fillStyle=altar?'#fef3c7':'#c4b5fd';ctx.fillText(lt,G.cx,G.cy+132)}
 function drawTempleHomeBack(){
  if(!drawTilemap('templehome')){ctx.fillStyle='#241a38';ctx.fillRect(0,0,W,H)}
  drawGateLanes('templehome'); // BUILD v116 paved entrance lanes
@@ -2191,7 +2271,7 @@ function drawTempleHomeBack(){
  // BUILD v120: no circular glow/ring at the temple centre
  // BUILD v102: altar sprite (Y-sorted) + banners; the old tile pillars
  // and braziers around the stone box are gone with it.
- if(!(P&&P.y+40<G.cy+95))drawVoidAltar();
+ drawTempleAltarPieces(false);drawTempleAltarPlaque();
  const sealedIds=Object.keys(GODS).filter(id=>sealed[id]);
  const bannerCols=sealedIds.length?sealedIds.map(id=>[GODS[id].color,GODS[id].light])
   :[['#7e22ce','#e9d5ff'],['#b45309','#fde68a']];
@@ -2216,34 +2296,16 @@ function drawTempleHomeBack(){
   :'Capture support monsters (Minor Seal) — extras become temple workers',G.cx,G.cy+420)}
 function drawTempleHomeFront(){
  const G=templeHomeGeom();
- if(P&&P.y+40<G.cy+95)drawVoidAltar(); // hero behind the altar
+ drawTempleAltarPieces(true); // BUILD v129 pieces Y-sorted
  const sealedIds=Object.keys(GODS).filter(id=>sealed[id]);
  const bannerCols=sealedIds.length?sealedIds.map(id=>[GODS[id].color,GODS[id].light])
   :[['#7e22ce','#e9d5ff'],['#b45309','#fde68a']];
  [[G.cx-430,G.cy+215],[G.cx+430,G.cy+215]].forEach((bp,i)=>{
   const bc=bannerCols[(i+2)%bannerCols.length];
   drawTempleBanner(bp[0],bp[1],bc[0],bc[1],i*3.1+1)});
- // black void orb, dead centre above the altar
- const cx=G.cx,cy=G.cy-152+Math.sin(time/20)*6,R=38*(1+Math.sin(time/12)*.04); // orb over the offering bowl
- ctx.fillStyle='rgba(5,2,12,.45)';ctx.beginPath();
- ctx.ellipse(cx,G.cy-84,R*.95,R*.27,0,0,6.29);ctx.fill();
- ctx.save();ctx.globalCompositeOperation='lighter';
- drawGlow(cx,cy,R*3.4,'#7e22ce',.5+.13*Math.sin(time/9));
- drawGlow(cx,cy,R*2,'#c084fc',.42+.11*Math.sin(time/7+1));
- for(let i=0;i<16;i++){const pp=((time*1.5+i*41)%120)/120;
-  const a=i*2.4+time/32+pp*2.6,rad=R+14+pp*44;
-  ctx.globalAlpha=(1-pp)*.9;ctx.fillStyle=i%3?'#c084fc':'#fbbf24';
-  ctx.beginPath();ctx.arc(cx+Math.cos(a)*rad*.92,cy+24-pp*140+Math.sin(a)*9,
-   1.7+(i%4)*.7,0,6.29);ctx.fill()}
- ctx.restore();ctx.globalAlpha=1;
- const og=ctx.createRadialGradient(cx-R*.32,cy-R*.36,R*.08,cx,cy,R);
- og.addColorStop(0,'#4c2a85');og.addColorStop(.4,'#1b0f38');og.addColorStop(1,'#050210');
- ctx.fillStyle=og;ctx.beginPath();ctx.arc(cx,cy,R,0,6.29);ctx.fill();
- ctx.strokeStyle='rgba(192,132,252,.9)';ctx.lineWidth=2.4;ctx.stroke();
- ctx.fillStyle='rgba(233,213,255,.95)';ctx.beginPath();
- ctx.arc(cx-R*.38,cy-R*.42,4,0,6.29);ctx.fill();
- for(let oi=0;oi<8;oi++){const oa=time/16+oi*.785;
-  ctx.drawImage(glowSprite('#c084fc'),cx+Math.cos(oa)*(R+16)-10,cy+Math.sin(oa)*(R+16)*.8-10,20,20)}
+ // BUILD v129: same black orb as the god altars, dead centre
+ drawGodOrb(G.cx,G.cy-175+Math.sin(time/20)*6,
+  altar?'#a855f7':'#8b7bb8',altar?'#e9d5ff':'#c4b5fd',false,false);
  if(boss&&boss.id==='seraphine')bar(G.cx-140,G.cy+150,280,13,altarHp,300+templeLv*40,'#f59e0b')}
 function collideTempleHome(f,prev){
  const G=templeHomeGeom(),segs=[];
@@ -2251,7 +2313,7 @@ function collideTempleHome(f,prev){
   segs.push([x+ch,y,x2-ch,y],[x2-ch,y,x2,y+ch],[x2,y+ch,x2,y2-ch],
    [x2,y2-ch,x2-ch,y2],[x+ch,y2,G.gap[0],y2],[G.gap[1],y2,x2-ch,y2],
    [x,y2-ch,x+ch,y2],[x,y+ch,x,y2-ch],[x,y+ch,x+ch,y])}
- const circles=[]; // BUILD v102 sprite altar: footprint rect only
+ const circles=altarCirclesOf(G).concat(templeCrystalSlots(G).map(s=>[s.x,s.y-4,11])); // BUILD v129 solid per part + crystal slots
  const rects=[G.ped,...G.cells],R=15;
  for(let pass=0;pass<3;pass++){
   for(const[a,b,c,d]of segs){
@@ -5494,7 +5556,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v128 — ALL MONSTERS WALK 4 DIRECTIONS · CONSISTENT SPRITES');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v129 — GOD ALTARS REBUILT TOP-DOWN · CHAINED PILLARS · 18 GOD-CRYSTAL SLOTS');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -5840,7 +5902,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v128 — ALL MONSTERS WALK 4 DIRECTIONS · CONSISTENT SPRITES',586,572);
+  ctx.fillText('BUILD v129 — GOD ALTARS REBUILT TOP-DOWN · CHAINED PILLARS · 18 GOD-CRYSTAL SLOTS',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -5865,11 +5927,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v128 — MONSTERS WALK 4 DIRECTIONS · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v129 — ALTARS REBUILT TOP-DOWN · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v128 — MONSTERS WALK 4 DIRECTIONS · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v129 — ALTARS REBUILT TOP-DOWN · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
