@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v156</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v157</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -461,7 +461,7 @@ function paveRect(x,y,w,h,trim){
   ctx.strokeRect(x+2,y+2,w-4,h-4);
   ctx.strokeStyle='rgba(255,244,214,.32)';ctx.lineWidth=2;
   ctx.strokeRect(x+8,y+8,w-16,h-16)}}
-function drawGateLanes(id){if(id==='havenreach'||id==='ondrelle')return; // BUILD v121: NO paving lane into Virell Vale — grass runs right up to its gates; town roads already reach Havenreach gates
+function drawGateLanes(id){if(id==='havenreach'||id==='ondrelle'||id==='templehome')return; // v157 no road in temple // BUILD v121: NO paving lane into Virell Vale — grass runs right up to its gates; town roads already reach Havenreach gates
  for(const g of gatesOf(id)){const r=gateLaneRect(g);paveRect(r[0],r[1],r[2],r[3],true)}}
 function drawVirellGlow(){ // BUILD v121: soft blue glow pools drifting over the vale floor (filled light, no ring lines, no river)
  ctx.save();ctx.globalCompositeOperation='lighter';
@@ -678,7 +678,7 @@ function drawGatePillar(x,y,acc){
 function drawBorderSigns(){if(!P)return;
  if(area==='sealhalls')return; // v152 void dimension: no barrier ring, bridge gate only
  drawBarriers(area);
- if(area==='templehome')drawPortal(2600,700,'SEAL HALLS · AULA SEGEL [E]','#c084fc'); // v155 portal in the sanctuary door
+ if(area==='templehome')drawPortal(2600,760,'SEAL HALLS · AULA SEGEL [E]','#c084fc'); // v157 free-standing seal portal between the statues
  for(const g of gatesOf(area)){
   const R=REGIONS[g.to],col=(REGION_STYLE[g.to]||{}).accent||'#fbbf24';
   const cx2=Math.max(120,Math.min(W-120,g.x)),cy2=Math.max(120,Math.min(H-120,g.y));
@@ -2751,41 +2751,11 @@ function _templePaveRect(x,y,w,h,warm){ // temple paving; warm = altar stone
   if(inView(cx2,cy2,160)){_diamond(ctx,cx2,cy2,13,'rgba(176,141,79,.9)');
    _diamond(ctx,cx2,cy2,5.5,'#a855f7')}}
 function drawTemplePaving(){
- // altar plaza + processional avenues + hall forecourt (v130)
- _templePaveRect(1850,1250,1500,1300,true);     // v151 altar plaza, altar stone
- _templePaveRect(0,1770,W,260);                // west-east temple road
- _templePaveRect(2470,660,260,2400,true);      // v151 avenue, altar stone
- _templePaveRect(1500,660,2200,240);           // sanctuary forecourt
- _templePaveRect(2470,3020,260,300,true);      // v151 south apron, altar stone
- // v150 processional runner: one unbroken indigo lane, same width and
- // gold edges as the altar-stair runner, from the south gate apron to
- // the stair foot, and from the prison-hall stair foot to the plaza —
- // avenue, stairs and top altar now read as a single walk path
- for(const[ry0,ry1]of[[2305,3320],[888,1250]]){ // v151 foot meets sprite stairs
-  ctx.fillStyle='#2b2a55';ctx.fillRect(2525,ry0,150,ry1-ry0); // v151 matches stair runner
-  ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(2525,ry0,45,ry1-ry0); // v156 matte runner
-  ctx.fillStyle='#b08d4f';ctx.fillRect(2520,ry0,5,ry1-ry0);
-  ctx.fillRect(2675,ry0,5,ry1-ry0);
-  for(let py=ry0+70;py<ry1-30;py+=150)if(inView(2600,py,200)){
-   _diamond(ctx,2600,py,15,'rgba(176,141,79,.9)');
-   _diamond(ctx,2600,py,6,'#a855f7')}}
- // gold diamond inlays down the avenue (no circle lines)
- for(let y=760;y<2250;y+=190)if(Math.abs(y-1900)>430&&inView(2600,y,200)){
-  _diamond(ctx,2600,y,17,'rgba(176,141,79,.9)');
-  _diamond(ctx,2600,y,7,'#a855f7')}
- for(let x=320;x<W-200;x+=380)if(Math.abs(x-2600)>880&&inView(x,1900,220)){
-  _diamond(ctx,x,1900,15,'rgba(176,141,79,.85)');
-  _diamond(ctx,x,1900,6,'#a855f7')}}
-function drawTempleComplexBack(){
- const T=TEMPLE_WALL;
- // v156: perimeter wall removed (Harper: hapus tembok pembatas
- // kastil/kuil) — open precinct, only gate arches + corner towers stay
- _templeGateArch(2600,T.y0,false,'SANCTUARY OF THE SEAL ↑');
- _templeGateArch(T.x0,1900,true,'WEST GATE — HAVENREACH');
- _templeGateArch(T.x1,1900,true,'EAST GATE — ELDERMERE')}
-function drawTempleSouthWall(){
- const T=TEMPLE_WALL;
- _templeGateArch(2600,T.y1,false,'SOUTH GATE — YOUR TEMPLE')}
+ // v157 Harper: hapus jalan — no roads/avenue/forecourt/apron/runner
+ // in the temple; only the matte altar plaza floor remains
+ _templePaveRect(1850,1250,1500,1300,true)}
+function drawTempleComplexBack(){} // v157 gates removed
+function drawTempleSouthWall(){} // v157 gates removed
 // towers / gate pillars / braziers / banners / lanterns, Y-sorted
 function drawTempleComplexPieces(frontPass){
  const T=TEMPLE_WALL,feetY=P?P.y+40:1e9,pieces=[];
@@ -2794,11 +2764,6 @@ function drawTempleComplexPieces(frontPass){
  add(T.y0,()=>_templeTower(T.x1,T.y0+16,392,2));
  add(T.y1,()=>_templeTower(T.x0,T.y1+16,392,3));
  add(T.y1,()=>_templeTower(T.x1,T.y1+16,392,4));
- for(const[px,py,sd]of[[2600-T.gate-52,T.y0,5],[2600+T.gate+52,T.y0,6],
-  [2600-T.gate-52,T.y1,7],[2600+T.gate+52,T.y1,8],
-  [T.x0,1900-T.gate-52,9],[T.x0,1900+T.gate+52,10],
-  [T.x1,1900-T.gate-52,11],[T.x1,1900+T.gate+52,12]])
-  add(py,()=>_templeGatePillar(px,py+14,252,sd));
  const sealedIds=Object.keys(GODS).filter(id=>sealed[id]);
  const cols=sealedIds.length?sealedIds.map(id=>[GODS[id].color,GODS[id].light])
   :[['#7e22ce','#e9d5ff'],['#b45309','#fde68a']];
@@ -2807,7 +2772,7 @@ function drawTempleComplexPieces(frontPass){
   const bc=cols[i%cols.length];
   add(bp[1],()=>drawTempleBanner(bp[0],bp[1],bc[0],bc[1],i*1.7))});
  for(const[bx,by,sd]of[[2320,1180,1],[2880,1180,2],[2320,2640,3],[2880,2640,4],
-  [1500,1900,5],[3700,1900,6],[2050,760,7],[3150,760,8]])
+  [1500,1900,5],[3700,1900,6]])
   add(by,()=>{if(!_alt148('alt148brazier',bx,by+14,182))drawAltarBrazier(bx,by,1.08,sd,'#a855f7','#e9d5ff')});
  // v156: avenue stone furnaces removed
  // v147 colonnade: free-standing pillars flanking the avenue (hero
@@ -3214,46 +3179,31 @@ function drawTempleBanner(x,y,col,light,seed){
  ctx.strokeStyle='#f59e0b';ctx.lineWidth=2.5;ctx.stroke();
  iconStar4(x+sway*.4,y-132,13,'#fef3c7');
  ctx.fillStyle='rgba(255,255,255,.20)';ctx.fillRect(x-30,y-182,12,104)}
-function drawTempleSanctuary(){ // v155: prison behind the temple REMOVED
- // Harper: "penjara yang ada dibelakang kuil hapus aja kan sekarang
- // ada penjara ruang dimensi" — the 18 cells + barred hall are gone.
- // In their place a majestic Sanctuary of the Seal: same tiered
- // package hall, open arched windows, banners, guardian statues and
- // the master-seal diamond with 18 gems lighting per sealed god;
- // its portal door leads to the Seal Halls prison dimension.
- drawSanctuaryShell();
- const n=sealedCount();
- ctx.textAlign='center';
- ctx.font='bold 30px Georgia';ctx.fillStyle='#fef3c7';
- ctx.lineWidth=5;ctx.strokeStyle='#000a';
- const title='SANCTUARY OF THE SEAL';
- ctx.strokeText(title,2600,182);ctx.fillText(title,2600,182);
- ctx.font='italic 16px Georgia';ctx.fillStyle='#e9d5ff';
- ctx.strokeText('the gods are imprisoned in the Seal Halls beyond · '+n+' / 18 sealed',2600,208);
- ctx.fillText('the gods are imprisoned in the Seal Halls beyond · '+n+' / 18 sealed',2600,208);
- if(!inView(2600,430,1300)){drawSanctuaryFront();return}
- const sealedIds=Object.keys(GODS).filter(id=>id!=='seraphine'&&sealed[id]);
- const cols=sealedIds.length?sealedIds.map(id=>[GODS[id].color,GODS[id].light])
-  :[['#7e22ce','#e9d5ff'],['#b45309','#fde68a']];
- [1780,2140,3060,3420].forEach((bx,i)=>{
-  const bc=cols[i%cols.length];
-  drawTempleBanner(bx,560,bc[0],bc[1],i*2.3+4)});
- if(!_alt148('alt148statue',2320,612,300,false))_templeStatue(2320,604,false,95);
- if(!_alt148('alt148statue',2880,612,300,true))_templeStatue(2880,604,true,96);
- _templeTorch(2448,612,97);_templeTorch(2752,612,98);
+function drawTempleSanctuary(){ // v157 building behind statues REMOVED
+ // Harper: hapus bangunan dibelakang patung — no sanctuary hall,
+ // roof, facade or twin towers. The guardian statues and torches
+ // stay, flanking a free-standing master-seal portal to the Seal
+ // Halls (drawn in drawBorderSigns), gems lighting per sealed god.
+ if(!inView(2600,700,1100))return;
+ if(!_alt148('alt148statue',2320,792,300,false))_templeStatue(2320,784,false,95);
+ if(!_alt148('alt148statue',2880,792,300,true))_templeStatue(2880,784,true,96);
+ _templeTorch(2448,792,97);_templeTorch(2752,792,98);
  const bob=Math.sin(time/16)*5;
- drawGlow(2600,392+bob,150,'#a855f7',.42+.14*Math.sin(time/11));
- _diamond(ctx,2600,392+bob,74,'#b08d4f');
- _diamond(ctx,2600,392+bob,56,'#4c1d95');
- _diamond(ctx,2600,392+bob,34,'#a855f7');
- _diamond(ctx,2600,392+bob,15,'#e9d5ff');
+ drawGlow(2600,560+bob,130,'#a855f7',.42+.14*Math.sin(time/11));
+ _diamond(ctx,2600,560+bob,62,'#b08d4f');
+ _diamond(ctx,2600,560+bob,47,'#4c1d95');
+ _diamond(ctx,2600,560+bob,28,'#a855f7');
+ _diamond(ctx,2600,560+bob,13,'#e9d5ff');
  const ids=Object.keys(GODS).filter(id=>id!=='seraphine');
- ids.forEach((id,i)=>{const gx=2600+(i%9-4)*62,gy=492+Math.floor(i/9)*44;
+ ids.forEach((id,i)=>{const gx=2600+(i%9-4)*56,gy=652+Math.floor(i/9)*40;
   const got=!!sealed[id];
-  if(got)drawGlow(gx,gy,30,GODS[id].color,.55+.2*Math.sin(time/8+i));
-  _diamond(ctx,gx,gy,got?15:11,got?GODS[id].color:'rgba(90,80,120,.55)');
-  if(got)_diamond(ctx,gx,gy,6,GODS[id].light)});
- drawSanctuaryFront()} // v155 twin sanctuary towers
+  if(got)drawGlow(gx,gy,26,GODS[id].color,.55+.2*Math.sin(time/8+i));
+  _diamond(ctx,gx,gy,got?13:10,got?GODS[id].color:'rgba(90,80,120,.55)');
+  if(got)_diamond(ctx,gx,gy,5,GODS[id].light)});
+ ctx.textAlign='center';ctx.font='bold 17px Georgia';ctx.fillStyle='#fef3c7';
+ ctx.lineWidth=4;ctx.strokeStyle='#000a';
+ const t2='SEAL HALLS · '+sealedCount()+' / 18 SEALED';
+ ctx.strokeText(t2,2600,470);ctx.fillText(t2,2600,470)}
 // ===== BUILD v153: SEAL HALLS (AULA SEGEL) =====
 // Harper's idea: a prison in another dimension, dark and empty at
 // first, alive with every god sealed. Floating stone platform over
@@ -3311,13 +3261,13 @@ function sealPanelAction(act){if(!sealPanel)return;const id=sealPanel.id,cfg=GOD
   sealPanel.line='You absorb '+cfg.name+'’s power ('+(lv+1)+'/3) — permanent +2% damage. Total absorbed: +'+(absorbTotal()*2)+'%.';
   autosave('absorb');return}}
 function sealHallInteract(){if(!P||warp)return false;
- if(area==='templehome'&&Math.hypot(P.x-2600,P.y-760)<340){ // v155 sanctuary door
+ if(area==='templehome'&&Math.hypot(P.x-2600,P.y-760)<340){ // v157 seal portal
   say('The gate tears open — SEAL HALLS, the prison beyond the world.',300);
   travelTo('sealhalls',2600,3300,true);return true}
  if(area!=='sealhalls')return false;
  if(Math.hypot(P.x-SH.gateX,P.y-SH.gateY)<300){
   say('Back through the gate — YOUR TEMPLE.',260);
-  travelTo('templehome',2600,1020,true);return true} // v155 back on the avenue
+  travelTo('templehome',2600,1020,true);return true} // v157 back before the statues
  if(boss)return false;
  const c=sealCells().find(q=>Math.hypot(P.x-q.frontX,P.y-q.frontY)<250);
  if(!c)return false;
@@ -3795,11 +3745,9 @@ function drawTempleAltarPlaque(){
   ctx.fillStyle=altar?'#fef3c7':'#c4b5fd';ctx.fillText(lt,G.cx-470,G.cy+404)}
 function drawTempleHomeBack(){
  if(!drawTilemap('templehome')){ctx.fillStyle='#241a38';ctx.fillRect(0,0,W,H)}
- drawGateLanes('templehome'); // BUILD v116 paved entrance lanes
  drawTemplePaving(); // BUILD v130 temple avenues + altar plaza
  drawPropsGround(regionProps('templehome')); // BUILD v111 tidy edge trees
- drawTempleSanctuary();
- drawTempleApproach(); // v147 terraces + wide central stair
+ drawTempleSanctuary(); // v157 statues + seal portal, no building
  drawTempleFog(false); // v147 low fog at the stair foot
  drawTempleComplexBack(); // v130 precinct walls + gatehouses
  drawTempleComplexPieces(false); // v130 towers/braziers/banners Y-sorted
@@ -3859,13 +3807,9 @@ function collideTempleHome(f,prev){
  // wall solid except its arched entrance.
  const T=TEMPLE_WALL; // v156 perimeter wall gone: no wall segments
  circles.push([T.x0,T.y0,88],[T.x1,T.y0,88],[T.x0,T.y1,88],[T.x1,T.y1,88],
-  [1500,690,84],[3700,690,84],
-  [2600-T.gate-52,T.y0,38],[2600+T.gate+52,T.y0,38],
-  [2600-T.gate-52,T.y1,38],[2600+T.gate+52,T.y1,38],
-  [T.x0,1900-T.gate-52,38],[T.x0,1900+T.gate+52,38],
-  [T.x1,1900-T.gate-52,38],[T.x1,1900+T.gate+52,38],
+  [2320,784,44],[2880,784,44],[2448,792,15],[2752,792,15], // v157 statues+torches
   [2320,1180,23],[2880,1180,23],[2320,2640,23],[2880,2640,23],
-  [1500,1900,23],[3700,1900,23],[2320,742,24],[2880,742,24],
+  [1500,1900,23],[3700,1900,23],
   // v146: banner poles + lanterns are solid (no walking through them)
   [2050,1120,14],[3150,1120,14],[2050,2700,14],[3150,2700,14],
   [1420,1640,14],[1420,2160,14],[3780,1640,14],[3780,2160,14],
@@ -3877,8 +3821,7 @@ function collideTempleHome(f,prev){
   [2994,1308,30],[2140,884,44],[3060,884,44],
   [2386,892,15],[2814,892,15],[2280,1186,15],[2920,1186,15]);
  // v156 wall buttresses gone with the perimeter wall
- const rects=[G.ped,...G.cells,[1500,612,980,72],[2720,612,980,72],
-  [1414,190,86,448],[3700,190,86,448]],R=15; // v146 hall return walls solid
+ const rects=[G.ped,...G.cells],R=15; // v157 hall gone: no building rects
  for(let pass=0;pass<3;pass++){
   for(const[a,b,c,d]of segs){
    const ux=c-a,uy=d-b,len2=ux*ux+uy*uy;
@@ -8294,7 +8237,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v156 — SEALED!');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v157 — OPEN TEMPLE');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -8641,7 +8584,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v156 — SEALED!',586,572);
+  ctx.fillText('BUILD v157 — OPEN TEMPLE',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -8666,11 +8609,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v156 — SEALED! · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v157 — OPEN TEMPLE · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v156 — SEALED! · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v157 — OPEN TEMPLE · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
