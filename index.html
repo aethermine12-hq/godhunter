@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v172</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v173</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -84,13 +84,13 @@ function tryLandscapeLock(){if(lockTried||innerHeight<=innerWidth)return;lockTri
 // decoded to blob URLs. Keeps every pushed file UTF-8 text.
 window.__GH_ASSETS=window.__GH_ASSETS||{};
 const _assetUrl={},_assetQ={};
-function loadAsset(path,cb){
+function loadAsset(path,cb,pri){
  if(_assetUrl[path]){cb(_assetUrl[path]);return}
  if(_assetQ[path]){_assetQ[path].push(cb);return}
  _assetQ[path]=[cb];
  const name=path.split('/').pop().replace(/\.webp$/,'');
  const done=url=>{const q=_assetQ[path]||[];delete _assetQ[path];for(const f of q)f(url)};
- const s=document.createElement('script');s.async=true;s.src='assets-js/'+name+'.js';
+ const s=document.createElement('script');s.async=true;try{s.fetchPriority=pri>=2?'high':pri===0?'low':'auto'}catch(_){}s.src='assets-js/'+name+'.js';
  s.onload=()=>{try{
    const b64=window.__GH_ASSETS[name+'.webp'];delete window.__GH_ASSETS[name+'.webp'];
    const bin=atob(b64),bytes=new Uint8Array(bin.length);
@@ -115,44 +115,87 @@ wind171floor:'assets/wind171-floor.webp',wind171pillar:'assets/wind171-pillar.we
 // first access) or prefetched for the current + neighbouring maps.
 // Startup decodes just the core set below; far maps' sprites are evicted.
 let loaded=0,coreLoaded=0,coreTotal=0;
-const _imgCache={},_coreSet={},_prefetchQ=[];let _prefetchT=null;
-function ensureImg(k){let im=_imgCache[k];if(im)return im;
- im=new Image();im.decoding='async';_imgCache[k]=im;
+// BUILD v173 FAST CHARACTER LOADING (Harper: "loading karakter di
+// dunia nya kadang lama"): the old queue dispatched 3 sprites per
+// 50ms in insertion order, so a new map's characters waited behind
+// ~200 queued sprites of the FOUR neighbouring maps (god sheets are
+// 400-600KB each) and hero walk frames queued behind everything.
+// Now: 3 priority tiers with bounded parallelism — current-map
+// characters (2) dispatch immediately up to 10 at once, gate-approach
+// / title warm-up (1) next, neighbour maps (0) only when nothing
+// urgent is in flight, so neighbours never steal bandwidth from the
+// characters on screen. Stale queued keys are pruned on area change.
+const _imgCache={},_coreSet={},_pq=[[],[],[]],_pqSet={},_imgPri={};
+let _inflight=0,_hiInflight=0;
+function _pqPump(){
+ while(_hiInflight<10&&_inflight<13&&(_pq[2].length||_pq[1].length)){ // urgent gets its own 10 slots
+  const k=_pq[2].length?_pq[2].shift():_pq[1].shift();
+  delete _pqSet[k];if(_imgCache[k])_startImg(k)}
+ while(!_pq[2].length&&!_pq[1].length&&!_hiInflight&&_inflight<3&&_pq[0].length){
+  const k=_pq[0].shift();delete _pqSet[k];if(_imgCache[k])_startImg(k)}}
+function _startImg(k){const im=_imgCache[k];if(!im||im._started)return;im._started=1;
+ const pri=_imgPri[k]===undefined?1:_imgPri[k];
  const src=SRC[k]||(k.indexOf('hunt_')===0?'assets/hunt-'+k.slice(5)+'.webp':k.indexOf('mon_')===0?'assets/spr-'+k+'.webp':k.indexOf('prop_')===0?'assets/prop-'+k.slice(5)+'.webp':null); // v142 new support sprites
- if(src){im.onload=im.onerror=()=>{loaded++;if(_coreSet[k])coreLoaded++};loadAsset(src,u=>{if(u)im.src=u;else{loaded++;if(_coreSet[k])coreLoaded++}})}
+ if(!src)return;
+ _inflight++;if(pri>0)_hiInflight++;
+ let done=false;const fin=()=>{if(done)return;done=true;loaded++;
+  if(_coreSet[k])coreLoaded++;_inflight--;if(pri>0)_hiInflight--;_pqPump()};
+ im.onload=()=>{fin()};im.onerror=()=>{fin()};
+ loadAsset(src,u=>{if(u){im.src=u;if(im.decode)im.decode().catch(()=>{})}else fin()},pri)}
+function ensureImg(k,pri){let im=_imgCache[k];
+ if(im){if(pri===undefined)pri=2; // drawn now = urgent, promote it
+  if(!im._started&&_pqSet[k]===undefined){ // pruned earlier: requeue
+   _imgPri[k]=pri===undefined?2:pri;_pq[_imgPri[k]].push(k);
+   _pqSet[k]=_imgPri[k];_pqPump()}
+  else if(pri!==undefined&&!im._started&&(_imgPri[k]===undefined||pri>_imgPri[k])){
+   const old=_pqSet[k];const i=_pq[old].indexOf(k);
+   if(i>=0)_pq[old].splice(i,1);_pq[pri].push(k);_pqSet[k]=pri;
+   _imgPri[k]=pri;_pqPump()}
+  return im}
+ im=new Image();im.decoding='async';try{im.fetchPriority=pri>=2?'high':pri===0?'low':'auto'}catch(_){}
+ _imgCache[k]=im;_imgPri[k]=pri===undefined?2:pri; // drawn now = urgent
+ _pq[_imgPri[k]].push(k);_pqSet[k]=_imgPri[k];_pqPump();
  return im}
 const IMG=new Proxy({},{get:(t,k)=>typeof k==='string'?ensureImg(k):undefined,
  set:(t,k,v)=>{_imgCache[k]=v;return true}});
-function prefetchKeys(keys){for(const k of keys)
-  if(k&&!_imgCache[k]&&_prefetchQ.indexOf(k)<0)_prefetchQ.push(k);
- if(_prefetchT||!_prefetchQ.length)return;
- const step=()=>{_prefetchT=null;let n=3; // staggered: no decode burst
-  while(n-->0&&_prefetchQ.length)ensureImg(_prefetchQ.shift());
-  if(_prefetchQ.length)_prefetchT=setTimeout(step,50)};
- _prefetchT=setTimeout(step,30)}
+function prefetchKeys(keys,pri){if(pri===undefined)pri=1;
+ for(const k of keys){if(!k)continue;
+  if(_imgCache[k]){ensureImg(k,pri);continue}
+  const im=new Image();im.decoding='async';
+  try{im.fetchPriority=pri>=2?'high':pri===0?'low':'auto'}catch(_){}
+  _imgCache[k]=im;_imgPri[k]=pri;_pq[pri].push(k);_pqSet[k]=pri}
+ _pqPump()}
+function preloadHero(id,pri){const ks=[id];
+ for(const d of['D','S','U'])for(let i=0;i<4;i++)ks.push(id+'walk'+d+i);
+ for(let i=0;i<4;i++)ks.push(id+'atk'+i);
+ prefetchKeys(ks,pri===undefined?2:pri)} // v173 hero frames first, never queued behind a map
 function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undefined')?REGIONS[id]:null; // BUILD v138: relic icons prefetched in every area (BAG/RELIC button anywhere)
  if(!R)return keys;
- const god=R.god;if(god)keys.push(god,god+'S',god+'U',god+'SheetD',god+'SheetS',god+'SheetU'); // BUILD v127 sheets
- for(const sp of (typeof MONSTERS!=='undefined'&&MONSTERS[id])||[])
-  keys.push('mon_'+sp[0],'mon_'+sp[0]+'S','mon_'+sp[0]+'U');
- for(let i=0;i<3;i++)keys.push('prop_'+id+i); // v142 generated element props
+ const god=R.god;if(god)keys.push(god,god+'SheetD',god+'S',god+'U',god+'SheetS',god+'SheetU'); // v173 front + down sheet before side/up
+ const _sup=(typeof MONSTERS!=='undefined'&&MONSTERS[id])||[];
+ for(const sp of _sup)keys.push('mon_'+sp[0]); // v173 all fronts first
  if(typeof HUNT_TYPES!=='undefined'&&HUNT_TYPES[id])
-  for(let i=0;i<6;i++)keys.push('hunt_'+id+i,'hunt_'+id+i+'S','hunt_'+id+i+'U'); // v142 6 unique hunting types
+  for(let i=0;i<6;i++)keys.push('hunt_'+id+i);
+ for(const sp of _sup)keys.push('mon_'+sp[0]+'S','mon_'+sp[0]+'U');
+ if(typeof HUNT_TYPES!=='undefined'&&HUNT_TYPES[id])
+  for(let i=0;i<6;i++)keys.push('hunt_'+id+i+'S','hunt_'+id+i+'U'); // v142 6 unique hunting types
+ for(let i=0;i<3;i++)keys.push('prop_'+id+i); // v142 props after characters
  if(R.npc)keys.push('npc_'+R.npc+'D','npc_'+R.npc+'S','npc_'+R.npc+'U');
- if(id==='havenreach')keys.push('tmp161pillar','tpaving','tshop','tinn','tquest','tstorage',
-  'tfountain','tstallr','tstallb','tpot','tbench','tboard','tree','pine','rotree',
-  'tnpc_miraD','tnpc_miraS','tnpc_miraU','tnpc_bramD','tnpc_bramS','tnpc_bramU',
-  'tnpc_seraD','tnpc_seraS','tnpc_seraU','tnpc_wrenD','tnpc_wrenS','tnpc_wrenU',
-  'tnpc_pipD','tnpc_pipS','tnpc_pipU','tnpc_oddaD','tnpc_oddaS','tnpc_oddaU',
-  'tnpc_luneD','tnpc_luneS','tnpc_luneU','tnpc_garrickD','tnpc_garrickS','tnpc_garrickU'); // v144
+ if(id==='havenreach')keys.push('tnpc_miraD','tnpc_bramD','tnpc_seraD','tnpc_wrenD',
+  'tnpc_pipD','tnpc_oddaD','tnpc_luneD','tnpc_garrickD', // v173 townsfolk fronts first
+  'tnpc_miraS','tnpc_miraU','tnpc_bramS','tnpc_bramU','tnpc_seraS','tnpc_seraU',
+  'tnpc_wrenS','tnpc_wrenU','tnpc_pipS','tnpc_pipU','tnpc_oddaS','tnpc_oddaU',
+  'tnpc_luneS','tnpc_luneU','tnpc_garrickS','tnpc_garrickU',
+  'tmp161pillar','tpaving','tshop','tinn','tquest','tstorage',
+  'tfountain','tstallr','tstallb','tpot','tbench','tboard','tree','pine','rotree'); // v144
  if(id==='templehome')keys.push('tmp161barrier','tmp161pillar','tree','pine','rotree','alt148floor','alt148pillar','alt148broken','alt148brazier','alt148statue','alt151stairs');
  if(id==='sealhalls')keys.push('seal153floor','seal153cell','seal153pillar','seal153chain');
  if(id==='sealhalls'&&typeof GODS!=='undefined')for(const gid in GODS)if(gid!=='seraphine')keys.push(gid,gid+'SheetD'); // v152 every prisoner visible
  if(id==='eldermere')keys.push('efireoak','efirepine','efirewillow','fire166floor','fire166pillar','fire166lamp','fire166pedestal','fire166stairs','fire166backwall'); // v165 fire trees + v166 fire altar
  if(id==='vaelthorne')keys.push('vaeloak','vaelpine','vaelwillow','forest170floor','forest170pillar','forest170lamp','forest170pedestal','forest170stairs','forest170backwall'); // v170 forest trees + altar
  if(id==='aeralis')keys.push('aeroak','aerpine','aerwillow','wind171floor','wind171pillar','wind171lamp','wind171pedestal','wind171stairs','wind171backwall'); // v171 wind trees + altar
- if(id==='aeralis')for(const b of['hunt_aeralis0','hunt_aeralis1','hunt_aeralis2','hunt_aeralis3','hunt_aeralis4','hunt_aeralis5','mon_zephyrin','mon_galewing','mon_cloudkin'])keys.push(b+'SheetD',b+'SheetS',b+'SheetU'); // v171 hero-style true frames
- if(id==='eldermere')for(const b of['hunt_eldermere0','hunt_eldermere1','hunt_eldermere2','hunt_eldermere3','hunt_eldermere4','hunt_eldermere5','mon_emberkin','mon_ashwraith','mon_magmavor'])keys.push(b+'SheetD',b+'SheetS',b+'SheetU'); // v163
+ if(id==='aeralis'){const B=['hunt_aeralis0','hunt_aeralis1','hunt_aeralis2','hunt_aeralis3','hunt_aeralis4','hunt_aeralis5','mon_zephyrin','mon_galewing','mon_cloudkin'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v173 down sheets first
+ if(id==='eldermere'){const B=['hunt_eldermere0','hunt_eldermere1','hunt_eldermere2','hunt_eldermere3','hunt_eldermere4','hunt_eldermere5','mon_emberkin','mon_ashwraith','mon_magmavor'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v173 down sheets first
  if(id==='ondrelle')keys.push('vwillow','vmangrove','vbirch');
  if(id==='templehome'){keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU'); // BUILD v138 envoy war
 } // v155: no prison cells behind the temple — gods live in the Seal Halls
@@ -161,7 +204,16 @@ function prefetchArea(id){const keep={};
  const ids=[id];for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]]){
   const n=(typeof neighborId==='function')?neighborId(id,dx,dy):null;if(n)ids.push(n)}
  for(const a of ids)for(const k of areaSpriteKeys(a))keep[k]=1;
- prefetchKeys(Object.keys(keep));if(id==='templehome'||id==='sealhalls')for(const k of areaSpriteKeys(id))ensureImg(k); // v152 Seal Halls sprites eager
+ // v173: drop stale queued sprites from maps left behind, load THIS
+ // map's characters urgently, neighbours only in the background
+ try{for(const c of captured){keep['mon_'+c.id]=1;keep['mon_'+c.id+'SheetD']=1}}catch(_){}
+ for(let t=0;t<3;t++){_pq[t]=_pq[t].filter(k=>{const ok=keep[k]||_coreSet[k];
+   if(!ok)delete _pqSet[k];return ok})}
+ prefetchKeys(areaSpriteKeys(id),2);
+ try{for(const c of captured)prefetchKeys(['mon_'+c.id,'mon_'+c.id+'S','mon_'+c.id+'U',
+  'mon_'+c.id+'SheetD','mon_'+c.id+'SheetS','mon_'+c.id+'SheetU'],2)}catch(_){}
+ for(const a of ids.slice(1))prefetchKeys(areaSpriteKeys(a),0);
+ if(id==='templehome'||id==='sealhalls')for(const k of areaSpriteKeys(id))ensureImg(k,2); // v152 Seal Halls sprites eager
  // evict far maps' god/monster sprites (browser file cache keeps the
  // bytes; only the decoded bitmap is freed). Companions stay.
  const comp={};try{for(const c of captured){comp['mon_'+c.id]=1;comp['mon_'+c.id+'S']=1;comp['mon_'+c.id+'U']=1;comp['mon_'+c.id+'SheetD']=1;comp['mon_'+c.id+'SheetS']=1;comp['mon_'+c.id+'SheetU']=1}}catch(_){} // v128
@@ -179,7 +231,7 @@ const CORE_KEYS=['keyart','logo','tileset','varkos','nyraelle','morvain',
  'tnpc_seraD','tnpc_seraS','tnpc_seraU','tnpc_wrenD','tnpc_wrenS','tnpc_wrenU',
  'tnpc_pipD','tnpc_pipS','tnpc_pipU','tnpc_oddaD','tnpc_oddaS','tnpc_oddaU',
  'tnpc_luneD','tnpc_luneS','tnpc_luneU','tnpc_garrickD','tnpc_garrickS','tnpc_garrickU']; // v144
-for(const k of CORE_KEYS){_coreSet[k]=1;coreTotal++;ensureImg(k)}
+for(const k of CORE_KEYS){_coreSet[k]=1;coreTotal++;ensureImg(k,2)} // v173 core parallel
 // BUILD v142: UI icons regenerated as flat 2D RPG sprites matching the
 // in-game sprite style (no gold medallions), assets/icon-*.webp, plus 40
 // generated hunting-monster sprites (assets/hunt-*.webp, 8 element
@@ -931,6 +983,7 @@ addEventListener('touchstart',()=>{lastInputAt=Date.now()},{capture:true,passive
 addEventListener('keydown',()=>{lastInputAt=Date.now()},true);
 addEventListener('blur',()=>{if(screen==='play'||screen==='ending')setPaused(true,'hidden')});
 function travelTo(to,x,y,exact){if(warp||!P||sealCapture)return;
+ prefetchArea(to); // v173 warm destination during the whole warp card
  warp={phase:'out',t:0,to,x,y,exact:!!exact,from:area,tip:TIPS[Math.floor(Math.random()*TIPS.length)]};
  showMap=false;moveTarget=null;sfx('portal')}
 function doTravel(to,x,y,exact){prefetchArea(to); // v124 warm sprites during warp card
@@ -6417,6 +6470,13 @@ function readSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return 
   if(!REGIONS[s.area])s.area='eldermere';
   return s}catch(e){return null}}
 saveMeta=readSave();
+// BUILD v173: warm the world behind the title screen — the saved
+// hero's frames + saved map's characters (or Havenreach for a new
+// game) load while Harper reads the title, other heroes in background
+try{if(saveMeta){preloadHero(saveMeta.heroId,1);
+  prefetchKeys(areaSpriteKeys(saveMeta.area),1)}
+ else{prefetchKeys(areaSpriteKeys('havenreach'),1)}
+ for(const h of HEROES)preloadHero(h.id,0)}catch(_){}
 function saveTimeText(ts){try{return new Date(ts).toLocaleString([],
  {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
 function titleBtns(){return{cont:{x:280,y:418,w:400,h:58},newg:{x:355,y:488,w:250,h:44}}}
@@ -6544,7 +6604,7 @@ grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
  tornadoes=[];projs=[];parts=[];floats=[];rings=[];dusts=[];sparks=[];bolts=[];
  clones=[];vortexes=[];meteors=[];bossNova=null;
  window._camX=undefined;window._camY=undefined;window._hintT=360;
- initNPC();spawnMonsters();spawnShards();prefetchArea(area); // v124
+ preloadHero(hero.id,2);initNPC();spawnMonsters();spawnShards();prefetchArea(area); // v173 hero first
  activeCompanions().forEach((c,i)=>{c.x=P.x-86+i*86;c.y=P.y+74});
  if(area==='templehome')templeWorkers().forEach((c,i)=>{c.x=1800+i*220;c.y=2400+(i%3)*90});
  // BUILD v138: envoy assignment happens below, once screen='play'
@@ -6571,7 +6631,7 @@ function startGame(h){hero=h;P={x:2600,y:2420,hp:h.hp,maxhp:h.hp,face:1,atk:0,at
  stage=1;wood=0;stone=0;mats={};altar=cell1=cell2=false;area='havenreach';sealed={};bossByArea={};townReturn=null;townTpCd=0;boss=null; // BUILD v114 town first
  RPG={lv:1,xp:0,next:80,coins:0};quest=null;templeLv=0;potions={hp:2,elixir:0};storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;absorbLv={};sealEscapeAt=0;sealPanel=null;sealWeak=null;showBag=false;templeGuards=[];fxLayers=[];townPanel=null;ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
  HEROES.forEach(hh=>{const b={varkos:[160,16],nyraelle:[105,12],morvain:[120,14]}[hh.id];hh.hp=b[0];hh.dmg=b[1]});tornadoes=[];pendingSpawn=0;initNPC();altarHp=300;win=false;ngPlus=0;endingSeen=false;endingChoice=null;playTime=0;ending=null;projs=[];parts=[];varghuls=[];floats=[];rings=[];dusts=[];sparks=[];bolts=[];clones=[];vortexes=[];meteors=[];bossNova=null;flashT=0;skillLock=false;hitstop=0;combo=0;comboT=0;shake=0;
- captured=[];shardsGot={};workT=0;sealCapture=null;sealBanner=null;huntPortal=null;autoBattle=false;autoAim=null;window._camX=undefined;window._camY=undefined;spawnMonsters();spawnShards();prefetchArea(area);prefetchKeys([hero.id+'walkD0',hero.id+'walkD1',hero.id+'walkD2',hero.id+'walkD3',hero.id+'walkS0',hero.id+'walkS1',hero.id+'walkS2',hero.id+'walkS3',hero.id+'walkU0',hero.id+'walkU1',hero.id+'walkU2',hero.id+'walkU3',hero.id+'atk0',hero.id+'atk1',hero.id+'atk2',hero.id+'atk3']);window._hintT=540;screen='play';bannerT=190;
+ captured=[];shardsGot={};workT=0;sealCapture=null;sealBanner=null;huntPortal=null;autoBattle=false;autoAim=null;window._camX=undefined;window._camY=undefined;spawnMonsters();spawnShards();preloadHero(hero.id,2);prefetchArea(area);prefetchKeys([hero.id+'walkD0',hero.id+'walkD1',hero.id+'walkD2',hero.id+'walkD3',hero.id+'walkS0',hero.id+'walkS1',hero.id+'walkS2',hero.id+'walkS3',hero.id+'walkU0',hero.id+'walkU1',hero.id+'walkU2',hero.id+'walkU3',hero.id+'atk0',hero.id+'atk1',hero.id+'atk2',hero.id+'atk3']);window._hintT=540;screen='play';bannerT=190;
  say('Welcome to Havenreach! EAST gate → Temple → Eldermere.',420); // BUILD v114
  newGameConfirm=false;autosave('new')}
 function spawnBoss(id,name,hp,x,y,color){const cfg=GODS[id];
@@ -7063,6 +7123,15 @@ function update(){time++;godAnimPump();npcWalkPump(); // BUILD v120if(skillMsgT>
  if(window._moving&&P.atk<=0&&skillT<=0){const ax=Math.abs(P.vx),ay=Math.abs(P.vy);
   if(ay>ax*1.25)faceDir=P.vy>0?'down':'up';
   else if(ax>ay*.75){faceDir='side';P.face=P.vx>0?1:-1}}
+ // BUILD v173: approaching a border warms that neighbour's
+ // characters at mid priority BEFORE crossing, so they are already
+ // decoded when the gate transfers (background tier never blocks)
+ {const _gw=(dx,dy)=>{const n=neighborId(area,dx,dy);
+   if(n&&window._gateWarm!==n){window._gateWarm=n;
+    prefetchKeys(areaSpriteKeys(n),1)}};
+  if(P.x<1150)_gw(-1,0);else if(P.x>W-1150)_gw(1,0);
+  else if(P.y<1150)_gw(0,-1);else if(P.y>H-1150)_gw(0,1);
+  else window._gateWarm=null}
  checkWorldCrossing(); // BUILD v109: cross ONLY through an entrance gate
  // BUILD v169: on the crossing frame ox,oy are still coordinates in
  // the OLD map; feeding them to the altar/shrine segment collision
@@ -8848,7 +8917,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v172 — VAELTHORNE ALTAR PASSABLE');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v173 — FAST CHARACTER LOADING');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -9195,7 +9264,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v172 — VAELTHORNE ALTAR PASSABLE',586,572);
+  ctx.fillText('BUILD v173 — FAST CHARACTER LOADING',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -9220,11 +9289,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v172 — VAELTHORNE ALTAR PASSABLE · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v173 — FAST CHARACTER LOADING · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v172 — VAELTHORNE ALTAR PASSABLE · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v173 — FAST CHARACTER LOADING · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
