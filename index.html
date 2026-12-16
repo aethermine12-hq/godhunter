@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v167</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v168</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -5060,7 +5060,7 @@ function damageMonster(m,d){if(m.dead||m.hp<=0||m.descendT>0)return;d*=powerMul(
  // delete one of the 3 altar companions before Harper captures it.
  if(m.support)m.hp=Math.max(1,m.hp-d);else m.hp-=d;m.flash=6;
  // v167 pack aggro: hitting one hunting monster rouses its neighbours
- if(m.hunt&&m.hp>0){m.aggroT=600;for(const q of wildMons)if(q!==m&&q.hunt&&Math.hypot(q.x-m.x,q.y-m.y)<380)q.aggroT=Math.max(q.aggroT||0,480)}
+ if(m.hunt&&m.hp>0){m.aggroT=900;for(const q of wildMons)if(q!==m&&q.hunt&&Math.hypot(q.x-m.x,q.y-m.y)<640)q.aggroT=Math.max(q.aggroT||0,720)} // v168 pack answers from farther
  float(m.x+(Math.random()*30-15),m.y-70,'-'+Math.round(d),'#fde68a',18);
  if(m.hp<=m.maxhp*.3&&!m.counted){m.counted=true; // exhausted once
   if(m.envoy){wildMons=wildMons.filter(q=>q!==m);m.dead=true;
@@ -5102,25 +5102,40 @@ function tryMinorSeal(){ // v123: ONLY the 3 support monsters can be sealed
 function updateMonsters(){
  // wild monsters: wander / chase / 4-direction lunge attack
  for(const m of wildMons){if(m.envoy){envoyUpdate(m);continue}if(m.flash>0)m.flash--;if(m.atkCd>0)m.atkCd--;
-  const dP=Math.hypot(P.x-m.x,P.y-m.y),leash=m.envoy||Math.hypot(m.x-m.hx,m.y-m.hy)<560;
+  const dP=Math.hypot(P.x-m.x,P.y-m.y),
+   leash=m.envoy||Math.hypot(m.x-m.hx,m.y-m.hy)<(m.support?840:1450); // v168 long leash: they do not give up
   if(m.aggroT>0)m.aggroT--;
   const enraged=m.hunt&&m.hp<=m.maxhp*.3&&m.hp>0; // v167 hunting monsters fight to the death, enraged low
+  // v168 RELENTLESS (Harper: "Monster kurang agresif"): hunting monsters
+  // spot the hero from 620px and keep hunting until he is 980px gone;
+  // support guards attack anyone who comes near them, boss or no boss.
   const aggro=!sealing&&!sealCapture&&leash&&(m.support?m.hp>m.maxhp*.3:true)&&(m.envoy?dP<900:
-   (m.guard?!monDocile()&&(boss&&dP<520&&dist(P,boss)<620):(dP<370||m.aggroT>0))); // v167 wide aggro, hunting always hostile
-  if(aggro&&!m.alerted){m.alerted=true;float(m.x,m.y-96,'!','#f87171',26);sfx('swing2')} // v167 alert pop
-  if(!aggro&&dP>560)m.alerted=false;
+   (m.guard?!monDocile()&&dP<580:(dP<620||m.aggroT>0||(m.alerted&&dP<980))));
+  if(aggro){if(dP<780)m.aggroT=Math.max(m.aggroT||0,260); // contact keeps the hunt alive
+   if(!m.alerted){m.alerted=true;float(m.x,m.y-96,'!','#f87171',28);sfx('swing2');
+    if(m.hunt)for(const q of wildMons)if(q!==m&&q.hunt&&Math.hypot(q.x-m.x,q.y-m.y)<540)q.aggroT=Math.max(q.aggroT||0,720)}} // v168 alert calls the pack
+  if(!aggro&&dP>1060)m.alerted=false;
   let vx=0,vy=0,spd=0;
-  if(m.atkT>0){m.atkT--; // v167 telegraphed windup, then a fast lunge that bites
-   if(m.atkT>20){vx=0;vy=0;spd=0;monSetDir(m,P.x-m.x,P.y-m.y)}
-   else{vx=m.atkDx*(enraged?6.2:5.4);vy=m.atkDy*(enraged?6.2:5.4);spd=1;
-    if(m.atkT===12&&Math.hypot(P.x-m.x,P.y-m.y)<102)hurtP(Math.round((m.dmg||10)*(enraged?1.35:1)),m)}}
+  if(m.atkT>0){m.atkT--; // v168 short windup, tracking lunge that bites through the pass
+   if(m.atkT>18){vx=m.atkDx*1.8;vy=m.atkDy*1.8;spd=1;monSetDir(m,P.x-m.x,P.y-m.y); // windup creeps forward, no free escape
+    const l=dP||1;m.atkDx+=(P.x-m.x)/l*.38;m.atkDy+=(P.y-m.y)/l*.38; // windup tracks a strafing hero
+    const al=Math.hypot(m.atkDx,m.atkDy)||1;m.atkDx/=al;m.atkDy/=al}
+   else{const l=dP||1;m.atkDx+=(P.x-m.x)/l*.07;m.atkDy+=(P.y-m.y)/l*.07; // lunge homes slightly; dash still escapes
+    const al=Math.hypot(m.atkDx,m.atkDy)||1;m.atkDx/=al;m.atkDy/=al;
+    vx=m.atkDx*(enraged?8.4:7.6);vy=m.atkDy*(enraged?8.4:7.6);spd=1;
+    if(!m.atkHit&&m.atkT<=14&&m.atkT>=5&&Math.hypot(P.x-m.x,P.y-m.y)<132){m.atkHit=true;
+     hurtP(Math.round((m.dmg||10)*(enraged?1.35:1)),m)}}}
   else if(aggro){monSetDir(m,P.x-m.x,P.y-m.y);
-   if(dP<118&&m.atkCd<=0){const l=dP||1;m.atkDx=(P.x-m.x)/l;m.atkDy=(P.y-m.y)/l;m.atkT=34;m.atkCd=enraged?62:80;sfx('swing2')} // v167 windup+lunge, faster cadence
-     else if(dP>76){vx=(P.x-m.x)/dP;vy=(P.y-m.y)/dP;spd=(enraged?2.45:1.95)*(m.spdMul||1)}} // v167 they chase for real
+   if(dP<154&&m.atkCd<=0){const l=dP||1;m.atkDx=(P.x-m.x)/l;m.atkDy=(P.y-m.y)/l;
+    m.atkT=28;m.atkHit=false;m.atkCd=enraged?44:(m.eliteHunt?50:58);sfx('swing2')} // v168 attacks sooner, oftener
+   else if(dP>70){const lead=Math.min(26,dP/18), // v168 intercept: cut off where the hero is running
+     tx=P.x+(P.vx||0)*lead-m.x,ty=P.y+(P.vy||0)*lead-m.y,tl=Math.hypot(tx,ty)||1;
+    vx=tx/tl;vy=ty/tl;monSetDir(m,tx,ty);
+    spd=(enraged?3.25:2.75)*(m.spdMul||1)*(dP>220?1.18:1)}} // v168 faster than a walking hero, surge from afar
   else if(m.support&&m.hp<=m.maxhp*.3){monSetDir(m,P.x-m.x,P.y-m.y)} // v124 exhausted support waits to be sealed
   else{m.t--;if(m.t<=0){m.t=160+Math.random()*220;m.tx=m.hx+(Math.random()*(m.support?180:420)-(m.support?90:210));m.ty=m.hy+(Math.random()*(m.support?140:320)-(m.support?70:160))} // v162 support guards stay by the altar, tidy
    const dx=m.tx-m.x,dy=m.ty-m.y,d=Math.hypot(dx,dy);
-   if(d>14){vx=dx/d;vy=dy/d;spd=.62;monSetDir(m,dx,dy)}}
+   if(d>14){vx=dx/d;vy=dy/d;spd=m.hunt?.92:.62;monSetDir(m,dx,dy)}} // v168 hunting patrols actively
   const _ox=m.x,_oy=m.y;
   m.x=Math.max(BARRIER+36,Math.min(W-BARRIER-36,m.x+vx*spd));m.y=Math.max(BARRIER+36,Math.min(H-BARRIER-36,m.y+vy*spd));
   // BUILD v128: step cycle is driven by distance actually travelled
@@ -5231,7 +5246,7 @@ function elder163Frame(m){const base=m.hunt?m.id:'mon_'+m.id;
  const key=base+'Sheet'+(m.dir==='up'?'U':m.dir==='side'?'S':'D'),img=IMG[key];
  if(!img||!img.complete||!img.naturalWidth)return null; // v162 pose until sheet loads
  const row=m.atkT>0?2:(m.amp||0)>.25?1:0;
- const frame=row===2?Math.min(3,Math.max(0,Math.floor((1-m.atkT/34)*4))): // v167 windup+lunge
+ const frame=row===2?Math.min(3,Math.max(0,Math.floor((1-m.atkT/28)*4))): // v168 windup+lunge
   row===1?Math.floor(m.phase||0)%4:
   Math.floor(time/16+((m.hx||0)/53))%4;
  const ck=key+row+'_'+frame;
@@ -5293,7 +5308,7 @@ function drawMonsters(front){const all=wildMons.concat(activeCompanions().map(c=
     ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.8)';ctx.lineWidth=3;
     const hpTxt=Math.max(0,Math.ceil(m.hp))+'/'+m.maxhp;
     ctx.strokeText(hpTxt,m.x,by-4);ctx.fillText(hpTxt,m.x,by-4);
-    if(m.atkT>20){ctx.fillStyle='#fbbf24';ctx.font='bold 22px Georgia'; // windup telegraph
+    if(m.atkT>18){ctx.fillStyle='#fbbf24';ctx.font='bold 22px Georgia'; // windup telegraph
      ctx.strokeText('!',m.x,by-18);ctx.fillText('!',m.x,by-18)}
     if(m.support&&low){ctx.fillStyle='#67e8f9';ctx.font='bold 13px Georgia';
      ctx.fillText('[E] MINOR SEAL',m.x,by-20+Math.sin(time/6)*3)}}}}
@@ -8287,10 +8302,10 @@ function envoyUpdate(m){if(m.flash>0)m.flash--;if(m.atkCd>0)m.atkCd--;
   for(const g of templeGuards)if(Math.hypot(g.x-tx,g.y-ty)<150){g.hp-=m.dmg;g.flash=7}
   for(const c of captured)if(Math.hypot(c.x-tx,c.y-ty)<150)c.hp=Math.max(1,(c.hp||compMaxHp(c))-m.dmg);
   if(Math.hypot(2600-tx,1900-ty)<170)damageAltar(m.dmg)}
- else if(d<(goAltar?150:104)&&m.atkCd<=0){m.atkDx=dx/d;m.atkDy=dy/d;m.atkT=22;m.atkCd=104;
+ else if(d<(goAltar?150:118)&&m.atkCd<=0){m.atkDx=dx/d;m.atkDy=dy/d;m.atkT=22;m.atkCd=76; // v168
   monSetDir(m,dx,dy);sfx('swing2');
   if(goAltar){damageAltar(m.dmg);fxCrescent(2600,1860,Math.atan2(dy,dx),'#fde68a',130)}}
- else if(d>78){const sp=m.leader?2.15:1.9;m.x+=dx/d*sp;m.y+=dy/d*sp;
+ else if(d>72){const sp=m.leader?2.6:2.35;m.x+=dx/d*sp;m.y+=dy/d*sp; // v168 envoys press the attack
   m.phase=(m.phase||0)+sp/24;m.amp=Math.min(1,(m.amp||0)+.16);monSetDir(m,dx,dy)}
  else m.amp=Math.max(0,(m.amp||0)-.12);
  m.x=Math.max(BARRIER+50,Math.min(W-BARRIER-50,m.x));
@@ -8516,7 +8531,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v167 — MONSTER HP BARS · FIERCE HUNT');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v168 — RELENTLESS MONSTERS');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -8863,7 +8878,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v167 — MONSTER HP BARS · FIERCE HUNT',586,572);
+  ctx.fillText('BUILD v168 — RELENTLESS MONSTERS',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -8888,11 +8903,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v167 — MONSTER HP BARS · FIERCE HUNT · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v168 — RELENTLESS MONSTERS · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v167 — MONSTER HP BARS · FIERCE HUNT · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v168 — RELENTLESS MONSTERS · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
