@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v140</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v141</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -4163,10 +4163,19 @@ function noiseS(d,vol,fl,fh,type,delay){if(!AC||!MG||!NB)return;const t=AC.curre
  f.frequency.exponentialRampToValueAtTime(Math.max(30,fh||fl),t+d);f.Q.value=.8;
  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
  s.connect(f);f.connect(g);g.connect(MG);s.start(t);s.stop(t+d+.05)}
-function sfx(n){auInit();if(!AC||AC.state!=='running')return;switch(n){
+function sfx(n){auInit();if(!AC||AC.state!=='running')return;
+ // BUILD v141 helpers: flat sprite-game blips/ticks/hits (see hero/relic cases)
+ const blips=(notes,step,type,v,d,ratio)=>notes.forEach((f,i)=>
+  tone(f,d||.09,type||'square',v||.07,ratio?f*ratio:0,i*step));
+ const ticks=(times,fl,v)=>times.forEach((dl,i)=>
+  noiseS(.07,v||.16,(fl||3200)-i*180,900,'highpass',dl));
+ const hits=(times,base)=>times.forEach((dl,i)=>{
+  noiseS(.09,.2,1200-i*80,350,'bandpass',dl);
+  tone((base||330)-i*16,.09,'triangle',.1,((base||330)-i*16)*.66,dl)});
+ switch(n){
  case 'swing':noiseS(.14,.32,850,2600);break;
  case 'swing2':noiseS(.14,.32,2400,700);break;
- case 'skillswing':noiseS(.2,.25,500,1800);tone(660,.18,'sine',.08,1320);break;
+ case 'skillswing':noiseS(.09,.18,1400,3200,'bandpass');tone(880,.07,'square',.055,1320);break; // v141 flat 2D
  case 'hit':noiseS(.12,.5,300,120);tone(140,.12,'square',.22,60);break;
  case 'crit':tone(1560,.16,'square',.16,2340);tone(2093,.22,'triangle',.18,1568,.02);
   noiseS(.16,.5,600,180);tone(90,.22,'sawtooth',.3,40);break;
@@ -4183,37 +4192,121 @@ function sfx(n){auInit();if(!AC||AC.state!=='running')return;switch(n){
   tone(1568,.5,'sine',.14,2093,.38);break;
  case 'hurt':tone(220,.25,'sawtooth',.34,70);noiseS(.15,.36,600,150);break;
  case 'weak':tone(440,.4,'triangle',.2,880);tone(660,.4,'triangle',.16,1320,.12);break;
- case 'fire':noiseS(.3,.4,900,200,'lowpass');tone(180,.28,'sawtooth',.18,60);break;
- case 'skillburst':tone(220,.22,'sawtooth',.12,1320);noiseS(.22,.2,400,4200);break;
- case 'zap':noiseS(.3,.5,5200,700,'highpass');tone(1400,.26,'square',.16,180);tone(90,.34,'sawtooth',.3,42,.02);break;
- case 'shadow':noiseS(.34,.4,2600,240);tone(880,.3,'sine',.16,110);tone(1760,.22,'triangle',.1,440,.05);break;
- case 'void':tone(70,.7,'sawtooth',.34,210);noiseS(.65,.34,180,900,'lowpass');tone(440,.5,'sine',.12,55,.08);break;
- case 'wind':noiseS(.7,.4,300,2400);noiseS(.7,.25,1800,500,'bandpass',.08);break;
-  case 'water':noiseS(.34,.4,2600,650,'bandpass');noiseS(.22,.26,4200,1500,'highpass',.03);tone(520,.2,'sine',.07,190);break; // BUILD v122
-  case 'wave':noiseS(.85,.55,240,1250,'bandpass');noiseS(.7,.34,900,240,'lowpass',.12);tone(82,.7,'sine',.34,44);break;
+ case 'fire':noiseS(.16,.24,900,2600,'bandpass');tone(392,.12,'square',.08,196);noiseS(.08,.16,2600,900,'highpass',.1);break; // v141 flat 2D
+ case 'skillburst':[660,880,1175].forEach((f,i)=>tone(f,.07,'square',.07,0,i*.045));noiseS(.12,.14,1800,4200,'bandpass');break; // v141 flat 2D
+ case 'zap':[0,.045,.09].forEach((d,i)=>{noiseS(.07,.22,5200-i*900,1400,'highpass',d);tone(1568-i*260,.06,'square',.09,784,d)});break; // v141 flat 2D
+ case 'shadow':noiseS(.18,.2,3200,700,'bandpass');[1175,880,659].forEach((f,i)=>tone(f,.09,'triangle',.09,0,i*.055));break; // v141 flat 2D
+ case 'void':[1047,784,587,440].forEach((f,i)=>tone(f,.11,'square',.085,0,i*.07));noiseS(.3,.16,700,1800,'bandpass',.04);tone(220,.16,'triangle',.12,147,.3);break; // v141 flat 2D
+ case 'wind':[0,.16,.32].forEach((d,i)=>noiseS(.15,.18,700+i*500,2200-i*350,'bandpass',d));tone(784,.22,'triangle',.06,1175,.05);break; // v141 flat 2D
+  case 'water':noiseS(.14,.22,1800,700,'bandpass');[0,.07,.14].forEach((d,i)=>tone(1047-i*180,.07,'sine',.075,659,d));noiseS(.1,.13,3600,1400,'highpass',.08);break; // v141 flat 2D
+  case 'wave':[0,.18,.36,.54].forEach((d,i)=>{noiseS(.2,.2+i*.035,650+i*260,1500-i*160,'bandpass',d);tone(523+i*98,.1,'triangle',.055,392,d+.03)});noiseS(.24,.2,2800,900,'highpass',.72);break; // v141 flat 2D
  case 'portal':tone(392,.5,'sine',.2,1568);noiseS(.5,.2,600,3600);break;
- case 'meteor':noiseS(.4,.5,700,90,'lowpass');tone(120,.4,'sine',.44,36);noiseS(.18,.3,2400,500,'highpass');break;
- case 'hero_varkos':noiseS(.75,.58,650,55,'lowpass');tone(64,.8,'sine',.55,30);[0,.1,.2,.32].forEach((d,i)=>{noiseS(.2,.34,1800-i*250,180,'lowpass',d);tone(196-i*24,.24,'triangle',.2,82,d)});[784,1047,1319].forEach((f,i)=>tone(f,.34,'triangle',.13,0,.04+i*.07));break;
- case 'hero_nyraelle':[0,.05,.1,.15,.2,.27,.34].forEach((d,i)=>{noiseS(.16,.3,5200-i*420,900,'highpass',d);tone(1568-i*110,.2,'triangle',.12,784,d)});noiseS(.65,.28,3200,320);tone(880,.55,'sine',.14,220,.06);break;
- case 'hero_morvain':tone(58,1.15,'sawtooth',.42,174);noiseS(1.05,.42,150,1100,'lowpass');[0,.09,.18,.27,.38,.5].forEach((d,i)=>{noiseS(.24,.34,4600-i*520,650,'highpass',d);tone(1760-i*190,.3,'sine',.13,440,d);tone(82,.34,'sine',.3,38,d+.05)});tone(440,.8,'sine',.13,55,.12);break;
- case 'relic_kaelithra':noiseS(.6,.55,700,90,'lowpass');tone(160,.5,'sawtooth',.3,50);break;
- case 'relic_vaelthorne':[0,.06,.12,.18,.24].forEach(d=>noiseS(.12,.3,4200,900,'highpass',d));break;
- case 'relic_aeralis':noiseS(.9,.5,250,2600);tone(520,.6,'sine',.14,1040);break;
- case 'relic_goldric':noiseS(.35,.4,3600,500,'highpass');[1568,2093,2637].forEach((f,i)=>tone(f,.25,'triangle',.18,0,i*.07));break;
- case 'relic_aurelith':[523,784,1047,1568].forEach((f,i)=>tone(f,.55,'sine',.22,0,i*.08));break;
- case 'relic_durnok':tone(55,.8,'sine',.6,28);noiseS(.7,.6,180,50,'lowpass');break;
- case 'relic_kazerath':[0,.09,.18].forEach(d=>{noiseS(.28,.5,6000,600,'highpass',d);tone(1500,.25,'square',.16,160,d)});break;
- case 'relic_ondrelle':noiseS(1.25,.62,170,1650,'bandpass');noiseS(.95,.52,950,170,'lowpass',.2);noiseS(.55,.34,3400,850,'highpass',.34);tone(64,1.05,'sine',.42,35);[0,.14,.28,.44,.62].forEach((d,i)=>tone(880-i*90,.16,'sine',.09,420,d));break; // v139 wave swell + crash + spray
- case 'relic_marivelle':[1047,1319,1568,2093].forEach((f,i)=>tone(f,.4,'sine',.16,0,i*.1));break;
- case 'relic_thalorune':tone(60,.9,'sawtooth',.4,30);noiseS(.9,.4,300,60,'lowpass');break;
- case 'relic_ignivar':[0,.12,.24,.36].forEach(d=>{noiseS(.35,.55,500,70,'lowpass',d);tone(100,.35,'sine',.45,36,d)});break;
- case 'relic_vharos':tone(196,1.1,'sine',.4,0);tone(294,1,'sine',.22,0,.02);tone(98,1.2,'triangle',.3,0,.05);break;
- case 'relic_vexmora':noiseS(.6,.4,2800,200);tone(1244,.5,'sine',.16,311);break;
- case 'relic_aevaris':[2093,1568,1047,784,523].forEach((f,i)=>tone(f,.3,'triangle',.18,0,i*.07));break;
- case 'relic_nocthelia':[1319,1760,2217].forEach((f,i)=>tone(f,.5,'sine',.16,0,i*.11));break;
- case 'relic_sylvarune':noiseS(.8,.45,160,700,'lowpass');[392,523,659].forEach((f,i)=>tone(f,.45,'triangle',.16,0,i*.12));break;
- case 'relic_caelivorn':noiseS(.7,.5,600,5200);tone(880,.6,'sawtooth',.16,1760);tone(70,.6,'sine',.4,35,.25);break;
- case 'relic_vorathiel':tone(50,1,'sawtooth',.5,180);noiseS(1,.5,140,1000,'lowpass');tone(440,.8,'sine',.16,44,.1);break;
+ case 'meteor':tone(1319,.22,'square',.07,440);noiseS(.2,.18,2600,800,'bandpass');noiseS(.14,.26,900,260,'bandpass',.2);tone(196,.16,'triangle',.18,131,.2);break; // v141 flat 2D
+ // BUILD v141 — Harper: SFX gak nyambung, animasi game 2D bukan 3D.
+ // Hero/relic cues are flat sprite-game audio: short square/triangle
+ // blips + band-pass noise, no cinematic sub-bass or long swelling pads.
+ // Timing follows the drawn 2D shapes: cast tick on frame 1, whoosh/
+ // ticks while projectiles travel, impact ticks where spears/blades/
+ // rocks land, cue ends with the animation fade (~1.4s; Morvain and
+ // Tidal Wave ~1.6s, matching their 96/98-frame animations).
+ case 'hero_varkos': // sun spear falls, slams ~0.5s, fissure cracks after
+  blips([587,740,880,1175],.07);noiseS(.34,.2,900,3400,'bandpass',.08);
+  noiseS(.18,.34,1100,240,'bandpass',.48);tone(147,.2,'square',.2,98,.48);
+  hits([.62,.76,.9,1.04],392);tone(1568,.14,'triangle',.08,2093,1.16);break;
+ case 'hero_nyraelle': // nine chained blades out, chain jingles on sweep
+  for(let i=0;i<9;i++){noiseS(.07,.16,4600-i*260,1500,'highpass',i*.04);
+   tone(1760-i*95,.06,'square',.055,1175,i*.04)}
+  noiseS(.42,.16,2400,650,'bandpass',.1);
+  [.48,.66,.84,1.02].forEach((d,i)=>tone(2093-i*180,.09,'triangle',.08,1568,d));
+  tone(1319,.2,'sine',.09,1760,1.14);break;
+ case 'hero_morvain': // rift opens, star spears land in waves, maw snaps
+  blips([1568,1175,880,659],.075);noiseS(.4,.16,800,2200,'bandpass',.05);
+  [.52,.66,.8,.94,1.08,1.2].forEach((d,i)=>{
+   tone(1760-i*150,.09,'square',.075,880,d);
+   noiseS(.08,.18,3600-i*300,900,'highpass',d+.03);
+   tone(262,.1,'triangle',.11,196,d+.04)});
+  [.34,.58,.82,1.06].forEach(d=>tone(2093,.05,'triangle',.05,1568,d));
+  tone(440,.18,'square',.12,220,1.34);noiseS(.14,.2,1600,500,'bandpass',1.34);break;
+ case 'relic_kaelithra': // fire spears fall, staggered ground hits
+  [0,.12,.24,.36,.48,.6].forEach((d,i)=>{
+   tone(1319-i*90,.14,'square',.06,659,d);
+   noiseS(.1,.2,1500-i*120,500,'bandpass',d+.16);
+   tone(330-i*18,.09,'triangle',.1,220,d+.16)});noiseS(.2,.12,900,350,'bandpass',1.02);tone(880,.12,'triangle',.05,1175,1.14);break;
+ case 'relic_vaelthorne': // thorn fan darts out, woody hits
+  for(let i=0;i<11;i++)noiseS(.05,.13,4200-i*180,1600,'highpass',i*.035);
+  hits([.42,.54,.66,.78],740);ticks([.94,1.08],2600,.09);break;
+ case 'relic_aeralis': // cyclone: segmented spin pulses + leaf ticks
+  [0,.18,.36,.54,.72,.9].forEach((d,i)=>{
+   noiseS(.17,.17,650+(i%3)*550,2100-(i%3)*420,'bandpass',d);
+   tone(784+(i%3)*196,.09,'triangle',.055,1175,d+.04)});noiseS(.22,.12,1500,600,'bandpass',1.1);break;
+ case 'relic_goldric': // two scythes orbit: swoosh per pass, coin sparkles
+  [0,.42,.84].forEach(d=>{noiseS(.2,.22,3400,700,'bandpass',d);
+   tone(1175,.12,'square',.05,587,d)});
+  [.2,.34,.62,.76,1.04,1.16].forEach((d,i)=>
+   tone(1760+(i%3)*350,.09,'triangle',.075,0,d));break;
+ case 'relic_aurelith': // sun opens, light spears land, chime tail
+  blips([659,880,1109,1319],.08,'triangle',.09,.12);
+  [.38,.52,.66,.8,.94].forEach((d,i)=>{
+   tone(2093-i*140,.09,'sine',.08,1568,d);
+   noiseS(.06,.12,4200,1800,'highpass',d+.02)});tone(1568,.18,'sine',.06,2093,1.1);break;
+ case 'relic_durnok': // rocks pop up staggered, stone clacks, dust
+  hits([.08,.24,.4,.56,.72,.88],262);
+  noiseS(.24,.14,700,300,'bandpass',1.02);break;
+ case 'relic_kazerath': // bolts crackle sky-to-ground, no thunder boom
+  [0,.1,.2,.3,.4,.5,.62].forEach((d,i)=>{
+   noiseS(.07,.2,5600-i*420,1600,'highpass',d);
+   tone(1976-i*160,.06,'square',.07,988,d+.015)});ticks([.82,.96,1.1],4200,.08);break;
+ case 'relic_ondrelle': // TIDAL WAVE wall travels: splash pulses grow
+  // with the crest, foam ticks trail behind, ends with the wash
+  [0,.2,.4,.6,.8].forEach((d,i)=>{
+   noiseS(.24,.18+i*.04,600+i*240,1550-i*130,'bandpass',d);
+   tone(494+i*74,.11,'triangle',.055,370,d+.04)});
+  [1.02,1.16,1.3,1.42].forEach((d,i)=>{
+   noiseS(.12,.15,3200-i*350,1200,'highpass',d);
+   tone(1175-i*130,.07,'sine',.06,784,d)});break;
+ case 'relic_marivelle': // pearl bubbles rise: ascending droplet blips
+  [0,.11,.22,.33,.44,.55,.68,.82].forEach((d,i)=>
+   tone(659+i*110,.1,'sine',.085,988+i*110,d));
+  noiseS(.3,.12,2200,900,'bandpass',.72);tone(1568,.14,'sine',.06,2093,1.08);break;
+ case 'relic_thalorune': // abyss spiral pulls inward: descending pulses
+  [0,.16,.32,.48,.64,.8].forEach((d,i)=>{
+   tone(988-i*105,.13,'square',.07,494,d);
+   noiseS(.15,.15,1900-i*220,650,'bandpass',d+.03)});
+  tone(220,.18,'triangle',.12,147,1);break;
+ case 'relic_ignivar': // magma cones erupt in sequence, lava pops
+  [.06,.3,.54,.78].forEach((d,i)=>{
+   noiseS(.16,.26,800,240,'bandpass',d);
+   tone(294-i*24,.14,'square',.1,196,d+.03);
+   tone(1175+i*130,.07,'triangle',.05,1568,d+.12)});noiseS(.22,.13,700,300,'bandpass',1.04);break;
+ case 'relic_vharos': // grave bell tolls on each swing extreme
+  [.12,.55,.98].forEach((d,i)=>{
+   tone(659-i*60,.34,'triangle',.16,0,d);
+   tone(988-i*80,.22,'sine',.08,0,d+.02);
+   noiseS(.05,.08,3600,2000,'highpass',d)});
+  [.32,.75,1.16].forEach(d=>tone(1568,.1,'sine',.045,1175,d));break;
+ case 'relic_vexmora': // nightmare blades spin, eyes blink open
+  for(let i=0;i<12;i++)noiseS(.06,.13,3800-(i%4)*500,1200,'highpass',i*.075);
+  [.18,.42,.66,.9].forEach((d,i)=>tone(1319-i*170,.12,'triangle',.07,659,d));break;
+ case 'relic_aevaris': // clock: 12 flat ticks, reverse chime
+  for(let i=0;i<12;i++)tone(i%3?1568:2093,.045,'square',.06,0,i*.085);
+  [1319,1047,784,1047].forEach((f,i)=>tone(f,.11,'triangle',.08,0,1.02+i*.07));break;
+ case 'relic_nocthelia': // moon shards fall: glassy ticks + hits
+  [0,.14,.28,.42,.56,.7].forEach((d,i)=>{
+   tone(2093-i*180,.13,'sine',.075,1319-i*110,d);
+   noiseS(.06,.13,4600-i*350,1800,'highpass',d+.15)});tone(1319,.16,'sine',.06,1760,1.06);break;
+ case 'relic_sylvarune': // roots burst up: woody pops
+  [0,.13,.26,.39,.52,.65,.8].forEach((d,i)=>{
+   noiseS(.09,.2,1100-i*70,420,'bandpass',d);
+   tone(392+i*36,.09,'triangle',.09,587+i*36,d+.02)});noiseS(.2,.11,800,350,'bandpass',1.0);break;
+ case 'relic_caelivorn': // heaven lance whoosh, slam ~0.8s, feathers
+  tone(659,.5,'square',.06,1568);noiseS(.62,.18,900,3600,'bandpass',.05);
+  noiseS(.16,.32,1200,300,'bandpass',.8);tone(175,.2,'square',.18,117,.8);
+  [.94,1.06,1.18].forEach((d,i)=>tone(1760-i*190,.1,'triangle',.06,1319,d));break;
+ case 'relic_vorathiel': // void maw devours: inward pulses, flat snap
+  [0,.15,.3,.45,.6,.75].forEach((d,i)=>{
+   tone(1175-i*125,.12,'square',.075,587,d);
+   noiseS(.14,.16,2400-i*260,700,'bandpass',d+.02)});
+  tone(330,.2,'square',.14,165,.96);noiseS(.16,.22,1800,450,'bandpass',.96);break;
  }}
 // BUILD v84 anti-lag: FX are pooled + hard-capped (oldest recycled first),
 // glow is a pre-rendered sprite per color (no shadowBlur / ctx.filter /
@@ -5408,7 +5501,7 @@ function trySkill(){if(screen!=='play'||!P||sealing)return;
  skillTx=skillLock?boss.x:P.x+skillDx*reach;skillTy=skillLock?boss.y:P.y+skillDy*reach;
  P.atkDx=skillDx;P.atkDy=skillDy;P.atkDir=skillDir;
  float(P.x,P.y-118,sk.name+'!',sk.color,27);
- sfx('skillswing');sfx('hero_'+hero.id); // v140 distinct hero skill SFX
+ sfx('hero_'+hero.id); // v141 one flat 2D cue synced to sprite frames
  fireSkill(); // INSTANT: full effect lands now, no charge / loading wait
  skillCd=SKILL_CD/powerMul('skill')} // cooldown only after the skill has been used
 function update(){time++;godAnimPump();npcWalkPump(); // BUILD v120if(skillMsgT>0)skillMsgT--;if(msgT>0)msgT--;
@@ -7125,7 +7218,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v140 — ALL HERO SKILLS ANIMATED');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v141 — 2D SKILL SFX');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -7472,7 +7565,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v140 — HERO SKILL ANIMATION',586,572);
+  ctx.fillText('BUILD v141 — 2D SKILL SFX',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -7497,11 +7590,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v140 — HERO SKILL ANIMATION · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v141 — 2D SKILL SFX · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v140 — HERO SKILL ANIMATION · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v141 — 2D SKILL SFX · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
