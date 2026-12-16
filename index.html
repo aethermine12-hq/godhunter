@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v135</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v136</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -99,7 +99,7 @@ function prefetchKeys(keys){for(const k of keys)
   while(n-->0&&_prefetchQ.length)ensureImg(_prefetchQ.shift());
   if(_prefetchQ.length)_prefetchT=setTimeout(step,50)};
  _prefetchT=setTimeout(step,30)}
-function areaSpriteKeys(id){const keys=[],R=(typeof REGIONS!=='undefined')?REGIONS[id]:null;
+function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undefined')?REGIONS[id]:null; // BUILD v136: relic icons prefetched in every area (BAG/RELIC button anywhere)
  if(!R)return keys;
  const god=R.god;if(god)keys.push(god,god+'S',god+'U',god+'SheetD',god+'SheetS',god+'SheetU'); // BUILD v127 sheets
  for(const sp of (typeof MONSTERS!=='undefined'&&MONSTERS[id])||[])
@@ -115,7 +115,7 @@ function areaSpriteKeys(id){const keys=[],R=(typeof REGIONS!=='undefined')?REGIO
   'tnpc_seraD','tnpc_seraS','tnpc_seraU','tnpc_wrenD','tnpc_wrenS','tnpc_wrenU');
  if(id==='templehome')keys.push('tree','pine','rotree');
  if(id==='ondrelle')keys.push('vwillow','vmangrove','vbirch');
- if(id==='templehome')keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU','relicIcons'); // BUILD v135 envoy war
+ if(id==='templehome')keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU'); // BUILD v135 envoy war
  return keys}
 function prefetchArea(id){const keep={};
  const ids=[id];for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]]){
@@ -126,7 +126,7 @@ function prefetchArea(id){const keep={};
  // bytes; only the decoded bitmap is freed). Companions stay.
  const comp={};try{for(const c of captured){comp['mon_'+c.id]=1;comp['mon_'+c.id+'S']=1;comp['mon_'+c.id+'U']=1}}catch(_){} // v128
  for(const k in _imgCache){if(keep[k]||comp[k]||_coreSet[k])continue;
-  if(/^(mon_|hunt_|npc_)/.test(k)||/^(kaelithra|vaelthorne|aeralis|goldric|aurelith|durnok|kazerath|ondrelle|marivelle|thalorune|ignivar|vharos|vexmora|aevaris|nocthelia|sylvarune|caelivorn|vorathiel|seraphine|vornath|arbiter|relicIcons|kael)/.test(k))
+  if(/^(mon_|hunt_|npc_)/.test(k)||/^(kaelithra|vaelthorne|aeralis|goldric|aurelith|durnok|kazerath|ondrelle|marivelle|thalorune|ignivar|vharos|vexmora|aevaris|nocthelia|sylvarune|caelivorn|vorathiel|seraphine|vornath|arbiter|kael)/.test(k))
    delete _imgCache[k]}
  // v128: drop baked monster walk frames for far maps (companions stay)
  try{if(typeof NPC_WALK!=='undefined')for(const k in NPC_WALK.cache){
@@ -900,7 +900,7 @@ const GOD_INFO={ // element, power granted when sealed [stat,value], lore
  sylvarune:['Forest','Rootheart — +35 max HP','hp',35,'Mother of the Ancient Forest. Every root is a finger, every canopy her hair, every seed a promise kept.'],
  caelivorn:['Storm','Skybreaker — skills recharge 14% faster','skill',.14,'He rides the storm\u2019s crown above the clouds, laughing at thunder for trying to keep up.'],
  vorathiel:['Void','God-Eater\u2019s Hunger — +12% damage','dmg',.12,'The last god, who ate the others\u2019 names from the sky. Seal him, and heaven itself goes quiet.']};
-let quest=null,templeLv=0,cellBuilt={},envoyWave=0,templeReturn=null;
+let quest=null,templeLv=0,cellBuilt={},envoyWave=0,templeReturn=null,envoyDoneAt=0; // BUILD v136: sealed count when an envoy war was last completed (0 = never; old saves default 0)
 let showParty=false,partyPage=0,partyReleaseArm=-1,godDetail=false;
 function godGate(id){const i=MAP_DEFS.findIndex(d=>d[1]===id);
  return i<0?1:1+Math.round(i*.95)} // recommended hero level for this god
@@ -944,8 +944,16 @@ function questTitle(q){const p=' ('+Math.min(q.have,q.need)+'/'+q.need+')';
   case 'build':return['Quest: Raise a Cell'+p,'Build or upgrade a prison cell (TEMPLE icon)'];
   case 'shard':return['Quest: Shard Hunt'+p,'Find Aevharis Shards at the field corners'];
   case 'surge':return['Quest: MONSTER SURGE'+p,'The sealed god\'s world erupts — slay the hunting monsters for relic materials!']}}
+function startEnvoyQuest(){const n=sealedCount(); // BUILD v136: start an envoy war on demand (load fix + BAG button)
+ if(n<3||(quest&&quest.type==='envoy'))return false;
+ quest={type:'envoy',have:0,need:0,wave:0,waves:1+Math.floor(n/6),sealedId:null,fromMap:area};
+ envoyBannerT=300;maybeStartEnvoy(); // at temple: wave spawns now; elsewhere banner + message to return
+ autosave('envoy');return true}
+function maybeAssignEnvoyOnLoad(){const n=sealedCount(); // BUILD v136: old saves (pre-v134, or 18/18) never got an envoy quest — assign one on continue
+ if(n>=3&&!quest&&envoyDoneAt<n)return startEnvoyQuest();
+ maybeStartEnvoy();return false}
 function assignQuest(sealedId){const n=sealedCount();
- if(quest&&quest.type==='envoy'&&sealedId!=='vorathiel'&&n<18)return; // v134 envoy war persists until defended
+ if(quest&&quest.type==='envoy')return; // BUILD v136: envoy war persists until defended — even through the 18th seal (heaven's last attempt), never orphaned
  if(sealedId==='vorathiel'||n>=18){quest=null;return}
  if(n===1)quest={type:'script1',have:0,need:1,sealedId,fromMap:area};
  else if(n===2)quest={type:'script2',have:0,need:1,sealedId,fromMap:area};
@@ -1006,7 +1014,7 @@ function questProgress(type,amt){if(!quest||quest.done)return;
  if(quest.type==='envoy'&&quest.wave<quest.waves){spawnEnvoyWave();return}
  completeQuest()}
 function completeQuest(){const q=quest;quest=null;const n=sealedCount();
- if(q&&q.type==='envoy'){templeGuards=[];for(const c of captured)c.hp=compMaxHp(c);fxNova(2600,1900,'#fbbf24',520)}
+ if(q&&q.type==='envoy'){envoyDoneAt=n;templeGuards=[];for(const c of captured)c.hp=compMaxHp(c);fxNova(2600,1900,'#fbbf24',520)} // BUILD v136: reloads don't re-trigger this war; BAG button restarts it
  if(q&&q.type==='surge'){const mat=MATS[q.fromMap]||'material';mats[q.fromMap]=(mats[q.fromMap]||0)+4;
   say('MONSTER SURGE CLEARED! +4× '+mat+' for relic upgrades (BAG [I]).',420)}
  const xp=240+55*n,coins=60+25*n;
@@ -4773,7 +4781,7 @@ function makeBoss(id,name,hp,x,y,color,weak){const cfg=GODS[id];
  return b}
 function serializeSave(){const byArea={};
  for(const a in bossByArea){const bs=bossSave(bossByArea[a]);if(bs)byArea[a]=bs}
- return{v:1,build:134,camMode,savedAt:Date.now(),heroId:hero.id,ngPlus,endingSeen:!!endingSeen,endingChoice,playTime, // BUILD v106
+ return{v:1,build:136,camMode,savedAt:Date.now(),heroId:hero.id,ngPlus,endingSeen:!!endingSeen,endingChoice,playTime, // BUILD v106
   heroStats:Object.fromEntries(HEROES.map(h=>[h.id,{hp:h.hp,dmg:h.dmg}])),
   stage,area,faceDir,
   player:{x:Math.round(P.x),y:Math.round(P.y),hp:Math.round(P.hp),
@@ -4790,7 +4798,7 @@ function serializeSave(){const byArea={};
    potion:storage.potion,elixir:storage.elixir,mats:{...storage.mats}},
   townQuests:townQuests.map(q=>({...q})),townQuestDone, // BUILD v113 town
   townReturn:townReturn?{...townReturn}:null,townTpCd:Math.ceil(townTpCd), // BUILD v114
-  relics:{...relics},equippedRelic,guardLv, // BUILD v135
+  relics:{...relics},equippedRelic,guardLv,envoyDoneAt, // BUILD v135/v136
   huntPortal:null, // BUILD v108 open world: no hunt portal to save
   boss:bossSave(boss),bossByArea:byArea,pendingSpawn,win:!!win}}
 function autosave(reason){if((screen!=='play'&&screen!=='ending')||!hero||!P)return false; // BUILD v106: ending choice saves too
@@ -4900,7 +4908,7 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  envoyWave=Math.max(0,Math.round(_num(s.envoyWave,0)));
  relics={};if(s.relics)for(const id in RELIC_BY_ID)if(s.relics[id])relics[id]=_clamp(Math.round(_num(s.relics[id],1)),1,5);
  equippedRelic=(s.equippedRelic&&relics[s.equippedRelic])?s.equippedRelic:null;
- guardLv=_clamp(Math.round(_num(s.guardLv,0)),0,5);grantSealedRelics(); // v134 old saves get relics
+ guardLv=_clamp(Math.round(_num(s.guardLv,0)),0,5);envoyDoneAt=_clamp(Math.round(_num(s.envoyDoneAt,0)),0,18);grantSealedRelics(); // v134 old saves get relics; v136 old saves: envoyDoneAt defaults 0
   ngPlus=_clamp(Math.round(_num(s.ngPlus,0)),0,99);endingSeen=!!s.endingSeen; // BUILD v106
   endingChoice=['dawn','lastgod','warden'].includes(s.endingChoice)?s.endingChoice:null;
   playTime=Math.max(0,Math.round(_num(s.playTime,0)));ending=null;
@@ -4932,7 +4940,7 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  initNPC();spawnMonsters();spawnShards();prefetchArea(area); // v124
  activeCompanions().forEach((c,i)=>{c.x=P.x-86+i*86;c.y=P.y+74});
  if(area==='templehome')templeWorkers().forEach((c,i)=>{c.x=1800+i*220;c.y=2400+(i%3)*90});
- maybeStartEnvoy(); // BUILD v135
+ // BUILD v136: envoy assignment happens below, once screen='play'
  const bs=s.boss;
  if(bs&&GODS[bs.id]&&!sealed[bs.id]){
   spawnBoss(bs.id,GODS[bs.id].name,bossMaxHp(bs.id),
@@ -4947,13 +4955,14 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  else spawnNextGod(true);
  streamChunks();
  screen='play';bannerT=170;
+ const envoyAssigned=maybeAssignEnvoyOnLoad(); // BUILD v136: reachable envoy war for old saves
  if(sealedCount()>=18&&!endingSeen)startEnding(); // BUILD v106: 18/18 save that never saw the ending
- else say('Welcome back, '+hero.name+' — autosave loaded · '+sealedCount()+
+ else if(!envoyAssigned)say('Welcome back, '+hero.name+' — autosave loaded · '+sealedCount()+
   '/18 gods sealed · Lv.'+RPG.lv,380);
  return true}
 function startGame(h){hero=h;P={x:2600,y:2420,hp:h.hp,maxhp:h.hp,face:1,atk:0,atkDur:0,atkStep:0,atkMul:1,atkDx:0,atkDy:1,atkDir:'down',cd:0,dash:0,dcd:0,stam:100,energy:0,inv:0,vx:0,vy:0,phase:0};atkQueue=0;atkChain=0;atkChainT=0;swingStep=0;faceDir='down';skillT=0;skillCd=0;skillKind='';moveTarget=null;window._moving=false;
  stage=1;wood=0;stone=0;mats={};altar=cell1=cell2=false;area='havenreach';sealed={};bossByArea={};townReturn=null;townTpCd=0;boss=null; // BUILD v114 town first
- RPG={lv:1,xp:0,next:80,coins:0};quest=null;templeLv=0;potions={hp:2,elixir:0};storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;showBag=false;templeGuards=[];fxLayers=[];townPanel=null;ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
+ RPG={lv:1,xp:0,next:80,coins:0};quest=null;templeLv=0;potions={hp:2,elixir:0};storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;showBag=false;templeGuards=[];fxLayers=[];townPanel=null;ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
  HEROES.forEach(hh=>{const b={varkos:[160,16],nyraelle:[105,12],morvain:[120,14]}[hh.id];hh.hp=b[0];hh.dmg=b[1]});tornadoes=[];pendingSpawn=0;initNPC();altarHp=300;win=false;ngPlus=0;endingSeen=false;endingChoice=null;playTime=0;ending=null;projs=[];parts=[];varghuls=[];floats=[];rings=[];dusts=[];sparks=[];bolts=[];clones=[];vortexes=[];meteors=[];bossNova=null;flashT=0;skillLock=false;hitstop=0;combo=0;comboT=0;shake=0;
  captured=[];shardsGot={};workT=0;sealCapture=null;sealBanner=null;huntPortal=null;autoBattle=false;autoAim=null;window._camX=undefined;window._camY=undefined;spawnMonsters();spawnShards();prefetchArea(area);prefetchKeys([hero.id+'walkD0',hero.id+'walkD1',hero.id+'walkD2',hero.id+'walkD3',hero.id+'walkS0',hero.id+'walkS1',hero.id+'walkS2',hero.id+'walkS3',hero.id+'walkU0',hero.id+'walkU1',hero.id+'walkU2',hero.id+'walkU3',hero.id+'atk0',hero.id+'atk1',hero.id+'atk2',hero.id+'atk3']);window._hintT=540;screen='play';bannerT=190;
  say('Welcome to Havenreach! EAST gate → Temple → Eldermere.',420); // BUILD v114
@@ -6407,10 +6416,21 @@ function upgradeGuards(){sfx('ui');if(guardLv>=5){say('Temple guards are MAX lev
  fxNova(P.x,P.y,'#f59e0b',460);sfx('levelup');autosave('guards')}
 // ---- inventory panel ----
 function bagGeom(){return{x:70,y:26,w:820,h:548}}
+// BUILD v136 RELIC ICON CROPS: the sheet is RGB with NO alpha and the 18
+// medallions drift inside their 256px cells (centres y 99..157, rim radius
+// 90..97 on the 1536x768 sheet), so drawing the whole cell showed black
+// squares. Table = [centreX,centreY,rimRadius] per icon, cell-relative,
+// measured by fitting a circle to each medallion's gold rim. Drawing the
+// rim square under a circular clip gives 18 uniform round medallions.
+const RELIC_ICON_CROP=[[127.9,134.2,92],[127.4,133.4,92.1],[127.2,133.5,92.1],[126.9,120.9,89.6],[126.5,120.4,90.9],[126.7,120.2,90.9],
+ [129.6,135,96.7],[128,135.2,96.8],[126.3,134.8,95.9],[130.1,120.2,97.2],[128.5,118.7,94.1],[126.5,120.2,96.6],
+ [126.7,156.9,90.7],[127.8,156.2,90.3],[128.8,157.2,91.1],[127,98.9,90.1],[127.7,99.2,90.7],[129.3,99.3,90.6]];
 function drawRelicIcon(id,x,y,sz,dim){const r=RELIC_BY_ID[id],img=IMG.relicIcons;
  ctx.save();if(dim)ctx.globalAlpha=.32;
- if(img&&img.complete&&img.naturalWidth){const cw=img.naturalWidth/6,ch=img.naturalHeight/3;
-  ctx.drawImage(img,(r.icon%6)*cw,Math.floor(r.icon/6)*ch,cw,ch,x-sz/2,y-sz/2,sz,sz)}
+ if(img&&img.complete&&img.naturalWidth){const k=img.naturalWidth/1536,c=RELIC_ICON_CROP[r.icon];
+  const cx=((r.icon%6)*256+c[0])*k,cy=(Math.floor(r.icon/6)*256+c[1])*k,half=c[2]*.99*k;
+  ctx.beginPath();ctx.arc(x,y,sz/2,0,6.29);ctx.clip();
+  ctx.drawImage(img,cx-half,cy-half,half*2,half*2,x-sz/2,y-sz/2,sz,sz)}
  else{drawGlow(x,y,sz,r.color,.8);iconStar4(x,y,sz*.28,r.color)}
  ctx.restore()}
 function drawBagPanel(){const g=bagGeom();
@@ -6449,6 +6469,8 @@ function drawBagPanel(){const g=bagGeom();
  ctx.fillText(guardLv>=5?'Legendary defenders of the altar.':
   'Quest: '+gc.wood+' wood · '+gc.stone+' stone · '+gc.mat+' materials · '+gc.coins+' coins',g.x+32,g.y+492);
  _panelBtn({x:g.x+32,y:g.y+498,w:150,h:24},guardLv>=5?'MAXED':'UPGRADE GUARDS',null,'#92400e');
+ if(sealedCount()>=3&&!(quest&&quest.type==='envoy')) // BUILD v136: repeatable envoy war on demand
+  _panelBtn({x:g.x+190,y:g.y+498,w:118,h:24},'⚔ ENVOY WAR',null,'#991b1b');
  // relics grid (right)
  ctx.font='bold 16px Georgia';ctx.fillStyle='#fde68a';
  ctx.fillText('GOD RELICS — tap one, equip it, use its god skill with [R]',g.x+344,g.y+108);
@@ -6487,6 +6509,8 @@ function bagTap(p){const g=bagGeom();
  if(p.x<g.x||p.x>g.x+g.w||p.y<g.y||p.y>g.y+g.h||(p.x>g.x+g.w-52&&p.y<g.y+62)){showBag=false;return}
  const inB=b=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
  if(inB({x:g.x+32,y:g.y+498,w:150,h:24})){upgradeGuards();return}
+ if(sealedCount()>=3&&!(quest&&quest.type==='envoy')&&
+  inB({x:g.x+190,y:g.y+498,w:118,h:24})){showBag=false;startEnvoyQuest();return} // BUILD v136
  for(let i=0;i<18;i++){const cx=g.x+344+(i%6)*76,cy=g.y+122+Math.floor(i/6)*76;
   if(p.x>cx&&p.x<cx+68&&p.y>cy&&p.y<cy+68){bagSel=i;sfx('ui');return}}
  const r=RELIC_BY_ID[RELIC_DEFS[bagSel][0]];
@@ -6509,7 +6533,7 @@ function drawEnvoyBanner(){if(envoyBannerT<=0||screen!=='play')return;
  ctx.restore()}
 
 window.__gh={get P(){return P},get hero(){return hero},get boss(){return boss},get screen(){return screen},
- get varghuls(){return varghuls},get area(){return area},get stage(){return stage},get faceDir(){return faceDir},get skillT(){return skillT},get skillCd(){return skillCd},get skillKind(){return skillKind},get wildMonsCount(){return wildMons.length},get camMode(){return camMode},get camZoom(){return CAM_ZOOM},CAM_MODES,cycleCamera,setCamMode,get moving(){return !!window._moving},get phase(){return P?P.phase:0},get hitstop(){return hitstop},get combo(){return combo},get shake(){return shake},get paused(){return paused},get worldGrid(){return WORLD_GRID},get neighborId(){return neighborId},get huntTarget(){return huntTarget()},get cam(){return{x:window._camX,y:window._camY}},get tmCanvases(){return Object.keys(_tmCanvas).length},get shrineBases(){return Object.keys(_shrineBase).length},get portals(){return REGIONS[area]?REGIONS[area].portals:[]},get huntPortal(){return huntPortal},get sealed(){return sealed},get regions(){return REGIONS},get sealing(){return sealing},get swingStep(){return swingStep},get atkQueue(){return atkQueue},get atkChain(){return atkChain},get atkStep(){return P?P.atkStep:0},get atkDir(){return P?P.atkDir:null},get atkDx(){return P?P.atkDx:0},get atkDy(){return P?P.atkDy:0},get skillCd(){return skillCd},get skillKind(){return skillKind},get skillDx(){return skillDx},get skillDy(){return skillDy},get skillDir(){return skillDir},get skillLock(){return skillLock},get flashT(){return flashT},get meteors(){return meteors.length},get bossNova(){return !!bossNova},get godT(){return boss?boss.godT:null},get bossAtkT(){return boss?boss.atkT:null},get bossFaceDir(){return boss?boss.faceDir:null},get bossAtkState(){return boss?boss.atkState:null},get wildMons(){return wildMons},get captured(){return captured},get shards(){return shards},bossSpriteKey,bossDir,monSpriteKey,tilemap,tileObjects,tileBlocked,drawTilemap,spawnMonsters,tryMinorSeal,get W(){return W},get H(){return H},get bossAtkDir(){return boss?boss.atkDir:null},get projs(){return projs},bossSpriteKey,get energy(){return P?P.energy:0},trySkill,startAttack,SKILLS,get fxCounts(){return{rings:rings.length,dusts:dusts.length,sparks:sparks.length,parts:parts.length,bolts:bolts.length,clones:clones.length,vortexes:vortexes.length,meteors:meteors.length}},get fps(){return _fps},get frameMs(){return _frameMs},get fxCap(){return FX_CAP},sfx,damageBoss,get spriteKeys(){return Object.keys(SRC)},startGame,HEROES,atkFrame,atkPhase,damageVarghul,heroSpriteKey,get sealed(){return sealed},get sealedCount(){return sealedCount()},get tornadoes(){return tornadoes.length},get npc(){return npcState},REGIONS,GODS,travelTo,spawnNextGod,questText,get loaded(){return loaded},get loadFade(){return loadFade},get warp(){return warp},get bannerT(){return bannerT},get area(){return area},get sealing(){return sealing},get sealCapture(){return sealCapture},get sealBanner(){return sealBanner},get autoBattle(){return autoBattle},toggleAuto,bossAnimState,bossAnimFrame,get godAnim(){const sets={};for(const k in GOD_ANIM)sets[k]=GOD_ANIM[k].frames.filter(Boolean).length;return{for:godAnimFor,queued:GOD_ANIM_Q.length,sets}},autoPickTarget,trySealOrBuild,trySealHit,spawnBoss,spawnGodGuards,GOD_SUPPORT,get wildMons2(){return wildMons},get mats(){return mats},get matTotal(){return matTotal()},get wildCount(){return wildCount()},spawnOneMonster,MON_CAP,get relics(){return relics},get equippedRelic(){return equippedRelic},get guardLv(){return guardLv},get templeGuards(){return templeGuards},get fxLayers(){return fxLayers},get showBag(){return showBag},tryRelicSkill,grantRelic,upgradeRelic,equipRelic,spawnEnvoyWave,maybeStartEnvoy,assignQuest,get quest(){return quest}};
+ get varghuls(){return varghuls},get area(){return area},get stage(){return stage},get faceDir(){return faceDir},get skillT(){return skillT},get skillCd(){return skillCd},get skillKind(){return skillKind},get wildMonsCount(){return wildMons.length},get camMode(){return camMode},get camZoom(){return CAM_ZOOM},CAM_MODES,cycleCamera,setCamMode,get moving(){return !!window._moving},get phase(){return P?P.phase:0},get hitstop(){return hitstop},get combo(){return combo},get shake(){return shake},get paused(){return paused},get worldGrid(){return WORLD_GRID},get neighborId(){return neighborId},get huntTarget(){return huntTarget()},get cam(){return{x:window._camX,y:window._camY}},get tmCanvases(){return Object.keys(_tmCanvas).length},get shrineBases(){return Object.keys(_shrineBase).length},get portals(){return REGIONS[area]?REGIONS[area].portals:[]},get huntPortal(){return huntPortal},get sealed(){return sealed},get regions(){return REGIONS},get sealing(){return sealing},get swingStep(){return swingStep},get atkQueue(){return atkQueue},get atkChain(){return atkChain},get atkStep(){return P?P.atkStep:0},get atkDir(){return P?P.atkDir:null},get atkDx(){return P?P.atkDx:0},get atkDy(){return P?P.atkDy:0},get skillCd(){return skillCd},get skillKind(){return skillKind},get skillDx(){return skillDx},get skillDy(){return skillDy},get skillDir(){return skillDir},get skillLock(){return skillLock},get flashT(){return flashT},get meteors(){return meteors.length},get bossNova(){return !!bossNova},get godT(){return boss?boss.godT:null},get bossAtkT(){return boss?boss.atkT:null},get bossFaceDir(){return boss?boss.faceDir:null},get bossAtkState(){return boss?boss.atkState:null},get wildMons(){return wildMons},get captured(){return captured},get shards(){return shards},bossSpriteKey,bossDir,monSpriteKey,tilemap,tileObjects,tileBlocked,drawTilemap,spawnMonsters,tryMinorSeal,get W(){return W},get H(){return H},get bossAtkDir(){return boss?boss.atkDir:null},get projs(){return projs},bossSpriteKey,get energy(){return P?P.energy:0},trySkill,startAttack,SKILLS,get fxCounts(){return{rings:rings.length,dusts:dusts.length,sparks:sparks.length,parts:parts.length,bolts:bolts.length,clones:clones.length,vortexes:vortexes.length,meteors:meteors.length}},get fps(){return _fps},get frameMs(){return _frameMs},get fxCap(){return FX_CAP},sfx,damageBoss,get spriteKeys(){return Object.keys(SRC)},startGame,HEROES,atkFrame,atkPhase,damageVarghul,heroSpriteKey,get sealed(){return sealed},get sealedCount(){return sealedCount()},get tornadoes(){return tornadoes.length},get npc(){return npcState},REGIONS,GODS,travelTo,spawnNextGod,questText,get loaded(){return loaded},get loadFade(){return loadFade},get warp(){return warp},get bannerT(){return bannerT},get area(){return area},get sealing(){return sealing},get sealCapture(){return sealCapture},get sealBanner(){return sealBanner},get autoBattle(){return autoBattle},toggleAuto,bossAnimState,bossAnimFrame,get godAnim(){const sets={};for(const k in GOD_ANIM)sets[k]=GOD_ANIM[k].frames.filter(Boolean).length;return{for:godAnimFor,queued:GOD_ANIM_Q.length,sets}},autoPickTarget,trySealOrBuild,trySealHit,spawnBoss,spawnGodGuards,GOD_SUPPORT,get wildMons2(){return wildMons},get mats(){return mats},get matTotal(){return matTotal()},get wildCount(){return wildCount()},spawnOneMonster,MON_CAP,get relics(){return relics},get equippedRelic(){return equippedRelic},get guardLv(){return guardLv},get templeGuards(){return templeGuards},get fxLayers(){return fxLayers},get showBag(){return showBag},tryRelicSkill,grantRelic,upgradeRelic,equipRelic,spawnEnvoyWave,maybeStartEnvoy,assignQuest,startEnvoyQuest,get envoyDoneAt(){return envoyDoneAt},get quest(){return quest}};
 // BUILD v73 hero sprite selection: RO walk sets in 3 directions plus true
 // 4-frame attack sets for every hero, same style and scale. SKILL reuses
 // the windup/strike/impact attack poses. Old broken frames are purged.
@@ -6586,7 +6610,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v135 — RELIC ICONS · UNIQUE RELIC SKILLS · CAMERA MODES');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v136 — ENVOY WAR · RELIC ICONS · UNIQUE RELIC SKILLS');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -6659,13 +6683,14 @@ function endingKey(ev){if(!ending)return;const e=ending,k=ev.key.toLowerCase();
  if(k==='escape'&&(e.phase==='intro'||e.phase==='gods')){e.phase='choice';e.t=0;sfx('ui');return}
  if((ev.key==='Enter'||ev.key===' '||k==='e')&&e.t>16)endingAdvance()}
 function endingKeepExploring(){ending=null;screen='play';bannerT=170;
- if(area!=='templehome')travelToTemple();
+ if(area!=='templehome')travelToTemple(); // BUILD v136: travelTo -> maybeStartEnvoy resumes heaven's last attempt
+ else if(quest&&quest.type==='envoy')maybeStartEnvoy();
  else say('Your temple stands eternal, Warden. Press E at the altar to relive the ending.',380);
  autosave('ending')}
 function endingToTitle(){ending=null;screen='title';newGameConfirm=false;
  const s=readSave();if(s)saveMeta=s}
 function startNGPlus(){ngPlus++;ending=null;endingSeen=false;win=false;
- sealed={};cellBuilt={};bossByArea={};quest=null;envoyWave=0;stage=1;
+ sealed={};cellBuilt={};bossByArea={};quest=null;envoyWave=0;envoyDoneAt=0;templeGuards=[];wildMons=wildMons.filter(m=>!m.envoy);stage=1; // BUILD v136: NG+ envoy cycle resets, no orphan war
  altar=false;cell1=false;cell2=false; // templeLv kept: the cells stand ready
  area='eldermere';templeReturn=null;huntPortal=null;
  sealCapture=null;sealBanner=null;sealing=null;altarHp=300+templeLv*40;
@@ -6932,7 +6957,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v135 — RELIC ICONS · UNIQUE RELIC SKILLS',586,572);
+  ctx.fillText('BUILD v136 — ENVOY WAR · RELIC ICONS',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -6957,11 +6982,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v135 — RELIC ICONS · UNIQUE RELIC SKILLS · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v136 — ENVOY WAR · RELIC ICONS · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v135 — RELIC ICONS · UNIQUE RELIC SKILLS · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v136 — ENVOY WAR · RELIC ICONS · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
