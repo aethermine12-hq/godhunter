@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v192</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v193</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -479,7 +479,7 @@ REGION_STYLE.sealhalls={tint:'rgba(124,58,237,.16)',accent:'#c084fc',
 REGIONS.havenreach={name:'HAVENREACH TOWN',god:null,arena:[2600,1900],gods:[],
  npc:null,npcHome:[2600,1900],portals:[],tiles:[1,3,17],under:'#2e4630',
  propsKinds:['rotree','tree','pine']};
-REGION_STYLE.havenreach={tint:'rgba(251,191,36,.10)',accent:'#fbbf24',
+REGION_STYLE.havenreach={tint:'rgba(124,58,237,.14)',accent:'#a78bfa',
  flavor:'Safe town — shop, quests, inn and storage. No monsters here.',
  amb:['#fde68a',.6,.25]};
 // BUILD v108: YOUR TEMPLE stands one chunk WEST of Eldermere — walk there.
@@ -583,14 +583,19 @@ function _townTex(key,x,y,w,h,tile){const im=IMG[key];
    if(!inView(tx+tile/2,ty+tile/2,tile))continue;
    ctx.drawImage(im,tx,ty,tile,tile)}}
  else{ctx.fillStyle=key==='t191lawn'?'#5d8a46':'#e7dbc2';ctx.fillRect(x,y,w,h)}}
-function drawTownPaving(){ // v192: NO plot frames, NO gold grid lines (Harper: "garisnya GK kamu hilangin")
- _townTex('t191lawn',0,0,W,H,512); // lawn fills every plot edge-to-edge, no inset frame
- for(const r of TOWN_ROADS){ctx.save();ctx.beginPath();ctx.rect(r[0],r[1],r[2],r[3]);ctx.clip();
-  _townTex('t191paving',r[0],r[1],r[2],r[3],512);ctx.restore()}
- // wide clean landmark plaza: one open paved field, no border, no diamonds
- ctx.save();ctx.beginPath();ctx.rect(1620,1300,1960,1200);ctx.clip();
- _townTex('t191paving',1620,1300,1960,1200,512);
- ctx.fillStyle='rgba(255,244,205,.14)';ctx.fillRect(1620,1300,1960,1200);ctx.restore()}
+function drawTownPaving(){ // v193 SEALBOUND: dark moss + basalt, tidy layout, NO plot/gold lines
+ _townTex('t191lawn',0,0,W,H,512);
+ ctx.fillStyle='rgba(14,28,24,.56)';ctx.fillRect(0,0,W,H); // deep moss ground
+ ctx.fillStyle='rgba(76,29,149,.10)';ctx.fillRect(0,0,W,H);
+ const basalt=(x,y,w,h)=>{ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+  _townTex('t191paving',x,y,w,h,512);
+  ctx.fillStyle='rgba(22,20,40,.78)';ctx.fillRect(x,y,w,h); // dark stone over ivory paving
+  ctx.fillStyle='rgba(124,58,237,.10)';ctx.fillRect(x,y,w,h);ctx.restore()};
+ for(const r of TOWN_ROADS)basalt(r[0],r[1],r[2],r[3]);
+ basalt(1620,1300,1960,1200); // wide clean landmark plaza, no border lines
+ // straight seal-chain inlay strips on the east avenue (no circle lines)
+ ctx.save();ctx.strokeStyle='rgba(167,139,250,.34)';ctx.lineWidth=5;ctx.setLineDash([26,18]);
+ ctx.beginPath();ctx.moveTo(3620,1900);ctx.lineTo(W-330,1900);ctx.stroke();ctx.restore()}
 // shortest gate-to-gate route across the world grid (for arrow + map)
 function routeTo(to){if(to===area)return[area];
  const prev={};prev[area]=null;const q=[area];
@@ -707,7 +712,7 @@ function drawBarriers(id){const R=REGIONS[id];if(!R)return;
  // corner). Still opaque to the next map: only this map's ground,
  // undergrowth and fence pieces render here. Glowing inner rim and
  // gate gaps unchanged.
- ctx.fillStyle=id==='havenreach'?'#e9dec6':'rgba(0,0,0,.08)'; // v191 ivory town wall band
+ ctx.fillStyle=id==='havenreach'?'#252238':'rgba(0,0,0,.08)'; // v193 dark basalt town wall band
  const gn2=gates.find(g=>g.dy<0),gs2=gates.find(g=>g.dy>0);
  const gw2=gates.find(g=>g.dx<0),ge2=gates.find(g=>g.dx>0);
  const bandH=(y,g)=>{if(!g){ctx.fillRect(0,y,W,BARRIER);return}
@@ -789,17 +794,20 @@ function drawBarriers(id){const R=REGIONS[id];if(!R)return;
    if(i%2)drawPropSprite(['rorock',x+20,y+18,78,i%3===0]);
    ctx.fillStyle=acc;ctx.globalAlpha=.6;ctx.beginPath();
    ctx.arc(x-26+j*52,y-40-j*24,3.4,0,6.29);ctx.fill();ctx.globalAlpha=1}
-  else if(kind==='wall'){ctx.fillStyle='rgba(60,45,20,.30)';ctx.beginPath();
+  else if(kind==='wall'){ctx.fillStyle='rgba(5,4,16,.42)';ctx.beginPath();
    ctx.ellipse(x+18,y+30,58,13,.14,0,6.29);ctx.fill();
-   ctx.fillStyle='#f1e7d0';ctx.fillRect(x-47,y-64,94,92);
-   ctx.fillStyle='#fffaf0';ctx.fillRect(x-47,y-64,94,16);
-   ctx.fillStyle='#d9c9a4';for(let bx=-40;bx<40;bx+=27)ctx.fillRect(x+bx,y-64,13,16);
-   ctx.strokeStyle='rgba(146,110,52,.55)';ctx.lineWidth=2;
+   ctx.fillStyle='#353149';ctx.fillRect(x-47,y-64,94,92); // v193 dark stone wall
+   ctx.fillStyle='#4b4568';ctx.fillRect(x-47,y-64,94,16);
+   ctx.fillStyle='#2a2740';for(let bx=-40;bx<40;bx+=27)ctx.fillRect(x+bx,y-64,13,16);
+   ctx.strokeStyle='rgba(12,10,26,.75)';ctx.lineWidth=2;
    ctx.strokeRect(x-47,y-64,94,92);ctx.beginPath();
    ctx.moveTo(x-47,y-24);ctx.lineTo(x+47,y-24);ctx.moveTo(x-47,y+6);ctx.lineTo(x+47,y+6);ctx.stroke();
-   ctx.fillStyle='#c99a3f';ctx.fillRect(x-47,y-50,94,5);
+   ctx.fillStyle='#17142a';ctx.fillRect(x-47,y-50,94,6); // iron chain band
+   ctx.fillStyle='rgba(167,139,250,.8)';
+   for(let bx=-38;bx<42;bx+=19){ctx.beginPath();ctx.ellipse(x+bx,y-47,6,3.4,.5,0,6.29);ctx.strokeStyle='rgba(196,181,253,.75)';ctx.lineWidth=2;ctx.stroke()}
    if(i%4===0){ctx.save();ctx.translate(x,y-8);ctx.rotate(Math.PI/4);
-    ctx.fillStyle='#38bdf8';ctx.fillRect(-7,-7,14,14);ctx.restore()}}
+    ctx.fillStyle='#8b5cf6';ctx.fillRect(-8,-8,16,16);
+    ctx.fillStyle='#ede9fe';ctx.fillRect(-3.5,-3.5,7,7);ctx.restore()}}
   else{ctx.fillStyle='#2a2118';ctx.fillRect(x-4,y-42,8,56);
    _crystal(x,y+14,56+j*26,acc,'#ffffff',(j-.5)*.36);
    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.32;
@@ -858,23 +866,23 @@ function drawTownEastPortal(){ // v192 grand east portal gate, clear from the av
   ctx.beginPath();ctx.arc(W-250+((i*67)%220),cy+190-pp*380,2.2+(i%3)*1.3,0,6.29);ctx.fill()}
  // twin grand pillars north + south of the opening, white-gold town package
  for(const py of[cy-330,cy+330]){
-  ctx.fillStyle='rgba(60,45,20,.34)';ctx.beginPath();
+  ctx.fillStyle='rgba(5,4,16,.46)';ctx.beginPath();
   ctx.ellipse(W-150,py+58,120,22,.14,0,6.29);ctx.fill(); // SE contact shadow
   const grd=ctx.createLinearGradient(W-235,0,W-65,0);
-  grd.addColorStop(0,'#fffaf0');grd.addColorStop(.55,'#f1e7d0');grd.addColorStop(1,'#d9c9a4');
+  grd.addColorStop(0,'#575173');grd.addColorStop(.55,'#353149');grd.addColorStop(1,'#211e33');
   ctx.fillStyle=grd;ctx.beginPath();
   ctx.moveTo(W-228,py-215);ctx.lineTo(W-72,py-215);ctx.lineTo(W-58,py+52);
   ctx.lineTo(W-242,py+52);ctx.closePath();ctx.fill(); // chamfered, flared foot
-  ctx.fillStyle='#e8dcc0';ctx.fillRect(W-242,py+30,184,22); // plinth
-  ctx.fillStyle='#c99a3f';ctx.fillRect(W-242,py+24,184,7);
-  ctx.fillStyle='#fffaf0';ctx.fillRect(W-246,py-248,192,34); // capital
-  ctx.fillStyle='#c99a3f';ctx.fillRect(W-246,py-220,192,8);
-  ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(W-222,py-210,26,258); // NW lit face
-  ctx.fillStyle='rgba(120,90,40,.28)';ctx.fillRect(W-96,py-210,30,258); // SE shade face
-  ctx.fillStyle='rgba(146,110,52,.35)';
+  ctx.fillStyle='#2a2740';ctx.fillRect(W-242,py+30,184,22); // dark plinth
+  ctx.fillStyle='#17142a';ctx.fillRect(W-242,py+24,184,7);
+  ctx.fillStyle='#4b4568';ctx.fillRect(W-246,py-248,192,34); // dark capital
+  ctx.fillStyle='#8b5cf6';ctx.fillRect(W-246,py-220,192,8);
+  ctx.fillStyle='rgba(196,181,253,.22)';ctx.fillRect(W-222,py-210,26,258); // NW lit face
+  ctx.fillStyle='rgba(5,4,16,.38)';ctx.fillRect(W-96,py-210,30,258); // SE shade face
+  ctx.fillStyle='rgba(10,8,24,.5)';
   for(let bx=W-205;bx<W-85;bx+=40)ctx.fillRect(bx,py-205,4,225); // fluting
-  ctx.fillStyle='#c99a3f';
-  for(const by of[py-168,py-84,py])ctx.fillRect(W-234,by,168,7); // gold bands
+  ctx.fillStyle='#17142a';
+  for(const by of[py-168,py-84,py])ctx.fillRect(W-234,by,168,7); // iron chain bands
   ctx.save();ctx.translate(W-150,py-120);ctx.rotate(Math.PI/4);
   ctx.fillStyle='#a855f7';ctx.fillRect(-17,-17,34,34);
   ctx.fillStyle='#e9d5ff';ctx.fillRect(-9,-9,18,18);ctx.restore(); // void gem
@@ -5824,7 +5832,7 @@ function drawSealCell(c){ // ONE reusable cell, every ring/god/state
  if(locked){_templeChain(ctx,x-w/2,y-h*.05,x+w/2,y+h*.22,18);
   _templeChain(ctx,x+w/2,y-h*.05,x-w/2,y+h*.22,18);
   ctx.fillStyle='rgba(8,5,20,.88)';ctx.beginPath();ctx.arc(x,y+h*.08,30,0,6.29);ctx.fill();
-  ctx.strokeStyle='#f59e0b';ctx.lineWidth=3;ctx.stroke();
+  ctx.strokeStyle='#8b5cf6';ctx.lineWidth=3;ctx.stroke();
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';ctx.textAlign='center';
   ctx.fillText('⛓',x,y+h*.08+9)}
  // name plaque + absorb pips
@@ -6627,6 +6635,17 @@ function drawTownSprite(key,x,bottom,h,opts){opts=opts||{};
  if(opts.sway)ctx.rotate(opts.sway);
  if(opts.flip)ctx.scale(-1,1);
  if(opts.hue)ctx.filter='hue-rotate('+opts.hue+'deg) saturate(1.06)';
+ else if(opts.filter)ctx.filter=opts.filter;
+ else if(['t191shop','t191inn','t191quest','t191storage','t191house'].includes(key))
+  ctx.filter='hue-rotate(232deg) saturate(.32) brightness(.47) contrast(1.24)'; // v193 dark basalt + muted violet roofs
+ else if(key==='t191fountain')ctx.filter='saturate(.3) brightness(.46) contrast(1.22)'; // dark stone basin, muted water
+ else if(['t191bench','t191planter','t191statue','t191lamp'].includes(key))
+  ctx.filter='hue-rotate(232deg) saturate(.36) brightness(.5) contrast(1.2)';
+ else if(['t191cypress','t191olive'].includes(key))ctx.filter='brightness(.62) saturate(.66) hue-rotate(-12deg)';
+ else if(key==='t191blossom')ctx.filter='hue-rotate(52deg) brightness(.66) saturate(.68)'; // violet seal-blossom
+ else if(key==='tstallr')ctx.filter='hue-rotate(262deg) saturate(.72) brightness(.72) contrast(1.12)';
+ else if(key==='tstallb')ctx.filter='hue-rotate(58deg) saturate(.66) brightness(.7) contrast(1.12)';
+ else if(key==='tboard')ctx.filter='brightness(.66) saturate(.62) hue-rotate(28deg) contrast(1.14)';
  if(opts.alpha!==undefined)ctx.globalAlpha=opts.alpha;
  ctx.drawImage(im,-w/2,-h,w,h);
  ctx.restore();ctx.globalAlpha=1;return w}
@@ -6635,25 +6654,33 @@ function drawTownSmoke(x,y,seed){ // chimney smoke puffs
   ctx.fillStyle='rgba(242,242,248,'+(.5*(1-p)).toFixed(3)+')';
   ctx.beginPath();ctx.arc(x+Math.sin(time/15+i*1.7+seed)*8+p*34,
    y-p*104,9+p*20,0,6.29);ctx.fill()}}
+function drawSealChain(x,y,len){ // v193 GODHUNTER chain + crystal motif
+ ctx.save();ctx.strokeStyle='rgba(196,181,253,.92)';ctx.lineWidth=3.4;
+ for(let i=0;i<len;i+=17){ctx.beginPath();ctx.ellipse(x,y+i,7,11,i%34?.55:-.55,0,6.29);ctx.stroke()}
+ ctx.translate(x,y+len+16);ctx.rotate(Math.PI/4);
+ ctx.fillStyle='#7c3aed';ctx.fillRect(-13,-13,26,26);
+ ctx.fillStyle='#ede9fe';ctx.fillRect(-5,-5,10,10);ctx.restore();
+ drawGlow(x,y+len+16,42,'#a78bfa',.42+.12*Math.sin(time/9+x))}
 function drawTownBuilding(b){
  const h=b.dh||520,bottom=b.y+26; // v191 per-building height
  if(!inView(b.x,b.y-220,760))return;
  if(!townImg(b.spr)){drawTownBuildingVector(b);return}
  const w=drawTownSprite(b.spr,b.x,bottom,h,{flip:!!b.flip,shadow:b.w*1.02});
- drawGlow(b.x,bottom-70,120,'#fbbf24',.20+.06*Math.sin(time/11+b.x)); // door light
+ drawGlow(b.x,bottom-70,120,'#a78bfa',.26+.07*Math.sin(time/11+b.x)); // seal-crystal door light
+ drawSealChain(b.x-(b.w/2-64),bottom-h+118,112);drawSealChain(b.x+(b.w/2-64),bottom-h+118,112);
   if(b.label){ctx.font='bold 25px Georgia';ctx.textAlign='center';
    const sw=ctx.measureText(b.label).width+104;
    const py=bottom-h-64+Math.sin(time/24+b.x)*2;
-   ctx.fillStyle='rgba(26,16,8,.94)';ctx.beginPath();
+   ctx.fillStyle='rgba(17,13,38,.95)';ctx.beginPath();
    ctx.roundRect(b.x-sw/2,py,sw,58,12);ctx.fill();
    ctx.strokeStyle='#f59e0b';ctx.lineWidth=3;ctx.stroke();
    drawIcon(b.icon,b.x-sw/2+32,py+29,50);
-   ctx.fillStyle='#fef3c7';ctx.fillText(b.label,b.x+26,py+29);
-   ctx.font='15px Georgia';ctx.fillStyle='#fde68a';ctx.fillText(b.sub,b.x+26,py+50)}}
+   ctx.fillStyle='#ede9fe';ctx.fillText(b.label,b.x+26,py+29);
+   ctx.font='15px Georgia';ctx.fillStyle='#c4b5fd';ctx.fillText(b.sub,b.x+26,py+50)}}
 function drawTownStall(st){if(!inView(st.x,st.y,380))return;
  if(!townImg(st.spr)){drawTownStallVector(st);return}
  drawTownSprite(st.spr,st.x,st.y+48,322,{shadow:350}); // v119 front-facing, upright, no sway
- drawGlow(st.x,st.y-120,86,'#fde68a',.16+.07*Math.sin(time/9+st.x))}
+ drawGlow(st.x,st.y-120,86,'#a78bfa',.2+.07*Math.sin(time/9+st.x))}
 function drawTownBoard(){const{x,y}=TOWN_BOARD;if(!inView(x,y,340))return;
  if(!townImg('tboard')){drawTownBoardVector();return}
  drawTownSprite('tboard',x,y+38,252,{shadow:240}); // v119 front-facing board
@@ -6666,9 +6693,21 @@ function drawTownBoard(){const{x,y}=TOWN_BOARD;if(!inView(x,y,340))return;
 function drawTownFountain(){const fx=2600,fy=2160;
  if(!inView(fx,1900,560))return;
  if(!townImg('t191fountain'))return;
- drawTownSprite('t191fountain',fx,fy,540,{shadow:560}); // v192 grand landmark fountain
+ drawTownSprite('t191fountain',fx,fy,540,{shadow:560}); // v193 dark-stone seal fountain landmark
+ // black seal orb chained to the basin — GODHUNTER identity, plaza stays clean/wide
+ ctx.save();ctx.strokeStyle='rgba(196,181,253,.9)';ctx.lineWidth=4;
+ for(const sx of[-230,-120,120,230]){for(let i=0;i<=10;i++){const t=i/10;
+   ctx.beginPath();ctx.ellipse(fx+sx*t,1668+330*t+Math.sin(t*3.14)*34,8,12,i%2?.6:-.6,0,6.29);ctx.stroke()}}
+ const og=ctx.createRadialGradient(fx-22,1642,8,fx,1672,78);
+ og.addColorStop(0,'#4c1d95');og.addColorStop(.55,'#17102e');og.addColorStop(1,'#05030f');
+ ctx.fillStyle=og;ctx.beginPath();ctx.arc(fx,1672,66,0,6.29);ctx.fill();
+ ctx.strokeStyle='#a78bfa';ctx.lineWidth=4;ctx.stroke();
+ ctx.save();ctx.translate(fx,1672);ctx.rotate(Math.PI/4);
+ ctx.fillStyle='#c4b5fd';ctx.fillRect(-15,-15,30,30);
+ ctx.fillStyle='#fff';ctx.fillRect(-6,-6,12,12);ctx.restore();ctx.restore();
+ drawGlow(fx,1672,150,'#8b5cf6',.5+.14*Math.sin(time/8));
  // animated water over the sprite: falling streams, droplets, ripples
- ctx.strokeStyle='rgba(186,230,253,.55)';ctx.lineWidth=3;ctx.lineCap='round';
+ ctx.strokeStyle='rgba(196,181,253,.55)';ctx.lineWidth=3;ctx.lineCap='round';
  for(const sx of[-78,-40,0,40,78]){const wob=Math.sin(time/5+sx)*4;
   ctx.beginPath();ctx.moveTo(fx+sx*.42,1810);
   ctx.quadraticCurveTo(fx+sx*1.8+wob,1910,fx+sx*2.7,2030);ctx.stroke()}
@@ -6677,7 +6716,7 @@ function drawTownFountain(){const fx=2600,fy=2160;
   ctx.beginPath();ctx.arc(fx+Math.cos(a)*(26+p*118),
    1800+p*230-Math.sin(p*3.14)*56,2.6+p*2.4,0,6.29);ctx.fill()}
  // BUILD v120: fountain ripple rings removed
- drawGlow(fx,1796,96,'#7dd3fc',.38+.13*Math.sin(time/9))}
+ drawGlow(fx,1796,96,'#a78bfa',.38+.13*Math.sin(time/9))}
 function drawTownBench(bn){const[bx,by]=bn;if(!inView(bx,by,300))return;
  drawTownSprite('t191bench',bx,by+26,132,{shadow:170})} // v191 white-gold bench
 function drawTownPot(px,py){if(!inView(px,py,260))return;
@@ -6696,7 +6735,7 @@ function drawTownGround(){
  drawTownPaving(); // BUILD v116: roads + plaza in the generated paving tileset
  // BUILD v118: flower pots are upright Y-sorted entities (townEntities)
  // drifting petals over the plaza
- ctx.fillStyle='rgba(244,114,182,.75)';
+ ctx.fillStyle='rgba(167,139,250,.78)';
  for(let i=0;i<22;i++){const px=1700+((i*337+time*(1.1+(i%4)*.3))%1800);
   const py=1360+((i*211+time*.55)%1080)+Math.sin(time/9+i*2.1)*16;
   if(inView(px,py,40)){ctx.beginPath();ctx.ellipse(px,py,5,2.6,i+time/20,0,6.29);ctx.fill()}}
@@ -6842,7 +6881,7 @@ function drawTownNPCs(){if(area!=='havenreach')return;
 // the hero while its base is north of the hero, in front while south.
 function drawTownDecor(d){if(!inView(d.x,d.y-d.h/2,620))return;
  drawTownSprite(d.key,d.x,d.y,d.h,{shadow:d.shadow});
- if(d.key==='t191lamp')drawGlow(d.x,d.y-d.h+58,72,'#7dd3fc',.34+.10*Math.sin(time/9+d.x+d.y))}
+ if(d.key==='t191lamp')drawGlow(d.x,d.y-d.h+58,78,'#a78bfa',.4+.12*Math.sin(time/9+d.x+d.y))}
 function townEntities(){const list=[];
  for(const d of TOWN_DECOR)list.push({y:d.y,f:()=>drawTownDecor(d)}); // v191 Y-sorted grid decor
  for(const b of TOWN_BUILDINGS)list.push({y:b.y+26,f:()=>drawTownBuilding(b)});
@@ -10864,7 +10903,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v192 — HAVENREACH OPEN PLAZA · DAY-NIGHT');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v193 — SEALBOUND HAVENREACH · DAY-NIGHT');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -11211,7 +11250,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v192 — HAVENREACH OPEN PLAZA · DAY-NIGHT',586,572);
+  ctx.fillText('BUILD v193 — SEALBOUND HAVENREACH · DAY-NIGHT',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -11236,11 +11275,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v192 — HAVENREACH OPEN PLAZA · DAY-NIGHT · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v193 — SEALBOUND HAVENREACH · DAY-NIGHT · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v192 — HAVENREACH OPEN PLAZA · DAY-NIGHT · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v193 — SEALBOUND HAVENREACH · DAY-NIGHT · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
