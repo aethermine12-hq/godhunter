@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v190</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v192</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -101,7 +101,7 @@ function loadAsset(path,cb,pri){
  s.onerror=()=>{_assetUrl[path]='';done('')};
  document.head.appendChild(s)}
 
-const SRC={tpaving:'assets/town-paving.webp',tshop:'assets/town-shop.webp',tinn:'assets/town-inn.webp',tquest:'assets/town-quest.webp',tstorage:'assets/town-storage.webp',tfountain:'assets/town-fountain.webp',tstallr:'assets/town-stall-red.webp',tstallb:'assets/town-stall-blue.webp',tpot:'assets/town-pot.webp',tbench:'assets/town-bench.webp',tboard:'assets/town-board.webp',tnpc_miraD:'assets/town-npc-miraD.webp',tnpc_miraS:'assets/town-npc-miraS.webp',tnpc_miraU:'assets/town-npc-miraU.webp',tnpc_bramD:'assets/town-npc-bramD.webp',tnpc_bramS:'assets/town-npc-bramS.webp',tnpc_bramU:'assets/town-npc-bramU.webp',tnpc_seraD:'assets/town-npc-seraD.webp',tnpc_seraS:'assets/town-npc-seraS.webp',tnpc_seraU:'assets/town-npc-seraU.webp',tnpc_wrenD:'assets/town-npc-wrenD.webp',tnpc_wrenS:'assets/town-npc-wrenS.webp',tnpc_wrenU:'assets/town-npc-wrenU.webp',tnpc_pipD:'assets/town-npc-pipD.webp',tnpc_pipS:'assets/town-npc-pipS.webp',tnpc_pipU:'assets/town-npc-pipU.webp',tnpc_oddaD:'assets/town-npc-oddaD.webp',tnpc_oddaS:'assets/town-npc-oddaS.webp',tnpc_oddaU:'assets/town-npc-oddaU.webp',tnpc_luneD:'assets/town-npc-luneD.webp',tnpc_luneS:'assets/town-npc-luneS.webp',tnpc_luneU:'assets/town-npc-luneU.webp',tnpc_garrickD:'assets/town-npc-garrickD.webp',tnpc_garrickS:'assets/town-npc-garrickS.webp',tnpc_garrickU:'assets/town-npc-garrickU.webp', // BUILD v144 distinct town folk faces
+const SRC={t191paving:'assets/town191-paving.webp',t191lawn:'assets/town191-lawn.webp',t191shop:'assets/town191-shop.webp',t191inn:'assets/town191-inn.webp',t191quest:'assets/town191-quest.webp',t191storage:'assets/town191-storage.webp',t191house:'assets/town191-house.webp',t191cypress:'assets/town191-cypress.webp',t191olive:'assets/town191-olive.webp',t191blossom:'assets/town191-blossom.webp',t191lamp:'assets/town191-lamp.webp',t191bench:'assets/town191-bench.webp',t191planter:'assets/town191-planter.webp',t191statue:'assets/town191-statue.webp',t191fountain:'assets/town191-fountain.webp',tpaving:'assets/town-paving.webp',tshop:'assets/town-shop.webp',tinn:'assets/town-inn.webp',tquest:'assets/town-quest.webp',tstorage:'assets/town-storage.webp',tfountain:'assets/town-fountain.webp',tstallr:'assets/town-stall-red.webp',tstallb:'assets/town-stall-blue.webp',tpot:'assets/town-pot.webp',tbench:'assets/town-bench.webp',tboard:'assets/town-board.webp',tnpc_miraD:'assets/town-npc-miraD.webp',tnpc_miraS:'assets/town-npc-miraS.webp',tnpc_miraU:'assets/town-npc-miraU.webp',tnpc_bramD:'assets/town-npc-bramD.webp',tnpc_bramS:'assets/town-npc-bramS.webp',tnpc_bramU:'assets/town-npc-bramU.webp',tnpc_seraD:'assets/town-npc-seraD.webp',tnpc_seraS:'assets/town-npc-seraS.webp',tnpc_seraU:'assets/town-npc-seraU.webp',tnpc_wrenD:'assets/town-npc-wrenD.webp',tnpc_wrenS:'assets/town-npc-wrenS.webp',tnpc_wrenU:'assets/town-npc-wrenU.webp',tnpc_pipD:'assets/town-npc-pipD.webp',tnpc_pipS:'assets/town-npc-pipS.webp',tnpc_pipU:'assets/town-npc-pipU.webp',tnpc_oddaD:'assets/town-npc-oddaD.webp',tnpc_oddaS:'assets/town-npc-oddaS.webp',tnpc_oddaU:'assets/town-npc-oddaU.webp',tnpc_luneD:'assets/town-npc-luneD.webp',tnpc_luneS:'assets/town-npc-luneS.webp',tnpc_luneU:'assets/town-npc-luneU.webp',tnpc_garrickD:'assets/town-npc-garrickD.webp',tnpc_garrickS:'assets/town-npc-garrickS.webp',tnpc_garrickU:'assets/town-npc-garrickU.webp', // BUILD v144 distinct town folk faces
 varkos:'assets/spr-varkos.webp',nyraelle:'assets/spr-nyraelle.webp',morvain:'assets/spr-morvain.webp',kaelithra:'assets/god-v127-kaelithra-front.webp',vaelthorne:'assets/god-v127-vaelthorne-front.webp',seraphine:'assets/god-v127-seraphine-front.webp',logo:'assets/spr-logo.webp',tree:'assets/tree-fruit.webp',pine:'assets/tree-pine.webp',rock:'assets/spr-rock.webp',altar:'assets/spr-altar.webp',grass:'assets/spr-grass.webp',varkos_td:'assets/spr-varkos.webp',nyraelle_td:'assets/spr-nyraelle.webp',morvain_td:'assets/spr-morvain.webp',kaelithra_td:'assets/god-v127-kaelithra-front.webp',godaltar:'assets/spr-godaltar.webp',rotree:'assets/tree-oak.webp',vwillow:'assets/tree-virell-willow.webp',vmangrove:'assets/tree-virell-mangrove.webp',vbirch:'assets/tree-virell-birch.webp',efireoak:'assets/tree-elder-oak.webp',efirepine:'assets/tree-elder-pine.webp',efirewillow:'assets/tree-elder-willow.webp', // BUILD v165 Eldermere fire trees (ember oak / volcanic pine / magma willow)
 rorock:'assets/spr-rorock.webp',varkosatk0:'assets/spr-varkosatk0.webp',varkosatk1:'assets/spr-varkosatk1.webp',varkosatk2:'assets/spr-varkosatk2.webp',varkosatk3:'assets/spr-varkosatk3.webp',nyraelleatk0:'assets/spr-nyraelleatk0.webp',nyraelleatk1:'assets/spr-nyraelleatk1.webp',nyraelleatk2:'assets/spr-nyraelleatk2.webp',nyraelleatk3:'assets/spr-nyraelleatk3.webp',morvainatk0:'assets/spr-morvainatk0.webp',morvainatk1:'assets/spr-morvainatk1.webp',morvainatk2:'assets/spr-morvainatk2.webp',morvainatk3:'assets/spr-morvainatk3.webp',eground:'assets/spr-eground.webp',kael0:'assets/god-v127-kaelithra-front.webp',kael1:'assets/god-v127-kaelithra-front.webp',kael2:'assets/god-v127-kaelithra-front.webp',kael3:'assets/god-v127-kaelithra-front.webp',varkoswalkD0:'assets/spr-varkoswalkD0.webp',varkoswalkD1:'assets/spr-varkoswalkD1.webp',varkoswalkD2:'assets/spr-varkoswalkD2.webp',varkoswalkD3:'assets/spr-varkoswalkD3.webp',varkoswalkS0:'assets/spr-varkoswalkS0.webp',varkoswalkS1:'assets/spr-varkoswalkS1.webp',varkoswalkS2:'assets/spr-varkoswalkS2.webp',varkoswalkS3:'assets/spr-varkoswalkS3.webp',varkoswalkU0:'assets/spr-varkoswalkU0.webp',varkoswalkU1:'assets/spr-varkoswalkU1.webp',varkoswalkU2:'assets/spr-varkoswalkU2.webp',varkoswalkU3:'assets/spr-varkoswalkU3.webp',nyraellewalkD0:'assets/spr-nyraellewalkD0.webp',nyraellewalkD1:'assets/spr-nyraellewalkD1.webp',nyraellewalkD2:'assets/spr-nyraellewalkD2.webp',nyraellewalkD3:'assets/spr-nyraellewalkD3.webp',nyraellewalkS0:'assets/spr-nyraellewalkS0.webp',nyraellewalkS1:'assets/spr-nyraellewalkS1.webp',nyraellewalkS2:'assets/spr-nyraellewalkS2.webp',nyraellewalkS3:'assets/spr-nyraellewalkS3.webp',nyraellewalkU0:'assets/spr-nyraellewalkU0.webp',nyraellewalkU1:'assets/spr-nyraellewalkU1.webp',nyraellewalkU2:'assets/spr-nyraellewalkU2.webp',nyraellewalkU3:'assets/spr-nyraellewalkU3.webp',morvainwalkD0:'assets/spr-morvainwalkD0.webp',morvainwalkD1:'assets/spr-morvainwalkD1.webp',morvainwalkD2:'assets/spr-morvainwalkD2.webp',morvainwalkD3:'assets/spr-morvainwalkD3.webp',morvainwalkS0:'assets/spr-morvainwalkS0.webp',morvainwalkS1:'assets/spr-morvainwalkS1.webp',morvainwalkS2:'assets/spr-morvainwalkS2.webp',morvainwalkS3:'assets/spr-morvainwalkS3.webp',morvainwalkU0:'assets/spr-morvainwalkU0.webp',morvainwalkU1:'assets/spr-morvainwalkU1.webp',morvainwalkU2:'assets/spr-morvainwalkU2.webp',morvainwalkU3:'assets/spr-morvainwalkU3.webp',kaelS:'assets/god-v127-kaelithra-side.webp',kaelSatk:'assets/god-v127-kaelithra-side.webp',kaelU:'assets/god-v127-kaelithra-back.webp',kaelDatk:'assets/god-v127-kaelithra-front.webp',aeralis:'assets/god-v127-aeralis-front.webp',ondrelle:'assets/ondrelle-v126-front.webp',durnok:'assets/god-v127-durnok-front.webp',marivelle:'assets/god-v127-marivelle-front.webp',kazerath:'assets/god-v142-kazerath-front.webp',nocthelia:'assets/god-v127-nocthelia-front.webp',aurelith:'assets/god-v127-aurelith-front.webp',goldric:'assets/god-v127-goldric-front.webp',vharos:'assets/god-v127-vharos-front.webp',vexmora:'assets/god-v127-vexmora-front.webp',thalorune:'assets/god-v127-thalorune-front.webp',ignivar:'assets/god-v127-ignivar-front.webp',sylvarune:'assets/god-v127-sylvarune-front.webp',caelivorn:'assets/god-v127-caelivorn-front.webp',aevaris:'assets/god-v127-aevaris-front.webp',vorathiel:'assets/god-v127-vorathiel-front.webp',seraphine_ro:'assets/god-v127-seraphine-front.webp',npc_seraluneD:'assets/spr-npc_seraluneD.webp',npc_seraluneS:'assets/spr-npc_seraluneS.webp',npc_seraluneU:'assets/spr-npc_seraluneU.webp',npc_corvaneD:'assets/spr-npc_corvaneD.webp',npc_corvaneS:'assets/spr-npc_corvaneS.webp',npc_corvaneU:'assets/spr-npc_corvaneU.webp',npc_aldricusD:'assets/spr-npc_aldricusD.webp',npc_aldricusS:'assets/spr-npc_aldricusS.webp',npc_aldricusU:'assets/spr-npc_aldricusU.webp',npc_veylaD:'assets/spr-npc_veylaD.webp',npc_veylaS:'assets/spr-npc_veylaS.webp',npc_veylaU:'assets/spr-npc_veylaU.webp',keyart:'assets/spr-keyart.webp',vaelthorneS:'assets/god-v127-vaelthorne-side.webp',vaelthorneU:'assets/god-v127-vaelthorne-back.webp',aeralisS:'assets/god-v127-aeralis-side.webp',aeralisU:'assets/god-v127-aeralis-back.webp',goldricS:'assets/god-v127-goldric-side.webp',goldricU:'assets/god-v127-goldric-back.webp',aurelithS:'assets/god-v127-aurelith-side.webp',aurelithU:'assets/god-v127-aurelith-back.webp',durnokS:'assets/god-v127-durnok-side.webp',durnokU:'assets/god-v127-durnok-back.webp',kazerathS:'assets/god-v142-kazerath-side.webp',kazerathU:'assets/god-v142-kazerath-back.webp',ondrelleS:'assets/ondrelle-v126-side.webp',ondrelleU:'assets/ondrelle-v126-back.webp',ondrelleSheetD:'assets/ondrelle-v126-down.webp',ondrelleSheetS:'assets/ondrelle-v126-side-sheet.webp',ondrelleSheetU:'assets/ondrelle-v126-up.webp',marivelleS:'assets/god-v127-marivelle-side.webp',marivelleU:'assets/god-v127-marivelle-back.webp',thaloruneS:'assets/god-v127-thalorune-side.webp',thaloruneU:'assets/god-v127-thalorune-back.webp',ignivarS:'assets/god-v127-ignivar-side.webp',ignivarU:'assets/god-v127-ignivar-back.webp',vharosS:'assets/god-v127-vharos-side.webp',vharosU:'assets/god-v127-vharos-back.webp',vexmoraS:'assets/god-v127-vexmora-side.webp',vexmoraU:'assets/god-v127-vexmora-back.webp',aevarisS:'assets/god-v127-aevaris-side.webp',aevarisU:'assets/god-v127-aevaris-back.webp',noctheliaS:'assets/god-v127-nocthelia-side.webp',noctheliaU:'assets/god-v127-nocthelia-back.webp',sylvaruneS:'assets/god-v127-sylvarune-side.webp',sylvaruneU:'assets/god-v127-sylvarune-back.webp',caelivornS:'assets/god-v127-caelivorn-side.webp',caelivornU:'assets/god-v127-caelivorn-back.webp',vorathielS:'assets/god-v127-vorathiel-side.webp',vorathielU:'assets/god-v127-vorathiel-back.webp',mon_sylkin:'assets/spr-mon_sylkin.webp',mon_varghul:'assets/spr-mon_varghul.webp',mon_lumivane:'assets/spr-mon_lumivane.webp',mon_durnkin:'assets/spr-mon_durnkin.webp',mon_shardling:'assets/spr-mon_shardling.webp',mon_galewing:'assets/spr-mon_galewing.webp',mon_ondrin:'assets/spr-mon_ondrin.webp',mon_reedwarden:'assets/spr-mon_reedwarden.webp',mon_virellune:'assets/spr-mon_virellune.webp',mon_emberkin:'assets/spr-mon_emberkin.webp',mon_ashwraith:'assets/spr-mon_ashwraith.webp',mon_magmavor:'assets/spr-mon_magmavor.webp',mon_goldkin:'assets/spr-mon_goldkin.webp',mon_dawnling:'assets/spr-mon_dawnling.webp',mon_zephyrin:'assets/spr-mon_zephyrin.webp',mon_coralkin:'assets/spr-mon_coralkin.webp',mon_tideclaw:'assets/spr-mon_tideclaw.webp',mon_abyssalume:'assets/spr-mon_abyssalume.webp',mon_bonekin:'assets/spr-mon_bonekin.webp',mon_graveshade:'assets/spr-mon_graveshade.webp',mon_mirrormaw:'assets/spr-mon_mirrormaw.webp',mon_tickling:'assets/spr-mon_tickling.webp',mon_glasswing:'assets/spr-mon_glasswing.webp',mon_chronovane:'assets/spr-mon_chronovane.webp',mon_cloudkin:'assets/spr-mon_cloudkin.webp',mon_stormherald:'assets/spr-mon_stormherald.webp',mon_caelivane:'assets/spr-mon_caelivane.webp',mon_sylkinS:'assets/spr-mon_sylkinS.webp',mon_sylkinU:'assets/spr-mon_sylkinU.webp',mon_varghulS:'assets/spr-mon_varghulS.webp',mon_varghulU:'assets/spr-mon_varghulU.webp',mon_lumivaneS:'assets/spr-mon_lumivaneS.webp',mon_lumivaneU:'assets/spr-mon_lumivaneU.webp',mon_durnkinS:'assets/spr-mon_durnkinS.webp',mon_durnkinU:'assets/spr-mon_durnkinU.webp',mon_shardlingS:'assets/spr-mon_shardlingS.webp',mon_shardlingU:'assets/spr-mon_shardlingU.webp',mon_galewingS:'assets/spr-mon_galewingS.webp',mon_galewingU:'assets/spr-mon_galewingU.webp',mon_ondrinS:'assets/spr-mon_ondrinS.webp',mon_ondrinU:'assets/spr-mon_ondrinU.webp',mon_reedwardenS:'assets/spr-mon_reedwardenS.webp',mon_reedwardenU:'assets/spr-mon_reedwardenU.webp',mon_virelluneS:'assets/spr-mon_virelluneS.webp',mon_virelluneU:'assets/spr-mon_virelluneU.webp',mon_emberkinS:'assets/spr-mon_emberkinS.webp',mon_emberkinU:'assets/spr-mon_emberkinU.webp',mon_ashwraithS:'assets/spr-mon_ashwraithS.webp',mon_ashwraithU:'assets/spr-mon_ashwraithU.webp',mon_magmavorS:'assets/spr-mon_magmavorS.webp',mon_magmavorU:'assets/spr-mon_magmavorU.webp',mon_goldkinS:'assets/spr-mon_goldkinS.webp',mon_goldkinU:'assets/spr-mon_goldkinU.webp',mon_dawnlingS:'assets/spr-mon_dawnlingS.webp',mon_dawnlingU:'assets/spr-mon_dawnlingU.webp',mon_zephyrinS:'assets/spr-mon_zephyrinS.webp',mon_zephyrinU:'assets/spr-mon_zephyrinU.webp',mon_coralkinS:'assets/spr-mon_coralkinS.webp',mon_coralkinU:'assets/spr-mon_coralkinU.webp',mon_tideclawS:'assets/spr-mon_tideclawS.webp',mon_tideclawU:'assets/spr-mon_tideclawU.webp',mon_abyssalumeS:'assets/spr-mon_abyssalumeS.webp',mon_abyssalumeU:'assets/spr-mon_abyssalumeU.webp',mon_bonekinS:'assets/spr-mon_bonekinS.webp',mon_bonekinU:'assets/spr-mon_bonekinU.webp',mon_graveshadeS:'assets/spr-mon_graveshadeS.webp',mon_graveshadeU:'assets/spr-mon_graveshadeU.webp',mon_mirrormawS:'assets/spr-mon_mirrormawS.webp',mon_mirrormawU:'assets/spr-mon_mirrormawU.webp',mon_ticklingS:'assets/spr-mon_ticklingS.webp',mon_ticklingU:'assets/spr-mon_ticklingU.webp',mon_glasswingS:'assets/spr-mon_glasswingS.webp',mon_glasswingU:'assets/spr-mon_glasswingU.webp',mon_chronovaneS:'assets/spr-mon_chronovaneS.webp',mon_chronovaneU:'assets/spr-mon_chronovaneU.webp',mon_cloudkinS:'assets/spr-mon_cloudkinS.webp',mon_cloudkinU:'assets/spr-mon_cloudkinU.webp',mon_stormheraldS:'assets/spr-mon_stormheraldS.webp',mon_stormheraldU:'assets/spr-mon_stormheraldU.webp',mon_caelivaneS:'assets/spr-mon_caelivaneS.webp',mon_caelivaneU:'assets/spr-mon_caelivaneU.webp',kaelithraSheetD:'assets/god-v127-kaelithra-sheet-down.webp',kaelithraSheetS:'assets/god-v127-kaelithra-sheet-side.webp',kaelithraSheetU:'assets/god-v127-kaelithra-sheet-up.webp',vaelthorneSheetD:'assets/god-v127-vaelthorne-sheet-down.webp',vaelthorneSheetS:'assets/god-v127-vaelthorne-sheet-side.webp',vaelthorneSheetU:'assets/god-v127-vaelthorne-sheet-up.webp',aeralisSheetD:'assets/god-v127-aeralis-sheet-down.webp',aeralisSheetS:'assets/god-v127-aeralis-sheet-side.webp',aeralisSheetU:'assets/god-v127-aeralis-sheet-up.webp',goldricSheetD:'assets/god-v127-goldric-sheet-down.webp',goldricSheetS:'assets/god-v127-goldric-sheet-side.webp',goldricSheetU:'assets/god-v127-goldric-sheet-up.webp',aurelithSheetD:'assets/god-v127-aurelith-sheet-down.webp',aurelithSheetS:'assets/god-v127-aurelith-sheet-side.webp',aurelithSheetU:'assets/god-v127-aurelith-sheet-up.webp',durnokSheetD:'assets/god-v127-durnok-sheet-down.webp',durnokSheetS:'assets/god-v127-durnok-sheet-side.webp',durnokSheetU:'assets/god-v127-durnok-sheet-up.webp',kazerathSheetD:'assets/god-v142-kazerath-sheet-down.webp',kazerathSheetS:'assets/god-v142-kazerath-sheet-side.webp',kazerathSheetU:'assets/god-v142-kazerath-sheet-up.webp',marivelleSheetD:'assets/god-v127-marivelle-sheet-down.webp',marivelleSheetS:'assets/god-v127-marivelle-sheet-side.webp',marivelleSheetU:'assets/god-v127-marivelle-sheet-up.webp',thaloruneSheetD:'assets/god-v127-thalorune-sheet-down.webp',thaloruneSheetS:'assets/god-v127-thalorune-sheet-side.webp',thaloruneSheetU:'assets/god-v127-thalorune-sheet-up.webp',ignivarSheetD:'assets/god-v127-ignivar-sheet-down.webp',ignivarSheetS:'assets/god-v127-ignivar-sheet-side.webp',ignivarSheetU:'assets/god-v127-ignivar-sheet-up.webp',vharosSheetD:'assets/god-v127-vharos-sheet-down.webp',vharosSheetS:'assets/god-v127-vharos-sheet-side.webp',vharosSheetU:'assets/god-v127-vharos-sheet-up.webp',vexmoraSheetD:'assets/god-v127-vexmora-sheet-down.webp',vexmoraSheetS:'assets/god-v127-vexmora-sheet-side.webp',vexmoraSheetU:'assets/god-v127-vexmora-sheet-up.webp',aevarisSheetD:'assets/god-v127-aevaris-sheet-down.webp',aevarisSheetS:'assets/god-v127-aevaris-sheet-side.webp',aevarisSheetU:'assets/god-v127-aevaris-sheet-up.webp',noctheliaSheetD:'assets/god-v127-nocthelia-sheet-down.webp',noctheliaSheetS:'assets/god-v127-nocthelia-sheet-side.webp',noctheliaSheetU:'assets/god-v127-nocthelia-sheet-up.webp',sylvaruneSheetD:'assets/god-v127-sylvarune-sheet-down.webp',sylvaruneSheetS:'assets/god-v127-sylvarune-sheet-side.webp',sylvaruneSheetU:'assets/god-v127-sylvarune-sheet-up.webp',caelivornSheetD:'assets/god-v127-caelivorn-sheet-down.webp',caelivornSheetS:'assets/god-v127-caelivorn-sheet-side.webp',caelivornSheetU:'assets/god-v127-caelivorn-sheet-up.webp',vorathielSheetD:'assets/god-v127-vorathiel-sheet-down.webp',vorathielSheetS:'assets/god-v127-vorathiel-sheet-side.webp',vorathielSheetU:'assets/god-v127-vorathiel-sheet-up.webp',seraphineSheetD:'assets/god-v127-seraphine-sheet-down.webp',seraphineSheetS:'assets/god-v127-seraphine-sheet-side.webp',seraphineSheetU:'assets/god-v127-seraphine-sheet-up.webp',kaelithraS:'assets/god-v127-kaelithra-side.webp',kaelithraU:'assets/god-v127-kaelithra-back.webp',seraphineS:'assets/god-v127-seraphine-side.webp',seraphineU:'assets/god-v127-seraphine-back.webp',vornath:'assets/envoy-v134-vornath-front.webp',vornathS:'assets/envoy-v134-vornath-side.webp',vornathU:'assets/envoy-v134-vornath-back.webp',vornathSheetD:'assets/envoy-v134-vornath-sheet-down.webp',vornathSheetS:'assets/envoy-v134-vornath-sheet-side.webp',vornathSheetU:'assets/envoy-v134-vornath-sheet-up.webp',arbiter:'assets/envoy-v134-arbiter-front.webp',arbiterS:'assets/envoy-v134-arbiter-side.webp',arbiterU:'assets/envoy-v134-arbiter-back.webp',arbiterSheetD:'assets/envoy-v134-arbiter-sheet-down.webp',arbiterSheetS:'assets/envoy-v134-arbiter-sheet-side.webp',arbiterSheetU:'assets/envoy-v134-arbiter-sheet-up.webp',relicIcons:'assets/relic-v142-icons.webp',tileset:'assets/spr-tileset.webp',
 fire166floor:'assets/fire166-floor.webp',fire166pillar:'assets/fire166-pillar.webp',fire166lamp:'assets/fire166-lamp.webp',fire166pedestal:'assets/fire166-pedestal.webp',fire166stairs:'assets/fire166-stairs.webp',fire166backwall:'assets/fire166-backwall.webp', // BUILD v166 fire-god altar set (generated pieces, v148 method)
@@ -201,8 +201,8 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
   'tnpc_miraS','tnpc_miraU','tnpc_bramS','tnpc_bramU','tnpc_seraS','tnpc_seraU',
   'tnpc_wrenS','tnpc_wrenU','tnpc_pipS','tnpc_pipU','tnpc_oddaS','tnpc_oddaU',
   'tnpc_luneS','tnpc_luneU','tnpc_garrickS','tnpc_garrickU',
-  'tmp161pillar','tpaving','tshop','tinn','tquest','tstorage',
-  'tfountain','tstallr','tstallb','tpot','tbench','tboard','tree','pine','rotree'); // v144
+  'tmp161pillar','t191paving','t191lawn','t191shop','t191inn','t191quest','t191storage','t191house',
+  't191cypress','t191olive','t191blossom','t191lamp','t191bench','t191planter','t191statue','t191fountain','tstallr','tstallb','tboard'); // v191 tidy grid town set
  if(id==='templehome')keys.push('tmp161barrier','tmp161pillar','tree','pine','rotree','alt148floor','alt148pillar','alt148broken','alt148brazier','alt148statue','alt151stairs');
  if(id==='sealhalls')keys.push('seal153floor','seal153cell','seal153pillar','seal153chain');
  if(id==='sealhalls'&&typeof GODS!=='undefined')for(const gid in GODS)if(gid!=='seraphine')keys.push(gid,gid+'SheetD'); // v152 every prisoner visible
@@ -269,8 +269,9 @@ function prefetchArea(id){const keep={};
   if(/^(mon_|hunt_)/.test(k)&&!keep[k]&&!comp[k]){delete NPC_WALK.cache[k];delete NPC_WALK.prep[k]}}}catch(_){}}
 const CORE_KEYS=['keyart','logo','tileset','varkos','nyraelle','morvain',
  'grass','rock','rorock','tree','pine','rotree',
- 'tpaving','tshop','tinn','tquest','tstorage','tfountain','tstallr','tstallb',
- 'tpot','tbench','tboard',
+ 't191paving','t191lawn','t191shop','t191inn','t191quest','t191storage','t191house','t191fountain',
+ 't191cypress','t191olive','t191blossom','t191lamp','t191bench','t191planter','t191statue',
+ 'tstallr','tstallb','tboard', // v191 core town grid set
  'tnpc_miraD','tnpc_miraS','tnpc_miraU','tnpc_bramD','tnpc_bramS','tnpc_bramU',
  'tnpc_seraD','tnpc_seraS','tnpc_seraU','tnpc_wrenD','tnpc_wrenS','tnpc_wrenU',
  'tnpc_pipD','tnpc_pipS','tnpc_pipU','tnpc_oddaD','tnpc_oddaS','tnpc_oddaU',
@@ -538,15 +539,15 @@ function gateDirName(g){return g.dx<0?'WEST':g.dx>0?'EAST':g.dy<0?'NORTH':'SOUTH
 // so nothing stands in the middle of a road again: the old edge rows
 // only cleared near gates, so Havenreach's west and south roads (no
 // gate on those sides) had trees standing right in them.
-const TOWN_ROADS=[[0,1760,W,280],[2460,0,280,H],[1390,1220,220,1800],[3590,1220,220,1800],
- [410,2760,4380,260],[530,1246,180,514],[4490,1246,180,514]]; // v117: south street + house door aprons
+const TOWN_ROADS=[[0,520,W,340],[0,1540,W,720],[0,2760,W,300],
+ [1180,0,300,H],[2360,0,480,H],[3720,0,300,H]]; // v192: wide open central avenues around the landmark
 const GATE_LANE=820; // paved entrance-lane length inside each gate
 function gateLaneRect(g){return g.dx?[g.dx<0?0:W-GATE_LANE,H/2-GATE_HALF,GATE_LANE,GATE_HALF*2]
  :[g.x-GATE_HALF,g.dy<0?0:H-GATE_LANE,GATE_HALF*2,GATE_LANE]}
 function onRoad(id,x,y,margin){margin=margin||0;
  const inRect=r=>x>r[0]-margin&&x<r[0]+r[2]+margin&&y>r[1]-margin&&y<r[1]+r[3]+margin;
  if(id==='havenreach'&&(TOWN_ROADS.some(inRect)||
-   ((x-2600)/(790+margin))**2+((y-1900)/(580+margin))**2<1))return true; // roads + plaza
+   (x>1620-margin&&x<3580+margin&&y>1300-margin&&y<2500+margin)))return true; // v192 roads + wide open plaza
  if(id==='ignivar'||id==='thalorune'||id==='marivelle'||id==='ondrelle'||id==='eldermere'||id==='vaelthorne'||id==='aeralis'||id==='goldric'||id==='aurelith'||id==='durnok'||id==='kazerath')return false; // BUILD v121/v165/v170/v171/v175/v176/v177/v178: no stone lane/paving
  return gatesOf(id).some(g=>inRect(gateLaneRect(g)))}
 const PAVE_TILE=400;
@@ -576,21 +577,20 @@ function drawVirellGlow(){ // BUILD v121: soft blue glow pools drifting over the
   ctx.save();ctx.translate(gx+Math.sin(time/70+i)*36,gy);ctx.scale(1.7,.62);
   ctx.drawImage(glowSprite('#38bdf8'),-230,-230,460,460);ctx.restore()}
  ctx.restore();ctx.globalAlpha=1}
-function drawTownPaving(){ // BUILD v116: generated paving tileset, not flat vector stone
- for(const r of TOWN_ROADS)paveRect(r[0],r[1],r[2],r[3],false);
- // worn edge trim, segmented so it never crosses an intersection
- ctx.strokeStyle='rgba(122,84,44,.55)';ctx.lineWidth=5;ctx.lineCap='round';
- const seg=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()};
- for(const[a,b]of[[0,530],[710,1390],[1610,2460],[2740,3590],[3810,4490],[4670,W]])seg(a,1763,b,1763);
- for(const[a,b]of[[0,1390],[1610,2460],[2740,3590],[3810,W]])seg(a,2037,b,2037);
- for(const[a,b]of[[0,1760],[2040,2760],[3020,H]]){seg(2463,a,2463,b);seg(2737,a,2737,b)}
- for(const lx of[1393,1607,3593,3807]){seg(lx,1220,lx,1760);seg(lx,2040,lx,2760)}
- for(const[a,b]of[[410,1390],[1610,2460],[2740,3590],[3810,4790]]){seg(a,2763,b,2763);seg(a,3017,b,3017)}
- seg(413,2760,413,3020);seg(4787,2760,4787,3020); // south street ends
- for(const lx of[533,707,4493,4667])seg(lx,1246,lx,1760); // house door aprons
- // plaza paving (BUILD v120: no circular ring lines at the landmark centre)
- ctx.save();ctx.beginPath();ctx.ellipse(2600,1900,790,580,0,0,6.29);ctx.clip();
- paveFill(1810,1320,1580,1160);ctx.restore()}
+function _townTex(key,x,y,w,h,tile){const im=IMG[key];
+ if(im&&im.complete&&im.naturalWidth){const x0=Math.floor(x/tile)*tile,y0=Math.floor(y/tile)*tile;
+  for(let ty=y0;ty<y+h;ty+=tile)for(let tx=x0;tx<x+w;tx+=tile){
+   if(!inView(tx+tile/2,ty+tile/2,tile))continue;
+   ctx.drawImage(im,tx,ty,tile,tile)}}
+ else{ctx.fillStyle=key==='t191lawn'?'#5d8a46':'#e7dbc2';ctx.fillRect(x,y,w,h)}}
+function drawTownPaving(){ // v192: NO plot frames, NO gold grid lines (Harper: "garisnya GK kamu hilangin")
+ _townTex('t191lawn',0,0,W,H,512); // lawn fills every plot edge-to-edge, no inset frame
+ for(const r of TOWN_ROADS){ctx.save();ctx.beginPath();ctx.rect(r[0],r[1],r[2],r[3]);ctx.clip();
+  _townTex('t191paving',r[0],r[1],r[2],r[3],512);ctx.restore()}
+ // wide clean landmark plaza: one open paved field, no border, no diamonds
+ ctx.save();ctx.beginPath();ctx.rect(1620,1300,1960,1200);ctx.clip();
+ _townTex('t191paving',1620,1300,1960,1200,512);
+ ctx.fillStyle='rgba(255,244,205,.14)';ctx.fillRect(1620,1300,1960,1200);ctx.restore()}
 // shortest gate-to-gate route across the world grid (for arrow + map)
 function routeTo(to){if(to===area)return[area];
  const prev={};prev[area]=null;const q=[area];
@@ -707,7 +707,7 @@ function drawBarriers(id){const R=REGIONS[id];if(!R)return;
  // corner). Still opaque to the next map: only this map's ground,
  // undergrowth and fence pieces render here. Glowing inner rim and
  // gate gaps unchanged.
- ctx.fillStyle='rgba(0,0,0,.08)'; // BUILD v115 ground, not an empty band
+ ctx.fillStyle=id==='havenreach'?'#e9dec6':'rgba(0,0,0,.08)'; // v191 ivory town wall band
  const gn2=gates.find(g=>g.dy<0),gs2=gates.find(g=>g.dy>0);
  const gw2=gates.find(g=>g.dx<0),ge2=gates.find(g=>g.dx>0);
  const bandH=(y,g)=>{if(!g){ctx.fillRect(0,y,W,BARRIER);return}
@@ -722,7 +722,7 @@ function drawBarriers(id){const R=REGIONS[id];if(!R)return;
  ctx.fillStyle=acc;ctx.globalAlpha=.06;
  bandH(0,gn2);bandH(H-BARRIER,gs2);bandV(0,gw2);bandV(W-BARRIER,ge2);
  ctx.globalAlpha=1;
- ctx.fillStyle=acc;ctx.globalAlpha=.4;
+ ctx.fillStyle=acc;ctx.globalAlpha=id==='havenreach'?0:.4; // v192 no rim lines in town
  for(let p2=23;p2<W;p2+=46){if(!opening('n',p2))ctx.fillRect(p2-23,BARRIER-4,46,4);
   if(!opening('s',p2))ctx.fillRect(p2-23,H-BARRIER,46,4)}
  for(let p2=23;p2<H;p2+=46){if(!opening('w',p2))ctx.fillRect(BARRIER-4,p2-23,4,46);
@@ -789,13 +789,17 @@ function drawBarriers(id){const R=REGIONS[id];if(!R)return;
    if(i%2)drawPropSprite(['rorock',x+20,y+18,78,i%3===0]);
    ctx.fillStyle=acc;ctx.globalAlpha=.6;ctx.beginPath();
    ctx.arc(x-26+j*52,y-40-j*24,3.4,0,6.29);ctx.fill();ctx.globalAlpha=1}
-  else if(kind==='wall'){ctx.fillStyle='#6d6252';ctx.fillRect(x-47,y-64,94,92);
-   ctx.fillStyle='#8a7f6d';ctx.fillRect(x-47,y-64,94,16);
-   ctx.fillStyle='#57503f';for(let bx=-40;bx<40;bx+=27)ctx.fillRect(x+bx,y-64,13,16);
-   ctx.strokeStyle='rgba(40,34,24,.5)';ctx.lineWidth=2;
+  else if(kind==='wall'){ctx.fillStyle='rgba(60,45,20,.30)';ctx.beginPath();
+   ctx.ellipse(x+18,y+30,58,13,.14,0,6.29);ctx.fill();
+   ctx.fillStyle='#f1e7d0';ctx.fillRect(x-47,y-64,94,92);
+   ctx.fillStyle='#fffaf0';ctx.fillRect(x-47,y-64,94,16);
+   ctx.fillStyle='#d9c9a4';for(let bx=-40;bx<40;bx+=27)ctx.fillRect(x+bx,y-64,13,16);
+   ctx.strokeStyle='rgba(146,110,52,.55)';ctx.lineWidth=2;
    ctx.strokeRect(x-47,y-64,94,92);ctx.beginPath();
    ctx.moveTo(x-47,y-24);ctx.lineTo(x+47,y-24);ctx.moveTo(x-47,y+6);ctx.lineTo(x+47,y+6);ctx.stroke();
-   ctx.fillStyle=acc;ctx.globalAlpha=.8;ctx.fillRect(x-47,y-50,94,4);ctx.globalAlpha=1}
+   ctx.fillStyle='#c99a3f';ctx.fillRect(x-47,y-50,94,5);
+   if(i%4===0){ctx.save();ctx.translate(x,y-8);ctx.rotate(Math.PI/4);
+    ctx.fillStyle='#38bdf8';ctx.fillRect(-7,-7,14,14);ctx.restore()}}
   else{ctx.fillStyle='#2a2118';ctx.fillRect(x-4,y-42,8,56);
    _crystal(x,y+14,56+j*26,acc,'#ffffff',(j-.5)*.36);
    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.32;
@@ -836,6 +840,50 @@ function drawGatePillar(x,y,acc,townPillar){
  ctx.globalAlpha=.5+.16*Math.sin(time/9+x);
  ctx.drawImage(glowSprite(acc),x-52,y-196,104,104);
  ctx.restore();ctx.globalAlpha=1}
+
+function drawTownEastPortal(){ // v192 grand east portal gate, clear from the avenue
+ const cy=1900;if(!inView(W-260,cy,900))return;
+ // glowing portal panel filling the east opening (no circle lines)
+ const pg=ctx.createLinearGradient(W-300,0,W,0);
+ pg.addColorStop(0,'rgba(192,132,252,0)');pg.addColorStop(.45,'rgba(168,85,247,.55)');
+ pg.addColorStop(.8,'rgba(216,180,254,.92)');pg.addColorStop(1,'rgba(255,255,255,.98)');
+ ctx.fillStyle=pg;ctx.fillRect(W-300,cy-205,300,410);
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ ctx.globalAlpha=.55+.15*Math.sin(time/8);
+ ctx.translate(W-120,cy);ctx.scale(.55,1.35);
+ ctx.drawImage(glowSprite('#c084fc'),-260,-260,520,520);ctx.restore();ctx.globalAlpha=1;
+ // rising sparkles inside the portal
+ ctx.fillStyle='rgba(255,255,255,.95)';
+ for(let i=0;i<22;i++){const pp=((time*1.3+i*29)%90)/90;
+  ctx.beginPath();ctx.arc(W-250+((i*67)%220),cy+190-pp*380,2.2+(i%3)*1.3,0,6.29);ctx.fill()}
+ // twin grand pillars north + south of the opening, white-gold town package
+ for(const py of[cy-330,cy+330]){
+  ctx.fillStyle='rgba(60,45,20,.34)';ctx.beginPath();
+  ctx.ellipse(W-150,py+58,120,22,.14,0,6.29);ctx.fill(); // SE contact shadow
+  const grd=ctx.createLinearGradient(W-235,0,W-65,0);
+  grd.addColorStop(0,'#fffaf0');grd.addColorStop(.55,'#f1e7d0');grd.addColorStop(1,'#d9c9a4');
+  ctx.fillStyle=grd;ctx.beginPath();
+  ctx.moveTo(W-228,py-215);ctx.lineTo(W-72,py-215);ctx.lineTo(W-58,py+52);
+  ctx.lineTo(W-242,py+52);ctx.closePath();ctx.fill(); // chamfered, flared foot
+  ctx.fillStyle='#e8dcc0';ctx.fillRect(W-242,py+30,184,22); // plinth
+  ctx.fillStyle='#c99a3f';ctx.fillRect(W-242,py+24,184,7);
+  ctx.fillStyle='#fffaf0';ctx.fillRect(W-246,py-248,192,34); // capital
+  ctx.fillStyle='#c99a3f';ctx.fillRect(W-246,py-220,192,8);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(W-222,py-210,26,258); // NW lit face
+  ctx.fillStyle='rgba(120,90,40,.28)';ctx.fillRect(W-96,py-210,30,258); // SE shade face
+  ctx.fillStyle='rgba(146,110,52,.35)';
+  for(let bx=W-205;bx<W-85;bx+=40)ctx.fillRect(bx,py-205,4,225); // fluting
+  ctx.fillStyle='#c99a3f';
+  for(const by of[py-168,py-84,py])ctx.fillRect(W-234,by,168,7); // gold bands
+  ctx.save();ctx.translate(W-150,py-120);ctx.rotate(Math.PI/4);
+  ctx.fillStyle='#a855f7';ctx.fillRect(-17,-17,34,34);
+  ctx.fillStyle='#e9d5ff';ctx.fillRect(-9,-9,18,18);ctx.restore(); // void gem
+  _crystal(W-150,py-268,92,'#c084fc','#ffffff',0); // crystal finial
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=.5+.16*Math.sin(time/9+py);
+  ctx.drawImage(glowSprite('#c084fc'),W-225,py-350,150,150);ctx.restore();ctx.globalAlpha=1}
+ // no beam across the opening: portal walkway stays wide and clear
+}
 // entrance gates of the current map: twin pillars, glowing threshold,
 // and a plaque naming the territory beyond — the ONLY way across.
 function drawBorderSigns(){if(!P)return;
@@ -855,6 +903,13 @@ function drawBorderSigns(){if(!P)return;
   // pillars flanking the opening
   const townGate=(area==='templehome'&&g.to==='havenreach')||
    (area==='havenreach'&&g.to==='templehome'); // v161 tiang entrance ke kota
+  if(area==='havenreach'&&g.dx>0){drawTownEastPortal();
+   ctx.font='bold 24px Georgia';ctx.textAlign='center';
+   const pl='EAST PORTAL · YOUR TEMPLE →',pw=ctx.measureText(pl).width+64;
+   ctx.fillStyle='rgba(10,8,28,.93)';ctx.beginPath();
+   ctx.roundRect(W-500-pw/2,cy2-403,pw,46,12);ctx.fill();
+   ctx.strokeStyle='#c084fc';ctx.lineWidth=3;ctx.stroke();
+   ctx.fillStyle='#f3e8ff';ctx.fillText(pl,W-500,cy2-372);continue}
   if(g.dx){const px=g.dx<0?56:W-56;
    drawGatePillar(px,g.y-GATE_HALF-16,col,townGate);
    drawGatePillar(px,g.y+GATE_HALF+16,col,townGate)}
@@ -1349,7 +1404,7 @@ function drawPortal(x,y,label,color,hidePlaque){const pu=1+Math.sin(time/10+x)*.
   ctx.fillStyle='#fbbf24';ctx.fillRect(-4,-4,8,8);ctx.restore()}
  ctx.fillStyle='#fef3c7';ctx.textAlign='center';ctx.fillText(plabel,x,y+80)}
 function drawPortals(){drawBorderSigns()} // BUILD v108: signposts, not portals
-function regionProps(id){const R=REGIONS[id];if(id==='sealhalls')return[];if(R._props)return R._props; // v152 no trees in the void
+function regionProps(id){const R=REGIONS[id];if(id==='sealhalls'||id==='havenreach')return[]; // v191 town trees are explicit grid decorif(R._props)return R._props; // v152 no trees in the void
  // BUILD v97 standing rule, ALL 18 god maps: no houses, no rivers, no roads.
  // Only altar/shrine structures, warp portals, trees and rocks remain —
  // the settlement clusters and the Thalor harbor town are gone.
@@ -1621,7 +1676,8 @@ function drawOrnament(kind,x,y,s,seed){const bob=Math.sin(time/16+seed)*4;
   ctx.fillStyle='rgba(186,225,253,.55)';ctx.beginPath();
   ctx.ellipse(0,2,58,13,0,0,6.29);ctx.fill();break}
  }ctx.restore()}
-function drawOrnaments(front){const deco=MAP_DECO[area];if(!deco)return;
+function drawOrnaments(front){if(area==='havenreach')return; // v191 no wheat ornaments in tidy town
+ const deco=MAP_DECO[area];if(!deco)return;
  if(area==='templehome')return; // v158 Harper: batu bulatan cahaya (moonstone ornaments) removed from the temple
  // BUILD v142: generated 2D element prop sprites (3 variants per map)
  // alternate with the code-drawn ornaments, Y-sorted with the hero.
@@ -6317,22 +6373,40 @@ let townReturn=null,townTpCd=0; // BUILD v114 town teleport / return-to-field
 const TOWN_TP_COST=20,TOWN_TP_CD=45; // fair: 20 coins out, free return, 45s shared cooldown
 // BUILD v117: front-facing top-down RPG facades in two aligned rows
 // (north row faces the plaza, south row faces its own street).
-const TOWN_BUILDINGS=[
- {kind:'shop',spr:'tshop',x:1500,y:1220,w:640,h:300,roof:'#b45309',wall:'#f3e2c2',label:'GENERAL SHOP',sub:'Mira · buy & sell',icon:'shop'},
- {kind:'inn',spr:'tinn',x:3700,y:1220,w:640,h:300,roof:'#7c3aed',wall:'#efe3f7',label:'HAVEN INN',sub:'Bram · rest & heal',icon:'inn'},
- {kind:'quest',spr:'tquest',x:1500,y:2720,w:640,h:300,roof:'#0369a1',wall:'#e2ecf7',label:'QUEST HALL',sub:'Captain Sera · quests',icon:'quest'},
- {kind:'storage',spr:'tstorage',x:3700,y:2720,w:640,h:300,roof:'#475569',wall:'#e8e4da',label:'STORAGE',sub:'Elder Wren · keep items',icon:'storage'},
- {kind:'house',spr:'tshop',hue:95,x:620,y:1220,w:430,h:230,roof:'#991b1b',wall:'#f7ead2',label:'',sub:'',icon:''},
- {kind:'house',spr:'tinn',hue:120,x:4580,y:1220,w:430,h:230,roof:'#166534',wall:'#eef3df',label:'',sub:'',icon:''},
- {kind:'house',spr:'tquest',hue:-70,x:620,y:2720,w:430,h:230,roof:'#0f766e',wall:'#e6f2ee',label:'',sub:'',icon:''},
- {kind:'house',spr:'tstorage',hue:35,x:4580,y:2720,w:430,h:230,roof:'#9a3412',wall:'#f9e8d8',label:'',sub:'',icon:''}];
+const TOWN_BUILDINGS=[ // v191 white-gold / orange-roof set, aligned to grid plots
+ {kind:'shop',spr:'t191shop',x:1970,y:1420,w:760,dh:520,label:'GENERAL SHOP',sub:'Mira · buy & sell',icon:'shop'},
+ {kind:'inn',spr:'t191inn',x:3230,y:1420,w:560,dh:560,label:'HAVEN INN',sub:'Bram · rest & heal',icon:'inn'},
+ {kind:'quest',spr:'t191quest',x:1970,y:2720,w:640,dh:540,label:'QUEST HALL',sub:'Captain Sera · quests',icon:'quest'},
+ {kind:'storage',spr:'t191storage',x:3230,y:2720,w:760,dh:520,label:'STORAGE',sub:'Elder Wren · keep items',icon:'storage'},
+ {kind:'house',spr:'t191house',x:650,y:1420,w:480,dh:430,label:'',sub:'',icon:''},
+ {kind:'house',spr:'t191house',flip:1,x:4550,y:1420,w:480,dh:430,label:'',sub:'',icon:''},
+ {kind:'house',spr:'t191house',flip:1,x:650,y:2720,w:480,dh:430,label:'',sub:'',icon:''},
+ {kind:'house',spr:'t191house',x:4550,y:2720,w:480,dh:430,label:'',sub:'',icon:''}];
+const TOWN_DECOR=[]; // v191 explicit tidy trees / lamps / statues / towers
+{const add=(key,x,y,h,r,shadow)=>TOWN_DECOR.push({key,x,y,h,r,shadow:shadow||h*.72});
+ // garden-plot trees: olive/blossom centred in plots, cypress in neat pairs
+ for(const cx of[650,1970,3230,4550]){
+  add(cx%2?'t191olive':'t191blossom',cx-260,470,300,44);add(cx%2?'t191blossom':'t191olive',cx+260,470,300,44);
+  add('t191cypress',cx-390,500,340,30);add('t191cypress',cx+390,500,340,30);
+  add(cx%2?'t191blossom':'t191olive',cx-270,3600,320,44);add(cx%2?'t191olive':'t191blossom',cx+270,3600,320,44);
+  add('t191cypress',cx-400,3630,350,30);add('t191cypress',cx+400,3630,350,30)}
+ // building-plot corner trees, clear of facades and doors
+ for(const cx of[650,1970,3230,4550])for(const cy of[1040,2340]){if(cx===4550&&cy===2340)continue; // v192 east portal avenue clear
+  add('t191cypress',cx-405,cy+300,330,30);add('t191cypress',cx+405,cy+300,330,30);
+  add(cy<1500?'t191blossom':'t191olive',cx-360,cy,270,42);add(cy<1500?'t191olive':'t191blossom',cx+360,cy,270,42)}
+ // crystal lamps at avenue corners (never in road centres)
+ for(const x of[1120,1540,2400,2800,3660,4080])for(const y of[470,910,1480,2320,2710,3110])
+  if(!(x>1620&&x<3580&&y>1300&&y<2500))add('t191lamp',x,y,250,26,90); // v192 none in clean plaza
+ // guardian statues in north gardens + crystal towers flanking gates
+ add('t191statue',1970,500,430,86,330);add('t191statue',3230,500,430,86,330);
+} // v192 grand portal pillars replace crystal towers at east gate
 // BUILD v119 (Harper: "Keranjang buah dan papan pengumuman hadap depan
 // gaya top down"): the fruit carts (red + blue) and the announcement /
 // quest board got new FRONT-FACING top-down sprites (straight-on,
 // symmetric, slight top view of canopy/roof and counter, no isometric
 // side) in assets/town-stall-red.webp / town-stall-blue.webp /
 // town-board.webp, drawn upright with no sway/flip, tidy in place.
-const TOWN_STALLS=[{x:1720,y:1900,c:'#dc2626',spr:'tstallr'},{x:3480,y:1900,c:'#2563eb',spr:'tstallb'}];
+const TOWN_STALLS=[{x:1380,y:1900,c:'#dc2626',spr:'tstallr'},{x:3820,y:1900,c:'#2563eb',spr:'tstallb'}]; // v192 outside clean plaza
 // BUILD v118 (Harper: "Rapikan pot bunga hadap depan gaya top down..dan
 // kursi taman rapikan hadap depan gaya top down...hapus lampu bendera
 // kuning dan kurangi bendera di sekitar"): the six yellow flag-lamp
@@ -6342,13 +6416,12 @@ const TOWN_STALLS=[{x:1720,y:1900,c:'#dc2626',spr:'tstallr'},{x:3480,y:1900,c:'#
 // top-down sprites (assets/town-pot.webp / town-bench.webp) in tidy
 // symmetric rows: a pot pair flanks every building facade, and four
 // benches sit in a neat rectangle around the fountain, all facing front.
-const TOWN_BENCHES=[[2150,1550],[3050,1550],[2150,2250],[3050,2250]]; // v118: symmetric around the fountain
-const TOWN_POTS=[[320,1330],[920,1330],[1130,1330],[1870,1330],
- [3330,1330],[4070,1330],[4280,1330],[4880,1330],
- [320,2620],[920,2620],[1130,2620],[1870,2620],
- [3330,2620],[4070,2620],[4280,2620],[4880,2620]]; // v118: one pair flanking each facade
+const TOWN_BENCHES=[[1500,1420],[3700,1420],[1500,2380],[3700,2380]]; // v192 benches outside clean plaza
+const TOWN_POTS=[[1580,1500],[3620,1500],
+ [1580,2800],[2360,2800],[2840,2800],[3620,2800],
+]; // v192 no planters in clean plaza centre
 // v156: town lamp/furnace positions removed
-const TOWN_BOARD={x:3060,y:2540};
+const TOWN_BOARD={x:2820,y:2860}; // v191 avenue-corner quest board
 function townRects(){const r=TOWN_BUILDINGS.map(b=>[b.x-b.w/2+24,b.y-96,b.w-48,118]);
  for(const s of TOWN_STALLS)r.push([s.x-160,s.y-40,320,66]); // v119 front cart footprint
  r.push([TOWN_BOARD.x-100,TOWN_BOARD.y-26,200,44]);return r} // v119 front board footprint
@@ -6361,33 +6434,33 @@ function collideTown(f){ // f = feet point; rect + fountain/lamp circle push-out
   else if(dd===0){const dl=Math.min(f.x-rx,rx+rw-f.x,f.y-ry,ry+rh-f.y);
    if(dl===f.y-ry)f.y=ry-R;else if(dl===ry+rh-f.y)f.y=ry+rh+R;
    else if(dl===f.x-rx)f.x=rx-R;else f.x=rx+rw+R}}
- const circles=[[2600,1940,158]].concat([/* v156 town furnaces removed: no lamp collision */],
-  TOWN_POTS.map(l=>[l[0],l[1]+16,36]),TOWN_BENCHES.map(l=>[l[0],l[1]+8,56])); // BUILD v118 props solid
+ const circles=[[2600,1960,205],[5050,1600,78],[5050,2260,78]].concat(TOWN_DECOR.map(d=>[d.x,d.y-8,d.r]),
+  TOWN_POTS.map(l=>[l[0],l[1]+16,52]),TOWN_BENCHES.map(l=>[l[0],l[1]+8,62])); // v191 decor solid
  for(const[cx,cy,cr]of circles){
   const dx=f.x-cx,dy=f.y-cy,dd=Math.hypot(dx,dy),min=cr+R;
   if(dd>0&&dd<min){f.x=cx+dx/dd*min;f.y=cy+dy/dd*min}
   else if(dd===0)f.y=cy+min}
  return f}
 const TOWN_NPC_DEFS=[
- {id:'mira',name:'MIRA THE MERCHANT',role:'shop',sprite:'mira',x:1500,y:1360,range:150,
+ {id:'mira',name:'MIRA THE MERCHANT',role:'shop',sprite:'mira',x:1970,y:1560,range:150,
   line:'Mira: "Potions, timber, stone — and I buy every material the fields drop!"'},
- {id:'bram',name:'BRAM THE INNKEEPER',role:'inn',sprite:'bram',x:3700,y:1360,range:150,
+ {id:'bram',name:'BRAM THE INNKEEPER',role:'inn',sprite:'bram',x:3230,y:1560,range:150,
   line:'Bram: "A warm bed mends any hunter. Rest here, gods can wait."'},
- {id:'sera',name:'CAPTAIN SERA',role:'quest',sprite:'sera',x:1500,y:2890,range:240,
+ {id:'sera',name:'CAPTAIN SERA',role:'quest',sprite:'sera',x:1970,y:2900,range:240,
   line:'Sera: "The board always has work, hunter. Coin and glory both."'},
- {id:'wren',name:'ELDER WREN',role:'storage',sprite:'wren',x:3700,y:2860,range:150,
+ {id:'wren',name:'ELDER WREN',role:'storage',sprite:'wren',x:3230,y:2900,range:150,
   line:'Wren: "Leave your treasures with me. Havenreach keeps them safe."'},
  {id:'pip',name:'PIP',role:'folk',sprite:'pip',scale:.78, // v144 own face: blond freckled boy
-x:2250,y:1650,range:620,
+x:1500,y:1660,range:460,
   line:'Pip: "Did you really chain a god? Tell me everything!"'},
  {id:'odda',name:'ODDA',role:'folk',sprite:'odda', // v144 own face: auburn headscarf market woman
-x:3000,y:2150,range:620,
+x:3720,y:2140,range:460,
   line:'Odda: "Sell your materials to Mira before the long hunt north."'},
  {id:'lune',name:'LUNE',role:'folk',sprite:'lune',scale:.92, // v144 own face: silver-lavender braids
-x:2600,y:1450,range:560,
+x:2600,y:1120,range:420,
   line:'Lune: "The fountain water sparkles when a god falls. I saw it!"'},
  {id:'garrick',name:'GARRICK',role:'folk',sprite:'garrick', // v144 own face: bearded map-keeper
-x:2150,y:2250,range:620,
+x:1500,y:2200,range:460,
   line:'Garrick: "East gate to Your Temple and Eldermere — the hunt starts there. North gate to Virell Vale."'}];
 function initTownNPCs(){
  townNPCs=area==='havenreach'?TOWN_NPC_DEFS.map((d,i)=>({...d,hx:d.x,hy:d.y,
@@ -6405,6 +6478,7 @@ function updateTownNPCs(){if(area!=='havenreach'||townPanel)return;
    const a=Math.random()*6.283,r=60+Math.random()*n.range;
    let tx=Math.max(360,Math.min(W-360,n.hx+Math.cos(a)*r));
    let ty=Math.max(420,Math.min(H-360,n.hy+Math.sin(a)*r*.72));
+   if(n.role==='folk'&&tx>1850&&tx<3350&&ty>1450&&ty<2350){tx=n.hx;ty=n.hy} // v192 folk keep landmark plaza clean
    const f=collideTown({x:tx,y:ty+40});n.tx=f.x;n.ty=f.y-40}); // target never inside a building/fountain
   const f=collideTown({x:n.x,y:n.y+40});
   if(Math.abs(f.x-n.x)+Math.abs(f.y-40-n.y)>1){n.vx*=.55;n.vy*=.55} // soften contact, no jitter
@@ -6562,12 +6636,11 @@ function drawTownSmoke(x,y,seed){ // chimney smoke puffs
   ctx.beginPath();ctx.arc(x+Math.sin(time/15+i*1.7+seed)*8+p*34,
    y-p*104,9+p*20,0,6.29);ctx.fill()}}
 function drawTownBuilding(b){
- const h=b.kind==='house'?400:520,bottom=b.y+26;
+ const h=b.dh||520,bottom=b.y+26; // v191 per-building height
  if(!inView(b.x,b.y-220,760))return;
  if(!townImg(b.spr)){drawTownBuildingVector(b);return}
- const w=drawTownSprite(b.spr,b.x,bottom,h,{hue:b.hue||0,shadow:b.w*1.02});
+ const w=drawTownSprite(b.spr,b.x,bottom,h,{flip:!!b.flip,shadow:b.w*1.02});
  drawGlow(b.x,bottom-70,120,'#fbbf24',.20+.06*Math.sin(time/11+b.x)); // door light
- drawTownSmoke(b.x+w*.27,bottom-h+34,b.x%97);
   if(b.label){ctx.font='bold 25px Georgia';ctx.textAlign='center';
    const sw=ctx.measureText(b.label).width+104;
    const py=bottom-h-64+Math.sin(time/24+b.x)*2;
@@ -6590,25 +6663,25 @@ function drawTownBoard(){const{x,y}=TOWN_BOARD;if(!inView(x,y,340))return;
  const ready=townQuests.some(townQuestReady),offer=townQuests.some(q=>q.state==='offer');
  if(ready||offer){ctx.fillStyle=ready?'#4ade80':'#fbbf24';ctx.font='bold 36px Georgia';
   ctx.fillText(ready?'✓':'!',x,y-262+Math.sin(time/6)*4)}}
-function drawTownFountain(){const fx=2600,fy=2092;
+function drawTownFountain(){const fx=2600,fy=2160;
  if(!inView(fx,1900,560))return;
- if(!townImg('tfountain'))return;
- drawTownSprite('tfountain',fx,fy,384,{shadow:430});
+ if(!townImg('t191fountain'))return;
+ drawTownSprite('t191fountain',fx,fy,540,{shadow:560}); // v192 grand landmark fountain
  // animated water over the sprite: falling streams, droplets, ripples
  ctx.strokeStyle='rgba(186,230,253,.55)';ctx.lineWidth=3;ctx.lineCap='round';
- for(const sx of[-58,-30,0,30,58]){const wob=Math.sin(time/5+sx)*4;
-  ctx.beginPath();ctx.moveTo(fx+sx*.32,1832);
-  ctx.quadraticCurveTo(fx+sx*1.35+wob,1906,fx+sx*2.05,1996);ctx.stroke()}
+ for(const sx of[-78,-40,0,40,78]){const wob=Math.sin(time/5+sx)*4;
+  ctx.beginPath();ctx.moveTo(fx+sx*.42,1810);
+  ctx.quadraticCurveTo(fx+sx*1.8+wob,1910,fx+sx*2.7,2030);ctx.stroke()}
  ctx.fillStyle='rgba(224,242,254,.95)';
  for(let i=0;i<16;i++){const p=((time*1.6+i*17)%68)/68,a=i*2.4;
   ctx.beginPath();ctx.arc(fx+Math.cos(a)*(26+p*118),
-   1822+p*176-Math.sin(p*3.14)*44,2.6+p*2.4,0,6.29);ctx.fill()}
+   1800+p*230-Math.sin(p*3.14)*56,2.6+p*2.4,0,6.29);ctx.fill()}
  // BUILD v120: fountain ripple rings removed
- drawGlow(fx,1818,76,'#7dd3fc',.38+.13*Math.sin(time/9))}
+ drawGlow(fx,1796,96,'#7dd3fc',.38+.13*Math.sin(time/9))}
 function drawTownBench(bn){const[bx,by]=bn;if(!inView(bx,by,300))return;
- drawTownSprite('tbench',bx,by+26,140,{shadow:170})} // v118 front-facing, no flip
+ drawTownSprite('t191bench',bx,by+26,132,{shadow:170})} // v191 white-gold bench
 function drawTownPot(px,py){if(!inView(px,py,260))return;
- drawTownSprite('tpot',px,py+24,128,{shadow:112})} // v118 front-facing top-down pot
+ drawTownSprite('t191planter',px,py+24,118,{shadow:170})} // v191 white-gold planter
 function drawTownBirds(){ // a little flock crosses the town now and then
  const bx=((time*2.1)%7600)-1300,by=820+Math.sin(time/40)*70;
  if(!inView(bx,by,700))return;
@@ -6624,8 +6697,8 @@ function drawTownGround(){
  // BUILD v118: flower pots are upright Y-sorted entities (townEntities)
  // drifting petals over the plaza
  ctx.fillStyle='rgba(244,114,182,.75)';
- for(let i=0;i<22;i++){const px=1900+((i*337+time*(1.1+(i%4)*.3))%1400);
-  const py=1420+((i*211+time*.55)%960)+Math.sin(time/9+i*2.1)*16;
+ for(let i=0;i<22;i++){const px=1700+((i*337+time*(1.1+(i%4)*.3))%1800);
+  const py=1360+((i*211+time*.55)%1080)+Math.sin(time/9+i*2.1)*16;
   if(inView(px,py,40)){ctx.beginPath();ctx.ellipse(px,py,5,2.6,i+time/20,0,6.29);ctx.fill()}}
  // butterflies around the flower pots
  for(let i=0;i<7;i++){const[fx,fy]=TOWN_POTS[i%TOWN_POTS.length];
@@ -6767,11 +6840,15 @@ function drawTownNPCs(){if(area!=='havenreach')return;
  for(const n of townNPCs)drawTownNPC(n)}
 // BUILD v114 unified Y-sort: every building / prop / NPC draws behind
 // the hero while its base is north of the hero, in front while south.
+function drawTownDecor(d){if(!inView(d.x,d.y-d.h/2,620))return;
+ drawTownSprite(d.key,d.x,d.y,d.h,{shadow:d.shadow});
+ if(d.key==='t191lamp')drawGlow(d.x,d.y-d.h+58,72,'#7dd3fc',.34+.10*Math.sin(time/9+d.x+d.y))}
 function townEntities(){const list=[];
+ for(const d of TOWN_DECOR)list.push({y:d.y,f:()=>drawTownDecor(d)}); // v191 Y-sorted grid decor
  for(const b of TOWN_BUILDINGS)list.push({y:b.y+26,f:()=>drawTownBuilding(b)});
  for(const st of TOWN_STALLS)list.push({y:st.y+48,f:()=>drawTownStall(st)});
  list.push({y:TOWN_BOARD.y+38,f:drawTownBoard});
- list.push({y:2064,f:drawTownFountain});
+ list.push({y:2132,f:drawTownFountain});
  for(const[px,py]of TOWN_POTS)list.push({y:py+24,f:()=>drawTownPot(px,py)}); // v118
  for(const bn of TOWN_BENCHES)list.push({y:bn[1]+26,f:()=>drawTownBench(bn)});
  for(const n of townNPCs)list.push({y:n.y+48,f:()=>drawTownNPC(n)});
@@ -10787,7 +10864,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v190 — SIDE EXIT FIX · DAY-NIGHT');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v192 — HAVENREACH OPEN PLAZA · DAY-NIGHT');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -11134,7 +11211,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v190 — SIDE EXIT FIX · DAY-NIGHT',586,572);
+  ctx.fillText('BUILD v192 — HAVENREACH OPEN PLAZA · DAY-NIGHT',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -11159,11 +11236,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v190 — SIDE EXIT FIX · DAY-NIGHT · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v192 — HAVENREACH OPEN PLAZA · DAY-NIGHT · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v190 — SIDE EXIT FIX · DAY-NIGHT · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v192 — HAVENREACH OPEN PLAZA · DAY-NIGHT · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
