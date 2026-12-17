@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v184</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v185</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -117,6 +117,7 @@ abyss181floor:'assets/abyss181-floor.webp',abyss181pillar:'assets/abyss181-pilla
 volcano182floor:'assets/volcano182-floor.webp',volcano182pillar:'assets/volcano182-pillar.webp',volcano182lamp:'assets/volcano182-lamp.webp',volcano182pedestal:'assets/volcano182-pedestal.webp',volcano182stairs:'assets/volcano182-stairs.webp',volcano182backwall:'assets/volcano182-backwall.webp',volcano182oak:'assets/tree-volcano-oak.webp',volcano182pine:'assets/tree-volcano-pine.webp',volcano182willow:'assets/tree-volcano-willow.webp',hunt_ignivar0SheetD:'assets/ignivar-v182-lavajaw-down.webp',hunt_ignivar0SheetS:'assets/ignivar-v182-lavajaw-side.webp',hunt_ignivar0SheetU:'assets/ignivar-v182-lavajaw-up.webp',hunt_ignivar1SheetD:'assets/ignivar-v182-volcanoreaver-down.webp',hunt_ignivar1SheetS:'assets/ignivar-v182-volcanoreaver-side.webp',hunt_ignivar1SheetU:'assets/ignivar-v182-volcanoreaver-up.webp',hunt_ignivar2SheetD:'assets/ignivar-v182-obsidianhorn-down.webp',hunt_ignivar2SheetS:'assets/ignivar-v182-obsidianhorn-side.webp',hunt_ignivar2SheetU:'assets/ignivar-v182-obsidianhorn-up.webp',hunt_ignivar3SheetD:'assets/ignivar-v182-magmagolem-down.webp',hunt_ignivar3SheetS:'assets/ignivar-v182-magmagolem-side.webp',hunt_ignivar3SheetU:'assets/ignivar-v182-magmagolem-up.webp',hunt_ignivar4SheetD:'assets/ignivar-v182-ashwing-down.webp',hunt_ignivar4SheetS:'assets/ignivar-v182-ashwing-side.webp',hunt_ignivar4SheetU:'assets/ignivar-v182-ashwing-up.webp',hunt_ignivar5SheetD:'assets/ignivar-v182-eruptionmaw-down.webp',hunt_ignivar5SheetS:'assets/ignivar-v182-eruptionmaw-side.webp',hunt_ignivar5SheetU:'assets/ignivar-v182-eruptionmaw-up.webp',mon_cinderjawSheetD:'assets/ignivar-v182-cinderjaw-down.webp',mon_cinderjawSheetS:'assets/ignivar-v182-cinderjaw-side.webp',mon_cinderjawSheetU:'assets/ignivar-v182-cinderjaw-up.webp',mon_pyregolemSheetD:'assets/ignivar-v182-pyregolem-down.webp',mon_pyregolemSheetS:'assets/ignivar-v182-pyregolem-side.webp',mon_pyregolemSheetU:'assets/ignivar-v182-pyregolem-up.webp',mon_lavahornSheetD:'assets/ignivar-v182-lavahorn-down.webp',mon_lavahornSheetS:'assets/ignivar-v182-lavahorn-side.webp',mon_lavahornSheetU:'assets/ignivar-v182-lavahorn-up.webp', // BUILD v182 volcano-god altar set + volcano trees + hero-style monster sheets
 death183floor:'assets/death183-floor.webp',death183pillar:'assets/death183-pillar.webp',death183lamp:'assets/death183-lamp.webp',death183pedestal:'assets/death183-pedestal.webp',death183stairs:'assets/death183-stairs.webp',death183backwall:'assets/death183-backwall.webp',death183oak:'assets/tree-death-oak.webp',death183pine:'assets/tree-death-pine.webp',death183willow:'assets/tree-death-willow.webp',hunt_vharos0SheetD:'assets/vharos-v183-gravejaw-down.webp',hunt_vharos0SheetS:'assets/vharos-v183-gravejaw-side.webp',hunt_vharos0SheetU:'assets/vharos-v183-gravejaw-up.webp',hunt_vharos1SheetD:'assets/vharos-v183-bonereaver-down.webp',hunt_vharos1SheetS:'assets/vharos-v183-bonereaver-side.webp',hunt_vharos1SheetU:'assets/vharos-v183-bonereaver-up.webp',hunt_vharos2SheetD:'assets/vharos-v183-tombhorn-down.webp',hunt_vharos2SheetS:'assets/vharos-v183-tombhorn-side.webp',hunt_vharos2SheetU:'assets/vharos-v183-tombhorn-up.webp',hunt_vharos3SheetD:'assets/vharos-v183-cryptgolem-down.webp',hunt_vharos3SheetS:'assets/vharos-v183-cryptgolem-side.webp',hunt_vharos3SheetU:'assets/vharos-v183-cryptgolem-up.webp',hunt_vharos4SheetD:'assets/vharos-v183-deathwing-down.webp',hunt_vharos4SheetS:'assets/vharos-v183-deathwing-side.webp',hunt_vharos4SheetU:'assets/vharos-v183-deathwing-up.webp',hunt_vharos5SheetD:'assets/vharos-v183-gravemaw-down.webp',hunt_vharos5SheetS:'assets/vharos-v183-gravemaw-side.webp',hunt_vharos5SheetU:'assets/vharos-v183-gravemaw-up.webp',mon_bonekinSheetD:'assets/vharos-v183-bonekin-down.webp',mon_bonekinSheetS:'assets/vharos-v183-bonekin-side.webp',mon_bonekinSheetU:'assets/vharos-v183-bonekin-up.webp',mon_graveshadeSheetD:'assets/vharos-v183-graveshade-down.webp',mon_graveshadeSheetS:'assets/vharos-v183-graveshade-side.webp',mon_graveshadeSheetU:'assets/vharos-v183-graveshade-up.webp',mon_mirrormawSheetD:'assets/vharos-v183-mirrormaw-down.webp',mon_mirrormawSheetS:'assets/vharos-v183-mirrormaw-side.webp',mon_mirrormawSheetU:'assets/vharos-v183-mirrormaw-up.webp', // BUILD v183 death-god altar set + death trees + hero-style monster sheets
 nightmare184floor:'assets/nightmare184-floor.webp',nightmare184pillar:'assets/nightmare184-pillar.webp',nightmare184lamp:'assets/nightmare184-lamp.webp',nightmare184pedestal:'assets/nightmare184-pedestal.webp',nightmare184stairs:'assets/nightmare184-stairs.webp',nightmare184backwall:'assets/nightmare184-backwall.webp',nightmare184oak:'assets/tree-nightmare-oak.webp',nightmare184pine:'assets/tree-nightmare-pine.webp',nightmare184willow:'assets/tree-nightmare-willow.webp',hunt_vexmora0SheetD:'assets/vexmora-v184-nightmarejaw-down.webp',hunt_vexmora0SheetS:'assets/vexmora-v184-nightmarejaw-side.webp',hunt_vexmora0SheetU:'assets/vexmora-v184-nightmarejaw-up.webp',hunt_vexmora1SheetD:'assets/vexmora-v184-dreamfiend-down.webp',hunt_vexmora1SheetS:'assets/vexmora-v184-dreamfiend-side.webp',hunt_vexmora1SheetU:'assets/vexmora-v184-dreamfiend-up.webp',hunt_vexmora2SheetD:'assets/vexmora-v184-dreadhorn-down.webp',hunt_vexmora2SheetS:'assets/vexmora-v184-dreadhorn-side.webp',hunt_vexmora2SheetU:'assets/vexmora-v184-dreadhorn-up.webp',hunt_vexmora3SheetD:'assets/vexmora-v184-mirrorreaver-down.webp',hunt_vexmora3SheetS:'assets/vexmora-v184-mirrorreaver-side.webp',hunt_vexmora3SheetU:'assets/vexmora-v184-mirrorreaver-up.webp',hunt_vexmora4SheetD:'assets/vexmora-v184-nightwingfiend-down.webp',hunt_vexmora4SheetS:'assets/vexmora-v184-nightwingfiend-side.webp',hunt_vexmora4SheetU:'assets/vexmora-v184-nightwingfiend-up.webp',hunt_vexmora5SheetD:'assets/vexmora-v184-nightmaremaw-down.webp',hunt_vexmora5SheetS:'assets/vexmora-v184-nightmaremaw-side.webp',hunt_vexmora5SheetU:'assets/vexmora-v184-nightmaremaw-up.webp',mon_dreadmawSheetD:'assets/vexmora-v184-dreadmaw-down.webp',mon_dreadmawSheetS:'assets/vexmora-v184-dreadmaw-side.webp',mon_dreadmawSheetU:'assets/vexmora-v184-dreadmaw-up.webp',mon_nighthornSheetD:'assets/vexmora-v184-nighthorn-down.webp',mon_nighthornSheetS:'assets/vexmora-v184-nighthorn-side.webp',mon_nighthornSheetU:'assets/vexmora-v184-nighthorn-up.webp',mon_dreamreaverSheetD:'assets/vexmora-v184-dreamreaver-down.webp',mon_dreamreaverSheetS:'assets/vexmora-v184-dreamreaver-side.webp',mon_dreamreaverSheetU:'assets/vexmora-v184-dreamreaver-up.webp', // BUILD v184 nightmare-god altar set + nightmare trees + hero-style monster sheets
+time185floor:'assets/time185-floor.webp',time185pillar:'assets/time185-pillar.webp',time185lamp:'assets/time185-lamp.webp',time185pedestal:'assets/time185-pedestal.webp',time185stairs:'assets/time185-stairs.webp',time185backwall:'assets/time185-backwall.webp',time185oak:'assets/tree-time-oak.webp',time185pine:'assets/tree-time-pine.webp',time185willow:'assets/tree-time-willow.webp',hunt_aevaris0SheetD:'assets/aevaris-v185-timejaw-down.webp',hunt_aevaris0SheetS:'assets/aevaris-v185-timejaw-side.webp',hunt_aevaris0SheetU:'assets/aevaris-v185-timejaw-up.webp',hunt_aevaris1SheetD:'assets/aevaris-v185-chronoreaver-down.webp',hunt_aevaris1SheetS:'assets/aevaris-v185-chronoreaver-side.webp',hunt_aevaris1SheetU:'assets/aevaris-v185-chronoreaver-up.webp',hunt_aevaris2SheetD:'assets/aevaris-v185-hourglasshorn-down.webp',hunt_aevaris2SheetS:'assets/aevaris-v185-hourglasshorn-side.webp',hunt_aevaris2SheetU:'assets/aevaris-v185-hourglasshorn-up.webp',hunt_aevaris3SheetD:'assets/aevaris-v185-timegolem-down.webp',hunt_aevaris3SheetS:'assets/aevaris-v185-timegolem-side.webp',hunt_aevaris3SheetU:'assets/aevaris-v185-timegolem-up.webp',hunt_aevaris4SheetD:'assets/aevaris-v185-glasswingfiend-down.webp',hunt_aevaris4SheetS:'assets/aevaris-v185-glasswingfiend-side.webp',hunt_aevaris4SheetU:'assets/aevaris-v185-glasswingfiend-up.webp',hunt_aevaris5SheetD:'assets/aevaris-v185-timemaw-down.webp',hunt_aevaris5SheetS:'assets/aevaris-v185-timemaw-side.webp',hunt_aevaris5SheetU:'assets/aevaris-v185-timemaw-up.webp',mon_ticklingSheetD:'assets/aevaris-v185-tickling-down.webp',mon_ticklingSheetS:'assets/aevaris-v185-tickling-side.webp',mon_ticklingSheetU:'assets/aevaris-v185-tickling-up.webp',mon_glasswingSheetD:'assets/aevaris-v185-glasswing-down.webp',mon_glasswingSheetS:'assets/aevaris-v185-glasswing-side.webp',mon_glasswingSheetU:'assets/aevaris-v185-glasswing-up.webp',mon_chronovaneSheetD:'assets/aevaris-v185-chronovane-down.webp',mon_chronovaneSheetS:'assets/aevaris-v185-chronovane-side.webp',mon_chronovaneSheetU:'assets/aevaris-v185-chronovane-up.webp', // BUILD v185 time-god altar set + time trees + hero-style monster sheets
  alt148floor:'assets/altar-v148-floor.webp',alt148pillar:'assets/altar-v148-pillar.webp',alt148broken:'assets/altar-v148-broken.webp',alt148brazier:'assets/altar-v148-brazier.webp',alt148statue:'assets/altar-v148-statue.webp',alt148stairs:'assets/altar-v148-stairs.webp',alt151stairs:'assets/altar-v151-stairs.webp',seal153floor:'assets/seal-v153-floor.webp',seal153cell:'assets/seal-v153-cell.webp',seal153pillar:'assets/seal-v153-pillar.webp',seal153chain:'assets/seal-v153-chain.webp',tmp161barrier:'assets/temple-v161-barrier.webp',tmp161pillar:'assets/temple-v161-gatepillar.webp',hunt_eldermere0:'assets/hunt-eldermere-v162-0.webp',hunt_eldermere0S:'assets/hunt-eldermere-v162-0S.webp',hunt_eldermere0U:'assets/hunt-eldermere-v162-0U.webp',hunt_eldermere1:'assets/hunt-eldermere-v162-1.webp',hunt_eldermere1S:'assets/hunt-eldermere-v162-1S.webp',hunt_eldermere1U:'assets/hunt-eldermere-v162-1U.webp',hunt_eldermere2:'assets/hunt-eldermere-v162-2.webp',hunt_eldermere2S:'assets/hunt-eldermere-v162-2S.webp',hunt_eldermere2U:'assets/hunt-eldermere-v162-2U.webp',hunt_eldermere3:'assets/hunt-eldermere-v162-3.webp',hunt_eldermere3S:'assets/hunt-eldermere-v162-3S.webp',hunt_eldermere3U:'assets/hunt-eldermere-v162-3U.webp',hunt_eldermere4:'assets/hunt-eldermere-v162-4.webp',hunt_eldermere4S:'assets/hunt-eldermere-v162-4S.webp',hunt_eldermere4U:'assets/hunt-eldermere-v162-4U.webp',hunt_eldermere5:'assets/hunt-eldermere-v162-5.webp',hunt_eldermere5S:'assets/hunt-eldermere-v162-5S.webp',hunt_eldermere5U:'assets/hunt-eldermere-v162-5U.webp',mon_emberkin:'assets/spr-mon_emberkin-v162.webp',mon_emberkinS:'assets/spr-mon_emberkin-v162S.webp',mon_emberkinU:'assets/spr-mon_emberkin-v162U.webp',mon_ashwraith:'assets/spr-mon_ashwraith-v162.webp',mon_ashwraithS:'assets/spr-mon_ashwraith-v162S.webp',mon_ashwraithU:'assets/spr-mon_ashwraith-v162U.webp',mon_magmavor:'assets/spr-mon_magmavor-v162.webp',mon_magmavorS:'assets/spr-mon_magmavor-v162S.webp',mon_magmavorU:'assets/spr-mon_magmavor-v162U.webp',hunt_eldermere0SheetD:'assets/elder-v166-emberjaw-down.webp',hunt_eldermere0SheetS:'assets/elder-v166-emberjaw-side.webp',hunt_eldermere0SheetU:'assets/elder-v166-emberjaw-up.webp',hunt_eldermere1SheetD:'assets/elder-v166-pyrehorn-down.webp',hunt_eldermere1SheetS:'assets/elder-v166-pyrehorn-side.webp',hunt_eldermere1SheetU:'assets/elder-v166-pyrehorn-up.webp',hunt_eldermere2SheetD:'assets/elder-v166-ashreaver-down.webp',hunt_eldermere2SheetS:'assets/elder-v166-ashreaver-side.webp',hunt_eldermere2SheetU:'assets/elder-v166-ashreaver-up.webp',hunt_eldermere3SheetD:'assets/elder-v166-cinderwing-down.webp',hunt_eldermere3SheetS:'assets/elder-v166-cinderwing-side.webp',hunt_eldermere3SheetU:'assets/elder-v166-cinderwing-up.webp',hunt_eldermere4SheetD:'assets/elder-v166-magmaul-down.webp',hunt_eldermere4SheetS:'assets/elder-v166-magmaul-side.webp',hunt_eldermere4SheetU:'assets/elder-v166-magmaul-up.webp',hunt_eldermere5SheetD:'assets/elder-v166-flamemaw-down.webp',hunt_eldermere5SheetS:'assets/elder-v166-flamemaw-side.webp',hunt_eldermere5SheetU:'assets/elder-v166-flamemaw-up.webp',mon_emberkinSheetD:'assets/elder-v166-emberkin-down.webp',mon_emberkinSheetS:'assets/elder-v166-emberkin-side.webp',mon_emberkinSheetU:'assets/elder-v166-emberkin-up.webp',mon_ashwraithSheetD:'assets/elder-v166-ashwraith-down.webp',mon_ashwraithSheetS:'assets/elder-v166-ashwraith-side.webp',mon_ashwraithSheetU:'assets/elder-v166-ashwraith-up.webp',mon_magmavorSheetD:'assets/elder-v166-magmavor-down.webp',mon_magmavorSheetS:'assets/elder-v166-magmavor-side.webp',mon_magmavorSheetU:'assets/elder-v166-magmavor-up.webp'}; // v163 Eldermere true-frame sheets idle/walk4/atk x down/side/up // v162 Eldermere grounded consistent set // v161 stone barrier + town entrance pillars // v153 Aula Segel separate assets // v148 set + v151 frontal stairs
 // BUILD v124 LAZY SPRITES: the 217 sprites that used to be embedded as
 // base64 in this file (9.2MB HTML, ~24MP decoded up front) are now
@@ -226,6 +227,8 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
  if(id==='vharos'){const B=['hunt_vharos0', 'hunt_vharos1', 'hunt_vharos2', 'hunt_vharos3', 'hunt_vharos4', 'hunt_vharos5', 'mon_bonekin', 'mon_graveshade', 'mon_mirrormaw'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v183 down sheets first
  if(id==='vexmora')keys.push('nightmare184oak','nightmare184pine','nightmare184willow','nightmare184floor','nightmare184pillar','nightmare184lamp','nightmare184pedestal','nightmare184stairs','nightmare184backwall'); // v184 nightmare trees + altar
  if(id==='vexmora'){const B=['hunt_vexmora0', 'hunt_vexmora1', 'hunt_vexmora2', 'hunt_vexmora3', 'hunt_vexmora4', 'hunt_vexmora5', 'mon_dreadmaw', 'mon_nighthorn', 'mon_dreamreaver'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v184 down sheets first
+ if(id==='aevaris')keys.push('time185oak','time185pine','time185willow','time185floor','time185pillar','time185lamp','time185pedestal','time185stairs','time185backwall'); // v185 time trees + altar
+ if(id==='aevaris'){const B=['hunt_aevaris0', 'hunt_aevaris1', 'hunt_aevaris2', 'hunt_aevaris3', 'hunt_aevaris4', 'hunt_aevaris5', 'mon_tickling', 'mon_glasswing', 'mon_chronovane'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v185 down sheets first
  if(id==='templehome'){keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU'); // BUILD v138 envoy war
 } // v155: no prison cells behind the temple — gods live in the Seal Halls
  return keys}
@@ -414,7 +417,7 @@ const MAP_DEFS=[
  ['ignivar','ignivar','ASHKAR VOLCANO','GRAND VOLCANO ALTAR',[11,12,24],'rgba(249,115,22,.16)','#4a2c20',['volcano182oak','volcano182pine','volcano182willow'],'Ignivar, God of the Volcano, reigns over ash and ember.',null,11,[5,4,5,11],0], // BUILD v182 ember oak/pine/willow + grand volcano altar, NPC removed (town only),
  ['vharos','vharos','NECROPOLIS','GRAND DEATH ALTAR',[13,3,22],'rgba(132,204,22,.12)','#33382e',['death183oak','death183pine','death183willow'],'Vharos, God of Small Death, haunts the fog swamp.',null,11,[5,4,5,11],0], // BUILD v183 death oak/pine/willow + grand death altar, no NPC/paving,
  ['vexmora','vexmora','NIGHTMARE SWAMP','GRAND NIGHTMARE ALTAR',[13,14,20],'rgba(168,85,247,.17)','#2c2438',['nightmare184oak','nightmare184pine','nightmare184willow'],'Vexmora, God of Nightmares, dreams in the swamp.',null,11,[5,4,5,11],0], // BUILD v184 nightmare oak/pine/willow + grand nightmare altar, no NPC/paving,
- ['aevaris','aevaris','CRACKED PURPLE LAND','CRACKED-TIME SHRINE',[14,11,20],'rgba(192,132,252,.16)','#3b2a4d',['rorock','rorock','pine'],'Aevaris, God of Cracked Time, broke this land.',null,14,[14,15,11,14],0],
+ ['aevaris','aevaris','CRACKED PURPLE LAND','GRAND TIME ALTAR',[14,11,20],'rgba(192,132,252,.16)','#3b2a4d',['time185oak','time185pine','time185willow'],'Aevaris, God of Cracked Time, broke this land.',null,11,[5,4,5,11],0], // BUILD v185 time oak/pine/willow + grand time altar, no NPC/paving,
  ['nocthelia','nocthelia','MOONLIT FIELD','MOON SHRINE',[10,15,23],'rgba(129,140,248,.20)','#3a4066',['rotree','pine','rotree'],'Nocthelia, Goddess of the Moon, walks the pale field.',null,15,[15,5,14,5],0],
  ['sylvarune','sylvarune','ANCIENT FOREST','FOREST SHRINE',[3,1,17],'rgba(74,222,128,.13)','#23402a',['rotree','tree','pine'],'Sylvarune, Mother of the Forest, roots run deep.',null,11,[3,5,11,5],0],
  ['caelivorn','caelivorn','SKY OF AEVHARIS','STORM SHRINE',[15,10,23],'rgba(125,211,252,.14)','#7fb2d9',['rotree','tree','rotree'],'Caelivorn, God of Storms, drifts above the clouds.',null,15,[15,10,5,15],0],
@@ -550,7 +553,7 @@ function paveRect(x,y,w,h,trim){
   ctx.strokeRect(x+2,y+2,w-4,h-4);
   ctx.strokeStyle='rgba(255,244,214,.32)';ctx.lineWidth=2;
   ctx.strokeRect(x+8,y+8,w-16,h-16)}}
-function drawGateLanes(id){if(id==='havenreach'||id==='vexmora'||id==='vharos'||id==='vexmora'||id==='ignivar'||id==='thalorune'||id==='marivelle'||id==='ondrelle'||id==='templehome'||id==='eldermere'||id==='vaelthorne'||id==='aeralis'||id==='goldric'||id==='aurelith'||id==='durnok'||id==='kazerath')return; // v171/v175/v176/v177/v178 no paving // v165 Eldermere stone road removed // v157 no road in temple // BUILD v121: NO paving lane into Virell Vale — grass runs right up to its gates; town roads already reach Havenreach gates
+function drawGateLanes(id){if(id==='havenreach'||id==='aevaris'||id==='vexmora'||id==='vharos'||id==='vexmora'||id==='aevaris'||id==='ignivar'||id==='thalorune'||id==='marivelle'||id==='ondrelle'||id==='templehome'||id==='eldermere'||id==='vaelthorne'||id==='aeralis'||id==='goldric'||id==='aurelith'||id==='durnok'||id==='kazerath')return; // v171/v175/v176/v177/v178 no paving // v165 Eldermere stone road removed // v157 no road in temple // BUILD v121: NO paving lane into Virell Vale — grass runs right up to its gates; town roads already reach Havenreach gates
  for(const g of gatesOf(id)){const r=gateLaneRect(g);paveRect(r[0],r[1],r[2],r[3],true)}}
 function drawVirellGlow(){ // BUILD v121: soft blue glow pools drifting over the vale floor (filled light, no ring lines, no river)
  ctx.save();ctx.globalCompositeOperation='lighter';
@@ -674,7 +677,7 @@ function checkWorldCrossing(){if(!P||sealing||sealCapture||warp)return;
 // looking across a border shows two barrier bands back to back.
 function barrierKind(id){
  if(id==='havenreach')return'wall'; // BUILD v113 town wall
- if(['durnok','aevaris','vorathiel','caelivorn'].includes(id))return'cliff'; // v182 Ignivar barrier = volcano trees
+ if(['durnok','vorathiel','caelivorn'].includes(id))return'cliff'; // v182 Ignivar barrier = volcano trees
  if(id==='templehome')return'stonewall'; // v161 Harper: pembatas sprite batu bagus di semua pinggir maps kuil
  if(['nocthelia'].includes(id))return'fence'; // v180 Marivelle barrier = coral trees // v171 Aeralis barrier = wind trees // v165 Eldermere barrier = fire trees // BUILD v121: Virell Vale barrier is its new water trees, not the crystal fence
  return'trees'}
@@ -903,6 +906,8 @@ function drawNeighborChunks(camX,camY){const vw=viewW/CAM_ZOOM;
   else if(id==='vharos'){drawDeathAltarBack();
    drawPropsGround(regionProps(id))}
   else if(id==='vexmora'){drawNightmareAltarBack();
+   drawPropsGround(regionProps(id))}
+  else if(id==='aevaris'){drawTimeAltarBack();
    drawPropsGround(regionProps(id))}
   else drawPropsGround(regionProps(id));
   const deco=MAP_DECO[id];
@@ -1374,7 +1379,7 @@ function drawPropGround(p){const[kind,x,y,h]=p;if(kind==='rolamp')return; // v15
 function drawPropSprite(p){const[kind,x,y,h,flip]=p;
  if(kind==='rolamp')return; // v156: stone furnaces removed (Harper: hapus semua tungku api)
  if(!IMG[kind]||!IMG[kind].complete)return;
- if(kind==='rotree'||kind==='tree'||kind==='pine'||kind==='vwillow'||kind==='vmangrove'||kind==='vbirch'||kind==='efireoak'||kind==='efirepine'||kind==='efirewillow'||kind==='vaeloak'||kind==='vaelpine'||kind==='vaelwillow'||kind==='aeroak'||kind==='aerpine'||kind==='aerwillow'||kind==='goldoak'||kind==='goldpine'||kind==='goldwillow'||kind==='dawnoak'||kind==='dawnpine'||kind==='dawnwillow'||kind==='mountoak'||kind==='mountpine'||kind==='mountwillow'||kind==='boltoak'||kind==='boltpine'||kind==='boltwillow'||kind==='riveroak'||kind==='riverpine'||kind==='riverwillow'||kind==='shallowoak'||kind==='shallowpine'||kind==='shallowwillow'||kind==='abyss181oak'||kind==='abyss181pine'||kind==='abyss181willow'||kind==='volcano182oak'||kind==='volcano182pine'||kind==='volcano182willow'||kind==='death183oak'||kind==='death183pine'||kind==='death183willow'||kind==='nightmare184oak'||kind==='nightmare184pine'||kind==='nightmare184willow') // BUILD v120/v121: big generated trees, upright and still
+ if(kind==='rotree'||kind==='tree'||kind==='pine'||kind==='vwillow'||kind==='vmangrove'||kind==='vbirch'||kind==='efireoak'||kind==='efirepine'||kind==='efirewillow'||kind==='vaeloak'||kind==='vaelpine'||kind==='vaelwillow'||kind==='aeroak'||kind==='aerpine'||kind==='aerwillow'||kind==='goldoak'||kind==='goldpine'||kind==='goldwillow'||kind==='dawnoak'||kind==='dawnpine'||kind==='dawnwillow'||kind==='mountoak'||kind==='mountpine'||kind==='mountwillow'||kind==='boltoak'||kind==='boltpine'||kind==='boltwillow'||kind==='riveroak'||kind==='riverpine'||kind==='riverwillow'||kind==='shallowoak'||kind==='shallowpine'||kind==='shallowwillow'||kind==='abyss181oak'||kind==='abyss181pine'||kind==='abyss181willow'||kind==='volcano182oak'||kind==='volcano182pine'||kind==='volcano182willow'||kind==='death183oak'||kind==='death183pine'||kind==='death183willow'||kind==='nightmare184oak'||kind==='nightmare184pine'||kind==='nightmare184willow'||kind==='time185oak'||kind==='time185pine'||kind==='time185willow') // BUILD v120/v121: big generated trees, upright and still
   drawSprite(IMG[kind],x,y-h/2,h,flip,false)
  else drawSprite(IMG[kind],x,y-h/2,h,flip,false)}
 function drawPropsGround(list){for(const p of list)if(inView(p[1],p[2],440))drawPropGround(p);
@@ -1838,6 +1843,7 @@ function drawRegionGround(){
  if(area==='ignivar')drawVolcanoAltarBack(); // v182 grand volcano altar, old shrine floor deleted
  if(area==='vharos')drawDeathAltarBack(); // v183 grand death altar, old shrine floor deleted
  if(area==='vexmora')drawNightmareAltarBack(); // v184 grand nightmare altar, old shrine floor deleted
+ if(area==='aevaris')drawTimeAltarBack(); // v185 grand time altar, old shrine floor deleted
  drawShrinesBack(); // BUILD v97: this god's own shrine altar, heart of its map (vaelthorne: plaque only)
  drawPropsGround(regionProps(area));drawOrnaments(false); // BUILD v98 element ornaments
  } // v92: no region name painted in the world (banner + minimap carry it)
@@ -1896,7 +1902,7 @@ function altarWallsOf(G){const segs=[...(G.rails||[])]; // v150 cheek rails
    [x,y2-ch,x+ch,y2],[x,y+ch,x,y2-ch],[x,y+ch,x+ch,y])}
  return segs}
 function altarCirclesOf(G){return[ // v166 fire bases are wider plinths
- ...G.pillars.map(p=>[p[0],p[1]+4,(G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare)?38:34]), // v172 bases never seal a passage
+ ...G.pillars.map(p=>[p[0],p[1]+4,(G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time)?38:34]), // v172 bases never seal a passage
  ...G.braziers.map(b=>[b[0],b[1]+2,(G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano)?30:26]),
  ...(G.crystals||[]).map(c=>[c[0],c[1]-4,(G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano)?12:17])]}
 const _GRAND_G=godAltarGeom(ALTAR_CX,ALTAR_CY);
@@ -1995,6 +2001,12 @@ const _DEATH_G=deathAltarGeom(ALTAR_CX,ALTAR_CY);
 function nightmareAltarGeom(cx,cy){const G=fireAltarGeom(cx,cy);
  G.fire=0;G.nightmare=1;G.candles=[];return G}
 const _NIGHTMARE_G=nightmareAltarGeom(ALTAR_CX,ALTAR_CY);
+// BUILD v185 TIME ALTAR (Harper: all remaining maps same style,
+// following the god): Aevaris grand altar, same footprint/collision,
+// cracked violet stone + gold time-shard set. Side exit gaps in altarWallsOf.
+function timeAltarGeom(cx,cy){const G=fireAltarGeom(cx,cy);
+ G.fire=0;G.time=1;G.candles=[];return G}
+const _TIME_G=timeAltarGeom(ALTAR_CX,ALTAR_CY);
 const ALTAR_TIERS=_FIRE_G.tiers,STAIR_GAP=_FIRE_G.gap,PEDESTAL_RECT=_FIRE_G.ped;
 const ALTAR_WALLS=altarWallsOf(_FIRE_G),ALTAR_CIRCLES=altarCirclesOf(_FIRE_G);
 // BUILD v101 ANTI-STUCK resolver (kept): push-outs can never leave the
@@ -2568,6 +2580,9 @@ function drawGodAltarPieces(G,col,light,frontPass,spriteSet,extra){
    else if(spriteSet==='abyss181'){ // v181 bioluminescent cyan crystal lamp, rising bubbles
      if(!drawAbyssLamp(b[0],b[1]+16,198*b[2],b[0]*.01))
       drawAltarCrystal(b[0],b[1],b[2],b[0]*.01,col,light)}
+   else if(spriteSet==='time185'){ // v185 time crystal lamp, rising motes
+     if(!drawTimeLamp(b[0],b[1]+16,198*b[2],b[0]*.01))
+      drawAltarCrystal(b[0],b[1],b[2],b[0]*.01,col,light)}
    else if(spriteSet==='nightmare184'){ // v184 nightmare crystal lamp, rising motes
      if(!drawNightmareLamp(b[0],b[1]+16,198*b[2],b[0]*.01))
       drawAltarCrystal(b[0],b[1],b[2],b[0]*.01,col,light)}
@@ -2631,6 +2646,10 @@ function drawGodAltarPieces(G,col,light,frontPass,spriteSet,extra){
    else if(spriteSet==='nightmare184'){ // v184 nightmare pillar sprite
      if(!_alt148('nightmare184pillar',p[0],p[1]+16,p[2]+96)){
       ctx.save();ctx.filter='brightness(.62) hue-rotate(35deg) saturate(1.25)';
+      drawAltarPillar(p[0],p[1],p[2],i+1,col,light);ctx.restore()}}
+   else if(spriteSet==='time185'){ // v185 time pillar sprite
+     if(!_alt148('time185pillar',p[0],p[1]+16,p[2]+96)){
+      ctx.save();ctx.filter='brightness(.78) hue-rotate(30deg) saturate(1.2)';
       drawAltarPillar(p[0],p[1],p[2],i+1,col,light);ctx.restore()}}
    else if(!(spriteSet&&_alt148('alt148pillar',p[0],p[1]+16,p[2]+96)))
     drawAltarPillar(p[0],p[1],p[2],i+1,col,light)}]));
@@ -3725,6 +3744,99 @@ function drawVolcanoOrb(){
  const done=!!sealed.ignivar;
  drawGodOrb(ALTAR_CX,ALTAR_CY-175+Math.sin(time/22)*6,
   done?'#78716c':'#f97316',done?'#a8a29e':'#fff7ed',false,done)}
+// BUILD v185 Aevaris GRAND TIME ALTAR: generated separate pieces
+// (cracked violet stone + gold time-shard set, generated pieces) Y-sorted like the previous
+// grand altars. Old generic shrine floor deleted in Cracked Purple Land
+// everywhere. No paving, no NPC, no houses/rivers/roads. Day-night.
+function drawTimeLamp(x,baseY,h,seed){const im=IMG.time185lamp;
+ if(!im||!im.complete||!im.naturalWidth)return false;
+ const w=h*im.naturalWidth/im.naturalHeight;
+ _contactShadow(x,baseY,w*.38,13);
+ ctx.drawImage(im,x-w/2,baseY-h,w,h);
+ const bowlY=baseY-h*.88,pu=.75+.25*Math.sin(time/6+(seed||1)*3);
+ const dn=dayNightDark();
+ drawGlow(x,bowlY-14,96*pu,'#c084fc',(.16+.34*dn)+.12*pu);
+ drawGlow(x,bowlY-6,50,'#f5d0fe',.14+.24*dn);
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<9;i++){const ph=(seed||1)*9+i*2.4,p=((time*1.2+i*29+(seed||1)*47)%100)/100;
+  ctx.globalAlpha=(1-p)*(.4+.6*Math.abs(Math.sin(time/9+ph)));
+  ctx.fillStyle=i%2?'#fdf4ff':'#f5d0fe';ctx.beginPath();
+  ctx.arc(x+Math.sin(ph+time/15)*(20+p*44),bowlY-12-p*96,2.4-p,0,6.29);ctx.fill()}
+ ctx.restore();ctx.globalAlpha=1;return true}
+let _timeFallback=null;
+function buildTimeFallback(){ // ivory/blush tiers (loading only)
+ if(_timeFallback)return _timeFallback;
+ const cx=ALTAR_CX,cy=ALTAR_CY,OX=cx-760,OY=cy-390,W2=1520,H2=980;
+ const c=document.createElement('canvas');c.width=W2;c.height=H2;
+ const g=c.getContext('2d');g.translate(-OX,-OY);
+ g.fillStyle='rgba(28,14,42,.5)';g.beginPath();
+ g.ellipse(cx+40,cy+360,700,70,0,0,6.29);g.fill();
+ const tier=(x,y,w,h,ch,top,face)=>{
+  g.fillStyle=face;_chamferPath(g,x,y+34,w,h-34,ch);g.fill();
+  g.fillStyle=top;_chamferPath(g,x,y,w,h-40,ch);g.fill();
+  g.strokeStyle='#c084fc';g.lineWidth=3;g.globalAlpha=.55;
+  _chamferPath(g,x+16,y+14,w-32,h-68,Math.max(8,ch-16));g.stroke();g.globalAlpha=1;
+  g.strokeStyle='rgba(249,115,22,.55)';g.lineWidth=2.6;
+  for(let i=0;i<9;i++){const hx=x+90+((i*197)%(w-180)),hy=y+26+((i*89)%Math.max(30,h-110));
+   g.beginPath();g.moveTo(hx,hy+30);g.lineTo(hx,hy);
+   g.moveTo(hx,hy+8);g.lineTo(hx-13,hy-4);g.moveTo(hx,hy+8);g.lineTo(hx+13,hy-4);g.stroke()}
+  for(let px=x+80;px<x+w-40;px+=120)_diamond(g,px,y+16,7,'#f5d0fe')};
+ tier(cx-700,cy-330,1400,700,190,'#4a3560','#281a3a');
+ tier(cx-600,cy-285,1200,610,150,'#5a4372','#33224a');
+ tier(cx-500,cy-240,1000,520,115,'#6b5284','#3e2a58');
+ for(let i=0;i<5;i++){const sw=560+i*36,sy=cy+150+i*62;
+  g.fillStyle=i%2?'#5a4372':'#604a78';g.fillRect(cx-sw/2,sy,sw,62);
+  g.fillStyle='#c084fc';g.globalAlpha=.55;g.fillRect(cx-sw/2,sy+58,sw,3.4);g.globalAlpha=1;
+  g.strokeStyle='rgba(95,70,120,.8)';g.lineWidth=3;g.strokeRect(cx-sw/2,sy,sw,62)}
+ for(const sgn of[-1,1]){g.fillStyle='#33224a';g.beginPath();
+  g.moveTo(cx+sgn*285,cy+140);g.lineTo(cx+sgn*360,cy+472);
+  g.lineTo(cx+sgn*398,cy+472);g.lineTo(cx+sgn*322,cy+140);g.closePath();g.fill();
+  g.strokeStyle='#d8b4fe';g.lineWidth=3;g.stroke()}
+ g.fillStyle='#3e2a58';g.fillRect(cx-350,cy-330,700,150);
+ g.fillStyle='#4a3560';for(let tx=cx-350;tx<cx+330;tx+=58)g.fillRect(tx,cy-352,36,24);
+ g.beginPath();g.moveTo(cx-80,cy-330);g.lineTo(cx,cy-392);g.lineTo(cx+80,cy-330);g.closePath();g.fill();
+ _diamond(g,cx,cy-338,13,'#c084fc');_diamond(g,cx,cy-338,5.5,'#fdf4ff');
+ g.strokeStyle='rgba(249,115,22,.55)';g.lineWidth=2.6;
+ for(let i=0;i<5;i++){const px=cx-272+i*136;g.beginPath();
+  g.moveTo(px-28,cy-196);g.lineTo(px-28,cy-286);
+  g.quadraticCurveTo(px,cy-318,px+28,cy-286);g.lineTo(px+28,cy-196);g.stroke()}
+ return _timeFallback={canvas:c,ox:OX,oy:OY,w:W2,h:H2}}
+function drawTimeAltarBack(){
+ if(!inView(ALTAR_CX,ALTAR_CY+30,980))return;
+ const cx=ALTAR_CX,cy=ALTAR_CY;
+ ctx.fillStyle='rgba(28,14,42,.46)';ctx.beginPath();
+ ctx.ellipse(cx+52,cy+378,730,64,.02,0,6.29);ctx.fill();
+ const floorOk=_firePiece('time185floor',cx,cy+372,1480,722);
+ if(floorOk){
+  if(!_firePiece('time185backwall',cx,cy-172,720,376))
+   {const fb=buildTimeFallback();ctx.save();ctx.beginPath();
+    ctx.rect(cx-380,cy-560,760,392);ctx.clip();
+    ctx.drawImage(fb.canvas,fb.ox,fb.oy,fb.w,fb.h);ctx.restore()}
+  if(!_firePiece('time185stairs',cx,cy+500,660,338))
+   {const fb=buildTimeFallback();ctx.save();ctx.beginPath();
+    ctx.rect(cx-400,cy+130,800,380);ctx.clip();
+    ctx.drawImage(fb.canvas,fb.ox,fb.oy,fb.w,fb.h);ctx.restore()}}
+ else{const fb=buildTimeFallback();
+  ctx.drawImage(fb.canvas,fb.ox,fb.oy,fb.w,fb.h)}
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ ctx.globalAlpha=.08+.10*dayNightDark()+.03*Math.sin(time/11);
+ ctx.drawImage(glowSprite('#c084fc'),cx-620,cy-430,1240,760);
+ ctx.restore();ctx.globalAlpha=1;
+ drawGodAltarPieces(_TIME_G,'#c084fc','#fdf4ff',false,'time185',timePedestalPiece())}
+function timePedestalPiece(){const cx=ALTAR_CX,cy=ALTAR_CY;
+ return[[cy+56,()=>{
+  if(!_alt148('time185pedestal',cx,cy+56,232)){
+   ctx.save();ctx.filter='brightness(.78) hue-rotate(30deg) saturate(1.2)';
+   _drawPedestal(ctx,cx,cy,'#c084fc','#fdf4ff');ctx.restore()}
+  drawGlow(cx,cy-118,120,'#c084fc',.16+.18*dayNightDark()+.06*Math.sin(time/8))}]]}
+function drawTimeAltarFront(){
+ if(!inView(ALTAR_CX,ALTAR_CY+30,980))return;
+ drawGodAltarPieces(_TIME_G,'#c084fc','#fdf4ff',true,'time185',timePedestalPiece())}
+function drawTimeOrb(){
+ if(!inView(ALTAR_CX,ALTAR_CY-175,620))return;
+ const done=!!sealed.aevaris;
+ drawGodOrb(ALTAR_CX,ALTAR_CY-175+Math.sin(time/22)*6,
+  done?'#78716c':'#c084fc',done?'#a8a29e':'#fdf4ff',false,done)}
 // BUILD v184 Vexmora GRAND NIGHTMARE ALTAR: generated separate pieces
 // (dark violet nightmare stone + dream crystal set, generated pieces) Y-sorted like the previous
 // grand altars. Old generic shrine floor deleted in Nightmare Swamp
@@ -3942,6 +4054,7 @@ const _DN_CFG={eldermere:{G:()=>_FIRE_G,col:'#f97316',lamp:'#fb923c',tree:'#f973
  ondrelle:{G:()=>_RIVER_G,col:'#38bdf8',lamp:'#7dd3fc',tree:'#2dd4bf',hero:'#e0f2fe',tint:'4,20,34'},
  marivelle:{G:()=>_SHALLOW_G,col:'#fb7185',lamp:'#fda4af',tree:'#2dd4bf',hero:'#fff1f2',tint:'10,18,36'},
  thalorune:{G:()=>_ABYSS_G,col:'#22d3ee',lamp:'#67e8f9',tree:'#38bdf8',hero:'#ecfeff',tint:'2,10,30'},
+ aevaris:{G:()=>_TIME_G,col:'#c084fc',lamp:'#f5d0fe',tree:'#c084fc',hero:'#fdf4ff',tint:'22,10,34'},
  vexmora:{G:()=>_NIGHTMARE_G,col:'#a855f7',lamp:'#e9d5ff',tree:'#a855f7',hero:'#faf5ff',tint:'18,6,30'},
  vharos:{G:()=>_DEATH_G,col:'#2dd4bf',lamp:'#99f6e4',tree:'#2dd4bf',hero:'#f0fdfa',tint:'10,20,8'},
  ignivar:{G:()=>_VOLCANO_G,col:'#f97316',lamp:'#fdba74',tree:'#ef4444',hero:'#fff7ed',tint:'30,10,4'}}; // v182 volcano glow pools
@@ -3995,7 +4108,7 @@ function drawShrinesBack(){
  for(const sh of shrinesIn(area)){
   if(!inView(sh.x,sh.y+30,920))continue;
   const cfg=GODS[sh.id];
-  if(sh.id!=='vaelthorne'&&sh.id!=='aeralis'&&sh.id!=='goldric'&&sh.id!=='aurelith'&&sh.id!=='durnok'&&sh.id!=='kazerath'&&sh.id!=='ondrelle'&&sh.id!=='marivelle'&&sh.id!=='thalorune'&&sh.id!=='ignivar'&&sh.id!=='vharos'&&sh.id!=='vexmora'){ // v170-v184 grand altar drawn separately, old floor deleted
+  if(sh.id!=='vaelthorne'&&sh.id!=='aeralis'&&sh.id!=='goldric'&&sh.id!=='aurelith'&&sh.id!=='durnok'&&sh.id!=='kazerath'&&sh.id!=='ondrelle'&&sh.id!=='marivelle'&&sh.id!=='thalorune'&&sh.id!=='ignivar'&&sh.id!=='vharos'&&sh.id!=='vexmora'&&sh.id!=='aevaris'){ // v170-v185 grand altar drawn separately, old floor deleted
    const base=buildShrineBase(sh);
    if(base)ctx.drawImage(base.canvas,base.ox,base.oy,base.w,base.h);
    drawGodAltarPieces(shrineGeom(sh),cfg.color,cfg.light,false)}
@@ -4014,7 +4127,7 @@ function drawShrinesBack(){
     ctx.fillText('[E] REST AT SHRINE',sh.x,sh.y+494+Math.sin(time/6)*3)}}}}
 function drawShrinesFront(){
  for(const sh of shrinesIn(area)){
-  if(sh.id==='vaelthorne'||sh.id==='aeralis'||sh.id==='goldric'||sh.id==='aurelith'||sh.id==='durnok'||sh.id==='kazerath'||sh.id==='ondrelle'||sh.id==='marivelle'||sh.id==='thalorune'||sh.id==='ignivar'||sh.id==='vharos'||sh.id==='vexmora')continue; // v170-v184 front pass + orb below
+  if(sh.id==='vaelthorne'||sh.id==='aeralis'||sh.id==='goldric'||sh.id==='aurelith'||sh.id==='durnok'||sh.id==='kazerath'||sh.id==='ondrelle'||sh.id==='marivelle'||sh.id==='thalorune'||sh.id==='ignivar'||sh.id==='vharos'||sh.id==='vexmora'||sh.id==='aevaris')continue; // v170-v185 front pass + orb below
   if(!inView(sh.x,sh.y+30,920))continue;
   const cfg=GODS[sh.id];
   drawGodAltarPieces(shrineGeom(sh),cfg.color,cfg.light,true);
@@ -4058,6 +4171,9 @@ function collideShrines(f,prev){
   if(sh.id==='vexmora'){ // v184 nightmare altar collision (grand footprint)
    if(Math.hypot(f.x-sh.x,f.y-sh.y)>820)continue;
    const fp=collideGodAltar(f,prev,_NIGHTMARE_G);f.x=fp.x;f.y=fp.y;continue}
+  if(sh.id==='aevaris'){ // v185 time altar collision (grand footprint)
+   if(Math.hypot(f.x-sh.x,f.y-sh.y)>820)continue;
+   const fp=collideGodAltar(f,prev,_TIME_G);f.x=fp.x;f.y=fp.y;continue}
   if(Math.hypot(f.x-sh.x,f.y-sh.y)>760)continue;
   const fp=collideGodAltar(f,prev,shrineGeom(sh));f.x=fp.x;f.y=fp.y}
  return f}
@@ -6495,7 +6611,7 @@ function spawnSupportMonsters(cx,cy){ // exactly 3, once per map visit
  const list=(MONSTERS[area]||[]).slice(0,3);if(list.length<3)return;
  const godId=REGIONS[area]&&REGIONS[area].god,tier=godId&&GODS[godId]?GODS[godId].tier:1,n=sealedCount();
  const baseHp=Math.round((tier>=3?165:tier===2?130:95)*(1+.18*n)); // v167 guards tougher
- const offs=(area==='eldermere'||area==='vaelthorne'||area==='aeralis'||area==='goldric'||area==='aurelith'||area==='durnok'||area==='kazerath'||area==='ondrelle'||area==='marivelle'||area==='thalorune'||area==='ignivar'||area==='vharos'||area==='vexmora')?[[-350,60],[350,60],[0,585]]:[[-350,60],[350,60],[0,485]]; // v171/v175/v176 grand altar stair foot clear // v166 south support clear of fire stair foot
+ const offs=(area==='eldermere'||area==='vaelthorne'||area==='aeralis'||area==='goldric'||area==='aurelith'||area==='durnok'||area==='kazerath'||area==='ondrelle'||area==='marivelle'||area==='thalorune'||area==='ignivar'||area==='vharos'||area==='vexmora'||area==='aevaris')?[[-350,60],[350,60],[0,585]]:[[-350,60],[350,60],[0,485]]; // v171/v175/v176 grand altar stair foot clear // v166 south support clear of fire stair foot
  list.forEach((sp,i)=>{const gx=cx+offs[i][0],gy=cy+offs[i][1],elite=i===0;
   const hp=elite?Math.round(baseHp*2.2):baseHp;
   wildMons.push({id:sp[0],name:(elite?'ELITE ':'')+sp[1],role:sp[2],job:sp[3],x:gx,y:gy,hx:gx,hy:gy,tx:gx,ty:gy,
@@ -6790,7 +6906,9 @@ const ELDER163={hunt_eldermere0:1,hunt_eldermere1:1,hunt_eldermere2:1,
  hunt_vharos0:1,hunt_vharos1:1,hunt_vharos2:1,hunt_vharos3:1,
  hunt_vharos4:1,hunt_vharos5:1,mon_bonekin:1,mon_graveshade:1,mon_mirrormaw:1,
  hunt_vexmora0:1,hunt_vexmora1:1,hunt_vexmora2:1,hunt_vexmora3:1,
- hunt_vexmora4:1,hunt_vexmora5:1,mon_dreadmaw:1,mon_nighthorn:1,mon_dreamreaver:1}; // v184 hero-style sheets
+ hunt_vexmora4:1,hunt_vexmora5:1,mon_dreadmaw:1,mon_nighthorn:1,mon_dreamreaver:1,
+ hunt_aevaris0:1,hunt_aevaris1:1,hunt_aevaris2:1,hunt_aevaris3:1,
+ hunt_aevaris4:1,hunt_aevaris5:1,mon_tickling:1,mon_glasswing:1,mon_chronovane:1}; // v185 hero-style sheets
 const ELDER163_CACHE={};
 function elder163Frame(m){const base=m.hunt?m.id:'mon_'+m.id;
  if(!ELDER163[base])return null;
@@ -6814,7 +6932,7 @@ function drawMonsters(front){const all=wildMons.concat(activeCompanions().map(c=
     // pixel-identical in every frame; idle monsters rest on the pose.
     elderFr=elder163Frame(m),fr=elderFr?null:amp>.25?npcWalkFrame(key,m.dir||'down',m.phase||0):null, // v163 true frames, no warp
     // v162 Eldermere: no bob/sway at all — feet stay planted
-    grounded=/^(hunt_eldermere|hunt_aeralis|hunt_goldric|hunt_aurelith|hunt_durnok|hunt_kazerath|hunt_ondrelle|hunt_marivelle|hunt_thalorune|hunt_ignivar|hunt_vharos|hunt_vexmora|mon_(emberkin|ashwraith|magmavor|zephyrin|galewing|cloudkin|goldkin|dawnling|harvesthorn|sunmantle|dawnherald|aurorawing|durnkin|shardling|basaltjaw|volthorn|thundermaw|stormherald|ondrin|reedwarden|virellune|coralkin|tideclaw|shellwarden|abyssjaw|abyssalume|drownwarden|cinderjaw|pyregolem|lavahorn|bonekin|graveshade|mirrormaw|dreadmaw|nighthorn|dreamreaver))/.test(key), // v184 grounded, no bob/sway
+    grounded=/^(hunt_eldermere|hunt_aeralis|hunt_goldric|hunt_aurelith|hunt_durnok|hunt_kazerath|hunt_ondrelle|hunt_marivelle|hunt_thalorune|hunt_ignivar|hunt_vharos|hunt_vexmora|hunt_aevaris|mon_(emberkin|ashwraith|magmavor|zephyrin|galewing|cloudkin|goldkin|dawnling|harvesthorn|sunmantle|dawnherald|aurorawing|durnkin|shardling|basaltjaw|volthorn|thundermaw|stormherald|ondrin|reedwarden|virellune|coralkin|tideclaw|shellwarden|abyssjaw|abyssalume|drownwarden|cinderjaw|pyregolem|lavahorn|bonekin|graveshade|mirrormaw|dreadmaw|nighthorn|dreamreaver|tickling|glasswing|chronovane))/.test(key), // v185 grounded, no bob/sway
     bob=grounded?0:-Math.abs(Math.sin((m.phase||0)*1.0472))*3.2*amp*(fr?.3:1),
     sway=grounded?0:(m.dir==='side'?0:Math.sin((m.phase||0)*1.0472)*2*amp*(fr?.3:1)),
     feetY=m.y-6+h/2-3; // v162 shadow anchored at the sprite's feet
@@ -8693,7 +8811,7 @@ function bossStartTele(rage,combo){const l=Math.hypot(P.x-boss.x,P.y-boss.y)||1;
 // space like the hero, and a watchdog frees a boss that somehow still
 // cannot move. Feet = boss.y+88 (shadow line in the boss draw).
 function grandAltarGeomFor(id){return id==='eldermere'||id==='kaelithra'?_FIRE_G:
- id==='vaelthorne'?_FOREST_G:id==='aeralis'?_WIND_G:id==='goldric'?_HARVEST_G:id==='aurelith'?_DAWN_G:id==='durnok'?_MOUNT_G:id==='kazerath'?_BOLT_G:id==='ondrelle'?_RIVER_G:id==='marivelle'?_SHALLOW_G:id==='thalorune'?_ABYSS_G:id==='ignivar'?_VOLCANO_G:id==='vharos'?_DEATH_G:id==='vexmora'?_NIGHTMARE_G:null} // v184 exit via stairs too
+ id==='vaelthorne'?_FOREST_G:id==='aeralis'?_WIND_G:id==='goldric'?_HARVEST_G:id==='aurelith'?_DAWN_G:id==='durnok'?_MOUNT_G:id==='kazerath'?_BOLT_G:id==='ondrelle'?_RIVER_G:id==='marivelle'?_SHALLOW_G:id==='thalorune'?_ABYSS_G:id==='ignivar'?_VOLCANO_G:id==='vharos'?_DEATH_G:id==='vexmora'?_NIGHTMARE_G:id==='aevaris'?_TIME_G:null} // v185 exit via stairs too
 function _inGrandAltar(G,x,feetY){const t=G.tiers[0];
  return x>t[0]+24&&x<t[0]+t[2]-24&&feetY>t[1]+24&&feetY<t[1]+t[3]-10}
 function _segHitsRect(x1,y1,x2,y2,r){ // segment vs rect (slab test)
@@ -10197,7 +10315,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v184 — NIGHTMARE ALTAR · DAY-NIGHT');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v185 — TIME ALTAR · DAY-NIGHT');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -10544,7 +10662,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v184 — NIGHTMARE ALTAR · DAY-NIGHT',586,572);
+  ctx.fillText('BUILD v185 — TIME ALTAR · DAY-NIGHT',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -10569,11 +10687,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v184 — NIGHTMARE ALTAR · DAY-NIGHT · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v185 — TIME ALTAR · DAY-NIGHT · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v184 — NIGHTMARE ALTAR · DAY-NIGHT · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v185 — TIME ALTAR · DAY-NIGHT · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
@@ -10914,6 +11032,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  if(area==='ignivar'){drawVolcanoAltarFront();drawVolcanoOrb()} // v182
  if(area==='vharos'){drawDeathAltarFront();drawDeathOrb()} // v183
  if(area==='vexmora'){drawNightmareAltarFront();drawNightmareOrb()} // v184
+ if(area==='aevaris'){drawTimeAltarFront();drawTimeOrb()} // v185
 
  {const at=atkPhase();if(at>=.24&&at<.88){const sw=(at-.24)/.64,fin=P.atkStep===2;
   const col={varkos:'#bfdbfe',nyraelle:'#67e8f9',morvain:'#c084fc'}[hero.id];
