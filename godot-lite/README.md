@@ -1,13 +1,15 @@
-# GODHUNTER Godot Lite v192
+# GODHUNTER — Godot Lite
 
-Godot 4.3 project (lite), BUILD v192. Zip size: 23123634 bytes (22.05 MiB).
-SHA-256: 4b124cddfd552df3c8e10625ea006ee9fa992df48d219ca9731cb509fcd7246d
+BUILD v207 TEMPLE TIDY (Godot 4.3)
 
-The zip is stored as 9 base64 text parts because the upload tool only accepts UTF-8 text.
+Zip: `godhunter-godot-lite.zip` — 23,446,499 bytes (22.36 MiB)
+SHA-256: `f2367d81e1a1208b15318179a9e806a206eaecff56e3745fd0109118f35089f5`
 
-Reassemble:
-```bash
+The zip is stored as 9 base64 text parts because the upload
+connector only accepts UTF-8 text. Reassemble it with:
+
+```sh
 cat godhunter-godot-lite.zip.b64.part*.txt | base64 -d > godhunter-godot-lite.zip
-unzip godhunter-godot-lite.zip
 ```
-Then open the extracted project in Godot 4.3.
+
+Then unzip and open `godot-lite/project.godot` in Godot 4.3.
