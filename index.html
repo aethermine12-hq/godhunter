@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v217</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v218</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -2045,9 +2045,145 @@ function templeAltarSolidRect(){const l=TEMPLE_ALTAR_SOLID_LOCAL;
  return[TEMPLE_C.x+l[0],TEMPLE_C.y+l[1],l[2],l[3]]}
 function templeAltarBlockFoot(){const r=templeAltarSolidRect();
  return{x:r[0]+r[2]/2,y:r[1]+r[3]}} // centre-bottom of the solid rect
-// side-exit stairs (v212 mirrored flights): rotated sprite footprint
-// 190 wide x 304 tall, centres cx+-640 at the exit-gap centre cy+60
-const TEMPLE_SIDE_STAIR={off:640,cy:TEMPLE_C.y+60,w:190,h:304};
+// BUILD v218 SIDE STAIRS (Harper: "Tangga kanan dan kiri posisinya
+// kurang pas.. hadap tangganya kebalik dan posisinya ga sinkron sama
+// karpetnya"): the v212 flights were the FRONTAL seal205-stairs
+// sprite rotated +-90deg, so the cheek walls became horizontal bars,
+// the cheek crystals pointed sideways and the flight read as a
+// striped gate across the aisle, not as steps; and its centre sat
+// at the exit-gap centre cy+60=1960 while the E-W aisle carpet runs
+// y1790..2010 (centre cy=1900), so the flight hung 60px south of
+// the carpet (y1808..2112 vs carpet 1790..2010). Fix: a top-down
+// stepped flight drawn in plan (treads = bands perpendicular to
+// E-W travel, top tread at the altar/terrace side, descending
+// outward; cheek walls north+south with upright crystals), centred
+// exactly on the aisle carpet centreline cy=1900: footprint
+// 190 run x 304 wide at cx+-640, y1748..2052, carpet runner the
+// full aisle width 220 (y1790..2010) inset a symmetric 42 of cheek
+// stone each side, segmented per tread with the aisle carpet's own
+// tile phase, gold edges continuing the aisle lines y1793/2007.
+// Back flight (treads/carpet/north cheek) is baked into the temple
+// base (v208 perf intact); only the south cheek wall Y-sorts in
+// front of the hero. Collision/gates/layout unchanged (the side
+// exit gap cy-20..cy+140 still opens onto the flight+carpet).
+const TEMPLE_SIDE_STAIR={off:640,cy:TEMPLE_C.y,w:190,h:304,
+ aisleY0:1790,aisleY1:2010,carpetHalf:110,cheek:42,steps:5};
+function templeSideStairBands(sgn){ // [x0,x1] per tread, top -> foot
+ const t=TEMPLE_SIDE_STAIR,inner=TEMPLE_C.x+sgn*t.off-sgn*t.w/2,
+  bw=t.w/t.steps,bands=[];
+ for(let i=0;i<t.steps;i++){const a=inner+sgn*i*bw,b=inner+sgn*(i+1)*bw;
+  bands.push([Math.min(a,b),Math.max(a,b)])}
+ return bands}
+function _sideStairCrystal(g,x,baseY,h,w){ // upright, never rotated
+ g.fillStyle='rgba(4,2,10,.45)';g.beginPath();
+ g.ellipse(x+5,baseY+3,w*.85,5,.1,0,6.29);g.fill();
+ g.fillStyle='#7e22ce';g.beginPath();g.moveTo(x,baseY-h);
+ g.lineTo(x+w,baseY-2);g.lineTo(x-w,baseY-2);g.closePath();g.fill();
+ g.fillStyle='#c084fc';g.beginPath();g.moveTo(x,baseY-h);
+ g.lineTo(x+w*.34,baseY-2);g.lineTo(x-w*.34,baseY-2);
+ g.closePath();g.fill();
+ g.fillStyle='#f3e8ff';g.beginPath();g.moveTo(x,baseY-h);
+ g.lineTo(x+w*.16,baseY-h*.42);g.lineTo(x-w*.16,baseY-h*.42);
+ g.closePath();g.fill()}
+function drawTempleSideStair(g,sgn,front){ // v218, see above
+ const t=TEMPLE_SIDE_STAIR,cx=TEMPLE_C.x+sgn*t.off,cy=t.cy,
+  x0=cx-t.w/2,y0=cy-t.h/2,y1=cy+t.h/2,bands=templeSideStairBands(sgn),
+  outX=x=>sgn<0?x[0]:x[1]; // outward edge of a tread band
+ if(front){ // south cheek wall only: Y-sorts over the hero's feet
+  for(let i=0;i<bands.length;i++){const[a,b]=bands[i];
+   const gr=g.createLinearGradient(0,t.aisleY1,0,y1);
+   gr.addColorStop(0,'#4b3673');gr.addColorStop(.25,'#3a2a5c');
+   gr.addColorStop(1,'#1d1236');g.fillStyle=gr;
+   const faceH=t.cheek-i*6; // wall face steps down toward the foot
+   g.fillRect(a,t.aisleY1,b-a,faceH);
+   g.fillStyle='rgba(8,3,20,'+(.04+i*.09)+')'; // lower outward
+   g.fillRect(a,t.aisleY1,b-a,faceH);
+   g.fillStyle='rgba(216,178,106,.85)';
+   g.fillRect(a,t.aisleY1+faceH-4,b-a,3); // stepped gold base line
+   g.fillStyle='rgba(233,213,255,.20)';g.fillRect(a,t.aisleY1,b-a,3);
+   g.fillStyle='rgba(5,2,14,.55)';g.fillRect(outX([a,b])-(sgn<0?0:3),
+    t.aisleY1,3,faceH)} // riser shadow at each tread break
+  _sideStairCrystal(g,cx-sgn*(t.w/2-20),y1-6,34,11); // top corner
+  _sideStairCrystal(g,cx+sgn*(t.w/2-20),y1-6,26,9); // foot corner
+  return}
+ // back flight, baked: SE contact shadow anchored under the flight
+ g.save();_chamferPath(g,x0-4+16,y0-4+12,t.w+8,t.h+8,26);
+ g.fillStyle='rgba(4,2,10,.42)';g.fill();g.restore();
+ g.save();_chamferPath(g,x0-6,y0-6,t.w+12,t.h+12,28); // plinth
+ g.fillStyle='#241839';g.fill();
+ g.strokeStyle='rgba(184,148,90,.75)';g.lineWidth=3;g.stroke();
+ g.restore();
+ const fl=IMG.seal205floor,cp=IMG.seal210carpet;
+ for(let i=0;i<bands.length;i++){const[a,b]=bands[i];
+  // stone tread: upper-floor texture at its world anchor, so the
+  // slab pattern continues off the terrace; darker as it descends
+  g.save();g.beginPath();g.rect(a,y0,b-a,t.h);g.clip();
+  if(fl&&fl.complete&&fl.naturalWidth)
+   g.drawImage(fl,x0-420,y0-260,1480,722); // slab field, not cliff edge
+  else{g.fillStyle='#3a2c54';g.fillRect(a,y0,b-a,t.h)}
+  g.fillStyle='rgba(233,213,255,'+(.20-i*.045)+')'; // top tread lit
+  g.fillRect(a,y0,b-a,t.h);
+  g.fillStyle='rgba(16,8,36,'+(.02+i*.11)+')'; // foot in shade
+  g.fillRect(a,y0,b-a,t.h);
+  g.fillStyle='rgba(124,58,237,.08)';g.fillRect(a,y0,b-a,t.h);
+  g.restore();
+  // carpet runner segment: aisle width/edges, aisle tile phase
+  g.save();g.beginPath();g.rect(a,t.aisleY0,b-a,t.aisleY1-t.aisleY0);
+  g.clip();
+  if(cp&&cp.complete&&cp.naturalWidth){
+   for(let tx=sgn<0?960:2770;tx<b;tx+=440){ // same phase as aisle
+    g.save();g.translate(tx+220,cy);g.rotate(Math.PI/2);
+    g.drawImage(cp,-110,-220,220,440);g.restore()}
+   g.fillStyle='rgba(233,213,255,'+(.14-i*.03)+')';
+   g.fillRect(a,t.aisleY0,b-a,t.aisleY1-t.aisleY0);
+   g.fillStyle='rgba(24,8,48,'+(.10+i*.08)+')';
+   g.fillRect(a,t.aisleY0,b-a,t.aisleY1-t.aisleY0)}
+  else{g.fillStyle='#2e1065';
+   g.fillRect(a,t.aisleY0,b-a,t.aisleY1-t.aisleY0)}
+  g.restore();
+  // gold diamond motif centred on the tread (the aisle tile phase
+  // falls between diamonds on this short run, so each segment
+  // carries its own, jogging down the flight like the front runner)
+  g.save();g.strokeStyle='rgba(216,178,106,.85)';g.lineWidth=2.6;
+  g.beginPath();const mx=(a+b)/2;
+  g.moveTo(mx,cy-30);g.lineTo(mx+13,cy);g.lineTo(mx,cy+30);
+  g.lineTo(mx-13,cy);g.closePath();g.stroke();
+  _diamond(g,mx,cy,7,'rgba(216,178,106,.9)');g.restore();
+  // riser shade on the outward strip of the tread + lip lines, so
+  // the descent reads top(altar side) -> foot(aisle side)
+  const ox=outX([a,b]),rx=sgn<0?ox:ox-16;
+  const rg=g.createLinearGradient(rx,0,rx+16,0);
+  const dk='rgba(8,3,20,.68)',lt='rgba(8,3,20,.08)';
+  rg.addColorStop(0,sgn<0?dk:lt);rg.addColorStop(1,sgn<0?lt:dk);
+  g.fillStyle=rg;g.fillRect(rx,y0,16,t.h);
+  g.fillStyle='rgba(5,2,14,.75)';
+  g.fillRect(ox-(sgn<0?0:3.5),y0,3.5,t.h); // lip shadow
+  g.fillStyle='rgba(233,213,255,.30)';
+  g.fillRect(ox+(sgn<0?3.5:-6),y0,2.6,t.h)} // lip highlight
+ // gold carpet edges: the aisle lines y1793/2007 run straight
+ // through the flight, meeting the aisle carpet at the foot
+ g.strokeStyle='rgba(216,178,106,.95)';g.lineWidth=4;
+ g.beginPath();g.moveTo(x0,t.aisleY0+3);g.lineTo(x0+t.w,t.aisleY0+3);
+ g.moveTo(x0,t.aisleY1-3);g.lineTo(x0+t.w,t.aisleY1-3);g.stroke();
+ g.strokeStyle='rgba(90,64,24,.8)';g.lineWidth=1.8;
+ g.beginPath();g.moveTo(x0,t.aisleY0+8);g.lineTo(x0+t.w,t.aisleY0+8);
+ g.moveTo(x0,t.aisleY1-8);g.lineTo(x0+t.w,t.aisleY1-8);g.stroke();
+ // north cheek top: stepped cap, NW highlight, drop shadow to carpet
+ for(let i=0;i<bands.length;i++){const[a,b]=bands[i];
+  const capY=y0+(i-2)*5; // cap steps down toward the foot
+  g.fillStyle='#3a2a5c';g.fillRect(a,capY,b-a,t.aisleY0-capY);
+  g.fillStyle='rgba(233,213,255,'+(.22-i*.04)+')';
+  g.fillRect(a,capY,b-a,4);
+  g.fillStyle='rgba(216,178,106,.85)';g.fillRect(a,capY+4,b-a,2.6);
+  g.fillStyle='rgba(5,2,14,.40)';g.fillRect(a,t.aisleY0-5,b-a,5)}
+ _sideStairCrystal(g,cx-sgn*(t.w/2-20),y0+34,36,11); // top corner
+ _sideStairCrystal(g,cx+sgn*(t.w/2-20),y0+34,27,9); // foot corner
+ // thresholds: bright landing line at the top (altar side), dark
+ // foot line where the runner meets the aisle carpet
+ g.fillStyle='rgba(233,213,255,.38)';
+ g.fillRect(cx-sgn*t.w/2-(sgn<0?0:3),t.aisleY0,3,t.aisleY1-t.aisleY0);
+ g.fillStyle='rgba(5,2,14,.60)';
+ g.fillRect(cx+sgn*t.w/2-(sgn<0?3:0),t.aisleY0,3,t.aisleY1-t.aisleY0)}
 function templeSideStairRects(){const t=TEMPLE_SIDE_STAIR;
  return{left:[TEMPLE_C.x-t.off-t.w/2,t.cy-t.h/2,t.w,t.h],
         right:[TEMPLE_C.x+t.off-t.w/2,t.cy-t.h/2,t.w,t.h]}}
@@ -2111,8 +2247,26 @@ function templeGeometryCheck(){ // console-only, mirrors the .gd check
   warn('side stairs not symmetric about cx');
  if(Math.abs(ss.left[1]-ss.right[1])>.5||Math.abs(ss.left[3]-ss.right[3])>.5)
   warn('side stair flights differ in height/foot');
- if(Math.abs((ss.left[1]+ss.left[3]/2)-(TEMPLE_C.y+60))>.5)
-  warn('side stair centre off the exit-gap centre cy+60');
+ const st=TEMPLE_SIDE_STAIR; // v218 side-stair / aisle-carpet sync
+ if(Math.abs((ss.left[1]+ss.left[3]/2)-TEMPLE_C.y)>.5)
+  warn('side stair centre off the aisle carpet centreline cy');
+ if(st.aisleY0!==1790||st.aisleY1!==2010||
+    (st.aisleY0+st.aisleY1)/2!==st.cy)
+  warn('side stair aisle band is not y1790..2010 centred on cy');
+ if(st.aisleY0-ss.left[1]!==st.cheek||
+    ss.left[1]+ss.left[3]-st.aisleY1!==st.cheek)
+  warn('aisle carpet not inset a symmetric cheek in the flight');
+ if(st.aisleY1-st.aisleY0!==st.carpetHalf*2)
+  warn('side runner width differs from the aisle carpet 220');
+ for(const sgn of[-1,1]){const bd=templeSideStairBands(sgn);
+  if(bd.length!==st.steps)warn('side stair tread count changed');
+  for(let i=1;i<bd.length;i++)
+   if(sgn<0?bd[i][1]!==bd[i-1][0]:bd[i][0]!==bd[i-1][1])
+    warn('side stair treads disjoint / not descending outward');
+  const top=sgn<0?bd[0][1]:bd[0][0],foot=sgn<0?bd[4][0]:bd[4][1];
+  if(Math.abs(top-TEMPLE_C.x)!==st.off-st.w/2||
+     Math.abs(foot-TEMPLE_C.x)!==st.off+st.w/2)
+   warn('side stair top/foot not at cx+-545 / cx+-735')}
  if(c.x+c.w/2!==TEMPLE_C.x)warn('carpet not centred on cx');
  if(c.stairFoot<c.groundTop)warn('carpet stair/ground segments disjoint');
  const fs=TEMPLE_FRONT_STAIR; // v215 front-stair alignment
@@ -2140,6 +2294,25 @@ function drawTempleDebug(){ // v214 F3: world-space, under the HUD
  for(const q of[ss.left,ss.right]){
   ctx.fillStyle='rgba(0,255,0,.22)';ctx.fillRect(q[0],q[1],q[2],q[3]);
   ctx.strokeStyle='rgba(0,255,0,.95)';ctx.strokeRect(q[0],q[1],q[2],q[3])}
+ {const st=TEMPLE_SIDE_STAIR; // v218: aisle sync + tread breaks
+  ctx.strokeStyle='rgba(255,235,59,.95)';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(1400,st.cy);ctx.lineTo(3800,st.cy);
+  ctx.stroke(); // aisle carpet centreline through both flights
+  ctx.strokeStyle='rgba(80,140,255,.95)';
+  for(const yy of[st.aisleY0,st.aisleY1]){ctx.beginPath();
+   ctx.moveTo(ss.left[0],yy);ctx.lineTo(ss.right[0]+ss.right[2],yy);
+   ctx.stroke()} // carpet edges y1790/2010
+  ctx.strokeStyle='rgba(0,229,255,.9)';ctx.lineWidth=2;
+  for(const sgn of[-1,1])for(const[a,b]of templeSideStairBands(sgn)){
+   ctx.beginPath();ctx.moveTo(sgn<0?a:b,ss.left[1]);
+   ctx.lineTo(sgn<0?a:b,ss.left[1]+ss.left[3]);ctx.stroke()}
+  ctx.font='bold 17px Georgia';ctx.textAlign='center';
+  for(const sgn of[-1,1]){const lx=TEMPLE_C.x+sgn*st.off;
+   ctx.fillStyle='rgba(0,0,0,.65)';
+   ctx.fillRect(lx-150,ss.left[1]-30,300,24);
+   ctx.fillStyle='#a5f3fc';
+   ctx.fillText((sgn<0?'WEST':'EAST')+' STAIRS TOP IN · FOOT OUT',
+    lx,ss.left[1]-12)}}
  ctx.strokeStyle='rgba(80,140,255,.95)';
  ctx.strokeRect(c.x,c.stairTop,c.w,c.groundFoot-c.stairTop);
  const fs=TEMPLE_FRONT_STAIR; // v215: cheek opening + tread/riser breaks
@@ -3062,21 +3235,14 @@ function drawGodAltarPieces(G,col,light,frontPass,spriteSet,extra){
    else if(!(spriteSet&&_alt148('alt148pillar',p[0],p[1]+16,p[2]+96)))
     drawAltarPillar(p[0],p[1],p[2],i+1,col,light)}]));
  if(G.seal205||G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time||G.moon||G.ancient||G.storm||G.void)
-  for(const sgn of[-1,1])pieces.push([G.cy+150,()=>{ // v210 side exit: real stairs sprite
+  for(const sgn of[-1,1])pieces.push([G.seal205?TEMPLE_SIDE_STAIR.cy+
+    TEMPLE_SIDE_STAIR.h/2:G.cy+150,()=>{ // v218 side exit stairs
    const sx=G.cx+sgn*652;
-   if(G.seal205){ // v212 temple_fixer: side stairs mirrored about the
-    // altar/front-stair axis x=G.cx — one offset (640) for both flights,
-    // same centre height (cy+60, the exit-gap centre), opposite rotation
-    // (top step toward the altar), same 304x190 size. Verified symmetric:
-    // centres cx-640 / cx+640, inner edge cx+-545, outer cx+-735.
-    const im=IMG.seal205stairs,_off=TEMPLE_SIDE_STAIR.off,_cy=TEMPLE_SIDE_STAIR.cy;
-    if(im&&im.complete&&im.naturalWidth){
-     ctx.fillStyle='rgba(4,2,10,.42)';ctx.beginPath();
-     ctx.ellipse(G.cx+sgn*(_off+8),_cy+12,104,158,0,0,6.29);ctx.fill();
-     ctx.save();ctx.translate(G.cx+sgn*_off,_cy);
-     ctx.rotate(-sgn*Math.PI/2); // right flight = mirror of the left
-     ctx.drawImage(im,-TEMPLE_SIDE_STAIR.h/2,-TEMPLE_SIDE_STAIR.w/2,
-      TEMPLE_SIDE_STAIR.h,TEMPLE_SIDE_STAIR.w);ctx.restore();return}}
+   if(G.seal205){ // v218: flight baked in buildTempleBase (top
+    // tread at the altar side, descending outward onto the aisle
+    // carpet, centred on its centreline); only the south cheek
+    // wall Y-sorts here, in front of a hero on the carpet.
+    drawTempleSideStair(ctx,sgn,true);return}
    ctx.fillStyle='rgba(5,8,14,.34)';ctx.beginPath();
    ctx.ellipse(sx+16,G.cy+150,86,20,.5,0,6.29);ctx.fill();
    for(let i=0;i<3;i++){const w2=146-i*24,y2=G.cy-6+i*50;
@@ -5264,6 +5430,9 @@ function buildTempleBase(){
  g.drawImage(_st,-TEMPLE_FRONT_STAIR.w/2+TEMPLE_FRONT_STAIR.offset,
   TEMPLE_FRONT_STAIR.topY-TEMPLE_FRONT_STAIR.anchorY,
   TEMPLE_FRONT_STAIR.w,TEMPLE_FRONT_STAIR.h);g.restore();
+ // v218: side flights (back part) baked here too — treads descend
+ // outward onto the aisle carpet; south cheek Y-sorts as a piece
+ drawTempleSideStair(g,-1,false);drawTempleSideStair(g,1,false);
  // low stone rails the 18 god-crystal slots stand on
  for(const sgn of[-1,1]){const rx=G.cx+sgn*360;
   g.fillStyle='rgba(5,8,14,.38)';g.fillRect(rx-22,G.cy-214,48,440);
@@ -12078,7 +12247,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v217 — FRONT STAIRS AT TERRACE EDGE');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v218 — SIDE STAIRS FACING OUT, ON THE AISLE CARPET');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -12425,7 +12594,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v217 — FRONT STAIRS AT TERRACE EDGE',586,572);
+  ctx.fillText('BUILD v218 — SIDE STAIRS FACING OUT, ON THE AISLE CARPET',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -12450,11 +12619,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v217 — FRONT STAIRS AT TERRACE EDGE · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v218 — SIDE STAIRS FACING OUT, ON THE AISLE CARPET · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v217 — FRONT STAIRS AT TERRACE EDGE · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v218 — SIDE STAIRS FACING OUT, ON THE AISLE CARPET · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
