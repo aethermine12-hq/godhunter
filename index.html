@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v211</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v217</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -2030,6 +2030,147 @@ function drawRegionGround(){
 // is solid: tier walls (staircase gap only), back wall, pedestal block,
 // pillar/brazier/crystal/lantern bases — anti-stuck resolver kept.
 const ALTAR_CX=2600,ALTAR_CY=1900;
+// BUILD v214 (Harper temple_patch_v214.gd, web equivalent): ONE geometry
+// source for the Your Temple altar stone block. Feet space (hero feet =
+// P.y+TEMPLE_HERO_FEET_DY, same 40 as every collide_* caller): solid
+// rect 256x148 at (cx-128,cy-32) = 2472..2728 x 1868..2016, exactly the
+// v212 collideTempleHome rect. Collision, G.ped, the pedestal/plinth
+// drawing anchor and the F3 debug overlay all derive from this — no
+// second altar rect anywhere (the inherited fireAltarGeom 170x95 ped
+// is overwritten in templeHomeGeom).
+const TEMPLE_C={x:ALTAR_CX,y:ALTAR_CY};
+const TEMPLE_ALTAR_SOLID_LOCAL=[-128,-32,256,148]; // x,y,w,h rel. TEMPLE_C
+const TEMPLE_HERO_FEET_DY=40;
+function templeAltarSolidRect(){const l=TEMPLE_ALTAR_SOLID_LOCAL;
+ return[TEMPLE_C.x+l[0],TEMPLE_C.y+l[1],l[2],l[3]]}
+function templeAltarBlockFoot(){const r=templeAltarSolidRect();
+ return{x:r[0]+r[2]/2,y:r[1]+r[3]}} // centre-bottom of the solid rect
+// side-exit stairs (v212 mirrored flights): rotated sprite footprint
+// 190 wide x 304 tall, centres cx+-640 at the exit-gap centre cy+60
+const TEMPLE_SIDE_STAIR={off:640,cy:TEMPLE_C.y+60,w:190,h:304};
+function templeSideStairRects(){const t=TEMPLE_SIDE_STAIR;
+ return{left:[TEMPLE_C.x-t.off-t.w/2,t.cy-t.h/2,t.w,t.h],
+        right:[TEMPLE_C.x+t.off-t.w/2,t.cy-t.h/2,t.w,t.h]}}
+// carpet runner: 220 wide, over the front stairs then to the south edge
+const TEMPLE_CARPET={x:TEMPLE_C.x-110,w:220,stairTop:TEMPLE_C.y+126,
+ stairFoot:TEMPLE_C.y+474,groundTop:TEMPLE_C.y+470,groundFoot:TEMPLE_C.y+1050};
+// BUILD v215 FRONT STAIRS (Harper: "tangga depan kurang pas"): the
+// seal205-stairs sprite is oblique — its baked carpet axis runs from
+// sprite x322 at the foot band to x455 at the landing, so drawn plain
+// at cx-330 its foot centre sat at cx-71 and its landing centre at
+// cx+36, and the straight v212 carpet overlay cut across the steps
+// as a flat ramp. Fix: shear the front flight only (buildTempleBase
+// bake, perf intact) by .52 about the foot-band centre y2282 with a
+// +71 east offset, which puts the baked axis exactly on x=cx at both
+// foot and landing; cheek inner walls then sit at cx+-181 and the
+// 220 carpet is inset a symmetric 71 of stone tread on each side.
+// steps: [treadBackY,lipY,riserFootY] measured on the sprite
+// (820x512 at cx-330,cy+134,660x338; sy=.660): landing + 4 treads,
+// riser foot y2319, then the flat apron to the south carpet foot.
+// BUILD v216 FRONT STAIRS SCALE (Harper: "Gambar tangganya terlalu
+// besar tinggi.. Sedang tinggi altarnya gak sampai ukuran tangga"):
+// v215 flight was 265 tall (sprite 660x338) vs the 250-tall pedestal
+// sprite, so the stairs towered over the altar. Shrunk to 561x203
+// (x.85 wide, x.60 tall), top anchored at the same y2034 flush with
+// the landing/plinth: flight 2046..2205 = 159 tall, 64% of pedestal
+// height, altar reads taller/majestic again. Shear rescales to
+// .52*.85/.60=.737 and offset 60, so the baked carpet axis still
+// stands vertical on x=cx foot-to-landing; cheek inner walls now
+// cx+-154, 220 carpet inset a symmetric 44 of stone tread each side.
+// Sprite foot y2237; segmented carpet remapped per tread, then a
+// flat apron 2205..2374 flush over the south carpet head/terrace.
+// Layout/collision/gates/altar solid/side stairs untouched.
+// BUILD v217 FRONT STAIRS AT TERRACE EDGE (Harper: "Itu tangganya
+// kamu taruh diatas lantai altar?"): measured upper altar floor
+// (1480x722 at cy-350) top surface ends / south cliff begins at
+// sprite y~515 = world y2170, but the v216 flight (steps
+// 2046..2205) lay almost entirely north of that edge — on top of
+// the altar floor. Flight translated +124 south, same 561x203
+// sprite / shear .737 / offset 60 (carpet axis still vertical on
+// cx, flight 159 < pedestal 250): top tread back flush with the
+// terrace edge y2170, steps descend outward over the lower
+// terrace cliff (top edge y2218, cliff foot y2360), last riser
+// foot y2329, sprite foot y2361 grounded at the carpet head
+// (south carpet y2370) with contact shadow. Flat carpet runner
+// crosses the upper landing from the pedestal plinth (y2026) to
+// the edge; apron 2329..2374. Collision/layout untouched.
+const TEMPLE_FRONT_STAIR={shear:.737,anchorY:TEMPLE_C.y+407,offset:60,
+ w:561,h:203,topY:TEMPLE_C.y+258,pedestalH:250,terraceEdgeY:2170,
+ openingHalf:154,topHalf:98,footHalf:110,
+ steps:[[2170,2198,2209],[2209,2225,2237],[2237,2252,2266],
+  [2266,2284,2297],[2297,2316,2329]]};
+let debugTemple=false; // F3 overlay, off by default, draw-only
+function templeGeometryCheck(){ // console-only, mirrors the .gd check
+ const r=templeAltarSolidRect(),ss=templeSideStairRects(),c=TEMPLE_CARPET;
+ let ok=true;const warn=m=>{ok=false;console.warn('temple_geometry_check: '+m)};
+ if(r[2]!==256||r[3]!==148)warn('altar solid is '+r[2]+'x'+r[3]+', want 256x148');
+ if(JSON.stringify(templeHomeGeom().ped)!==JSON.stringify(r))
+  warn('G.ped differs from templeAltarSolidRect()');
+ const lc=ss.left[0]+ss.left[2]/2,rc=ss.right[0]+ss.right[2]/2;
+ if(Math.abs((TEMPLE_C.x-lc)-(rc-TEMPLE_C.x))>.5)
+  warn('side stairs not symmetric about cx');
+ if(Math.abs(ss.left[1]-ss.right[1])>.5||Math.abs(ss.left[3]-ss.right[3])>.5)
+  warn('side stair flights differ in height/foot');
+ if(Math.abs((ss.left[1]+ss.left[3]/2)-(TEMPLE_C.y+60))>.5)
+  warn('side stair centre off the exit-gap centre cy+60');
+ if(c.x+c.w/2!==TEMPLE_C.x)warn('carpet not centred on cx');
+ if(c.stairFoot<c.groundTop)warn('carpet stair/ground segments disjoint');
+ const fs=TEMPLE_FRONT_STAIR; // v215 front-stair alignment
+ if(fs.footHalf!==c.w/2)warn('stair carpet foot width differs from south carpet');
+ if(fs.openingHalf-fs.footHalf!==44)warn('carpet not inset 44 between cheek walls');
+ const flightH=fs.steps[4][2]-fs.steps[0][0]; // v216 stair-vs-altar scale
+ if(flightH>=fs.pedestalH)warn('front flight '+flightH+' not below pedestal '+fs.pedestalH);
+ if(fs.h>=fs.pedestalH)warn('front stair sprite '+fs.h+' not below pedestal '+fs.pedestalH);
+ if(fs.topY+fs.h!==2361)warn('front stair foot not at y2361 (apron to carpet 2374)');
+ if(fs.steps[0][0]!==fs.terraceEdgeY)warn('top tread not flush with terrace edge '+fs.terraceEdgeY);
+ if(c.stairTop!==2026)warn('carpet top not tucked to pedestal plinth (2026)');
+ if(c.stairFoot!==2374||c.groundTop!==2370)warn('carpet foot not flush with south carpet');
+ for(let i=0;i<fs.steps.length;i++){const[by,ly,fy]=fs.steps[i];
+  if(!(by<ly&&ly<fy))warn('front step '+(i+1)+' back/lip/foot out of order');
+  if(i&&fs.steps[i-1][2]!==by)warn('front steps disjoint at step '+(i+1))}
+ console.log('temple_geometry_check: '+(ok?'OK':'ada peringatan')+
+  ' solid='+r.join(',')+' feetDY='+TEMPLE_HERO_FEET_DY);
+ return ok}
+function drawTempleDebug(){ // v214 F3: world-space, under the HUD
+ if(!debugTemple)return;
+ const r=templeAltarSolidRect(),ss=templeSideStairRects(),c=TEMPLE_CARPET;
+ ctx.save();ctx.lineWidth=3;
+ ctx.fillStyle='rgba(255,0,0,.30)';ctx.fillRect(r[0],r[1],r[2],r[3]);
+ ctx.strokeStyle='rgba(255,0,0,.95)';ctx.strokeRect(r[0],r[1],r[2],r[3]);
+ for(const q of[ss.left,ss.right]){
+  ctx.fillStyle='rgba(0,255,0,.22)';ctx.fillRect(q[0],q[1],q[2],q[3]);
+  ctx.strokeStyle='rgba(0,255,0,.95)';ctx.strokeRect(q[0],q[1],q[2],q[3])}
+ ctx.strokeStyle='rgba(80,140,255,.95)';
+ ctx.strokeRect(c.x,c.stairTop,c.w,c.groundFoot-c.stairTop);
+ const fs=TEMPLE_FRONT_STAIR; // v215: cheek opening + tread/riser breaks
+ ctx.strokeStyle='rgba(0,229,255,.95)';ctx.lineWidth=3;
+ ctx.strokeRect(TEMPLE_C.x-fs.openingHalf,fs.steps[0][0],
+  fs.openingHalf*2,fs.steps[4][2]-fs.steps[0][0]);
+ ctx.lineWidth=2.5;
+ for(const[by,ly,fy]of fs.steps){
+  ctx.strokeStyle='rgba(0,229,255,.9)';ctx.beginPath();
+  ctx.moveTo(TEMPLE_C.x-fs.footHalf,by);ctx.lineTo(TEMPLE_C.x+fs.footHalf,by);
+  ctx.moveTo(TEMPLE_C.x-fs.footHalf,fy);ctx.lineTo(TEMPLE_C.x+fs.footHalf,fy);
+  ctx.stroke();
+  ctx.strokeStyle='rgba(255,235,59,.95)';ctx.beginPath(); // lip line
+  ctx.moveTo(TEMPLE_C.x-fs.footHalf,ly);ctx.lineTo(TEMPLE_C.x+fs.footHalf,ly);
+  ctx.stroke()}
+ ctx.font='bold 17px Georgia';ctx.textAlign='center';
+ ctx.fillStyle='rgba(0,0,0,.65)';
+ ctx.fillRect(TEMPLE_C.x-190,2382,380,24);
+ ctx.fillStyle='#a5f3fc';
+ ctx.fillText('FRONT STAIRS EDGE 2170 · FOOT 2361 · 159 < 250',TEMPLE_C.x,2400);
+ ctx.strokeStyle='rgba(255,255,0,.9)';ctx.lineWidth=2.5;
+ ctx.beginPath();ctx.moveTo(TEMPLE_C.x,TEMPLE_C.y-220);
+ ctx.lineTo(TEMPLE_C.x,c.groundFoot);ctx.stroke();
+ if(P){ctx.fillStyle='rgba(255,0,255,.55)';ctx.beginPath();
+  ctx.arc(P.x,P.y+TEMPLE_HERO_FEET_DY,15,0,6.29);ctx.fill();
+  ctx.strokeStyle='rgba(255,0,255,.95)';ctx.stroke()}
+ ctx.font='bold 17px Georgia';ctx.textAlign='center';
+ ctx.fillStyle='rgba(0,0,0,.65)';
+ ctx.fillRect(r[0]+18,r[1]+4,r[2]-36,24);
+ ctx.fillStyle='#fecaca';ctx.fillText('ALTAR SOLID 256x148',TEMPLE_C.x,r[1]+22);
+ ctx.restore()}
 function godAltarGeom(cx,cy){return{cx,cy,
  tiers:[[cx-620,cy-370,1240,740,170],[cx-530,cy-300,1060,600,140],[cx-440,cy-230,880,460,110]], // v150 bigger altar
  gap:[cx-260,cx+260],ped:[cx-80,cy-55,160,95],backWall:[cx-350,cy-232,700,36],
@@ -2923,15 +3064,19 @@ function drawGodAltarPieces(G,col,light,frontPass,spriteSet,extra){
  if(G.seal205||G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time||G.moon||G.ancient||G.storm||G.void)
   for(const sgn of[-1,1])pieces.push([G.cy+150,()=>{ // v210 side exit: real stairs sprite
    const sx=G.cx+sgn*652;
-   if(G.seal205){ // v210 fix: flight rotated east-west, top step at the
-    // altar edge (x=cx+-630), foot outward, centred on the exit gap
-    const im=IMG.seal205stairs;
+   if(G.seal205){ // v212 temple_fixer: side stairs mirrored about the
+    // altar/front-stair axis x=G.cx — one offset (640) for both flights,
+    // same centre height (cy+60, the exit-gap centre), opposite rotation
+    // (top step toward the altar), same 304x190 size. Verified symmetric:
+    // centres cx-640 / cx+640, inner edge cx+-545, outer cx+-735.
+    const im=IMG.seal205stairs,_off=TEMPLE_SIDE_STAIR.off,_cy=TEMPLE_SIDE_STAIR.cy;
     if(im&&im.complete&&im.naturalWidth){
      ctx.fillStyle='rgba(4,2,10,.42)';ctx.beginPath();
-     ctx.ellipse(G.cx+sgn*648,G.cy+72,104,158,0,0,6.29);ctx.fill();
-     ctx.save();ctx.translate(G.cx+sgn*640,G.cy+60);
-     ctx.rotate(sgn<0?Math.PI/2:-Math.PI/2);
-     ctx.drawImage(im,-152,-95,304,190);ctx.restore();return}}
+     ctx.ellipse(G.cx+sgn*(_off+8),_cy+12,104,158,0,0,6.29);ctx.fill();
+     ctx.save();ctx.translate(G.cx+sgn*_off,_cy);
+     ctx.rotate(-sgn*Math.PI/2); // right flight = mirror of the left
+     ctx.drawImage(im,-TEMPLE_SIDE_STAIR.h/2,-TEMPLE_SIDE_STAIR.w/2,
+      TEMPLE_SIDE_STAIR.h,TEMPLE_SIDE_STAIR.w);ctx.restore();return}}
    ctx.fillStyle='rgba(5,8,14,.34)';ctx.beginPath();
    ctx.ellipse(sx+16,G.cy+150,86,20,.5,0,6.29);ctx.fill();
    for(let i=0;i<3;i++){const w2=146-i*24,y2=G.cy-6+i*50;
@@ -5066,13 +5211,15 @@ function travelToTemple(){if(!P||warp)return;
  if(area==='templehome'){say('You are already home — YOUR TEMPLE.',220);return}
  templeReturn={map:area,x:P.x,y:P.y};showGods=false;showParty=false;
  travelTo('templehome',2600,2540)}
-function templeHomeGeom(){const cx=2600,cy=1900;
+function templeHomeGeom(){const cx=TEMPLE_C.x,cy=TEMPLE_C.y;
  // BUILD v205: Your Temple rebuilt in the SAME grand oblique style as
  // the 18 god temples (Harper: "Tampilan kuilku gayanya gak miring 3D
  // ya beda ama kuil lain yang sudah bagus") — same footprint, stairs,
  // side exits, 6 pillars and lamp positions as the god altars, dressed
  // in its own seal set (violet basalt, gold chains, seal diamonds).
- const G=fireAltarGeom(cx,cy);G.fire=0;G.seal205=1;G.cells=[];return G}
+ const G=fireAltarGeom(cx,cy);G.fire=0;G.seal205=1;G.cells=[];
+ G.ped=templeAltarSolidRect(); // v214: no inherited 170x95 rect
+ return G}
 // BUILD v129 GOD-CRYSTAL SLOTS (Harper): 18 crystal slots flank the
 // temple altar, one per god in field order. A slot whose god is sealed
 // is filled and lit in that god's colour; a god still free leaves its
@@ -5102,12 +5249,21 @@ function buildTempleBase(){
  // tall seal back wall behind the pedestal (god temples have one;
  // Your Temple never did — that was the flat look Harper flagged)
  g.drawImage(_bw,G.cx-440,G.cy-548,880,440);
- // v210 fix (Harper: stairs misaligned): landing slab ties stair top
- // to the pedestal plinth; flight shifted north so its top step meets
- // the landing and its foot lands flush on the lower terrace edge.
- g.save();g.beginPath();g.ellipse(G.cx,G.cy+104,356,74,0,0,6.29);g.clip();
- g.drawImage(_fl,G.cx-356,G.cy+30,712,148);g.restore();
- g.drawImage(_st,G.cx-330,G.cy+134,660,338);
+ // v217: no landing slab on the altar floor — the top tread sits
+ // flush at the terrace edge (y2170) and the flat carpet runner
+ // crosses the upper landing from the plinth to that edge.
+ // v215: shear the oblique flight so its baked carpet axis stands
+ // vertical on x=cx (see TEMPLE_FRONT_STAIR); horizontal tread lines
+ // stay horizontal, cheek walls end symmetric at cx+-154. Baked once
+ // here, so the v208 perf bake is unchanged. SE contact shadow at
+ // the grounded foot (y2361, lower cliff foot / carpet head) first.
+ g.fillStyle='rgba(4,2,10,.45)';g.beginPath(); // v217 shadow at foot
+ g.ellipse(G.cx+150,G.cy+466,226,27,.02,0,6.29);g.fill();
+ g.save();g.translate(G.cx,TEMPLE_FRONT_STAIR.anchorY);
+ g.transform(1,0,TEMPLE_FRONT_STAIR.shear,1,0,0);
+ g.drawImage(_st,-TEMPLE_FRONT_STAIR.w/2+TEMPLE_FRONT_STAIR.offset,
+  TEMPLE_FRONT_STAIR.topY-TEMPLE_FRONT_STAIR.anchorY,
+  TEMPLE_FRONT_STAIR.w,TEMPLE_FRONT_STAIR.h);g.restore();
  // low stone rails the 18 god-crystal slots stand on
  for(const sgn of[-1,1]){const rx=G.cx+sgn*360;
   g.fillStyle='rgba(5,8,14,.38)';g.fillRect(rx-22,G.cy-214,48,440);
@@ -5130,20 +5286,22 @@ function drawSeal205Lamp(x,baseY,h,seed){const im=IMG.seal205lamp;
  drawGlow(x,baseY-h*.92,42,'#e9d5ff',.30+.18*pulse);
  if(pulse>.8)_star4(ctx,x+14,baseY-h*.98,9*pulse,'rgba(255,255,255,.95)');
  return true}
-function seal205PedestalPiece(){const cx=2600,cy=1900;
- return[[cy+136,()=>{ // v210 fix: stone box seated on a wide plinth
+function seal205PedestalPiece(){const foot=templeAltarBlockFoot(),cx=foot.x;
+ // v214: every anchor derives from the solid rect's foot (cx,cy+116) —
+ // plinth centre = foot, pedestal base = foot+20, shadow = foot+12.
+ return[[foot.y+20,()=>{ // v210 fix: stone box seated on a wide plinth
   // slab (floor sprite) with attached SE contact shadow — no floating
   const _fl=IMG.seal205floor;
   ctx.fillStyle='rgba(4,2,10,.5)';ctx.beginPath();
-  ctx.ellipse(cx+26,cy+128,238,42,.02,0,6.29);ctx.fill();
+  ctx.ellipse(cx+26,foot.y+12,238,42,.02,0,6.29);ctx.fill();
   if(_fl&&_fl.complete&&_fl.naturalWidth){
-   ctx.save();ctx.beginPath();ctx.ellipse(cx,cy+116,232,46,0,0,6.29);ctx.clip();
-   ctx.drawImage(_fl,cx-232,cy+70,464,92);ctx.restore();
+   ctx.save();ctx.beginPath();ctx.ellipse(cx,foot.y,232,46,0,0,6.29);ctx.clip();
+   ctx.drawImage(_fl,cx-232,foot.y-46,464,92);ctx.restore();
 }
-  if(!_alt148('seal205pedestal',cx,cy+136,250)){
+  if(!_alt148('seal205pedestal',cx,foot.y+20,250)){
    ctx.save();ctx.filter='brightness(.65) hue-rotate(30deg) saturate(1.3)';
-   _drawPedestal(ctx,cx,cy,'#a855f7','#e9d5ff');ctx.restore()}
-  drawGlow(cx,cy-150,130,'#a855f7',.30+.10*Math.sin(time/8))}]]}
+   _drawPedestal(ctx,cx,TEMPLE_C.y,'#a855f7','#e9d5ff');ctx.restore()}
+  drawGlow(cx,foot.y-266,130,'#a855f7',.30+.10*Math.sin(time/8))}]]}
 
 // ===== BUILD v130: GRAND TEMPLE COMPLEX (Harper) =====
 // Harper: "bangunan di temple upgrade" + "di temple cuma altar saja
@@ -5546,6 +5704,17 @@ function _templePaveRect(x,y,w,h,warm){ // temple paving; warm = altar stone
 // and grounded with SE contact shadows. Layout/collision of the old
 // temple is untouched; new props are solid circles, no walls added,
 // no roads/banners/lamps/furnaces return.
+// BUILD v213 TEMPLE GROUNDS SAFETY GUARD (Harper temple_grounds_layout__1.gd,
+// confirm_overwrite): in Godot that script redraws the WHOLE ground layer
+// (layer.clear()), so it now refuses to build() unless confirm_overwrite is
+// explicitly set — use it only on a new scene / after backup, and use
+// temple_fixer.gd to fix the existing temple. Web equivalent: there is NO
+// destructive rebuild function here. The temple grounds layout below is
+// fixed baked constants/code (TEMPLE211_* / TEMPLE_DIO_*) drawn as-is; it is
+// never regenerated or cleared at runtime. Do NOT add a runtime
+// regenerate/clear of the temple ground. Any layout edit requires a backup
+// of index.html first + Harper's explicit confirmation (the web
+// confirm_overwrite), and screenshots for approval before upload.
 // BUILD v211 TEMPLE GROUNDS (Harper temple_grounds_layout.gd, adapted
 // to the 5200x3800 web temple; altar dais north-of-centre on the
 // platform, stairs flush south of it — v210 seating fix kept):
@@ -5785,8 +5954,8 @@ function drawTemplePaths(){
  if(vx1>vx0&&vy1>vy0)ctx.drawImage(b.canvas,(vx0-b.ox)*b.sc,(vy0-b.oy)*b.sc,
   (vx1-vx0)*b.sc,(vy1-vy0)*b.sc,vx0,vy0,vx1-vx0,vy1-vy0)}
 function drawTempleCarpet(){ // v210 real carpet runner sprite texture
- const seg=(y0,y1)=>{if(!inView(2600,(y0+y1)/2,(y1-y0)/2+320))return;
-  const g=ctx,x0=2490,x1=2710,im=IMG.seal210carpet;
+ const seg=(y0,y1)=>{if(!inView(TEMPLE_C.x,(y0+y1)/2,(y1-y0)/2+320))return;
+  const g=ctx,x0=TEMPLE_CARPET.x,x1=x0+TEMPLE_CARPET.w,im=IMG.seal210carpet;
   g.fillStyle='rgba(5,3,12,.35)';g.fillRect(x0+8,y0+8,x1-x0,y1-y0);
   g.save();_chamferPath(g,x0,y0,x1-x0,y1-y0,26);g.clip();
   if(im&&im.complete&&im.naturalWidth){
@@ -5794,7 +5963,60 @@ function drawTempleCarpet(){ // v210 real carpet runner sprite texture
    g.fillStyle='rgba(24,8,48,.18)';g.fillRect(x0,y0,x1-x0,y1-y0)}
   else{g.fillStyle='#2e1065';g.fillRect(x0,y0,x1-x0,y1-y0)}
   g.restore()};
- seg(2370,2950)} // v211 altar stair foot -> south platform edge
+ seg(TEMPLE_CARPET.groundTop,TEMPLE_CARPET.groundFoot); // v211 stair foot -> south edge
+ // BUILD v215: carpet runner SEGMENTED per tread over the front
+ // stairs (replaces the v212 flat ramp). Each measured step band is
+ // its own trapezoid (196 wide at the tread back, 220 at the riser
+ // foot, centred on cx, inset 71 from each cheek wall): tread part
+ // lit, riser part darkened, a shadow line on the lip and a gold
+ // edge that jogs at every step like the sprite's baked runner.
+ // Landing runner tucks north under the pedestal plinth (top y2026,
+ // plinth centre = altar solid foot y2016); flat apron segment runs
+ // from the last riser foot (v217 y2329) to y2374, flush over south
+ // carpet head y2370 at the same 220 width. Texture tiles share the
+ // south carpet's phase so the diamond pattern meets at the foot.
+ if(inView(TEMPLE_C.x,2200,540)){const g=ctx,im=IMG.seal210carpet,
+   c=TEMPLE_CARPET,fs=TEMPLE_FRONT_STAIR,cx=TEMPLE_C.x;
+  const bands=[[c.stairTop,c.stairTop,fs.steps[0][0]]].concat(fs.steps,
+   [[fs.steps[4][2],fs.steps[4][2],c.stairFoot]]); // landing+steps+apron
+  for(const[by,ly,fy]of bands){
+   const flat=by===ly,topH=flat?fs.footHalf:fs.topHalf,botH=fs.footHalf;
+   // v217: landing runner flat at full 220 from plinth to terrace edge
+   g.save();g.beginPath(); // SE contact shadow under the segment
+   g.moveTo(cx-topH+7,by+7);g.lineTo(cx+topH+7,by+7);
+   g.lineTo(cx+botH+7,fy+7);g.lineTo(cx-botH+7,fy+7);
+   g.closePath();g.fillStyle='rgba(5,3,12,.30)';g.fill();g.restore();
+   g.save();g.beginPath();
+   g.moveTo(cx-topH,by);g.lineTo(cx+topH,by);
+   g.lineTo(cx+botH,fy);g.lineTo(cx-botH,fy);
+   g.closePath();g.clip();
+   if(im&&im.complete&&im.naturalWidth){
+    for(let ty=c.groundTop-440;ty<fy;ty+=440)
+     g.drawImage(im,c.x,ty,c.w,440);
+    g.fillStyle='rgba(24,8,48,.18)';g.fillRect(c.x,by,c.w,fy-by)}
+   else{g.fillStyle='#2e1065';g.fillRect(c.x,by,c.w,fy-by)}
+   if(!flat){ // tread lit, riser in shade, lip shadow + highlight
+    g.fillStyle='rgba(233,213,255,.16)';g.fillRect(c.x,by,c.w,ly-by);
+    const rg=g.createLinearGradient(0,ly,0,fy);
+    rg.addColorStop(0,'rgba(8,3,20,.58)');
+    rg.addColorStop(.35,'rgba(8,3,20,.40)');
+    rg.addColorStop(1,'rgba(8,3,20,.20)');
+    g.fillStyle=rg;g.fillRect(c.x,ly,c.w,fy-ly);
+    g.fillStyle='rgba(5,2,14,.80)';g.fillRect(c.x,ly-3.5,c.w,7);
+    g.fillStyle='rgba(233,213,255,.34)';g.fillRect(c.x,ly+3.5,c.w,2.6);
+    g.fillStyle='rgba(5,2,14,.5)';g.fillRect(c.x,fy-3,c.w,3)}
+   else if(fy>c.stairFoot-1){ // apron front face, top shadow line
+    g.fillStyle='rgba(8,3,20,.20)';g.fillRect(c.x,by,c.w,fy-by);
+    g.fillStyle='rgba(5,2,14,.55)';g.fillRect(c.x,by,c.w,4)}
+   g.restore();
+   g.save();g.strokeStyle='rgba(216,178,106,.95)';g.lineWidth=4;
+   g.beginPath(); // gold edges jog outward down each tread
+   g.moveTo(cx-topH+2,by+1);g.lineTo(cx-botH+2,fy-1);
+   g.moveTo(cx+topH-2,by+1);g.lineTo(cx+botH-2,fy-1);g.stroke();
+   g.strokeStyle='rgba(90,64,24,.8)';g.lineWidth=1.8;g.beginPath();
+   g.moveTo(cx-topH+7,by+1);g.lineTo(cx-botH+7,fy-1);
+   g.moveTo(cx+topH-7,by+1);g.lineTo(cx+botH-7,fy-1);g.stroke();
+   g.restore()}}}
 function _dioPlazaInlay(){ // v210 sparse mini crystal slots in plaza
  if(!inView(2600,1900,1100))return;
  for(let ty=1408;ty<2500;ty+=312)for(let tx=2008+((ty/312|0)%2)*156;tx<3300;tx+=312){
@@ -6778,7 +7000,8 @@ function drawTempleHomeFront(){
  drawGodOrb(G.cx,G.cy-238+Math.sin(time/20)*4,
   altar?'#a855f7':'#8b7bb8',altar?'#e9d5ff':'#c4b5fd',false,false);
  if(boss&&boss.id==='seraphine')bar(G.cx-140,G.cy+150,280,13,altarHp,300+templeLv*40,'#f59e0b');
- drawTempleStatusLabels()} // v207
+ drawTempleStatusLabels(); // v207
+ drawTempleDebug()} // v214 F3 overlay (no-op unless enabled)
 function collideTempleHome(f,prev){
  const G=templeHomeGeom(),segs=altarWallsOf(G); // v205 grand walls + side exits, same as god altars
  const circles=altarCirclesOf(G).concat(templeCrystalSlots(G).map(s=>[s.x,s.y-4,8])); // v150 passable slot spacing
@@ -6798,7 +7021,10 @@ function collideTempleHome(f,prev){
   [2386,892,15],[2814,892,15]); // v211 avenue-torch + invisible solids removed
  circles.push(...TEMPLE_DIO_SOLIDS); // v211 obelisks/braziers/crystals/slots solid
  // v156 wall buttresses gone with the perimeter wall
- const rects=[G.ped],R=15; // v159: no invisible rects behind statues/former walls — area atas bisa dilewati
+ // v212 temple_fixer + v214 single source: altar stone block solid
+ // footprint = templeAltarSolidRect() (256x148 at cx-128,cy-32, feet
+ // space) — hero can no longer walk through/into the block.
+ const rects=[templeAltarSolidRect()],R=15; // v159: no other invisible rects
  for(let pass=0;pass<3;pass++){
   for(const[a,b,c,d]of segs){
    const ux=c-a,uy=d-b,len2=ux*ux+uy*uy;
@@ -9224,6 +9450,8 @@ addEventListener('keydown',e=>{if(window._renaming)return;
  else if(screen==='play'){if(warp)return;const kk=e.key.toLowerCase();
   if(autoBattle&&!e.repeat&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','j','z','k','shift'].includes(kk))toggleAuto(false,'manual');
   if(kk==='f'&&!e.repeat)toggleAuto();if(e.key==='`')window._showFps=!window._showFps;
+  if(e.key==='F3'&&!e.repeat){debugTemple=!debugTemple; // v214 debug overlay
+   if(debugTemple)templeGeometryCheck();e.preventDefault()}
   if(sealPanel&&(kk==='1'||kk==='2')){sealPanelAction(kk==='1'?'talk':'absorb');return}if(kk==='e')trySealOrBuild();if(kk==='h'&&!e.repeat)usePotion();if(kk==='m'){showMap=!showMap;showGods=false;showParty=false;showBag=false}if(kk==='g'){showGods=!showGods;showMap=false;showParty=false;showBag=false}if(kk==='c'){showParty=!showParty;showGods=false;showMap=false;showBag=false}if(kk==='i'&&!e.repeat){showBag=!showBag;if(!showBag)_bookWas=false;showGods=false;showParty=false;showMap=false;sfx('ui')}if(kk==='r'&&!e.repeat)tryRelicSkill();if(kk==='t'&&screen==='play')travelToTemple();if(kk==='b'&&!e.repeat)townTeleport();if(kk==='v'&&!e.repeat)cycleCamera(); // BUILD v114 + v130 camera [V]
   if(showGods&&(e.key==='['||e.key===']')){const ids=Object.keys(GODS).filter(id=>id!=='seraphine');
    godSel=((godSel<0?0:godSel)+(e.key===']'?1:-1)+18)%18;godDetail=true;
@@ -9780,7 +10008,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
    if(window._scatter)for(const p of window._scatter)if(p[0]!=='rotree')solids.push([p[1],p[2],20])}
   {const feet2=collideShrines({x:P.x,y:P.y+40},{x:ox,y:oy+40}); // BUILD v96 shrine walls
    P.x=feet2.x;P.y=feet2.y-40}
-  if(area==='templehome'){const feet3=collideTempleHome({x:P.x,y:P.y+40},{x:ox,y:oy+40});
+  if(area==='templehome'){const feet3=collideTempleHome({x:P.x,y:P.y+TEMPLE_HERO_FEET_DY},{x:ox,y:oy+TEMPLE_HERO_FEET_DY}); // v214 feet space
    P.x=feet3.x;P.y=feet3.y-40}
   if(area==='havenreach'){const feet4=collideTown({x:P.x,y:P.y+40}); // BUILD v113 buildings/fountain
    P.x=feet4.x;P.y=feet4.y-40}
@@ -11850,7 +12078,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v211 — TEMPLE GROUNDS LAYOUT');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v217 — FRONT STAIRS AT TERRACE EDGE');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -12197,7 +12425,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v211 — TEMPLE GROUNDS LAYOUT',586,572);
+  ctx.fillText('BUILD v217 — FRONT STAIRS AT TERRACE EDGE',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -12222,11 +12450,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v211 — TEMPLE GROUNDS LAYOUT · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v217 — FRONT STAIRS AT TERRACE EDGE · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v211 — TEMPLE GROUNDS LAYOUT · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v217 — FRONT STAIRS AT TERRACE EDGE · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
