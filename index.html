@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v195</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v196</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -8612,7 +8612,7 @@ addEventListener('keydown',e=>{if(window._renaming)return;
  else if(screen==='play'){if(warp)return;const kk=e.key.toLowerCase();
   if(autoBattle&&!e.repeat&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','j','z','k','shift'].includes(kk))toggleAuto(false,'manual');
   if(kk==='f'&&!e.repeat)toggleAuto();if(e.key==='`')window._showFps=!window._showFps;
-  if(sealPanel&&(kk==='1'||kk==='2')){sealPanelAction(kk==='1'?'talk':'absorb');return}if(kk==='e')trySealOrBuild();if(kk==='h'&&!e.repeat)usePotion();if(kk==='m'){showMap=!showMap;showGods=false;showParty=false;showBag=false}if(kk==='g'){showGods=!showGods;showMap=false;showParty=false;showBag=false}if(kk==='c'){showParty=!showParty;showGods=false;showMap=false;showBag=false}if(kk==='i'&&!e.repeat){showBag=!showBag;showGods=false;showParty=false;showMap=false;sfx('ui')}if(kk==='r'&&!e.repeat)tryRelicSkill();if(kk==='t'&&screen==='play')travelToTemple();if(kk==='b'&&!e.repeat)townTeleport();if(kk==='v'&&!e.repeat)cycleCamera(); // BUILD v114 + v130 camera [V]
+  if(sealPanel&&(kk==='1'||kk==='2')){sealPanelAction(kk==='1'?'talk':'absorb');return}if(kk==='e')trySealOrBuild();if(kk==='h'&&!e.repeat)usePotion();if(kk==='m'){showMap=!showMap;showGods=false;showParty=false;showBag=false}if(kk==='g'){showGods=!showGods;showMap=false;showParty=false;showBag=false}if(kk==='c'){showParty=!showParty;showGods=false;showMap=false;showBag=false}if(kk==='i'&&!e.repeat){showBag=!showBag;if(!showBag)_bookWas=false;showGods=false;showParty=false;showMap=false;sfx('ui')}if(kk==='r'&&!e.repeat)tryRelicSkill();if(kk==='t'&&screen==='play')travelToTemple();if(kk==='b'&&!e.repeat)townTeleport();if(kk==='v'&&!e.repeat)cycleCamera(); // BUILD v114 + v130 camera [V]
   if(showGods&&(e.key==='['||e.key===']')){const ids=Object.keys(GODS).filter(id=>id!=='seraphine');
    godSel=((godSel<0?0:godSel)+(e.key===']'?1:-1)+18)%18;godDetail=true;
    if(!boss)queueGodAnim(ids[godSel]);sfx('ui')}if(e.key==='Escape'){if(sealPanel){sealPanel=null}else if(townPanel){townPanel=null}else if(showMap||showGods||showParty||showBag||godDetail){showMap=false;showGods=false;showParty=false;showBag=false;godDetail=false}else setPaused(true,'manual')}if(kk==='p'&&!e.repeat)setPaused(true,'manual');if(e.key===' ')trySealHit();if((kk==='j'||kk==='z')&&!e.repeat)atkQueue=16;if(kk==='k'&&!e.repeat)trySkill()}
@@ -10771,91 +10771,285 @@ function drawRelicIcon(id,x,y,sz,dim){const r=RELIC_BY_ID[id],img=IMG.relicIcons
   ctx.drawImage(img,(r.icon%6)*cw,Math.floor(r.icon/6)*ch,cw,ch,x-sz/2,y-sz/2,sz,sz)}
  else{drawGlow(x,y,sz,r.color,.8);iconStar4(x,y,sz*.28,r.color)}
  ctx.restore()}
-function drawBagPanel(){const g=bagGeom();
- ctx.fillStyle='rgba(5,2,14,.8)';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
- const pg=ctx.createLinearGradient(0,g.y,0,g.y+g.h);
- pg.addColorStop(0,'#2a1650');pg.addColorStop(.55,'#170b38');pg.addColorStop(1,'#0d0622');
- ctx.fillStyle=pg;ctx.beginPath();ctx.roundRect(g.x,g.y,g.w,g.h,16);ctx.fill();
+// BUILD v196 ADVENTURE PASSPORT BOOK (Harper: "buat gini" — passport
+// book UI like the reference video, original GODHUNTER identity):
+// dark violet leather cover, parchment pages, coloured side tabs,
+// hero passport + stats, 18 god seal stamps, quests, inventory/relics.
+// Opens with a cover-open animation; tabs flip the page.
+let bookPage=0,bookFlipT=0,bookOpenT=0,_bookWas=false;
+const BOOK_TABS=[['PASSPORT','#7c3aed','hero'],['GODS','#b45309','gods'],
+ ['QUESTS','#0e7490','quest'],['ITEMS','#92400e','bag']];
+function bookGeom(){return{x:78,y:30,w:776,h:540}}
+function _bookPage(g,side){ // parchment page with soft spine shading
+ const cx=g.x+g.w/2,px=side<0?g.x+24:cx+12,pw=g.w/2-36,py=g.y+22,ph=g.h-44;
+ const gr=ctx.createLinearGradient(px,0,px+pw,0);
+ if(side<0){gr.addColorStop(0,'#f3e5c3');gr.addColorStop(.82,'#f8eed2');gr.addColorStop(1,'#e2cda0')}
+ else{gr.addColorStop(0,'#e2cda0');gr.addColorStop(.18,'#f8eed2');gr.addColorStop(1,'#f3e5c3')}
+ ctx.fillStyle=gr;ctx.beginPath();ctx.roundRect(px,py,pw,ph,10);ctx.fill();
+ ctx.strokeStyle='rgba(146,64,14,.35)';ctx.lineWidth=1.4;ctx.stroke();
+ // faint ruled lines + watermark seal diamond (no circle lines)
+ ctx.strokeStyle='rgba(146,64,14,.10)';ctx.lineWidth=1;
+ for(let ly=py+64;ly<py+ph-16;ly+=26){ctx.beginPath();ctx.moveTo(px+16,ly);ctx.lineTo(px+pw-16,ly);ctx.stroke()}
+ ctx.save();ctx.translate(px+pw/2,py+ph/2+30);ctx.rotate(Math.PI/4);
+ ctx.strokeStyle='rgba(124,58,237,.10)';ctx.lineWidth=7;ctx.strokeRect(-58,-58,116,116);ctx.restore();
+ return{x:px,y:py,w:pw,h:ph}}
+function _bookTitle(p,txt,sub){ctx.textAlign='left';ctx.fillStyle='#4c1d95';
+ ctx.font='bold 21px Georgia';ctx.fillText(txt,p.x+20,p.y+36);
+ ctx.fillStyle='#92400e';ctx.font='italic 12.5px Georgia';ctx.fillText(sub,p.x+20,p.y+55);
+ ctx.strokeStyle='#b45309';ctx.lineWidth=2;ctx.beginPath();
+ ctx.moveTo(p.x+20,p.y+63);ctx.lineTo(p.x+p.w-20,p.y+63);ctx.stroke()}
+function _bookField(p,x,y,label,val){ctx.textAlign='left';
+ ctx.fillStyle='#92400e';ctx.font='bold 10.5px Georgia';ctx.fillText(label,x,y);
+ ctx.fillStyle='#292524';ctx.font='bold 15px Georgia';ctx.fillText(val,x,y+18);
+ ctx.strokeStyle='rgba(146,64,14,.4)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+ ctx.beginPath();ctx.moveTo(x,y+24);ctx.lineTo(x+150,y+24);ctx.stroke();ctx.setLineDash([])}
+function _bookStamp(x,y,r,god,done,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);
+ ctx.globalAlpha=done?.92:.4;
+ ctx.strokeStyle=done?god.color:'#a8a29e';ctx.lineWidth=2.4;
+ ctx.beginPath();ctx.arc(0,0,r,0,6.29);ctx.stroke();
+ ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(0,0,r-5,0,6.29);ctx.stroke();
+ if(done){ctx.fillStyle=god.color;ctx.save();ctx.rotate(Math.PI/4);
+  ctx.fillRect(-r*.34,-r*.34,r*.68,r*.68);ctx.restore();
+  ctx.fillStyle='#fff7ed';ctx.font='bold '+Math.round(r*.62)+'px Georgia';
+  ctx.textAlign='center';ctx.fillText('✓',0,r*.24)}
+ else{ctx.fillStyle='#a8a29e';ctx.font='bold '+Math.round(r*.8)+'px Georgia';
+  ctx.textAlign='center';ctx.fillText('?',0,r*.3)}
+ ctx.restore()}
+function drawBagPanel(){const g=bookGeom();
+ if(!_bookWas){bookOpenT=0}_bookWas=true;
+ if(bookOpenT<1)bookOpenT=Math.min(1,bookOpenT+.055);
+ if(bookFlipT>0)bookFlipT=Math.max(0,bookFlipT-.07);
+ ctx.fillStyle='rgba(5,2,14,.72)';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
+ const open=1-Math.pow(1-bookOpenT,3); // cover-open ease
+ ctx.save();ctx.translate(g.x+g.w/2,g.y+g.h/2);
+ ctx.scale(.55+.45*open,.8+.2*open);ctx.translate(-(g.x+g.w/2),-(g.y+g.h/2));
+ // side tabs (behind cover, right edge) — tap to flip pages
+ BOOK_TABS.forEach((t,i)=>{const ty=g.y+64+i*104,sel=bookPage===i;
+  ctx.fillStyle=t[1];ctx.beginPath();
+  ctx.roundRect(g.x+g.w-8,ty,sel?52:42,88,9);ctx.fill();
+  ctx.strokeStyle='#fde68a';ctx.lineWidth=sel?2.4:1.2;ctx.stroke();
+  drawIcon(t[2],g.x+g.w+(sel?18:13),ty+30,34);
+  ctx.save();ctx.translate(g.x+g.w+(sel?18:13),ty+76);ctx.rotate(-Math.PI/2);
+  ctx.fillStyle='#fff7ed';ctx.font='bold 11px Georgia';ctx.textAlign='center';
+  ctx.fillText(t[0],0,4);ctx.restore()});
+ // leather cover
+ const cg=ctx.createLinearGradient(g.x,g.y,g.x,g.y+g.h);
+ cg.addColorStop(0,'#3b1470');cg.addColorStop(.5,'#2a0e52');cg.addColorStop(1,'#1c0838');
+ ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect(g.x,g.y,g.w,g.h,18);ctx.fill();
  ctx.strokeStyle='#f59e0b';ctx.lineWidth=3;ctx.stroke();
- drawIcon('bag',g.x+42,g.y+40,50);
- ctx.textAlign='left';ctx.fillStyle='#fef3c7';ctx.font='bold 27px Georgia';
- ctx.fillText('INVENTORY',g.x+76,g.y+50);
- ctx.font='bold 15px Georgia';ctx.fillStyle='#fde68a';
- ctx.fillText('Coins '+RPG.coins+' · Wood '+wood+' · Stone '+stone+' · Materials '+matTotal(),g.x+76,g.y+74);
- drawIcon('close',g.x+g.w-30,g.y+36,38);
- // items + materials (left)
- ctx.font='bold 16px Georgia';ctx.fillStyle='#a5f3fc';ctx.fillText('ITEMS & MATERIALS',g.x+24,g.y+108);
+ ctx.strokeStyle='rgba(253,230,138,.5)';ctx.lineWidth=1.4;
+ ctx.beginPath();ctx.roundRect(g.x+8,g.y+8,g.w-16,g.h-16,13);ctx.stroke();
+ // page-edge stack lines
+ ctx.strokeStyle='rgba(243,229,195,.55)';ctx.lineWidth=1.4;
+ for(let i=0;i<3;i++){ctx.beginPath();
+  ctx.moveTo(g.x+14,g.y+g.h-14-i*4);ctx.lineTo(g.x+g.w-14,g.y+g.h-14-i*4);ctx.stroke()}
+ const L=_bookPage(g,-1),R=_bookPage(g,1);
+ // spine shadow + stitched binding
+ const sg=ctx.createLinearGradient(g.x+g.w/2-16,0,g.x+g.w/2+16,0);
+ sg.addColorStop(0,'rgba(60,30,5,0)');sg.addColorStop(.5,'rgba(60,30,5,.38)');sg.addColorStop(1,'rgba(60,30,5,0)');
+ ctx.fillStyle=sg;ctx.fillRect(g.x+g.w/2-16,g.y+22,32,g.h-44);
+ ctx.strokeStyle='rgba(146,64,14,.65)';ctx.lineWidth=2;ctx.setLineDash([7,6]);
+ ctx.beginPath();ctx.moveTo(g.x+g.w/2,g.y+30);ctx.lineTo(g.x+g.w/2,g.y+g.h-30);ctx.stroke();ctx.setLineDash([]);
+ if(bookPage===0)_bookPassport(L,R);
+ else if(bookPage===1)_bookGods(L,R);
+ else if(bookPage===2)_bookQuests(L,R);
+ else _bookItems(L,R);
+ // page-flip sheet while switching tabs
+ if(bookFlipT>0){const f=1-bookFlipT,cx=g.x+g.w/2;
+  const wdt=Math.abs(Math.cos(f*Math.PI))*(g.w/2-36);
+  const fx=f<.5?cx:cx-wdt;
+  const fg=ctx.createLinearGradient(fx,0,fx+wdt,0);
+  fg.addColorStop(0,'#e7d3a8');fg.addColorStop(.5,'#fbf3da');fg.addColorStop(1,'#e2cda0');
+  ctx.fillStyle=fg;ctx.beginPath();ctx.roundRect(fx,g.y+22,Math.max(2,wdt),g.h-44,10);ctx.fill();
+  ctx.strokeStyle='rgba(146,64,14,.45)';ctx.lineWidth=1.4;ctx.stroke()}
+ // bookmark ribbon + close
+ ctx.fillStyle='#dc2626';ctx.beginPath();
+ ctx.moveTo(g.x+g.w/2-11,g.y+g.h-6);ctx.lineTo(g.x+g.w/2+11,g.y+g.h-6);
+ ctx.lineTo(g.x+g.w/2+11,g.y+g.h+22);ctx.lineTo(g.x+g.w/2,g.y+g.h+12);
+ ctx.lineTo(g.x+g.w/2-11,g.y+g.h+22);ctx.closePath();ctx.fill();
+ drawIcon('close',g.x+g.w-26,g.y+26,34);
+ ctx.textAlign='center';ctx.fillStyle='rgba(253,230,138,.85)';
+ ctx.font='italic 11px Georgia';
+ ctx.fillText('✦ GODHUNTER ADVENTURE PASSPORT · '+(bookPage+1)+' / 4 · [I] close ✦',g.x+g.w/2,g.y+15);
+ ctx.restore()}
+function _bookBtn(b,label,col){const cg=ctx.createLinearGradient(b.x,b.y,b.x,b.y+b.h);
+ cg.addColorStop(0,col);cg.addColorStop(1,'#1e1145');ctx.fillStyle=cg;
+ ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,8);ctx.fill();
+ ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.8;ctx.stroke();
+ ctx.textAlign='center';ctx.fillStyle='#fff7ed';ctx.font='bold 12px Georgia';
+ ctx.fillText(label,b.x+b.w/2,b.y+b.h/2+4);ctx.textAlign='left'}
+function _bookPassport(L,R){const n=sealedCount();
+ _bookTitle(L,'PASSPORT','of the Last Godhunter');
+ // photo frame with hero sprite
+ ctx.fillStyle='#e7d3a8';ctx.beginPath();ctx.roundRect(L.x+20,L.y+78,128,158,8);ctx.fill();
+ ctx.strokeStyle='#92400e';ctx.lineWidth=2.4;ctx.stroke();
+ ctx.save();ctx.beginPath();ctx.roundRect(L.x+24,L.y+82,120,150,6);ctx.clip();
+ const pg=ctx.createLinearGradient(0,L.y+82,0,L.y+232);
+ pg.addColorStop(0,'#4c1d95');pg.addColorStop(1,'#1c0838');
+ ctx.fillStyle=pg;ctx.fillRect(L.x+24,L.y+82,120,150);
+ drawSprite(IMG[hero.id],L.x+84,L.y+224,138,false,false,true);ctx.restore();
+ ctx.textAlign='center';ctx.fillStyle='#92400e';ctx.font='bold 10px Georgia';
+ ctx.fillText('✦ SEAL OF AEVHARIS ✦',L.x+84,L.y+252);
+ _bookStamp(L.x+118,L.y+214,30,{color:'#7c3aed'},true,-.28); // official stamp over photo corner
+ _bookField(L,L.x+166,L.y+92,'NAME',hero.name);
+ _bookField(L,L.x+166,L.y+140,'TITLE',hero.role);
+ _bookField(L,L.x+166,L.y+188,'LEVEL','Lv. '+RPG.lv+'  ·  XP '+RPG.xp+' / '+RPG.next);
+ _bookField(L,L.x+166,L.y+236,'GODS SEALED',n+' / 18');
+ _bookField(L,L.x+20,L.y+292,'SKILL',SKILLS[hero.id].name);
+ _bookField(L,L.x+20,L.y+340,'HOME','Havenreach Town');
+ ctx.textAlign='left';ctx.fillStyle='#57534e';ctx.font='italic 12.5px Georgia';
+ wrapText(hero.desc.replace(/\n/g,' '),L.x+190,L.y+340,L.w-210,16);
+ ctx.fillStyle='#92400e';ctx.font='bold 10.5px Georgia';ctx.fillText('SIGNATURE',L.x+20,L.y+428);
+ ctx.fillStyle='#4c1d95';ctx.font='italic bold 26px Georgia';
+ ctx.fillText(hero.name.charAt(0)+hero.name.slice(1).toLowerCase(),L.x+24,L.y+458);
+ _bookTitle(R,'HERO STATS','stamped & sealed');
+ const rows=[['HP',Math.ceil(P.hp)+' / '+P.maxhp],['ATTACK',hero.dmg+'  (×'+powerMul('dmg').toFixed(2)+' power)'],
+  ['SPEED',hero.spd.toFixed(1)],['COINS',RPG.coins],['WOOD / STONE',wood+' / '+stone],
+  ['MATERIALS',matTotal()],['POTIONS',potions.hp+' HP · '+potions.elixir+' elixir'],
+  ['COMPANIONS',captured.length+' captured'],['TEMPLE GUARDS','Lv.'+guardLv],
+  ['ABSORBED POWER','+'+(absorbTotal()*2)+'% damage'],
+  ['EQUIPPED RELIC',equippedRelic?RELIC_BY_ID[equippedRelic].name:'—'],
+  ['PLAY TIME',Math.floor(playTime/3600)+'h '+Math.floor(playTime%3600/60)+'m']];
+ rows.forEach((r,i)=>{const y=R.y+96+i*30;
+  ctx.textAlign='left';ctx.fillStyle='#92400e';ctx.font='bold 11px Georgia';
+  ctx.fillText(r[0],R.x+22,y);
+  ctx.strokeStyle='rgba(146,64,14,.35)';ctx.setLineDash([2,4]);ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(R.x+150,y-3);ctx.lineTo(R.x+R.w-118,y-3);ctx.stroke();ctx.setLineDash([]);
+  ctx.textAlign='right';ctx.fillStyle='#292524';ctx.font='bold 14px Georgia';
+  ctx.fillText(''+r[1],R.x+R.w-22,y)});
+ // mini stamp row: first 6 god stamps
+ ctx.textAlign='left';ctx.fillStyle='#92400e';ctx.font='bold 10.5px Georgia';
+ ctx.fillText('LATEST SEAL STAMPS',R.x+22,R.y+452);
+ MAP_DEFS.slice(0,6).forEach((d,i)=>
+  _bookStamp(R.x+48+i*52,R.y+480,17,GODS[d[1]],!!sealed[d[1]],(i%3-1)*.18))}
+function _bookGods(L,R){const n=sealedCount();
+ _bookTitle(L,'GOD STAMPS','ring I · ring II · '+n+' / 18 sealed');
+ _bookTitle(R,'GOD STAMPS','ring III · the God-Eater');
+ const draw=(p,defs)=>defs.forEach((d,i)=>{const god=GODS[d[1]],done=!!sealed[d[1]];
+  const col=i%3,row=Math.floor(i/3),x=p.x+62+col*118,y=p.y+128+row*118;
+  _bookStamp(x,y,40,god,done,(i%3-1)*.14);
+  ctx.textAlign='center';ctx.fillStyle=done?'#292524':'#a8a29e';
+  ctx.font='bold 11.5px Georgia';ctx.fillText(done?god.name:'???',x,y+62);
+  ctx.font='10px Georgia';ctx.fillStyle='#92400e';
+  ctx.fillText(done?'SEALED ✓':GOD_INFO[d[1]][0]+' · Lv.'+godGate(d[1]),x,y+77)});
+ draw(L,MAP_DEFS.slice(0,9));draw(R,MAP_DEFS.slice(9,18));
+ if(n>=18){ctx.textAlign='center';ctx.fillStyle='#4c1d95';ctx.font='bold 14px Georgia';
+  ctx.fillText('✦ AEVHARIS IS FREE ✦',R.x+R.w/2,R.y+R.h-16)}}
+function _bookQuests(L,R){ensureTownQuests();
+ _bookTitle(L,'QUESTS','the hunt ledger');
+ const qt=questText();
+ ctx.textAlign='left';ctx.fillStyle='#4c1d95';ctx.font='bold 16px Georgia';
+ wrapText(qt[0].replace(/^Quest: |^Town Quest: /,''),L.x+22,L.y+96,L.w-44,21);
+ ctx.fillStyle='#57534e';ctx.font='13px Georgia';
+ wrapText(qt[1],L.x+22,L.y+150,L.w-44,18);
+ const ht=huntTarget();
+ _bookField(L,L.x+22,L.y+238,'NEXT HUNT',ht?ht.label:'All gods sealed ✦');
+ _bookField(L,L.x+22,L.y+292,'SEALED',sealedCount()+' / 18 gods');
+ _bookField(L,L.x+22,L.y+346,'ENVOY WARS',envoyDoneAt?('last at '+envoyDoneAt+' seals'):'none yet');
+ ctx.fillStyle='#92400e';ctx.font='bold 10.5px Georgia';
+ ctx.fillText('TOWN QUESTS DONE',L.x+22,L.y+406);
+ ctx.fillStyle='#292524';ctx.font='bold 22px Georgia';ctx.fillText(''+townQuestDone,L.x+22,L.y+434);
+ _bookStamp(L.x+L.w-70,L.y+420,34,{color:'#0e7490'},townQuestDone>0,.2);
+ _bookTitle(R,'HAVENREACH','Captain Sera\'s board');
+ townQuests.forEach((q,i)=>{const y=R.y+86+i*128;
+  ctx.fillStyle='rgba(255,251,235,.65)';ctx.beginPath();
+  ctx.roundRect(R.x+18,y,R.w-36,112,9);ctx.fill();
+  ctx.strokeStyle=q.state==='active'?'#b45309':'rgba(146,64,14,.4)';
+  ctx.lineWidth=q.state==='active'?2:1.2;ctx.stroke();
+  ctx.textAlign='left';ctx.fillStyle='#292524';ctx.font='bold 14.5px Georgia';
+  ctx.fillText(q.title,R.x+34,y+28);
+  ctx.fillStyle='#57534e';ctx.font='12px Georgia';
+  wrapText(q.desc,R.x+34,y+48,R.w-68,15);
+  const have=townQuestHave(q);
+  bar(R.x+34,y+82,150,9,have,q.need,townQuestReady(q)?'#16a34a':'#d97706');
+  ctx.fillStyle='#92400e';ctx.font='bold 11.5px Georgia';
+  ctx.fillText((q.state==='offer'?'OFFER':townQuestReady(q)?'READY ✓':'ACTIVE')+
+   ' '+have+'/'+q.need+' · '+q.coins+'c',R.x+196,y+91)})}
+function _bookItems(L,R){
+ _bookTitle(L,'INVENTORY','coins '+RPG.coins+' · materials '+matTotal());
  const items=[['potion','HP Potion ×'+potions.hp,'Use [H] — heal 60% HP'],
   ['elixir','Elixir ×'+potions.elixir,'Full HP / energy / stamina'],
   ['wood','Wood ×'+wood,'Temple cells & guard upgrades'],
   ['stone','Stone ×'+stone,'Temple cells & guard upgrades']];
- items.forEach((it,i)=>{const y=g.y+128+i*44;
-  ctx.fillStyle='rgba(30,27,60,.6)';ctx.beginPath();ctx.roundRect(g.x+20,y,300,38,9);ctx.fill();
-  drawIcon(it[0],g.x+42,y+19,32);ctx.fillStyle='#fff7ed';ctx.font='bold 15px Georgia';
-  ctx.fillText(it[1],g.x+64,y+17);ctx.font='12px Georgia';ctx.fillStyle='#bae6fd';ctx.fillText(it[2],g.x+64,y+32)});
+ items.forEach((it,i)=>{const y=L.y+80+i*52;
+  ctx.fillStyle='rgba(255,251,235,.65)';ctx.beginPath();
+  ctx.roundRect(L.x+18,y,L.w-36,44,9);ctx.fill();
+  ctx.strokeStyle='rgba(146,64,14,.4)';ctx.lineWidth=1.2;ctx.stroke();
+  drawIcon(it[0],L.x+44,y+22,34);
+  ctx.textAlign='left';ctx.fillStyle='#292524';ctx.font='bold 14.5px Georgia';
+  ctx.fillText(it[1],L.x+68,y+20);
+  ctx.font='11.5px Georgia';ctx.fillStyle='#78716c';ctx.fillText(it[2],L.x+68,y+37)});
  const matKeys=Object.keys(MATS).filter(k=>k!=='templehome'&&(mats[k]||0)>0);
- ctx.font='12.5px Georgia';ctx.fillStyle='#e9d5ff';
- if(!matKeys.length)ctx.fillText('No hunting materials yet — kill hunting monsters!',g.x+24,g.y+322);
- matKeys.slice(0,7).forEach((k,i)=>ctx.fillText('◆ '+MATS[k]+' ×'+mats[k],g.x+24,g.y+322+i*19));
- // guard upgrade quest
+ ctx.fillStyle='#92400e';ctx.font='bold 11px Georgia';ctx.textAlign='left';
+ ctx.fillText('HUNTING MATERIALS',L.x+20,L.y+308);
+ ctx.font='12.5px Georgia';ctx.fillStyle='#44403c';
+ if(!matKeys.length)ctx.fillText('None yet — kill hunting monsters!',L.x+20,L.y+330);
+ matKeys.slice(0,5).forEach((k,i)=>ctx.fillText('◆ '+MATS[k]+' ×'+mats[k],L.x+20,L.y+330+i*19));
  const gc=guardUpgradeCost();
- ctx.fillStyle='rgba(69,26,3,.72)';ctx.beginPath();ctx.roundRect(g.x+20,g.y+452,300,74,10);ctx.fill();
- ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.6;ctx.stroke();
- ctx.fillStyle='#fde68a';ctx.font='bold 15px Georgia';
- ctx.fillText('⚔ TEMPLE GUARDS Lv.'+guardLv+(guardLv>=5?' MAX':''),g.x+32,g.y+474);
- ctx.font='12px Georgia';ctx.fillStyle='#fff7ed';
+ ctx.fillStyle='rgba(69,26,3,.12)';ctx.beginPath();
+ ctx.roundRect(L.x+18,L.y+398,L.w-36,84,10);ctx.fill();
+ ctx.strokeStyle='#b45309';ctx.lineWidth=1.6;ctx.stroke();
+ ctx.fillStyle='#92400e';ctx.font='bold 14px Georgia';
+ ctx.fillText('⚔ TEMPLE GUARDS Lv.'+guardLv+(guardLv>=5?' MAX':''),L.x+32,L.y+422);
+ ctx.font='11.5px Georgia';ctx.fillStyle='#57534e';
  ctx.fillText(guardLv>=5?'Legendary defenders of the altar.':
-  'Quest: '+gc.wood+' wood · '+gc.stone+' stone · '+gc.mat+' materials · '+gc.coins+' coins',g.x+32,g.y+492);
- _panelBtn({x:g.x+32,y:g.y+498,w:150,h:24},guardLv>=5?'MAXED':'UPGRADE GUARDS',null,'#92400e');
- if(sealedCount()>=3&&!(quest&&quest.type==='envoy')) // BUILD v138: repeatable envoy war on demand
-  _panelBtn({x:g.x+190,y:g.y+498,w:118,h:24},'⚔ ENVOY WAR',null,'#991b1b');
- // relics grid (right)
- ctx.font='bold 16px Georgia';ctx.fillStyle='#fde68a';
- ctx.fillText('GOD RELICS — tap one, equip it, use its god skill with [R]',g.x+344,g.y+108);
- RELIC_DEFS.forEach((r,i)=>{const cx=g.x+344+(i%6)*76,cy=g.y+122+Math.floor(i/6)*76;
+  gc.wood+' wood · '+gc.stone+' stone · '+gc.mat+' mat · '+gc.coins+' coins',L.x+32,L.y+441);
+ _bookBtn({x:L.x+32,y:L.y+450,w:150,h:24},guardLv>=5?'MAXED':'UPGRADE GUARDS','#92400e');
+ if(sealedCount()>=3&&!(quest&&quest.type==='envoy'))
+  _bookBtn({x:L.x+192,y:L.y+450,w:118,h:24},'⚔ ENVOY WAR','#991b1b');
+ _bookTitle(R,'GOD RELICS','tap one · equip · skill [R]');
+ RELIC_DEFS.forEach((r,i)=>{const cx=R.x+22+(i%6)*56,cy=R.y+78+Math.floor(i/6)*62;
   const owned=!!relics[r[0]],sel=bagSel===i;
-  ctx.fillStyle=sel?'rgba(120,53,15,.85)':'rgba(30,27,60,.6)';
-  ctx.beginPath();ctx.roundRect(cx,cy,68,68,10);ctx.fill();
-  ctx.strokeStyle=equippedRelic===r[0]?'#4ade80':sel?'#fbbf24':'rgba(148,130,200,.4)';
+  ctx.fillStyle=sel?'rgba(245,158,11,.35)':'rgba(255,251,235,.6)';
+  ctx.beginPath();ctx.roundRect(cx,cy,50,56,9);ctx.fill();
+  ctx.strokeStyle=equippedRelic===r[0]?'#16a34a':sel?'#d97706':'rgba(146,64,14,.4)';
   ctx.lineWidth=equippedRelic===r[0]||sel?2.6:1.2;ctx.stroke();
-  drawRelicIcon(r[0],cx+34,cy+32,58,!owned);
-  ctx.textAlign='center';ctx.font='bold 11px Georgia';
-  ctx.fillStyle=owned?'#fef3c7':'#94a3b8';
-  ctx.fillText(owned?'Lv.'+relics[r[0]]+(equippedRelic===r[0]?' EQUIPPED':''):'SEAL GOD',cx+34,cy+63);
+  drawRelicIcon(r[0],cx+25,cy+25,44,!owned);
+  ctx.textAlign='center';ctx.font='bold 9.5px Georgia';
+  ctx.fillStyle=owned?'#92400e':'#a8a29e';
+  ctx.fillText(owned?'Lv.'+relics[r[0]]+(equippedRelic===r[0]?' ✓':''):'SEAL',cx+25,cy+52);
   ctx.textAlign='left'});
  const sel=RELIC_DEFS[bagSel],r=RELIC_BY_ID[sel[0]],owned=!!relics[r.id];
- ctx.fillStyle='rgba(13,6,34,.78)';ctx.beginPath();ctx.roundRect(g.x+344,g.y+356,452,168,11);ctx.fill();
+ ctx.fillStyle='rgba(255,251,235,.7)';ctx.beginPath();
+ ctx.roundRect(R.x+18,R.y+272,R.w-36,216,10);ctx.fill();
  ctx.strokeStyle=r.color;ctx.lineWidth=1.8;ctx.stroke();
- drawRelicIcon(r.id,g.x+386,g.y+398,72,!owned);
- ctx.fillStyle='#fff7ed';ctx.font='bold 18px Georgia';
- ctx.fillText(r.name+(owned?' Lv.'+relics[r.id]:' — not obtained'),g.x+428,g.y+384);
- ctx.font='bold 13px Georgia';ctx.fillStyle=r.color;
- ctx.fillText(r.element+' relic of '+GODS[r.id].name+' · '+(owned?'+'+Math.round((.05+relics[r.id]*.025)*100)+'% damage equipped':'Seal '+GODS[r.id].name+' to obtain it'),g.x+428,g.y+404);
- ctx.font='13px Georgia';ctx.fillStyle='#e0e7ff';
- ctx.fillText('Skill [R] '+r.skill+':',g.x+360,g.y+432);
- wrapText(r.desc,g.x+360,g.y+450,420,16);
+ drawRelicIcon(r.id,R.x+56,R.y+312,62,!owned);
+ ctx.fillStyle='#292524';ctx.font='bold 16px Georgia';ctx.textAlign='left';
+ ctx.fillText(r.name+(owned?' Lv.'+relics[r.id]:' — not obtained'),R.x+96,R.y+302);
+ ctx.font='bold 12px Georgia';ctx.fillStyle='#92400e';
+ wrapText(r.element+' relic of '+GODS[r.id].name+' · '+(owned?'+'+Math.round((.05+relics[r.id]*.025)*100)+'% damage equipped':'Seal '+GODS[r.id].name+' to obtain it'),R.x+96,R.y+322,R.w-120,15);
+ ctx.font='12.5px Georgia';ctx.fillStyle='#44403c';
+ ctx.fillText('Skill [R] '+r.skill+':',R.x+32,R.y+356);
+ wrapText(r.desc,R.x+32,R.y+374,R.w-64,16);
  if(owned){const c=relicUpgradeCost(r.id);
-  ctx.font='12.5px Georgia';ctx.fillStyle='#fde68a';
-  ctx.fillText(relics[r.id]>=5?'MAX level.':'Upgrade: '+c.mat+'× '+(MATS[r.map]||'material')+' (have '+(mats[r.map]||0)+') + '+c.coins+' coins — from hunting monsters.',g.x+360,g.y+486);
-  _panelBtn({x:g.x+360,y:g.y+494,w:132,h:26},equippedRelic===r.id?'EQUIPPED ✓':'EQUIP',null,equippedRelic===r.id?'#166534':'#6d28d9');
-  _panelBtn({x:g.x+502,y:g.y+494,w:150,h:26},'UPGRADE RELIC',null,'#92400e');
-  _panelBtn({x:g.x+662,y:g.y+494,w:120,h:26},'USE SKILL [R]',null,'#0369a1')}}
+  ctx.font='12px Georgia';ctx.fillStyle='#92400e';
+  ctx.fillText(relics[r.id]>=5?'MAX level.':'Upgrade: '+c.mat+'× '+(MATS[r.map]||'material')+' (have '+(mats[r.map]||0)+') + '+c.coins+' coins',R.x+32,R.y+428);
+  _bookBtn({x:R.x+32,y:R.y+440,w:104,h:26},equippedRelic===r.id?'EQUIPPED ✓':'EQUIP',equippedRelic===r.id?'#166534':'#6d28d9');
+  _bookBtn({x:R.x+146,y:R.y+440,w:118,h:26},'UPGRADE','#92400e');
+  _bookBtn({x:R.x+274,y:R.y+440,w:76,h:26},'SKILL [R]','#0369a1')}}
 function wrapText(t,x,y,maxW,lh){const words=t.split(' ');let line='',yy=y;
  for(const w of words){if(ctx.measureText(line+w).width>maxW){ctx.fillText(line,x,yy);yy+=lh;line=''}line+=w+' '}
  ctx.fillText(line,x,yy);return yy}
-function bagTap(p){const g=bagGeom();
- if(p.x<g.x||p.x>g.x+g.w||p.y<g.y||p.y>g.y+g.h||(p.x>g.x+g.w-52&&p.y<g.y+62)){showBag=false;return}
+function bagTap(p){const g=bookGeom();
+ // side tabs flip pages
+ for(let i=0;i<4;i++){const ty=g.y+64+i*104;
+  if(p.x>g.x+g.w-10&&p.x<g.x+g.w+46&&p.y>ty&&p.y<ty+88){
+   if(bookPage!==i){bookPage=i;bookFlipT=1;sfx('ui')}return}}
+ if(p.x<g.x||p.x>g.x+g.w||p.y<g.y||p.y>g.y+g.h||
+    (p.x>g.x+g.w-52&&p.y<g.y+54)){showBag=false;_bookWas=false;return}
+ if(bookPage!==3)return;
+ const L={x:g.x+24,y:g.y+22,w:g.w/2-36},R={x:g.x+g.w/2+12,y:g.y+22,w:g.w/2-36};
  const inB=b=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
- if(inB({x:g.x+32,y:g.y+498,w:150,h:24})){upgradeGuards();return}
+ if(inB({x:L.x+32,y:L.y+450,w:150,h:24})){upgradeGuards();return}
  if(sealedCount()>=3&&!(quest&&quest.type==='envoy')&&
-  inB({x:g.x+190,y:g.y+498,w:118,h:24})){showBag=false;startEnvoyQuest();return} // BUILD v138
- for(let i=0;i<18;i++){const cx=g.x+344+(i%6)*76,cy=g.y+122+Math.floor(i/6)*76;
-  if(p.x>cx&&p.x<cx+68&&p.y>cy&&p.y<cy+68){bagSel=i;sfx('ui');return}}
+  inB({x:L.x+192,y:L.y+450,w:118,h:24})){showBag=false;_bookWas=false;startEnvoyQuest();return}
+ for(let i=0;i<18;i++){const cx=R.x+22+(i%6)*56,cy=R.y+78+Math.floor(i/6)*62;
+  if(p.x>cx&&p.x<cx+50&&p.y>cy&&p.y<cy+56){bagSel=i;sfx('ui');return}}
  const r=RELIC_BY_ID[RELIC_DEFS[bagSel][0]];
  if(relics[r.id]){
-  if(inB({x:g.x+360,y:g.y+494,w:132,h:26})){equipRelic(r.id);return}
-  if(inB({x:g.x+502,y:g.y+494,w:150,h:26})){upgradeRelic(r.id);return}
-  if(inB({x:g.x+662,y:g.y+494,w:120,h:26})){showBag=false;tryRelicSkill();return}}}
+  if(inB({x:R.x+32,y:R.y+440,w:104,h:26})){equipRelic(r.id);return}
+  if(inB({x:R.x+146,y:R.y+440,w:118,h:26})){upgradeRelic(r.id);return}
+  if(inB({x:R.x+274,y:R.y+440,w:76,h:26})){showBag=false;_bookWas=false;tryRelicSkill();return}}}
 function drawEnvoyBanner(){if(envoyBannerT<=0||screen!=='play')return;
  const a=Math.min(1,envoyBannerT/40,(340-envoyBannerT)/24+ .2);
  ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.translate(480,150);
@@ -10948,7 +11142,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v195 — HAVENREACH 3D TOWN FIX · DAY-NIGHT');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v196 — ADVENTURE PASSPORT BOOK · DAY-NIGHT');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -11295,7 +11489,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v195 — HAVENREACH 3D TOWN FIX · DAY-NIGHT',586,572);
+  ctx.fillText('BUILD v196 — ADVENTURE PASSPORT BOOK · DAY-NIGHT',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -11897,7 +12091,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  // BUILD v130 CAMERA mode button beside TEMPLE/PARTY/TOWN (top row)
  drawBtn(HG.camera[0],HG.camera[1],26,'camera','CAMERA '+CAM_MODES[camMode].label,'#0e7490','#082f49',
   {glow:'#22d3ee',labelColor:'#a5f3fc'});
- drawBtn(HG.bag[0],HG.bag[1],26,'bag','BAG [I]','#92400e','#451a03',{pulse:true,glow:showBag?'#f59e0b':null}); // v134 inventory
+ drawBtn(HG.bag[0],HG.bag[1],26,'bag','BOOK [I]','#92400e','#451a03',{pulse:true,glow:showBag?'#f59e0b':null}); // v134 inventory
  {const rr=equippedRelic?RELIC_BY_ID[equippedRelic]:null;
   drawBtn(HG.relic[0],HG.relic[1],27,'gods',rr?'RELIC [R]':'NO RELIC',rr?rr.color:'#475569','#1e1b2e',
    {alpha:relicCd>0?.62:.96,pulse:!!rr&&relicCd<=0,glow:rr?rr.color:null,
