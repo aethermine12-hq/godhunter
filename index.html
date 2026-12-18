@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v202</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v203</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -6562,7 +6562,7 @@ function drawNPC(){if(!npcState)return;const n=npcState;
  const key='npc_'+n.id+(n.dir==='up'?'U':n.dir==='side'?'S':'D');
  const fr=n.moving?npcWalkFrame(key,n.dir,n.phase):null; // BUILD v120 baked walk, no bob
  ctx.fillStyle='rgba(5,10,16,.38)';ctx.beginPath();ctx.ellipse(n.x+10,n.y+47,29,9.5,.14,0,6.29);ctx.fill();ctx.fillStyle='rgba(5,10,16,.30)';ctx.beginPath();ctx.ellipse(n.x,n.y+44,23,8,0,0,6.29);ctx.fill(); // v130
- drawSprite(fr?fr.img:IMG[key],n.x,n.y,96*(fr?fr.hs:1),n.dir==='side'&&n.face<0,false);
+ drawSprite(fr?fr.img:IMG[key],n.x,n.y,96*(fr?fr.hs:1),n.dir==='side'&&n.face<0,false,false,n.moving?null:n.x*.01); // v203 NPC idle breath
  if(P&&Math.hypot(P.x-n.x,P.y-n.y)<320){
  ctx.font='bold 12px Georgia';ctx.textAlign='center';
  const label=NPCS[n.id].name,w=ctx.measureText(label).width+16;
@@ -6858,6 +6858,7 @@ function drawTownSprite(key,x,bottom,h,opts){opts=opts||{};
  ctx.fillStyle='rgba(10,18,10,.24)';ctx.beginPath();
  ctx.ellipse(x,bottom-2,(opts.shadow||w*.74)*.36,Math.max(6,h*.038),0,0,6.29);ctx.fill();
  ctx.save();ctx.translate(x,bottom);
+ if(opts.idle!==undefined&&opts.idle!==null){const br=idleBreath(opts.idle);ctx.scale(1-br*.009,1+br*.017)} // v203
  if(opts.sway)ctx.rotate(opts.sway);
  if(opts.flip)ctx.scale(-1,1);
  if(opts.hue)ctx.filter='hue-rotate('+opts.hue+'deg) saturate(1.06)';
@@ -7093,16 +7094,17 @@ function drawTownNPC(n){if(!inView(n.x,n.y,280))return;
   ctx.fillStyle='rgba(10,18,10,.34)';ctx.beginPath();
   ctx.ellipse(n.x+h*.04,n.y+45,29*(n.scale||1),Math.max(9,h*.055),0,0,6.29);ctx.fill();
   ctx.save();ctx.translate(n.x,n.y+48);
+  if(!n.moving){const br=idleBreath(n.x*.01);ctx.scale(1-br*.009,1+br*.017)} // v203 town NPC breath, feet anchored
   if(n.dir==='side'&&n.face<0)ctx.scale(-1,1);
   if(n.hue)ctx.filter='hue-rotate('+n.hue+'deg) saturate(1.06)';
   ctx.drawImage(im,-w/2,-h*fr.hs+h*.12,w,h*fr.hs);ctx.restore()}
  else if(townImg(key)){
   drawTownSprite(key,n.x,n.y+48,h,
-   {flip:n.dir==='side'&&n.face<0,hue:n.hue||0,shadow:58*(n.scale||1)})}
+   {flip:n.dir==='side'&&n.face<0,hue:n.hue||0,shadow:58*(n.scale||1),idle:n.moving?null:n.x*.01})}
  else{const old='npc_'+({mira:'veyla',bram:'aldricus',sera:'seralune',wren:'corvane',pip:'veyla',odda:'veyla',lune:'seralune',garrick:'aldricus'}[n.sprite]||'veyla')+dir;
   const ofr=n.moving?npcWalkFrame(old,n.dir,n.phase):null;
   ctx.fillStyle='rgba(5,10,16,.38)';ctx.beginPath();ctx.ellipse(n.x+10,n.y+47,29,9.5,.14,0,6.29);ctx.fill();ctx.fillStyle='rgba(5,10,16,.30)';ctx.beginPath();ctx.ellipse(n.x,n.y+44,23,8,0,0,6.29);ctx.fill(); // v130
-  drawSprite(ofr?ofr.img:IMG[old],n.x,n.y,96*(ofr?ofr.hs:1),n.dir==='side'&&n.face<0,false)}
+  drawSprite(ofr?ofr.img:IMG[old],n.x,n.y,96*(ofr?ofr.hs:1),n.dir==='side'&&n.face<0,false,false,n.moving?null:n.x*.01)} // v203
  // lively emote bubble now and then
  if(Math.sin(time/110+n.phase*3)>0.94){
   const em=n.role==='quest'?'!':n.role==='inn'?'♪':n.role==='shop'?'♥':'♪';
@@ -7515,8 +7517,9 @@ function killMonster(m){
   const xp=Math.round((m.elite?115+gate*6:m.rare?64+gate*5:34+gate*4)*(m.xpMul||1)); // v167 stronger = better loot
  const coins=Math.round((8+Math.random()*14+gate)*(m.rare?2.2:1)*(m.elite?3:1)*powerMul('coins'));
  RPG.coins+=coins;
- burst(m.x,m.y-20,m.elite?'#fbbf24':m.rare?'#67e8f9':'#a3e635',30,4);
- ring(m.x,m.y+16,'#fbbf24',86,14,4);sfx('hit');
+ impactFX(m.x,m.y-18,m.elite?'#f59e0b':m.rare?'#22d3ee':'#84cc16',!!m.elite);
+ burst(m.x,m.y-20,m.elite?'#fbbf24':m.rare?'#67e8f9':'#a3e635',38,5.2);
+ ring(m.x,m.y+16,'#fbbf24',118,16,5);shake=Math.max(shake,m.elite?9:4);sfx(m.elite?'boom':'hit');
   float(m.x,m.y-104,'+'+coins+' coins','#fde68a',15);
  const mat=MATS[area]||'Void Fragment';
   const dropN=m.hunt?(m.huntType===2?2:1):m.elite?3:2; // v123 hunting always drops material
@@ -7527,13 +7530,16 @@ function killMonster(m){
   gainXP(xp);townQuestProgress('hunt',area);if(m.hunt)questProgress('surge',1); // v134 surge quest
  if(m.hunt)monRespawn=Math.min(monRespawn||150,150)} // v123 hunting respawns
 function damageMonster(m,d){if(m.dead||m.hp<=0||m.descendT>0)return;d*=powerMul('dmg'); // v134 descending envoys untouchable
+ const crit=Math.random()<.13;if(crit)d*=1.8; // v203 monster crits explode too
  // BUILD v124: support monsters can NEVER die — HP floors at 1, so a
  // skill blast or a finisher overshooting the 30% seal window cannot
  // delete one of the 3 altar companions before Harper captures it.
  if(m.support)m.hp=Math.max(1,m.hp-d);else m.hp-=d;m.flash=6;
  // v167 pack aggro: hitting one hunting monster rouses its neighbours
  if(m.hunt&&m.hp>0){m.aggroT=900;for(const q of wildMons)if(q!==m&&q.hunt&&Math.hypot(q.x-m.x,q.y-m.y)<640)q.aggroT=Math.max(q.aggroT||0,720)} // v168 pack answers from farther
- float(m.x+(Math.random()*30-15),m.y-70,'-'+Math.round(d),'#fde68a',18);
+ impactFX(m.x+(Math.random()*24-12),m.y-14,crit?'#f59e0b':'#fde68a',crit);
+ if(crit){float(m.x,m.y-118,'CRIT!','#fbbf24',27);hitstop=Math.max(hitstop,3);shake=Math.max(shake,6);sfx('crit')}
+ float(m.x+(Math.random()*36-18),m.y-72,'-'+Math.round(d),crit?'#fbbf24':'#ffffff',crit?30:21);
  if(m.hp<=m.maxhp*.3&&!m.counted){m.counted=true; // exhausted once
   if(m.envoy){wildMons=wildMons.filter(q=>q!==m);m.dead=true;
    fxPillar(m.x,m.y+40,'#fde68a',760,90,70);fxFeathers(m.x,m.y-40,30,'#fff7d6');fxNova(m.x,m.y,'#fbbf24',300);
@@ -7752,7 +7758,7 @@ function elder163Frame(m){const base=m.hunt?m.id:'mon_'+m.id;
  const row=m.atkT>0?2:(m.amp||0)>.25?1:0;
  const frame=row===2?Math.min(3,Math.max(0,Math.floor((1-m.atkT/28)*4))): // v168 windup+lunge
   row===1?Math.floor(m.phase||0)%4:
-  Math.floor(time/16+((m.hx||0)/53))%4;
+  Math.floor(time/12+((m.hx||0)/53))%4; // v203 livelier idle frames
  const ck=key+row+'_'+frame;
  if(!ELDER163_CACHE[ck]){const cw=img.naturalWidth/4,ch=img.naturalHeight/3;
   const c=document.createElement('canvas');c.width=cw;c.height=ch;
@@ -7780,7 +7786,8 @@ function drawMonsters(front){const all=wildMons.concat(activeCompanions().map(c=
    if(m.hunt&&!m.companion)drawFierceAura(m.x,m.y-8,h); // v134 hunting monsters look menacing
    if(m.envoy)drawEnvoy(m);
    else{drawSprite(elderFr||(fr?fr.img:IMG[key]),m.x+sway,m.y-(elderFr?10:6)+bob,elderFr?h*1.143:h*(fr?fr.hs:1), // v163 cell body 168/192 of cell height, feet on shadow
-    m.dir==='side'&&m.face<0,m.flash>0,true); // v162 single grounded shadow above
+    m.dir==='side'&&m.face<0,m.flash>0,true,
+    (amp<=.25&&!(m.atkT>0))?((m.hx||m.x)*.013+(m.hy||m.y)*.007):null); // v203 living idle, feet planted
     if(m.templeGuard||(m.companion&&area==='templehome'&&wildMons.some(q=>q.envoy)))
      drawGuardArmor(m.x,m.y-6+bob,h,m.face)} // v134 fierce armored defending form
    if(m.support&&!m.companion&&P&&Math.hypot(P.x-m.x,P.y-m.y)<340)drawIcon('seal',m.x,m.y-82+bob,30);
@@ -7997,7 +8004,7 @@ function sfx(n){auInit();if(!AC||AC.state!=='running')return;
 // a third of the old particle count at a larger glow size, so it reads just
 // as spectacular for a fraction of the fill cost. Not a test-room limit:
 // the same caps ship in the Godot build.
-const FX_CAP={parts:240,sparks:100,dusts:70,rings:16,bolts:16,clones:10,floats:14};
+const FX_CAP={parts:240,sparks:100,dusts:70,rings:16,bolts:16,clones:10,floats:28};
 function fxPush(arr,item,cap){cap=Math.max(4,Math.round(cap*Q.fxMul)); // v124 adaptive cap
  if(arr.length>=cap)arr.shift();arr.push(item)}
 function addPart(o){fxPush(parts,o,FX_CAP.parts)}
@@ -8559,11 +8566,17 @@ function cloneTrail(x1,y1,x2,y2,key,flip,color,h,n){for(let i=0;i<(n||8);i++){co
 function dust(x,y,n){for(let i=0;i<(n||6);i++)fxPush(dusts,{x:x+(Math.random()*36-18),
  y:y+(Math.random()*8-4),vx:Math.random()*1.6-.8,vy:-.3-Math.random()*.7,
  r:5+Math.random()*8,l:26+Math.random()*18},FX_CAP.dusts)}
-function impactFX(x,y,color,crit){burst(x,y,color,crit?18:12,crit?5:3.6);
- for(let i=0;i<(crit?14:9);i++){const a=Math.random()*6.28,s=3+Math.random()*(crit?6:4);
-  addSpark({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,l:12+Math.random()*8,
+function impactFX(x,y,color,crit){ // v203 damage explosion: white-hot core, starburst shards, embers, ground glow
+ addPart({x,y,vx:0,vy:0,l:crit?20:15,max:crit?20:15,color,sz:crit?86:58,shape:'boom'});
+ addPart({x,y,vx:0,vy:0,l:12,max:12,color:'#ffffff',sz:crit?44:30,shape:'boom'});
+ burst(x,y,color,crit?26:16,crit?6.4:4.4);
+ burstDir(x,y,crit?'#fde68a':'#ffffff',crit?16:10,0,-1,1.15,crit?7.5:5.4);
+ for(let i=0;i<(crit?20:12);i++){const a=Math.random()*6.28,s=3.4+Math.random()*(crit?7.5:4.6);
+  addSpark({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.4,l:13+Math.random()*10,
    color:crit?'#fde68a':'#fff'})}
- ring(x,y,crit?'#fbbf24':color,crit?110:72);dust(x,y+44,crit?7:5)}
+ for(let i=0;i<(crit?10:6);i++)addPart({x:x+(Math.random()*44-22),y:y+8,vx:Math.random()*1.6-.8,
+  vy:-2.2-Math.random()*2.6,l:26+Math.random()*22,color:i%2?'#fdba74':color,sz:7+Math.random()*7,shape:'star',rot:Math.random()*6.28,vr:.2});
+ ring(x,y,crit?'#fbbf24':color,crit?138:88);dust(x,y+44,crit?9:6)}
 function addCombo(){combo++;comboT=170;comboPop=10}
 function say(m,t=175){msg=m;msgT=t}
 
@@ -8960,7 +8973,12 @@ const pend=e=>{if(joy&&e.pointerId===joy.id)joy=null;btns={}};
 addEventListener('pointerup',pend);addEventListener('pointercancel',pend);addEventListener('touchend',pend);addEventListener('touchcancel',pend);
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function burst(x,y,color,n=16,sp=3){n=Math.max(2,Math.round(n*Q.fxMul));for(let i=0;i<n;i++){const a=Math.random()*6.28,s=Math.random()*sp;addPart({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.2,l:30+Math.random()*30,color,sz:10+Math.random()*16,shape:i%3?'shard':'star',rot:Math.random()*6.28,vr:(Math.random()-.5)*.45})}} // v134 shaped FX
-function float(x,y,t,color='#fff',sz=16){fxPush(floats,{x,y,t,color,l:42,sz},FX_CAP.floats)}
+function float(x,y,t,color='#fff',sz=16){ // v203 chunky popping damage numbers (arc + gravity + tilt)
+ const dmg=/^-\d/.test(String(t)),crit=sz>=28||String(t).indexOf('CRIT')===0;
+ const life=dmg?54:46;
+ fxPush(floats,{x,y,t:String(t),color,sz:dmg?Math.max(sz,crit?34:23):sz,l:life,max:life,dmg,crit,
+  vx:dmg?(Math.random()*2.6-1.3):(Math.random()*.8-.4),vy:dmg?-3.6-Math.random()*.9:-1.5,
+  rot:dmg?(Math.random()*.22-.11):0,vr:dmg?(Math.random()*.012-.006):0},FX_CAP.floats)}
 // BUILD v92 EASY SEAL: the golden zone is twice as wide (r 24-80, was
 // 32-60), the chain ring shrinks almost half as fast, and a miss only
 // slips the current chain — landed chains never break, the god stays
@@ -9010,8 +9028,10 @@ function trySealOrBuild(){
   if(area==='templehome'&&(dist(P,templePoint())<300||P.y<700)){buildTempleCell();return}
 }
 function trySealHit(){if(!sealing||sealing.hold>0)return;const r=sealing.r;
- if(sealInGold(r)){sealing.n++;sfx('seal');impactFX(boss.x,boss.y,'#c084fc',false);
-  shake=Math.max(shake,7);hitstop=Math.max(hitstop,3);sealPulse=20;
+ if(sealInGold(r)){sealing.n++;sfx('seal');impactFX(boss.x,boss.y,'#c084fc',true); // v203 chain slam
+  bolt(P.x,P.y-30,boss.x,boss.y-30,'#c084fc',7,20);bolt(P.x,P.y-30,boss.x,boss.y-30,'#fbbf24',3,20);
+  fxNova(boss.x,boss.y,'#a855f7',360);flashT=Math.max(flashT,7);flashColor='#c084fc';
+  shake=Math.max(shake,10);hitstop=Math.max(hitstop,4);sealPulse=22;
   float(boss.x,boss.y-175,'CHAIN '+sealing.n+' / '+sealing.need+'!','#e9d5ff',28);
   burst(boss.x,boss.y-20,'#fbbf24',26,5);
   if(sealing.n>=sealing.need)finishSeal();else{sealing.r=SEAL_R0;sealing.hold=18}}
@@ -9025,7 +9045,10 @@ function finishSeal(){const id=boss.id,cfg=GODS[id]||{color:'#c084fc',name:id.to
  sealing=null;sealCapture={t:0,dur:118,id,cfg,escape:!!boss.escape,need:(cfg.tier||1)+2+(sealedCount()>=12?1:0)};
  boss.weak=true;boss.atkState='idle';boss.vx=0;boss.vy=0;
  meteors=[];bossNova=null;tornadoes=[];
- guncang(10);sfx('seal');sfx('roar');
+ bolt(P.x,P.y-30,boss.x,boss.y-40,'#e9d5ff',9,30);bolt(P.x,P.y-30,boss.x,boss.y-40,'#fbbf24',4,30);
+ fxNova(boss.x,boss.y,'#a855f7',640);fxPillar(boss.x,boss.y+50,'#c084fc',860,80,72);
+ impactFX(boss.x,boss.y-20,'#c084fc',true);flashT=Math.max(flashT,12);flashColor='#e9d5ff';
+ guncang(12);sfx('seal');sfx('roar');sfx('boom');
  say('THE CHAINS CLOSE — '+cfg.name+' IS BEING SEALED INTO THE VOID ORB!',240)}
 function completeSeal(){const id=sealCapture.id,cfg=sealCapture.cfg,wasEscape=!!sealCapture.escape;
  sealCapture=null;
@@ -9076,6 +9099,7 @@ function updateSealCapture(){if(sealPulse>0)sealPulse--;
    vx:-Math.cos(a)*4.4,vy:-Math.sin(a)*3-1.6,l:22,
    color:Math.random()<.5?'#c084fc':'#fbbf24',sz:14+Math.random()*10})}
  if(sealCapture.t%24===0)sfx('seal');
+ if(sealCapture.t%18===0)bolt(P.x,P.y-30,boss.x,boss.y-40-capP*50,Math.random()<.5?'#c084fc':'#fbbf24',5,14); // v203
  if(sealCapture.t===sealCapture.dur-14){flashT=Math.max(flashT,12);flashColor='#ffffff'}
  if(sealCapture.t>=sealCapture.dur)completeSeal()}
 // timing visual: golden glow disc + chain links closing in (no lines)
@@ -9117,6 +9141,17 @@ function drawSealGround(){if(!boss)return;
   ctx.globalAlpha=tw;ctx.fillStyle=i%3?'#c084fc':'#fbbf24';
   const ds=7+pulse*5;ctx.fillRect(-ds,-ds,ds*2,ds*2);ctx.restore()}
  ctx.globalAlpha=1;
+ for(let k=0;k<6;k++){const a=k/6*6.283+.78; // v203 glowing crystal stakes anchoring the chains
+  const ax=boss.x+Math.cos(a)*188,ay=boss.y+66+Math.sin(a)*79;
+  const pu=.75+.25*Math.sin(time/7+k*1.3);
+  ctx.save();ctx.globalAlpha=.5*pu;
+  ctx.drawImage(glowSprite('#a855f7'),ax-46,ay-150,92,170);ctx.restore();
+  ctx.save();ctx.translate(ax,ay);ctx.scale(pu,pu);
+  ctx.fillStyle='#4c1d95';ctx.beginPath();ctx.moveTo(0,-44);ctx.lineTo(13,-8);ctx.lineTo(7,8);ctx.lineTo(-7,8);ctx.lineTo(-13,-8);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#c084fc';ctx.beginPath();ctx.moveTo(0,-44);ctx.lineTo(13,-8);ctx.lineTo(0,2);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f5d0fe';ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(5,-12);ctx.lineTo(0,-4);ctx.closePath();ctx.fill();
+  ctx.restore()}
+ ctx.globalAlpha=1;
  for(let i=0;i<12;i++){const a=-time/22+i/12*6.283;
   ctx.save();ctx.translate(boss.x+Math.cos(a)*128,boss.y+66+Math.sin(a)*54);
   ctx.rotate(Math.PI/4);ctx.globalAlpha=.8;ctx.fillStyle='#e9d5ff';
@@ -9155,7 +9190,40 @@ function drawSealChains(){if(!boss)return;
    ctx.beginPath();ctx.ellipse(0,0,8.5,5,0,0,6.29);ctx.fill();
    ctx.fillStyle='rgba(20,12,30,.9)';
    ctx.beginPath();ctx.ellipse(0,0,4,2.2,0,0,6.29);ctx.fill();ctx.restore()}}
- drawGlow(boss.x,boss.y-24-capP*40,86+sealPulse*3,'#a855f7',.4)}
+ // v203 hero-to-god seal chain: real glowing links on a sagging catenary,
+ // energy pulses racing from the hunter's hand into the god (no plain lines)
+ if(P){const hx=P.x+(P.face||1)*26,hy=P.y-34,tx2=boss.x,ty2=boss.y-44-capP*40;
+  const d=Math.hypot(tx2-hx,ty2-hy),links=Math.max(8,Math.round(d/17));
+  for(let i=0;i<=links;i++){const t=i/links;
+   const sag=Math.sin(t*Math.PI)*(34+sealPulse*1.2)*(1-capP*.6);
+   const lx=hx+(tx2-hx)*t,ly=hy+(ty2-hy)*t+sag;
+   const ang=Math.atan2(ty2-hy+(1-2*t)*60,tx2-hx);
+   ctx.save();ctx.translate(lx,ly);ctx.rotate(ang);
+   ctx.globalAlpha=.55;ctx.drawImage(glowSprite(i%3?'#a855f7':'#fbbf24'),-15,-15,30,30);
+   ctx.globalAlpha=1;ctx.fillStyle=i%2?'#e7e5e4':'#78716c';
+   ctx.beginPath();ctx.ellipse(0,0,10.5,6.2,0,0,6.29);ctx.fill();
+   ctx.fillStyle='rgba(24,8,44,.92)';
+   ctx.beginPath();ctx.ellipse(0,0,5.4,2.8,0,0,6.29);ctx.fill();
+   if(i%4===0){ctx.fillStyle='#e9d5ff';ctx.fillRect(-2.6,-2.6,5.2,5.2)}
+   ctx.restore()}
+  for(let k=0;k<3;k++){const t=((time/26)+k/3)%1; // pulses hunter -> god
+   const sag=Math.sin(t*Math.PI)*(34+sealPulse*1.2)*(1-capP*.6);
+   const px=hx+(tx2-hx)*t,py=hy+(ty2-hy)*t+sag,ps=13+7*Math.sin(t*Math.PI);
+   ctx.globalAlpha=.95;ctx.drawImage(glowSprite(k?'#e9d5ff':'#fbbf24'),px-ps,py-ps,ps*2,ps*2)}
+  ctx.globalAlpha=1;
+  // padlock seal at the chain midpoint, grows with each landed chain
+  const mx=(hx+tx2)/2,my=(hy+ty2)/2+(34+sealPulse*1.2)*(1-capP*.6);
+  const ls=(1+n*.16)*(1+(sealPulse>0?Math.sin(sealPulse/22*Math.PI)*.35:0));
+  ctx.save();ctx.translate(mx,my);ctx.scale(ls,ls);
+  ctx.globalAlpha=.8;ctx.drawImage(glowSprite('#fbbf24'),-42,-42,84,84);ctx.globalAlpha=1;
+  ctx.strokeStyle='#e7e5e4';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,-8,11,Math.PI,0);ctx.stroke();
+  const lg=ctx.createLinearGradient(0,-8,0,20);lg.addColorStop(0,'#fde68a');lg.addColorStop(.55,'#f59e0b');lg.addColorStop(1,'#b45309');
+  ctx.fillStyle=lg;ctx.beginPath();ctx.roundRect(-15,-8,30,28,6);ctx.fill();
+  ctx.strokeStyle='rgba(120,53,15,.85)';ctx.lineWidth=1.8;ctx.stroke();
+  ctx.fillStyle='#451a03';ctx.beginPath();ctx.arc(0,4,4.6,0,6.29);ctx.fill();
+  ctx.beginPath();ctx.moveTo(-2.6,6);ctx.lineTo(2.6,6);ctx.lineTo(3.8,15);ctx.lineTo(-3.8,15);ctx.closePath();ctx.fill();
+  ctx.restore()}
+ drawGlow(boss.x,boss.y-24-capP*40,96+sealPulse*4,'#a855f7',.45)}
 function hurtP(d,src){if(P.inv>0||P.dash>0)return;if(boss&&boss.dmgMul)d*=boss.dmgMul;P.hp-=d;P.inv=35;shake=Math.max(shake,10);hitstop=Math.max(hitstop,5);combo=0;comboT=0;sfx('hurt');impactFX(P.x,P.y-10,'#f87171',false);{const kb=src||boss;if(kb){const l=Math.hypot(P.x-kb.x,P.y-kb.y)||1;P.x+=(P.x-kb.x)/l*34;P.y+=(P.y-kb.y)/l*34}} // v167 monster hits shove the herotry{navigator.vibrate&&navigator.vibrate(35)}catch(e){}float(P.x,P.y-80,'-'+Math.round(d),'#f87171',20);
  if(P.hp<=0){P.hp=P.maxhp*.6;
   if(boss){if(boss.id!=='seraphine'){boss.hp=boss.maxhp;boss.weak=false;boss.atkState='idle'}
@@ -9499,7 +9567,7 @@ function update(){time++;godAnimPump();npcWalkPump(); // BUILD v120if(skillMsgT>
    burstDir(nv.x,nv.y,nv.light||'#fdba74',26,0,-1,1.2,7);dust(nv.x,nv.y+70,12);
    if(Math.hypot(P.x-nv.x,P.y-nv.y)<nv.r)hurtP(22)}}
  for(const d2 of dusts){d2.x+=d2.vx;d2.y+=d2.vy;d2.r+=.35;d2.l--}dusts=dusts.filter(d2=>d2.l>0);
- for(const f of floats){f.y-=.7;f.l--}floats=floats.filter(f=>f.l>0);
+ for(const f of floats){f.x+=(f.vx||0);f.y+=(f.vy===undefined?-.7:f.vy);if(f.dmg){f.vy+=.13;f.vx*=.94;f.rot+=(f.vr||0)}else f.vy*=.96;f.l--}floats=floats.filter(f=>f.l>0); // v203
  if(comboT>0){comboT--;if(comboT<=0)combo=0}if(comboPop>0)comboPop--;
  if(shake>0)shake=Math.max(0,shake-.7);
 }
@@ -10075,7 +10143,7 @@ function bossAnimState(){
  if(boss.atkState==='recover'&&boss.atkT>12)return{state:'atk',idx:3};
  if(bossStun>0)return{state:'idle',idx:2};
  if((boss.spdMag||0)>.38)return{state:'walk',idx:Math.floor((boss.phase||0)*2.2)%4};
- return{state:'idle',idx:Math.floor(time/13)%4}}
+ return{state:'idle',idx:Math.floor(time/11)%4}} // v203
 function bossAnimFrame(){
  if(!boss)return null;
  if(godAnimFor!==boss.id)queueGodAnim(boss.id);
@@ -10880,7 +10948,7 @@ function drawEnvoy(m){const fr=envoyFrame(m),h=m.size||192;
  if(m.descendT>0)drawGlow(m.x,m.y+42,150,'#fbbf24',.75);
  ctx.save();ctx.globalAlpha=.9;drawGlow(m.x,m.y-54-descend+hover,h*1.25,'#fde68a',.5);ctx.restore();
  const img=fr||IMG[m.id+(m.dir==='up'?'U':m.dir==='side'?'S':'')];
- if(img&&(img.naturalWidth||img.width))drawSprite(img,m.x,m.y-8-descend+hover,h,m.dir==='side'&&m.face<0,m.flash>0);
+ if(img&&(img.naturalWidth||img.width))drawSprite(img,m.x,m.y-8-descend+hover,h,m.dir==='side'&&m.face<0,m.flash>0,true,(m.amp||0)<=.25&&!(m.atkT>0)?m.phase:null); // v203
  else{ // v137 never invisible: winged angel silhouette while sprite loads
   const y=m.y-8-descend+hover;ctx.save();ctx.translate(m.x,y);
   ctx.fillStyle='#fff7d6';for(const sd of[-1,1]){ctx.beginPath();ctx.moveTo(sd*14,-h*.28);
@@ -11293,9 +11361,14 @@ function tintSprite(img,color){const iw=img&&(img.naturalWidth||img.width),ih=im
  const g=c.getContext('2d');g.drawImage(img,0,0);
  g.globalCompositeOperation='source-in';g.fillStyle=color;g.fillRect(0,0,c.width,c.height);
  return byColor[color]=c}
-function drawSprite(img,x,y,h,flip,flash,noShadow){
+function idleBreath(phase){return Math.sin(time/23+(phase||0))} // v203 living idle, ~2.4s breath
+function drawSprite(img,x,y,h,flip,flash,noShadow,idlePhase){
  if(!noShadow){ctx.fillStyle='rgba(20,30,20,.35)';ctx.beginPath();ctx.ellipse(x+h*.08,y+h*.48,h*.36,h*.1,0,0,6.29);ctx.fill()}if(!img||img.complete===false||!(img.naturalWidth||img.width))return;const w=h*img.width/img.height;
- ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);
+ ctx.save();
+ if(idlePhase!==undefined&&idlePhase!==null){ // v203 breathing anchored at the feet: chest rises, feet never move (no bob/wobble)
+  const br=idleBreath(idlePhase);
+  ctx.translate(x,y+h/2);ctx.scale(1-br*.009,1+br*.017);ctx.translate(-x,-(y+h/2))}
+ ctx.translate(x,y);if(flip)ctx.scale(-1,1);
  ctx.drawImage(flash?tintSprite(img,'#ffffff'):img,-w/2,-h/2,w,h);ctx.restore()}
 function bar(x,y,w,h,v,max,color){ctx.fillStyle='#000a';ctx.fillRect(x-2,y-2,w+4,h+4);ctx.fillStyle='#3f3f46';ctx.fillRect(x,y,w,h);
  ctx.fillStyle=color;ctx.fillRect(x,y,w*Math.max(0,v/max),h)}
@@ -11344,7 +11417,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v202 — DIORAMA ALL MAPS · DAY-NIGHT');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v203 — BATTLE FX · SEAL CHAINS · LIVING IDLE');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -11691,7 +11764,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v202 — DIORAMA ALL MAPS · DAY-NIGHT',586,572);
+  ctx.fillText('BUILD v203 — BATTLE FX · SEAL CHAINS · LIVING IDLE',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -11716,11 +11789,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v202 — DIORAMA ALL MAPS · DAY-NIGHT · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v203 — BATTLE FX · SEAL CHAINS · LIVING IDLE · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v202 — DIORAMA ALL MAPS · DAY-NIGHT · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v203 — BATTLE FX · SEAL CHAINS · LIVING IDLE · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
@@ -11993,7 +12066,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
     else boss._animPrev=null;
     boss._animState=anim.state;boss._animImg=anim.img;
     boss._animBh=bh;boss._animFlip=flip}
-   drawSprite(anim?anim.img:IMG[bk],drawX,drawY,bh,flip,boss.flash>0);
+   drawSprite(anim?anim.img:IMG[bk],drawX,drawY,bh,flip,boss.flash>0,true,
+    (!anim||anim.state==='idle')&&boss.atkState!=='strike'?(boss.x*.01):null); // v203 god breathing idle
+   if((!anim||anim.state==='idle')&&!sealCapture)for(let i=0;i<6;i++){const ma=time/52+i*1.047,ms=8+3*Math.sin(time/12+i*2.1);
+    ctx.globalAlpha=.30+.26*Math.sin(time/14+i*1.9);
+    ctx.drawImage(glowSprite(i%2?boss.color:'#ffffff'),drawX+Math.cos(ma)*bh*.42-ms,drawY-bh*.08+Math.sin(ma)*bh*.30-ms,ms*2,ms*2)}ctx.globalAlpha=1;
    if(ondWater)drawOndrelleWater(drawX,drawY,capScale,ondInten,true); // BUILD v122 front layer
    ctx.restore();ctx.globalAlpha=1;
    if(sealCapture){const orbR=26+capP*104;
@@ -12019,7 +12096,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  {const moving=!!window._moving;
   // Motion comes from the walk frames themselves — no procedural bob or
   // tilt. Only idle breathing remains, subtle and anchored at the feet.
-  const sq=moving?1:1+Math.sin(time/26)*.012;
+  const sq=moving?1:1+idleBreath(0)*.017; // v203 living idle breath
   drawMonsters(false);
   ctx.fillStyle='rgba(5,10,16,.38)';ctx.beginPath();ctx.ellipse(P.x+13,P.y+56,37,12.5,.14,0,6.29);ctx.fill(); // v130
   ctx.fillStyle='rgba(5,10,16,.34)';ctx.beginPath();ctx.ellipse(P.x,P.y+52,30,10.5,0,0,6.29);ctx.fill();
@@ -12043,7 +12120,10 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    if(skillT>0)drawGlow(P.x,P.y-6,105,SKILLS[skillKind]?SKILLS[skillKind].color:'#a855f7',.6);
    {const sprKey=heroSpriteKey(),spr=IMG[sprKey];
    const sprH=sprKey.indexOf('atk')>=0?{varkos:124,nyraelle:118,morvain:126}[hero.id]:104;
-   drawSprite(spr,P.x,P.y+8,sprH,P.face<0&&faceDir==='side',false);ctx.restore();drawHeroSkillAura(); // v140
+   drawSprite(spr,P.x,P.y+8,sprH,P.face<0&&faceDir==='side',false,true,moving||P.atk>0?null:0);ctx.restore();drawHeroSkillAura(); // v140/v203 idle breath
+   if(!moving&&P.atk<=0&&skillT<=0)for(let i=0;i<4;i++){const ma=time/46+i*1.57,ms=6+2*Math.sin(time/11+i*2);
+    ctx.globalAlpha=.35+.3*Math.sin(time/13+i*1.7);
+    ctx.drawImage(glowSprite(SKILLS[hero.id].color),P.x+Math.cos(ma)*44-ms,P.y-18+Math.sin(ma)*30-ms,ms*2,ms*2)}ctx.globalAlpha=1;
    }}} // v92: no name plate over the hero
  drawPropsFore(currentProps());drawOrnaments(true);drawMonsters(true);drawTownFront(); // BUILD v98 Y-sort ornaments + v113 town front
  drawShrinesFront(); // BUILD v97: shrine front pieces + element orb
@@ -12112,7 +12192,15 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  for(const d2 of dusts){if(!inView(d2.x,d2.y,90))continue;ctx.globalAlpha=Math.min(.4,d2.l/60);ctx.fillStyle='#d6c9a8';
   ctx.beginPath();ctx.ellipse(d2.x,d2.y,d2.r,d2.r*.55,0,0,6.29);ctx.fill()}ctx.globalAlpha=1;
  ctx.save();ctx.globalCompositeOperation='lighter';
- for(const p of parts){if(!inView(p.x,p.y,90))continue;const sz=(p.sz||14)*(0.55+Math.min(1,p.l/46)*0.75);
+ for(const p of parts){if(!inView(p.x,p.y,260))continue;
+  if(p.shape==='boom'){const bp=1-p.l/(p.max||16),bs=(p.sz||60)*(.35+bp*1.5); // v203 explosion core
+   ctx.globalAlpha=(1-bp)*.95;ctx.drawImage(glowSprite(p.color),p.x-bs,p.y-bs*.82,bs*2,bs*1.64);
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(bp*.7);ctx.globalAlpha=(1-bp)*.85;
+   ctx.fillStyle=p.color;ctx.beginPath();
+   for(let i=0;i<16;i++){const a=i/16*6.283,rr=(i%2?bs*.42:bs*.92);
+    const px=Math.cos(a)*rr,py=Math.sin(a)*rr*.8;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+   ctx.closePath();ctx.fill();ctx.restore();continue}
+  const sz=(p.sz||14)*(0.55+Math.min(1,p.l/46)*0.75);
   ctx.globalAlpha=Math.min(1,p.l/38)*.92;
   ctx.drawImage(glowSprite(p.color),p.x-sz,p.y-sz,sz*2,sz*2);
   if(p.shape){p.rot=(p.rot||0)+(p.vr||0);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
@@ -12150,10 +12238,26 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
     ctx.drawImage(glowSprite(b.color),p0[0]+(p1[0]-p0[0])*t-sz,p0[1]+(p1[1]-p0[1])*t-sz,sz*2,sz*2)}}
   ctx.restore()}ctx.globalAlpha=1;
  ctx.textAlign='center';
- for(const f of floats){if(!inView(f.x,f.y,160))continue;const age=42-f.l,pop=age<7?1.45-age*.065:1;
-  ctx.font='bold '+Math.round((f.sz||16)*pop)+'px Georgia';
-  ctx.globalAlpha=Math.min(1,f.l/14);ctx.lineWidth=4;ctx.strokeStyle='#000a';
-  ctx.strokeText(f.t,f.x,f.y);ctx.fillStyle=f.color;ctx.fillText(f.t,f.x,f.y)}ctx.globalAlpha=1;
+ for(const f of floats){if(!inView(f.x,f.y,200))continue;const age=(f.max||46)-f.l;
+  // v203 elastic pop: overshoot -> settle, like the reference battle numbers
+  const pop=age<5?1.75-age*.17:age<10?.9+(age-5)*.02:1;
+  const fs=Math.round((f.sz||16)*pop);
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot||0);
+  ctx.globalAlpha=Math.min(1,f.l/13);
+  if(f.crit||(f.dmg&&age<9)){ // starburst flash behind the number
+   const br=fs*(f.crit?1.55:1.05)*(1-age*.035);
+   ctx.save();ctx.rotate(age*.06);ctx.globalAlpha*=(f.crit?.95:.7);
+   ctx.fillStyle=f.crit?'#f59e0b':'#fde68a';ctx.beginPath();
+   for(let i=0;i<16;i++){const a=i/16*6.283,rr=i%2?br*.52:br;
+    const px=Math.cos(a)*rr,py=Math.sin(a)*rr*.82;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+   ctx.closePath();ctx.fill();ctx.restore();ctx.globalAlpha=Math.min(1,f.l/13)}
+  ctx.font='900 '+fs+'px Georgia,serif';ctx.textAlign='center';ctx.lineJoin='round';
+  ctx.lineWidth=Math.max(4,fs*.30);ctx.strokeStyle='rgba(26,10,4,.92)';
+  ctx.strokeText(f.t,0,0);
+  const grd=ctx.createLinearGradient(0,-fs,0,fs*.25);
+  grd.addColorStop(0,'#ffffff');grd.addColorStop(.45,f.color);grd.addColorStop(1,f.color);
+  ctx.fillStyle=grd;ctx.fillText(f.t,0,0);
+  ctx.restore()}ctx.globalAlpha=1;
  ctx.restore();
  if(flashT>0){ctx.save();ctx.globalAlpha=Math.min(.42,flashT/10*.42);
   ctx.fillStyle=flashColor;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
