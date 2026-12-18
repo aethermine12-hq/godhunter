@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v203</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v204</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -4645,7 +4645,7 @@ function drawDayNight(camX,camY){
 const DIO_ON=['havenreach','templehome','sealhalls','eldermere','vaelthorne','aeralis','goldric','aurelith','durnok','kazerath','ondrelle','marivelle','thalorune','ignivar','vharos','vexmora','aevaris','nocthelia','sylvarune','caelivorn','vorathiel'];
 const DIO_CFG={
  havenreach:{motif:'crystal',slab:'#241a33',slab2:'#171021',rim:'#a78bfa',glow:'#f59e0b'},
- templehome:{motif:'crystal',slab:'#201631',slab2:'#130c20',rim:'#c084fc',glow:'#fbbf24'},
+ templehome:{motif:'seal',slab:'#2a1a42',slab2:'#170d2a',rim:'#c084fc',glow:'#fbbf24'},
  sealhalls:{motif:'shard',slab:'#150e26',slab2:'#0a0616',rim:'#a78bfa',glow:'#7c3aed'},
  eldermere:{motif:'ember',slab:'#2a1408',slab2:'#180b04',rim:'#f97316',glow:'#fb923c'},
  vaelthorne:{motif:'pine',slab:'#12240f',slab2:'#0a1708',rim:'#4ade80',glow:'#fde68a'},
@@ -4677,11 +4677,13 @@ function drawDioBackdrop(){
  g.addColorStop(0,'#1c1026');g.addColorStop(.55,'#140b1e');g.addColorStop(1,'#0a0512');
  ctx.fillStyle=g;ctx.fillRect(x0,y0,viewW,viewH);
  // warm library glow behind the slab
+ const strong=area==='templehome'; // v204 temple diorama reads stronger
  const rg=ctx.createRadialGradient(480,240,60,480,300,620);
- rg.addColorStop(0,'rgba(245,158,11,.16)');rg.addColorStop(.6,'rgba(124,58,237,.07)');
+ rg.addColorStop(0,strong?'rgba(245,158,11,.30)':'rgba(245,158,11,.16)');
+ rg.addColorStop(.6,strong?'rgba(124,58,237,.16)':'rgba(124,58,237,.07)');
  rg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=rg;ctx.fillRect(x0,y0,viewW,viewH);
  // distant shelf arches silhouette along the top (own motif, subtle)
- ctx.fillStyle='rgba(8,4,16,.55)';
+ ctx.fillStyle=strong?'rgba(8,4,16,.82)':'rgba(8,4,16,.55)';
  for(let i=0;i<9;i++){const ax=x0+30+i*(viewW-40)/8;
   ctx.beginPath();ctx.moveTo(ax,y0+64);ctx.lineTo(ax,y0+22);
   ctx.quadraticCurveTo(ax+34,y0-6,ax+68,y0+22);ctx.lineTo(ax+68,y0+64);
@@ -4699,9 +4701,13 @@ function drawDioBackdrop(){
  ctx.save();ctx.translate(16,30);dioQuadPath();
  ctx.fillStyle='rgba(0,0,0,.55)';ctx.fill();ctx.restore();
  // west + east platform side faces (strata), behind the world quad
+ const sd2=strong?62:28;
  const side=(a,b,col)=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
-  ctx.lineTo(b[0]-10,b[1]+28);ctx.lineTo(a[0]-10,a[1]+28);ctx.closePath();
-  ctx.fillStyle=col;ctx.fill()};
+  ctx.lineTo(b[0]-14,b[1]+sd2);ctx.lineTo(a[0]-14,a[1]+sd2);ctx.closePath();
+  ctx.fillStyle=col;ctx.fill();
+  if(strong){ctx.strokeStyle=cfg.rim;ctx.globalAlpha=.5;ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(a[0]-7,a[1]+sd2*.55);ctx.lineTo(b[0]-7,b[1]+sd2*.55);
+   ctx.stroke();ctx.globalAlpha=1}};
  side(DIO_Q[0],DIO_Q[3],cfg.slab2);side(DIO_Q[1],DIO_Q[2],cfg.slab2);
 }
 function dioMotif(kind,x,y,h,col,flip){
@@ -4768,6 +4774,16 @@ function dioMotif(kind,x,y,h,col,flip){
   ctx.lineTo(36*u,0);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle=col;for(let i=0;i<5;i++){ctx.beginPath();
    ctx.arc((-16+i*9)*u,(-58-i*7)*u,3.2*u,0,6.29);ctx.fill()}}
+ else if(kind==='seal'){ // v204 temple: chained padlock seal
+  ctx.lineWidth=5*u;ctx.beginPath();ctx.arc(0,-62*u,15*u,Math.PI,0);ctx.stroke();
+  ctx.lineWidth=1.6;ctx.beginPath();
+  ctx.roundRect(-24*u,-64*u,48*u,58*u,9*u);ctx.fill();ctx.stroke();
+  ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,-56*u);ctx.lineTo(11*u,-38*u);
+  ctx.lineTo(0,-16*u);ctx.lineTo(-11*u,-38*u);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=col;ctx.lineWidth=3.4*u;
+  for(const dx of[-38,38]){ctx.beginPath();ctx.moveTo(dx*u,-96*u);
+   ctx.quadraticCurveTo(dx*1.25*u,-52*u,dx*.82*u,-8*u);ctx.stroke();
+   ctx.fillStyle=col;ctx.beginPath();ctx.arc(dx*.82*u,-6*u,4.6*u,0,6.29);ctx.fill()}}
  else{ // crystal / shard
   ctx.beginPath();ctx.moveTo(0,-100*u);ctx.lineTo(17*u,-38*u);
   ctx.lineTo(9*u,0);ctx.lineTo(-11*u,0);ctx.lineTo(-19*u,-44*u);
@@ -4778,7 +4794,8 @@ function dioMotif(kind,x,y,h,col,flip){
  ctx.restore();
 }
 function drawDioFront(){
- const cfg=dioCfg();
+ const cfg=dioCfg(),strong=area==='templehome'; // v204
+ const faceD=strong?62:28;
  // depth shading inside the slab: far top cooler, near bottom warmer
  ctx.save();dioQuadPath();ctx.clip();
  const dg=ctx.createLinearGradient(0,15,0,570);
@@ -4792,7 +4809,7 @@ function drawDioFront(){
  ctx.restore();
  // south platform face: strata bands + embedded element crystals
  const bl=DIO_Q[3],br=DIO_Q[2];
- const face=[[bl[0],bl[1]],[br[0],br[1]],[br[0]-10,br[1]+28],[bl[0]-10,bl[1]+28]];
+ const face=[[bl[0],bl[1]],[br[0],br[1]],[br[0]-14,br[1]+faceD],[bl[0]-14,bl[1]+faceD]];
  for(let b=0;b<3;b++){const t0=b/3,t1=(b+1)/3;
   const lp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
   const a=lp(face[0],face[3],t0),c=lp(face[1],face[2],t0),
@@ -4803,7 +4820,7 @@ function drawDioFront(){
  ctx.save();ctx.beginPath();ctx.moveTo(face[0][0],face[0][1]);
  for(let i=1;i<4;i++)ctx.lineTo(face[i][0],face[i][1]);ctx.closePath();ctx.clip();
  ctx.fillStyle=cfg.rim;
- for(let i=0;i<26;i++){const cx=30+((i*173.3)%880),cy=578+((i*37)%18),
+ for(let i=0;i<26;i++){const cx=30+((i*173.3)%880),cy=578+((i*37)%(strong?44:18)),
    s=3+(i%3)*2;ctx.globalAlpha=.5+.4*Math.abs(Math.sin(time/20+i));
   ctx.beginPath();ctx.moveTo(cx,cy-s);ctx.lineTo(cx+s*.7,cy);
   ctx.lineTo(cx,cy+s);ctx.lineTo(cx-s*.7,cy);ctx.closePath();ctx.fill()}
@@ -4816,17 +4833,22 @@ function drawDioFront(){
  ctx.beginPath();ctx.moveTo(bl[0],bl[1]);ctx.lineTo(br[0],br[1]);ctx.stroke();
  ctx.globalAlpha=1;
  // foreground motif fringe, bottom corners only (HUD stays readable)
- dioMotif(cfg.motif,44,598,104,cfg.rim,false);
- dioMotif(cfg.motif,104,598,66,cfg.rim,false);
- dioMotif(cfg.motif,916,598,104,cfg.rim,true);
- dioMotif(cfg.motif,856,598,66,cfg.rim,true);
+ const fh=strong?176:104,fh2=strong?112:66;
+ dioMotif(cfg.motif,44,600,fh,cfg.rim,false);
+ dioMotif(cfg.motif,112,600,fh2,cfg.rim,false);
+ dioMotif(cfg.motif,916,600,fh,cfg.rim,true);
+ dioMotif(cfg.motif,848,600,fh2,cfg.rim,true);
+ if(strong){dioMotif('crystal',176,600,84,cfg.rim,false);
+  dioMotif('crystal',784,600,84,cfg.rim,true)}
  // hanging seal chains from the top corners (GODHUNTER identity)
  ctx.strokeStyle='rgba(148,163,184,.5)';ctx.lineWidth=2;
+ const chY=strong?118:78;
  for(const hx of[52,908]){ctx.beginPath();ctx.moveTo(hx,0);
-  ctx.quadraticCurveTo(hx+(hx<480?16:-16),44,hx+(hx<480?26:-26),78);ctx.stroke();
+  ctx.quadraticCurveTo(hx+(hx<480?16:-16),chY*.55,hx+(hx<480?26:-26),chY);ctx.stroke();
   ctx.fillStyle=cfg.rim;ctx.beginPath();
-  const ex=hx+(hx<480?26:-26);ctx.moveTo(ex,78);ctx.lineTo(ex+6,90);
-  ctx.lineTo(ex,102);ctx.lineTo(ex-6,90);ctx.closePath();ctx.fill()}
+  const ex=hx+(hx<480?26:-26),es=strong?11:6;
+  ctx.moveTo(ex,chY);ctx.lineTo(ex+es,chY+es*1.7);
+  ctx.lineTo(ex,chY+es*3.4);ctx.lineTo(ex-es,chY+es*1.7);ctx.closePath();ctx.fill()}
 }
 // inverse of the diorama tilt for tap-to-move
 function dioTap(p,cam){
@@ -5397,6 +5419,231 @@ function _templePaveRect(x,y,w,h,warm){ // temple paving; warm = altar stone
  for(const[cx2,cy2]of[[x+b/2,y+b/2],[x+w-b/2,y+b/2],[x+b/2,y+h-b/2],[x+w-b/2,y+h-b/2]])
   if(inView(cx2,cy2,160)){_diamond(ctx,cx2,cy2,13,'rgba(176,141,79,.9)');
    _diamond(ctx,cx2,cy2,5.5,'#a855f7')}}
+
+// ===== BUILD v204: YOUR TEMPLE DIORAMA (Harper: "Temple sendiri kok
+// gak ikut berubah") — the temple precinct is now a raised miniature
+// slab you can SEE: thick strata platform with east/south faces,
+// stepped sanctuary dais under the statues + seal portal, stepped
+// altar base, corner crystal obelisks, seal-chain posts and crystal
+// clusters, all volume-shaded (bright west / mid front / dark east)
+// and grounded with SE contact shadows. Layout/collision of the old
+// temple is untouched; new props are solid circles, no walls added,
+// no roads/banners/lamps/furnaces return.
+const TEMPLE_DIO_OBELISKS=[[1520,660,320],[3680,660,320],[1520,2840,360],[3680,2840,360]];
+const TEMPLE_DIO_POSTS=[[1850,2846],[2250,2846],[2950,2846],[3350,2846],
+ [1466,1500],[1466,2300],[3734,1500],[3734,2300]];
+const TEMPLE_DIO_CLUSTERS=[[1700,920,1],[3500,920,2],[1700,2680,3],[3500,2680,4],
+ [2050,2846,5],[3150,2846,6]];
+const TEMPLE_DIO_SOLIDS=TEMPLE_DIO_OBELISKS.map(o=>[o[0],o[1],44])
+ .concat(TEMPLE_DIO_POSTS.map(o=>[o[0],o[1],20]))
+ .concat(TEMPLE_DIO_CLUSTERS.map(o=>[o[0],o[1],36]));
+function _dioFace(x,y,w,depth,ch,seed){ // south strata face of a slab
+ if(!inView(x+w/2,y+depth/2,w/2+260))return;
+ const g=ctx;
+ for(let b=0;b<3;b++){const yy=y+depth*b/3,hh=depth/3+1;
+  const inset=ch*(1-b/3)*.9;
+  g.fillStyle=['#3a2a52','#2b1e42','#1d1230'][b];
+  g.beginPath();g.moveTo(x+inset,yy);g.lineTo(x+w-inset,yy);
+  g.lineTo(x+w-inset-ch*.22,yy+hh);g.lineTo(x+inset+ch*.22,yy+hh);
+  g.closePath();g.fill();
+  // block joints in the strata
+  g.strokeStyle='rgba(10,6,20,.65)';g.lineWidth=2.4;
+  for(let jx=x+120+((seed+b*47)%90);jx<x+w-60;jx+=168){
+   g.beginPath();g.moveTo(jx,yy+3);g.lineTo(jx-8,yy+hh-3);g.stroke()}}
+ // embedded violet crystals glowing in the cliff face
+ for(let i=0;i<Math.max(4,w/190|0);i++){
+  const cx=x+90+((i*331+seed*97)%(w-180)),cy=y+depth*(.34+((i*37+seed)%40)/100);
+  const tw=.55+.45*Math.sin(time/13+i*1.7+seed);
+  drawGlow(cx,cy,30,'#a855f7',.34*tw);
+  _diamond(g,cx,cy,10+((i+seed)%3)*3,'#c084fc');
+  _diamond(g,cx,cy,4.5,'#f3e8ff')}
+ g.fillStyle='#b8945a';g.fillRect(x+ch*.55,y-3,w-ch*1.1,5); // gold rim
+ g.fillStyle='rgba(233,213,255,.85)';g.fillRect(x+ch*.55,y-5,w-ch*1.1,2.4)}
+function _dioEastFace(x,y,w,h,depth,ch){ // dark east side of a slab
+ if(!inView(x+w+depth/2,y+h/2,h/2+260))return;
+ const g=ctx;
+ g.fillStyle='#241739';g.beginPath();
+ g.moveTo(x+w,y+ch);g.lineTo(x+w+depth*.72,y+ch+depth);
+ g.lineTo(x+w+depth*.72,y+h-ch+depth);g.lineTo(x+w,y+h-ch);
+ g.closePath();g.fill();
+ g.fillStyle='#180e2a';g.beginPath();
+ g.moveTo(x+w,y+h*.52);g.lineTo(x+w+depth*.72,y+h*.52+depth);
+ g.lineTo(x+w+depth*.72,y+h-ch+depth);g.lineTo(x+w,y+h-ch);
+ g.closePath();g.fill();
+ g.strokeStyle='rgba(192,132,252,.5)';g.lineWidth=3;g.beginPath();
+ g.moveTo(x+w,y+ch);g.lineTo(x+w,y+h-ch);g.stroke();
+ for(let i=0;i<6;i++){const cy=y+h*(.16+i*.14);
+  _diamond(g,x+w+depth*.36,cy+depth*.55,8,'rgba(192,132,252,.75)')}}
+function _dioSlabTop(x,y,w,h,ch,base,pal,seed){ // basalt tile top
+ if(!inView(x+w/2,y+h/2,Math.max(w,h)/2+300))return;
+ const g=ctx;
+ g.save();_chamferPath(g,x,y,w,h,ch);g.clip();
+ g.fillStyle=base;g.fillRect(x,y,w,h);
+ for(let ty=y,row=0;ty<y+h;ty+=104,row++)
+  for(let tx=x-((row%2)*78);tx<x+w;tx+=156){
+   if(!inView(tx+78,ty+52,300))continue;
+   const hs=_altarHash(tx+seed*131,ty);
+   g.fillStyle=pal[hs>.66?0:hs>.33?1:2];
+   g.fillRect(tx+3,ty+3,150,98);
+   g.fillStyle='rgba(255,255,255,.05)';g.fillRect(tx+3,ty+3,150,10);
+   g.fillStyle='rgba(5,3,12,.30)';g.fillRect(tx+3,ty+88,150,13);
+   if(hs>.82)_diamond(g,tx+78,ty+52,13,'rgba(192,132,252,.5)');
+   if(hs<.12){g.fillStyle='rgba(102,121,76,.5)';g.beginPath();
+    g.ellipse(tx+30+hs*300,ty+86,26,7,.15,0,6.29);g.fill()}}
+ const hg=g.createLinearGradient(x,y,x,y+h);
+ hg.addColorStop(0,'rgba(190,170,255,.10)');hg.addColorStop(1,'rgba(20,8,36,.20)');
+ g.fillStyle=hg;g.fillRect(x,y,w,h);g.restore();
+ _chamferPath(g,x+4,y+4,w-8,h-8,Math.max(12,ch-4));
+ g.strokeStyle='rgba(184,148,90,.8)';g.lineWidth=4;g.stroke();
+ _chamferPath(g,x+16,y+16,w-32,h-32,Math.max(10,ch-16));
+ g.strokeStyle='rgba(192,132,252,.45)';g.lineWidth=2.4;g.stroke();
+ for(const[cx,cy]of[[x+ch/2,y+ch/2],[x+w-ch/2,y+ch/2],
+  [x+ch/2,y+h-ch/2],[x+w-ch/2,y+h-ch/2]])
+  if(inView(cx,cy,180)){_diamond(g,cx,cy,17,'#b8945a');
+   _diamond(g,cx,cy,9,'#a855f7');_diamond(g,cx,cy,4,'#f3e8ff')}}
+// south faces, Y-aware: behind the hero when he stands south of the
+// slab edge, in front of his feet when he stands on top of it
+const TEMPLE_DIO_FACES=[[1380,2950,2440,118,180,3],[1470,2860,2260,74,150,5],
+ [1720,2680,1760,82,150,7],[1980,970,1240,46,90,11],
+ [1930,1016,1340,40,90,13],[1880,1056,1440,36,90,17]];
+function drawTempleDioFaces(frontPass){
+ const feet=P?P.y+46:0;
+ for(const[x,y,w,d,ch,seed]of TEMPLE_DIO_FACES)
+  if(frontPass?feet<=y+14:feet>y+14)_dioFace(x,y,w,d,ch,seed)}
+function drawTempleDioBack(){
+ // outer miniature slab: drop shadow, east face, basalt top
+ ctx.save();_chamferPath(ctx,1464,566,2440,2480,180);
+ ctx.fillStyle='rgba(4,2,10,.5)';ctx.fill();ctx.restore();
+ _dioEastFace(1380,470,2440,2480,118,180);
+ _dioSlabTop(1380,470,2440,2480,180,'#241839',
+  ['#3a2c54','#312447','#2a1e40'],3);
+ // second tier, warmer violet, diamond inlay grid
+ _dioEastFace(1470,560,2260,2300,74,150);
+ _dioSlabTop(1470,560,2260,2300,150,'#2e2148',
+  ['#42325e','#382a52','#312447'],5);
+ // sanctuary dais under statues + seal portal, 3 south steps
+ _dioEastFace(1980,540,1240,430,46,90);
+ _dioSlabTop(1980,540,1240,430,90,'#362854',
+  ['#4a3868','#40305e','#382a52'],11);
+ for(let i=0;i<7;i++){const dx=2140+i*153;
+  if(inView(dx,900,200)){_diamond(ctx,dx,900,15,'rgba(184,148,90,.9)');
+   _diamond(ctx,dx,900,8,'#c084fc')}}
+ // stepped altar base ring around the old plaza floor
+ _dioEastFace(1720,1120,1760,1560,82,150);
+ _dioSlabTop(1720,1120,1760,1560,150,'#33254e',
+  ['#463464','#3d2c58','#362854'],7);
+ drawTempleDioFaces(false)}
+function drawTempleDioFront(){drawTempleDioFaces(true)}
+function _dioPlazaInlay(){ // violet/gold diamond inlay over altar plaza
+ if(!inView(2600,1900,1100))return;
+ for(let ty=1330;ty<2500;ty+=156)for(let tx=1930+((ty/156|0)%2)*78;tx<3300;tx+=156){
+  if(!inView(tx,ty,220))continue;
+  _diamond(ctx,tx,ty,17,'rgba(124,58,237,.34)');
+  _diamond(ctx,tx,ty,8,'rgba(184,148,90,.55)')}
+ _chamferPath(ctx,1886,1286,1428,1228,80);
+ ctx.strokeStyle='rgba(192,132,252,.5)';ctx.lineWidth=3;ctx.stroke();
+ _chamferPath(ctx,1922,1322,1356,1156,64);
+ ctx.strokeStyle='rgba(184,148,90,.45)';ctx.lineWidth=2.2;ctx.stroke()}
+function _dioObelisk(x,y,h,seed){ // corner crystal obelisk, 3 faces
+ if(!inView(x,y-h/2,460))return;
+ const g=ctx,w=h*.30;
+ _contactShadow(x,y,w*.95,20);
+ g.fillStyle='rgba(5,8,14,.36)';g.beginPath(); // long SE cast
+ g.moveTo(x+w*.2,y-8);g.lineTo(x+w*1.5,y+w*.62);
+ g.lineTo(x+w*.7,y+w*.72);g.lineTo(x-w*.4,y+12);g.closePath();g.fill();
+ // stepped plinth: top / front / east faces
+ for(let i=0;i<3;i++){const pw=w*(1.5-i*.24),py=y-i*26;
+  g.fillStyle='#241739';g.beginPath(); // east face
+  g.moveTo(x+pw/2,py-24);g.lineTo(x+pw/2+30,py-2);
+  g.lineTo(x+pw/2+30,py+22);g.lineTo(x+pw/2,py);g.closePath();g.fill();
+  g.fillStyle=['#4a3868','#42325e','#3a2c54'][i];
+  g.fillRect(x-pw/2,py-24,pw,24);
+  g.fillStyle='rgba(255,255,255,.13)';g.fillRect(x-pw/2,py-24,pw*.36,24);
+  g.fillStyle='rgba(5,3,12,.34)';g.fillRect(x+pw*.16,py-24,pw*.34,24);
+  g.fillStyle='#b8945a';g.fillRect(x-pw/2,py-27,pw,4);
+  g.strokeStyle='rgba(12,7,24,.8)';g.lineWidth=2.4;
+  g.strokeRect(x-pw/2,py-24,pw,24)}
+ // tapered shaft: west light / front mid / east dark
+ const top=y-78-h*.62;
+ g.beginPath();g.moveTo(x-w/2,y-78);g.lineTo(x-w*.30,top);
+ g.lineTo(x+w*.30,top);g.lineTo(x+w/2,y-78);g.closePath();
+ g.fillStyle='#4a3868';g.fill();
+ g.save();g.clip();
+ g.fillStyle='rgba(255,255,255,.20)';
+ g.beginPath();g.moveTo(x-w/2,y-78);g.lineTo(x-w*.30,top);
+ g.lineTo(x-w*.05,top);g.lineTo(x-w*.12,y-78);g.closePath();g.fill();
+ g.fillStyle='rgba(5,3,12,.42)';
+ g.beginPath();g.moveTo(x+w*.14,y-78);g.lineTo(x+w*.16,top);
+ g.lineTo(x+w*.30,top);g.lineTo(x+w/2,y-78);g.closePath();g.fill();
+ for(let yy=top+44;yy<y-96;yy+=52){g.fillStyle='rgba(12,7,24,.55)';
+  g.fillRect(x-w/2,yy,w,3.4)} // stacked block joints
+ g.restore();
+ g.strokeStyle='rgba(12,7,24,.85)';g.lineWidth=2.8;g.beginPath();
+ g.moveTo(x-w/2,y-78);g.lineTo(x-w*.30,top);g.lineTo(x+w*.30,top);
+ g.lineTo(x+w/2,y-78);g.closePath();g.stroke();
+ for(const by of[top+16,y-104]){g.fillStyle='#b8945a';
+  g.fillRect(x-w*.42,by,w*.84,7)} // gold bands
+ // glowing seal crystal inset + chain wrap
+ const pulse=.5+.5*Math.sin(time/11+seed*2.2);
+ drawGlow(x,(top+y-78)/2,86,'#a855f7',.34+.22*pulse);
+ _diamond(g,x,(top+y-78)/2,26,'#7c3aed');
+ _diamond(g,x,(top+y-78)/2,16,'#c084fc');
+ _diamond(g,x,(top+y-78)/2,7,'#f3e8ff');
+ _templeChain(g,x-w*.44,top+52,x+w*.40,y-140,16);
+ // crystal cap spike, seated on the shaft (never floating)
+ g.beginPath();g.moveTo(x-w*.34,top+4);g.lineTo(x,top-h*.30);
+ g.lineTo(x+w*.34,top+4);g.closePath();g.fillStyle='#7c3aed';g.fill();
+ g.beginPath();g.moveTo(x-w*.34,top+4);g.lineTo(x,top-h*.30);
+ g.lineTo(x-w*.04,top+4);g.closePath();g.fillStyle='#c4b5fd';g.fill();
+ g.beginPath();g.moveTo(x+w*.10,top+4);g.lineTo(x,top-h*.30);
+ g.lineTo(x+w*.34,top+4);g.closePath();g.fillStyle='#4c1d95';g.fill();
+ g.strokeStyle='rgba(12,7,24,.85)';g.lineWidth=2.6;g.beginPath();
+ g.moveTo(x-w*.34,top+4);g.lineTo(x,top-h*.30);g.lineTo(x+w*.34,top+4);
+ g.closePath();g.stroke();
+ if(pulse>.82)_star4(g,x+16,top-h*.22,10*pulse,'rgba(255,255,255,.95)')}
+function _dioCluster(x,y,seed){ // grounded crystal cluster
+ if(!inView(x,y-70,340))return;
+ const g=ctx;_contactShadow(x,y,64,15);
+ g.fillStyle='#2b1e42';g.beginPath();g.ellipse(x,y-4,66,17,0,0,6.29);g.fill();
+ g.fillStyle='#42325e';g.beginPath();g.ellipse(x-8,y-10,52,13,0,0,6.29);g.fill();
+ const shards=[[-38,86,-.34],[-14,132,-.12],[12,104,.10],[36,70,.32],[0,64,.02]];
+ for(const[dx,hh,lean]of shards){
+  const bx=x+dx,tx2=bx+lean*hh,ty=y-12-hh;
+  g.beginPath();g.moveTo(bx-17,y-10);g.lineTo(tx2,ty);g.lineTo(bx+17,y-10);
+  g.closePath();g.fillStyle='#7c3aed';g.fill();
+  g.beginPath();g.moveTo(bx-17,y-10);g.lineTo(tx2,ty);g.lineTo(bx-2,y-10);
+  g.closePath();g.fillStyle='#c4b5fd';g.fill();
+  g.beginPath();g.moveTo(bx+6,y-10);g.lineTo(tx2,ty);g.lineTo(bx+17,y-10);
+  g.closePath();g.fillStyle='#4c1d95';g.fill();
+  g.strokeStyle='rgba(12,7,24,.8)';g.lineWidth=2.2;g.beginPath();
+  g.moveTo(bx-17,y-10);g.lineTo(tx2,ty);g.lineTo(bx+17,y-10);g.stroke()}
+ const pulse=.5+.5*Math.sin(time/9+seed*3.1);
+ drawGlow(x,y-76,92,'#a855f7',.26+.18*pulse);
+ if(pulse>.8)_star4(g,x+24,y-118,9*pulse,'rgba(255,255,255,.95)')}
+function _dioPost(x,y,seed){ // seal-chain post, volume stone
+ if(!inView(x,y-70,300))return;
+ const g=ctx;_contactShadow(x,y,34,10);
+ g.fillStyle='#241739';g.beginPath(); // east face of plinth
+ g.moveTo(x+26,y-18);g.lineTo(x+44,y-4);g.lineTo(x+44,y+12);
+ g.lineTo(x+26,y);g.closePath();g.fill();
+ g.fillStyle='#42325e';g.fillRect(x-26,y-18,52,18);
+ g.fillStyle='rgba(255,255,255,.14)';g.fillRect(x-26,y-18,18,18);
+ g.fillStyle='#b8945a';g.fillRect(x-28,y-21,56,4);
+ g.beginPath();g.moveTo(x-17,y-18);g.lineTo(x-12,y-118);
+ g.lineTo(x+12,y-118);g.lineTo(x+17,y-18);g.closePath();
+ g.fillStyle='#4a3868';g.fill();
+ g.save();g.clip();
+ g.fillStyle='rgba(255,255,255,.20)';g.fillRect(x-17,y-118,11,100);
+ g.fillStyle='rgba(5,3,12,.42)';g.fillRect(x+6,y-118,11,100);
+ g.restore();
+ g.strokeStyle='rgba(12,7,24,.85)';g.lineWidth=2.6;g.beginPath();
+ g.moveTo(x-17,y-18);g.lineTo(x-12,y-118);g.lineTo(x+12,y-118);
+ g.lineTo(x+17,y-18);g.closePath();g.stroke();
+ g.fillStyle='#b8945a';g.fillRect(x-19,y-124,38,7);
+ const pulse=.5+.5*Math.sin(time/10+seed*2.7);
+ drawGlow(x,y-142,52,'#a855f7',.32+.2*pulse);
+ _diamond(g,x,y-142,19,'#7c3aed');_diamond(g,x,y-142,11,'#c084fc');
+ _diamond(g,x,y-142,5,'#f3e8ff')}
 function drawTemplePaving(){
  // v157 Harper: hapus jalan — no roads/avenue/forecourt/apron/runner
  // in the temple; only the matte altar plaza floor remains
@@ -5425,6 +5672,17 @@ function drawTempleComplexPieces(frontPass){
  for(const[tx2,ty2,sd]of[[2386,892,93],[2814,892,94],
   [2280,1186,95],[2920,1186,96]])
   add(ty2,()=>_templeTorch(tx2,ty2,sd));
+ // v204 diorama props, Y-sorted with everything else
+ TEMPLE_DIO_OBELISKS.forEach((o,i)=>add(o[1],()=>_dioObelisk(o[0],o[1],o[2],i+1)));
+ TEMPLE_DIO_CLUSTERS.forEach(o=>add(o[1],()=>_dioCluster(o[0],o[1],o[2])));
+ TEMPLE_DIO_POSTS.forEach((o,i)=>add(o[1],()=>_dioPost(o[0],o[1],i+1)));
+ // seal-chain swags between the south posts (centre gap stays open)
+ add(2846,()=>{_templeChain(ctx,1850,2732,2050,2766,30);
+  _templeChain(ctx,2050,2766,2250,2732,30);
+  _templeChain(ctx,2950,2732,3150,2766,30);
+  _templeChain(ctx,3150,2766,3350,2732,30);
+  _templeChain(ctx,1466,1390,1466,2190,0);
+  _templeChain(ctx,3734,1390,3734,2190,0)});
  pieces.sort((a,b)=>a[0]-b[0]);
  for(const[baseY,draw]of pieces)if(frontPass?baseY>feetY:baseY<=feetY)draw()}
 // prison hall shell behind the 18 cells: platform, back wall, roof
@@ -6368,7 +6626,8 @@ function drawTempleAltarPlaque(){
   ctx.fillStyle=altar?'#fef3c7':'#c4b5fd';ctx.fillText(lt,G.cx-470,G.cy+404)}
 function drawTempleHomeBack(){
  if(!drawTilemap('templehome')){ctx.fillStyle='#241a38';ctx.fillRect(0,0,W,H)}
- drawTemplePaving(); // BUILD v130 temple avenues + altar plaza
+ drawTempleDioBack(); // v204 raised miniature slab + dais + altar base
+ drawTemplePaving();_dioPlazaInlay(); // v204 diamond inlay on plaza // BUILD v130 temple avenues + altar plaza
  drawPropsGround(regionProps('templehome')); // BUILD v111 tidy edge trees
  drawTempleSanctuary(); // v157 statues + seal portal, no building
  drawTempleFog(false); // v147 low fog at the stair foot
@@ -6398,6 +6657,7 @@ function drawTempleHomeBack(){
   ctx.fillText(wk?''+wk+' temple worker'+(wk>1?'s':'')+' on shift — they gather wood, stone, coins'
   :'Capture support monsters (Minor Seal) — extras become temple workers',G.cx-470,G.cy+438)}
 function drawTempleHomeFront(){
+ drawTempleDioFront(); // v204 south strata faces in front of hero feet
  const G=templeHomeGeom();
  if(!P||P.y<=TEMPLE_WALL.y1+40)drawTempleSouthWall(); // v130 south wall + gate
  drawTempleComplexPieces(true); // v130 front towers/braziers/banners
@@ -6435,6 +6695,7 @@ function collideTempleHome(f,prev){
   [2280,1060,34],[2920,1060,34],[2280,1300,34],[2920,1300,34],
   [2994,1308,30],[2140,884,44],[3060,884,44],
   [2386,892,15],[2814,892,15],[2280,1186,15],[2920,1186,15]);
+ circles.push(...TEMPLE_DIO_SOLIDS); // v204 obelisks/posts/clusters solid
  // v156 wall buttresses gone with the perimeter wall
  const rects=[G.ped],R=15; // v159: no invisible rects behind statues/former walls — area atas bisa dilewati
  for(let pass=0;pass<3;pass++){
@@ -11417,7 +11678,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v203 — BATTLE FX · SEAL CHAINS · LIVING IDLE');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v204 — TEMPLE DIORAMA · SEAL CHAINS · LIVING IDLE');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -11764,7 +12025,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v203 — BATTLE FX · SEAL CHAINS · LIVING IDLE',586,572);
+  ctx.fillText('BUILD v204 — TEMPLE DIORAMA · SEAL CHAINS · LIVING IDLE',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -11789,11 +12050,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v203 — BATTLE FX · SEAL CHAINS · LIVING IDLE · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v204 — TEMPLE DIORAMA · SEAL CHAINS · LIVING IDLE · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v203 — BATTLE FX · SEAL CHAINS · LIVING IDLE · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v204 — TEMPLE DIORAMA · SEAL CHAINS · LIVING IDLE · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
