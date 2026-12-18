@@ -8976,7 +8976,7 @@ function burst(x,y,color,n=16,sp=3){n=Math.max(2,Math.round(n*Q.fxMul));for(let 
 function float(x,y,t,color='#fff',sz=16){ // v203 chunky popping damage numbers (arc + gravity + tilt)
  const dmg=/^-\d/.test(String(t)),crit=sz>=28||String(t).indexOf('CRIT')===0;
  const life=dmg?54:46;
- fxPush(floats,{x,y,t:String(t),color,sz:dmg?Math.max(sz,crit?34:23):sz,l:life,max:life,dmg,crit,
+ fxPush(floats,{x,y,t:String(t),color,sz:dmg?Math.max(sz,crit?48:34):(crit?Math.max(sz,42):sz),l:life,max:life,dmg,crit,
   vx:dmg?(Math.random()*2.6-1.3):(Math.random()*.8-.4),vy:dmg?-3.6-Math.random()*.9:-1.5,
   rot:dmg?(Math.random()*.22-.11):0,vr:dmg?(Math.random()*.012-.006):0},FX_CAP.floats)}
 // BUILD v92 EASY SEAL: the golden zone is twice as wide (r 24-80, was
