@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v204</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v205</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -122,7 +122,7 @@ time185floor:'assets/time185-floor.webp',time185pillar:'assets/time185-pillar.we
 moon186floor:'assets/moon186-floor.webp',moon186pillar:'assets/moon186-pillar.webp',moon186lamp:'assets/moon186-lamp.webp',moon186pedestal:'assets/moon186-pedestal.webp',moon186stairs:'assets/moon186-stairs.webp',moon186backwall:'assets/moon186-backwall.webp',moon186oak:'assets/tree-moon-oak.webp',moon186pine:'assets/tree-moon-pine.webp',moon186willow:'assets/tree-moon-willow.webp',hunt_nocthelia0SheetD:'assets/nocthelia-v186-moonjaw-down.webp',hunt_nocthelia0SheetS:'assets/nocthelia-v186-moonjaw-side.webp',hunt_nocthelia0SheetU:'assets/nocthelia-v186-moonjaw-up.webp',hunt_nocthelia1SheetD:'assets/nocthelia-v186-lunarreaver-down.webp',hunt_nocthelia1SheetS:'assets/nocthelia-v186-lunarreaver-side.webp',hunt_nocthelia1SheetU:'assets/nocthelia-v186-lunarreaver-up.webp',hunt_nocthelia2SheetD:'assets/nocthelia-v186-starhorn-down.webp',hunt_nocthelia2SheetS:'assets/nocthelia-v186-starhorn-side.webp',hunt_nocthelia2SheetU:'assets/nocthelia-v186-starhorn-up.webp',hunt_nocthelia3SheetD:'assets/nocthelia-v186-moongolem-down.webp',hunt_nocthelia3SheetS:'assets/nocthelia-v186-moongolem-side.webp',hunt_nocthelia3SheetU:'assets/nocthelia-v186-moongolem-up.webp',hunt_nocthelia4SheetD:'assets/nocthelia-v186-nightstarwing-down.webp',hunt_nocthelia4SheetS:'assets/nocthelia-v186-nightstarwing-side.webp',hunt_nocthelia4SheetU:'assets/nocthelia-v186-nightstarwing-up.webp',hunt_nocthelia5SheetD:'assets/nocthelia-v186-lunarmaw-down.webp',hunt_nocthelia5SheetS:'assets/nocthelia-v186-lunarmaw-side.webp',hunt_nocthelia5SheetU:'assets/nocthelia-v186-lunarmaw-up.webp',mon_moonhornSheetD:'assets/nocthelia-v186-moonhorn-down.webp',mon_moonhornSheetS:'assets/nocthelia-v186-moonhorn-side.webp',mon_moonhornSheetU:'assets/nocthelia-v186-moonhorn-up.webp',mon_moonscourgeSheetD:'assets/nocthelia-v186-moonscourge-down.webp',mon_moonscourgeSheetS:'assets/nocthelia-v186-moonscourge-side.webp',mon_moonscourgeSheetU:'assets/nocthelia-v186-moonscourge-up.webp',mon_starmawSheetD:'assets/nocthelia-v186-starmaw-down.webp',mon_starmawSheetS:'assets/nocthelia-v186-starmaw-side.webp',mon_starmawSheetU:'assets/nocthelia-v186-starmaw-up.webp', // BUILD v186 moon-god altar set + moon trees + hero-style monster sheets
 ancient187floor:'assets/ancient187-floor.webp',ancient187pillar:'assets/ancient187-pillar.webp',ancient187lamp:'assets/ancient187-lamp.webp',ancient187pedestal:'assets/ancient187-pedestal.webp',ancient187stairs:'assets/ancient187-stairs.webp',ancient187backwall:'assets/ancient187-backwall.webp',ancient187oak:'assets/tree-ancient-oak.webp',ancient187pine:'assets/tree-ancient-pine.webp',ancient187willow:'assets/tree-ancient-willow.webp',hunt_sylvarune0SheetD:'assets/sylvarune-v187-rootjaw-down.webp',hunt_sylvarune0SheetS:'assets/sylvarune-v187-rootjaw-side.webp',hunt_sylvarune0SheetU:'assets/sylvarune-v187-rootjaw-up.webp',hunt_sylvarune1SheetD:'assets/sylvarune-v187-forestfiend-down.webp',hunt_sylvarune1SheetS:'assets/sylvarune-v187-forestfiend-side.webp',hunt_sylvarune1SheetU:'assets/sylvarune-v187-forestfiend-up.webp',hunt_sylvarune2SheetD:'assets/sylvarune-v187-elderhorn-down.webp',hunt_sylvarune2SheetS:'assets/sylvarune-v187-elderhorn-side.webp',hunt_sylvarune2SheetU:'assets/sylvarune-v187-elderhorn-up.webp',hunt_sylvarune3SheetD:'assets/sylvarune-v187-barkgolem-down.webp',hunt_sylvarune3SheetS:'assets/sylvarune-v187-barkgolem-side.webp',hunt_sylvarune3SheetU:'assets/sylvarune-v187-barkgolem-up.webp',hunt_sylvarune4SheetD:'assets/sylvarune-v187-leafreaver-down.webp',hunt_sylvarune4SheetS:'assets/sylvarune-v187-leafreaver-side.webp',hunt_sylvarune4SheetU:'assets/sylvarune-v187-leafreaver-up.webp',hunt_sylvarune5SheetD:'assets/sylvarune-v187-forestmaw-down.webp',hunt_sylvarune5SheetS:'assets/sylvarune-v187-forestmaw-side.webp',hunt_sylvarune5SheetU:'assets/sylvarune-v187-forestmaw-up.webp',mon_thornhornSheetD:'assets/sylvarune-v187-thornhorn-down.webp',mon_thornhornSheetS:'assets/sylvarune-v187-thornhorn-side.webp',mon_thornhornSheetU:'assets/sylvarune-v187-thornhorn-up.webp',mon_rootwardenSheetD:'assets/sylvarune-v187-rootwarden-down.webp',mon_rootwardenSheetS:'assets/sylvarune-v187-rootwarden-side.webp',mon_rootwardenSheetU:'assets/sylvarune-v187-rootwarden-up.webp',mon_eldermawSheetD:'assets/sylvarune-v187-eldermaw-down.webp',mon_eldermawSheetS:'assets/sylvarune-v187-eldermaw-side.webp',mon_eldermawSheetU:'assets/sylvarune-v187-eldermaw-up.webp', // BUILD v187 ancient-god altar set + ancient trees + hero-style monster sheets
 storm188floor:'assets/storm188-floor.webp',storm188pillar:'assets/storm188-pillar.webp',storm188lamp:'assets/storm188-lamp.webp',storm188pedestal:'assets/storm188-pedestal.webp',storm188stairs:'assets/storm188-stairs.webp',storm188backwall:'assets/storm188-backwall.webp',storm188oak:'assets/tree-storm-oak.webp',storm188pine:'assets/tree-storm-pine.webp',storm188willow:'assets/tree-storm-willow.webp',hunt_caelivorn0SheetD:'assets/caelivorn-v188-skyjaw-down.webp',hunt_caelivorn0SheetS:'assets/caelivorn-v188-skyjaw-side.webp',hunt_caelivorn0SheetU:'assets/caelivorn-v188-skyjaw-up.webp',hunt_caelivorn1SheetD:'assets/caelivorn-v188-cloudreaver-down.webp',hunt_caelivorn1SheetS:'assets/caelivorn-v188-cloudreaver-side.webp',hunt_caelivorn1SheetU:'assets/caelivorn-v188-cloudreaver-up.webp',hunt_caelivorn2SheetD:'assets/caelivorn-v188-stormwingfiend-down.webp',hunt_caelivorn2SheetS:'assets/caelivorn-v188-stormwingfiend-side.webp',hunt_caelivorn2SheetU:'assets/caelivorn-v188-stormwingfiend-up.webp',hunt_caelivorn3SheetD:'assets/caelivorn-v188-cloudgolem-down.webp',hunt_caelivorn3SheetS:'assets/caelivorn-v188-cloudgolem-side.webp',hunt_caelivorn3SheetU:'assets/caelivorn-v188-cloudgolem-up.webp',hunt_caelivorn4SheetD:'assets/caelivorn-v188-heavenhorn-down.webp',hunt_caelivorn4SheetS:'assets/caelivorn-v188-heavenhorn-side.webp',hunt_caelivorn4SheetU:'assets/caelivorn-v188-heavenhorn-up.webp',hunt_caelivorn5SheetD:'assets/caelivorn-v188-skymaw-down.webp',hunt_caelivorn5SheetS:'assets/caelivorn-v188-skymaw-side.webp',hunt_caelivorn5SheetU:'assets/caelivorn-v188-skymaw-up.webp',mon_skyhornSheetD:'assets/caelivorn-v188-skyhorn-down.webp',mon_skyhornSheetS:'assets/caelivorn-v188-skyhorn-side.webp',mon_skyhornSheetU:'assets/caelivorn-v188-skyhorn-up.webp',mon_cloudreaverSheetD:'assets/caelivorn-v188-cloudreaver-down.webp',mon_cloudreaverSheetS:'assets/caelivorn-v188-cloudreaver-side.webp',mon_cloudreaverSheetU:'assets/caelivorn-v188-cloudreaver-up.webp',mon_caelivaneSheetD:'assets/caelivorn-v188-caelivane-down.webp',mon_caelivaneSheetS:'assets/caelivorn-v188-caelivane-side.webp',mon_caelivaneSheetU:'assets/caelivorn-v188-caelivane-up.webp', // BUILD v188 storm-god altar set + storm trees + hero-style monster sheets
-void189floor:'assets/void189-floor.webp',void189pillar:'assets/void189-pillar.webp',void189lamp:'assets/void189-lamp.webp',void189pedestal:'assets/void189-pedestal.webp',void189stairs:'assets/void189-stairs.webp',void189backwall:'assets/void189-backwall.webp',void189oak:'assets/tree-void-oak.webp',void189pine:'assets/tree-void-pine.webp',void189willow:'assets/tree-void-willow.webp',hunt_vorathiel0SheetD:'assets/vorathiel-v189-voidreaver-down.webp',hunt_vorathiel0SheetS:'assets/vorathiel-v189-voidreaver-side.webp',hunt_vorathiel0SheetU:'assets/vorathiel-v189-voidreaver-up.webp',hunt_vorathiel1SheetD:'assets/vorathiel-v189-riftjaw-down.webp',hunt_vorathiel1SheetS:'assets/vorathiel-v189-riftjaw-side.webp',hunt_vorathiel1SheetU:'assets/vorathiel-v189-riftjaw-up.webp',hunt_vorathiel2SheetD:'assets/vorathiel-v189-devourerfiend-down.webp',hunt_vorathiel2SheetS:'assets/vorathiel-v189-devourerfiend-side.webp',hunt_vorathiel2SheetU:'assets/vorathiel-v189-devourerfiend-up.webp',hunt_vorathiel3SheetD:'assets/vorathiel-v189-voidgolem-down.webp',hunt_vorathiel3SheetS:'assets/vorathiel-v189-voidgolem-side.webp',hunt_vorathiel3SheetU:'assets/vorathiel-v189-voidgolem-up.webp',hunt_vorathiel4SheetD:'assets/vorathiel-v189-riftwing-down.webp',hunt_vorathiel4SheetS:'assets/vorathiel-v189-riftwing-side.webp',hunt_vorathiel4SheetU:'assets/vorathiel-v189-riftwing-up.webp',hunt_vorathiel5SheetD:'assets/vorathiel-v189-voidmaw-down.webp',hunt_vorathiel5SheetS:'assets/vorathiel-v189-voidmaw-side.webp',hunt_vorathiel5SheetU:'assets/vorathiel-v189-voidmaw-up.webp',mon_voidjawSheetD:'assets/vorathiel-v189-voidjaw-down.webp',mon_voidjawSheetS:'assets/vorathiel-v189-voidjaw-side.webp',mon_voidjawSheetU:'assets/vorathiel-v189-voidjaw-up.webp',mon_riftreaverSheetD:'assets/vorathiel-v189-riftreaver-down.webp',mon_riftreaverSheetS:'assets/vorathiel-v189-riftreaver-side.webp',mon_riftreaverSheetU:'assets/vorathiel-v189-riftreaver-up.webp',mon_godmawSheetD:'assets/vorathiel-v189-godmaw-down.webp',mon_godmawSheetS:'assets/vorathiel-v189-godmaw-side.webp',mon_godmawSheetU:'assets/vorathiel-v189-godmaw-up.webp', // BUILD v189 void-god altar set + void trees + hero-style monster sheets
+void189floor:'assets/void189-floor.webp',void189pillar:'assets/void189-pillar.webp',void189lamp:'assets/void189-lamp.webp',void189pedestal:'assets/void189-pedestal.webp',void189stairs:'assets/void189-stairs.webp',void189backwall:'assets/void189-backwall.webp',void189oak:'assets/tree-void-oak.webp',void189pine:'assets/tree-void-pine.webp',void189willow:'assets/tree-void-willow.webp',seal205floor:'assets/seal205-floor.webp',seal205lower:'assets/seal205-lower.webp',seal205backwall:'assets/seal205-backwall.webp',seal205stairs:'assets/seal205-stairs.webp',seal205pillar:'assets/seal205-pillar.webp',seal205lamp:'assets/seal205-lamp.webp',seal205pedestal:'assets/seal205-pedestal.webp', // v205 Your Temple grand oblique seal sethunt_vorathiel0SheetD:'assets/vorathiel-v189-voidreaver-down.webp',hunt_vorathiel0SheetS:'assets/vorathiel-v189-voidreaver-side.webp',hunt_vorathiel0SheetU:'assets/vorathiel-v189-voidreaver-up.webp',hunt_vorathiel1SheetD:'assets/vorathiel-v189-riftjaw-down.webp',hunt_vorathiel1SheetS:'assets/vorathiel-v189-riftjaw-side.webp',hunt_vorathiel1SheetU:'assets/vorathiel-v189-riftjaw-up.webp',hunt_vorathiel2SheetD:'assets/vorathiel-v189-devourerfiend-down.webp',hunt_vorathiel2SheetS:'assets/vorathiel-v189-devourerfiend-side.webp',hunt_vorathiel2SheetU:'assets/vorathiel-v189-devourerfiend-up.webp',hunt_vorathiel3SheetD:'assets/vorathiel-v189-voidgolem-down.webp',hunt_vorathiel3SheetS:'assets/vorathiel-v189-voidgolem-side.webp',hunt_vorathiel3SheetU:'assets/vorathiel-v189-voidgolem-up.webp',hunt_vorathiel4SheetD:'assets/vorathiel-v189-riftwing-down.webp',hunt_vorathiel4SheetS:'assets/vorathiel-v189-riftwing-side.webp',hunt_vorathiel4SheetU:'assets/vorathiel-v189-riftwing-up.webp',hunt_vorathiel5SheetD:'assets/vorathiel-v189-voidmaw-down.webp',hunt_vorathiel5SheetS:'assets/vorathiel-v189-voidmaw-side.webp',hunt_vorathiel5SheetU:'assets/vorathiel-v189-voidmaw-up.webp',mon_voidjawSheetD:'assets/vorathiel-v189-voidjaw-down.webp',mon_voidjawSheetS:'assets/vorathiel-v189-voidjaw-side.webp',mon_voidjawSheetU:'assets/vorathiel-v189-voidjaw-up.webp',mon_riftreaverSheetD:'assets/vorathiel-v189-riftreaver-down.webp',mon_riftreaverSheetS:'assets/vorathiel-v189-riftreaver-side.webp',mon_riftreaverSheetU:'assets/vorathiel-v189-riftreaver-up.webp',mon_godmawSheetD:'assets/vorathiel-v189-godmaw-down.webp',mon_godmawSheetS:'assets/vorathiel-v189-godmaw-side.webp',mon_godmawSheetU:'assets/vorathiel-v189-godmaw-up.webp', // BUILD v189 void-god altar set + void trees + hero-style monster sheets
  alt148floor:'assets/altar-v148-floor.webp',alt148pillar:'assets/altar-v148-pillar.webp',alt148broken:'assets/altar-v148-broken.webp',alt148brazier:'assets/altar-v148-brazier.webp',alt148statue:'assets/altar-v148-statue.webp',alt148stairs:'assets/altar-v148-stairs.webp',alt151stairs:'assets/altar-v151-stairs.webp',seal153floor:'assets/seal-v153-floor.webp',seal153cell:'assets/seal-v153-cell.webp',seal153pillar:'assets/seal-v153-pillar.webp',seal153chain:'assets/seal-v153-chain.webp',tmp161barrier:'assets/temple-v161-barrier.webp',tmp161pillar:'assets/temple-v161-gatepillar.webp',hunt_eldermere0:'assets/hunt-eldermere-v162-0.webp',hunt_eldermere0S:'assets/hunt-eldermere-v162-0S.webp',hunt_eldermere0U:'assets/hunt-eldermere-v162-0U.webp',hunt_eldermere1:'assets/hunt-eldermere-v162-1.webp',hunt_eldermere1S:'assets/hunt-eldermere-v162-1S.webp',hunt_eldermere1U:'assets/hunt-eldermere-v162-1U.webp',hunt_eldermere2:'assets/hunt-eldermere-v162-2.webp',hunt_eldermere2S:'assets/hunt-eldermere-v162-2S.webp',hunt_eldermere2U:'assets/hunt-eldermere-v162-2U.webp',hunt_eldermere3:'assets/hunt-eldermere-v162-3.webp',hunt_eldermere3S:'assets/hunt-eldermere-v162-3S.webp',hunt_eldermere3U:'assets/hunt-eldermere-v162-3U.webp',hunt_eldermere4:'assets/hunt-eldermere-v162-4.webp',hunt_eldermere4S:'assets/hunt-eldermere-v162-4S.webp',hunt_eldermere4U:'assets/hunt-eldermere-v162-4U.webp',hunt_eldermere5:'assets/hunt-eldermere-v162-5.webp',hunt_eldermere5S:'assets/hunt-eldermere-v162-5S.webp',hunt_eldermere5U:'assets/hunt-eldermere-v162-5U.webp',mon_emberkin:'assets/spr-mon_emberkin-v162.webp',mon_emberkinS:'assets/spr-mon_emberkin-v162S.webp',mon_emberkinU:'assets/spr-mon_emberkin-v162U.webp',mon_ashwraith:'assets/spr-mon_ashwraith-v162.webp',mon_ashwraithS:'assets/spr-mon_ashwraith-v162S.webp',mon_ashwraithU:'assets/spr-mon_ashwraith-v162U.webp',mon_magmavor:'assets/spr-mon_magmavor-v162.webp',mon_magmavorS:'assets/spr-mon_magmavor-v162S.webp',mon_magmavorU:'assets/spr-mon_magmavor-v162U.webp',hunt_eldermere0SheetD:'assets/elder-v166-emberjaw-down.webp',hunt_eldermere0SheetS:'assets/elder-v166-emberjaw-side.webp',hunt_eldermere0SheetU:'assets/elder-v166-emberjaw-up.webp',hunt_eldermere1SheetD:'assets/elder-v166-pyrehorn-down.webp',hunt_eldermere1SheetS:'assets/elder-v166-pyrehorn-side.webp',hunt_eldermere1SheetU:'assets/elder-v166-pyrehorn-up.webp',hunt_eldermere2SheetD:'assets/elder-v166-ashreaver-down.webp',hunt_eldermere2SheetS:'assets/elder-v166-ashreaver-side.webp',hunt_eldermere2SheetU:'assets/elder-v166-ashreaver-up.webp',hunt_eldermere3SheetD:'assets/elder-v166-cinderwing-down.webp',hunt_eldermere3SheetS:'assets/elder-v166-cinderwing-side.webp',hunt_eldermere3SheetU:'assets/elder-v166-cinderwing-up.webp',hunt_eldermere4SheetD:'assets/elder-v166-magmaul-down.webp',hunt_eldermere4SheetS:'assets/elder-v166-magmaul-side.webp',hunt_eldermere4SheetU:'assets/elder-v166-magmaul-up.webp',hunt_eldermere5SheetD:'assets/elder-v166-flamemaw-down.webp',hunt_eldermere5SheetS:'assets/elder-v166-flamemaw-side.webp',hunt_eldermere5SheetU:'assets/elder-v166-flamemaw-up.webp',mon_emberkinSheetD:'assets/elder-v166-emberkin-down.webp',mon_emberkinSheetS:'assets/elder-v166-emberkin-side.webp',mon_emberkinSheetU:'assets/elder-v166-emberkin-up.webp',mon_ashwraithSheetD:'assets/elder-v166-ashwraith-down.webp',mon_ashwraithSheetS:'assets/elder-v166-ashwraith-side.webp',mon_ashwraithSheetU:'assets/elder-v166-ashwraith-up.webp',mon_magmavorSheetD:'assets/elder-v166-magmavor-down.webp',mon_magmavorSheetS:'assets/elder-v166-magmavor-side.webp',mon_magmavorSheetU:'assets/elder-v166-magmavor-up.webp'}; // v163 Eldermere true-frame sheets idle/walk4/atk x down/side/up // v162 Eldermere grounded consistent set // v161 stone barrier + town entrance pillars // v153 Aula Segel separate assets // v148 set + v151 frontal stairs
 // BUILD v124 LAZY SPRITES: the 217 sprites that used to be embedded as
 // base64 in this file (9.2MB HTML, ~24MP decoded up front) are now
@@ -204,7 +204,7 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
   'tnpc_luneS','tnpc_luneU','tnpc_garrickS','tnpc_garrickU',
   'tmp161pillar','t191paving','t191lawn','t194shop','t194inn','t194quest','t194storage','t194house',
   't194cypress','t194oak','t194blossom','t194lamp','t194bench','t194planter','t194statue','t194fountain','t194stallp','t194stallg','t194board','t194portalpillar','t194gatepillar'); // v194 volume-3D town set
- if(id==='templehome')keys.push('tmp161barrier','tmp161pillar','tree','pine','rotree','alt148floor','alt148pillar','alt148broken','alt148brazier','alt148statue','alt151stairs');
+ if(id==='templehome')keys.push('seal205floor','seal205lower','seal205backwall','seal205stairs','seal205pillar','seal205lamp','seal205pedestal','tmp161barrier','tmp161pillar','tree','pine','rotree','alt148pillar','alt148broken','alt148brazier','alt148statue'); // v205 grand seal set first
  if(id==='sealhalls')keys.push('seal153floor','seal153cell','seal153pillar','seal153chain');
  if(id==='sealhalls'&&typeof GODS!=='undefined')for(const gid in GODS)if(gid!=='seraphine')keys.push(gid,gid+'SheetD'); // v152 every prisoner visible
  if(id==='eldermere')keys.push('efireoak','efirepine','efirewillow','fire166floor','fire166pillar','fire166lamp','fire166pedestal','fire166stairs','fire166backwall'); // v165 fire trees + v166 fire altar
@@ -1998,7 +1998,7 @@ function altarWallsOf(G){const segs=[...(G.rails||[])]; // v150 cheek rails
  // walkable once up the stairs — three nested perimeter walls plus the
  // pillar/lamp bases enclosed annulus pockets with no exit, and knockback
  // or a dash around a wall endpoint could drop the hero into one, stuck.
- const grand=G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time||G.moon||G.ancient||G.storm||G.void; // v190 death-void grand too (side exits)
+ const grand=G.seal205||G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time||G.moon||G.ancient||G.storm||G.void; // v190 death-void grand too (side exits)
  const tiers=grand?G.tiers.slice(0,1):G.tiers;
  for(const[x,y,w,h,ch]of tiers){const x2=x+w,y2=y+h;
   if(grand){ // v178 SIDE EXIT GAPS (Harper: side road of the altar had
@@ -2014,9 +2014,9 @@ function altarWallsOf(G){const segs=[...(G.rails||[])]; // v150 cheek rails
    [x,y2-ch,x+ch,y2],[x,y+ch,x,y2-ch],[x,y+ch,x+ch,y])}
  return segs}
 function altarCirclesOf(G){return[ // v166 fire bases are wider plinths
- ...G.pillars.map(p=>[p[0],p[1]+4,(G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time||G.moon||G.ancient||G.storm||G.void)?38:34]), // v172 bases never seal a passage
- ...G.braziers.map(b=>[b[0],b[1]+2,(G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time||G.moon||G.ancient||G.storm||G.void)?30:26]),
- ...(G.crystals||[]).map(c=>[c[0],c[1]-4,(G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time||G.moon||G.ancient||G.storm||G.void)?12:17])]}
+ ...G.pillars.map(p=>[p[0],p[1]+4,(G.seal205||G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time||G.moon||G.ancient||G.storm||G.void)?38:34]), // v172 bases never seal a passage
+ ...G.braziers.map(b=>[b[0],b[1]+2,(G.seal205||G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time||G.moon||G.ancient||G.storm||G.void)?30:26]),
+ ...(G.crystals||[]).map(c=>[c[0],c[1]-4,(G.seal205||G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time||G.moon||G.ancient||G.storm||G.void)?12:17])]}
 const _GRAND_G=godAltarGeom(ALTAR_CX,ALTAR_CY);
 // BUILD v166 FIRE ALTAR (Harper: "Generate altar konsep dewa api" +
 // "Lantai altar lama hapus" + "Altarnya ada lampu api"): Eldermere's
@@ -2740,6 +2740,9 @@ function drawGodAltarPieces(G,col,light,frontPass,spriteSet,extra){
    else if(spriteSet==='volcano182'){ // v182 magma crystal lamp, rising embers
      if(!drawVolcanoLamp(b[0],b[1]+16,198*b[2],b[0]*.01))
       drawAltarCrystal(b[0],b[1],b[2],b[0]*.01,col,light)}
+   else if(spriteSet==='seal205'){ // v205 seal crystal lamp, living violet glow
+     if(!drawSeal205Lamp(b[0],b[1]+16,198*b[2],b[0]*.01))
+      drawAltarCrystal(b[0],b[1],b[2],b[0]*.01,col,light)}
    else if(!(spriteSet&&drawBrazierSprite(b[0],b[1]+16,168*b[2],b[0]*.01)))
     drawAltarBrazier(b[0],b[1],b[2],b[0]*.01,col,light)}])); // v159 living flame
  G.pillars.forEach((p,i)=>pieces.push([p[1]+16,()=>{
@@ -2815,9 +2818,13 @@ function drawGodAltarPieces(G,col,light,frontPass,spriteSet,extra){
      if(!_alt148('void189pillar',p[0],p[1]+16,p[2]+96)){
       ctx.save();ctx.filter='brightness(.55) hue-rotate(35deg) saturate(1.35)';
       drawAltarPillar(p[0],p[1],p[2],i+1,col,light);ctx.restore()}}
+   else if(spriteSet==='seal205'){ // v205 oblique seal pillar sprite
+     if(!_alt148('seal205pillar',p[0],p[1]+16,p[2]+96)){
+      ctx.save();ctx.filter='brightness(.7) hue-rotate(30deg) saturate(1.3)';
+      drawAltarPillar(p[0],p[1],p[2],i+1,col,light);ctx.restore()}}
    else if(!(spriteSet&&_alt148('alt148pillar',p[0],p[1]+16,p[2]+96)))
     drawAltarPillar(p[0],p[1],p[2],i+1,col,light)}]));
- if(G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time||G.moon||G.ancient||G.storm||G.void)
+ if(G.seal205||G.fire||G.forest||G.wind||G.harvest||G.dawn||G.mount||G.bolt||G.river||G.shallow||G.abyss||G.volcano||G.death||G.nightmare||G.time||G.moon||G.ancient||G.storm||G.void)
   for(const sgn of[-1,1])pieces.push([G.cy+150,()=>{ // v178 side exit steps
    const sx=G.cx+sgn*652;
    ctx.fillStyle='rgba(5,8,14,.34)';ctx.beginPath();
@@ -4964,21 +4971,13 @@ function travelToTemple(){if(!P||warp)return;
  if(area==='templehome'){say('You are already home — YOUR TEMPLE.',220);return}
  templeReturn={map:area,x:P.x,y:P.y};showGods=false;showParty=false;
  travelTo('templehome',2600,2540)}
-function templeHomeGeom(){const cx=2600,cy=1900;return{cx,cy,
- // BUILD v129: the temple altar is built from the same separate pieces
- // as the god altars (same stone, gold, indigo, light, scale) — the old
- // pasted VOID SEAL ALTAR sprite picture is deleted.
- // v149: slightly wider altar on one tidy symmetric grid — pillars
- // +-390, crystal rails/lanterns +-285, braziers +-215, banners +-480
- tiers:[[cx-620,cy-320,1240,640,130],[cx-520,cy-235,1040,470,110]], // v150 bigger altar
- gap:[cx-330,cx+330],ped:[cx-80,cy-55,160,95],
- rails:[[cx-290,cy+150,cx-332,cy+388],[cx+290,cy+150,cx+332,cy+388]], // v150 lower-flight rails
- pillars:[[cx-470,cy-160,240],[cx+470,cy-160,240],[cx-470,cy+175,180],[cx+470,cy+175,180]],
- chains:[[0,1],[0,2],[1,3]],
- braziers:[[cx-270,cy-104,.9],[cx+270,cy-104,.9],[cx-430,cy+276,1],[cx+430,cy+276,1]], // v160 planted on the floor surfaces beside the flight (was floating over the tier faces)
- crystals:[],lanterns:[], // v156 furnaces removed
- candles:[[cx-150,cy-52],[cx+150,cy-52],[cx-150,cy+62],[cx+150,cy+62]],
- cells:[]}} // v159: former prison/building rects deleted — upper temple passable
+function templeHomeGeom(){const cx=2600,cy=1900;
+ // BUILD v205: Your Temple rebuilt in the SAME grand oblique style as
+ // the 18 god temples (Harper: "Tampilan kuilku gayanya gak miring 3D
+ // ya beda ama kuil lain yang sudah bagus") — same footprint, stairs,
+ // side exits, 6 pillars and lamp positions as the god altars, dressed
+ // in its own seal set (violet basalt, gold chains, seal diamonds).
+ const G=fireAltarGeom(cx,cy);G.fire=0;G.seal205=1;G.cells=[];return G}
 // BUILD v129 GOD-CRYSTAL SLOTS (Harper): 18 crystal slots flank the
 // temple altar, one per god in field order. A slot whose god is sealed
 // is filled and lit in that god's colour; a god still free leaves its
@@ -4988,45 +4987,56 @@ function templeCrystalSlots(G){
   x:G.cx+(i<9?-360:360),y:G.cy-200+(i%9)*50}))} // v150 wider, passable rails
 let _templeBase=null;
 function buildTempleBase(){
+ // v205: assembled piece by piece like the god altars — NEW lower
+ // floor terrace (bigger, darker), upper floor, tall back wall and
+ // wide stairs, all oblique volume sprites; crystal-slot rails on top.
+ const _lo=IMG.seal205lower,_fl=IMG.seal205floor,_bw=IMG.seal205backwall,_st=IMG.seal205stairs;
+ if(!_lo||!_fl||!_bw||!_st||!_lo.complete||!_fl.complete||!_bw.complete||!_st.complete||
+    !_lo.naturalWidth||!_fl.naturalWidth||!_bw.naturalWidth||!_st.naturalWidth)return null;
  if(_templeBase)return _templeBase;
- const _fl=IMG.alt148floor,_st=IMG.alt151stairs; // v151 sprite stairs, v148 style
- if(!_fl.complete||!_fl.naturalWidth||!_st.complete||!_st.naturalWidth)return null;
- const G=templeHomeGeom(),OX=G.cx-920,OY=G.cy-460,W2=1840,H2=1060;
+ const G=templeHomeGeom(),OX=G.cx-980,OY=G.cy-620,W2=1960,H2=1240;
  const c=document.createElement('canvas');c.width=W2;c.height=H2;
  const g=c.getContext('2d');g.translate(-OX,-OY);
- // v160 Harper: "Hapus lantai bawah altar" — the v151 lower floor tier
- // (same floor sprite one tier larger under the altar) is deleted; the
- // altar floor now stands directly on the temple paving, with only a
- // contact shadow under it so it does not float.
- g.fillStyle='rgba(6,4,14,.32)';g.beginPath();
- g.ellipse(G.cx,G.cy+58,620,300,0,0,6.29);g.fill();
- // v148: generated weathered altar floor sprite (separate from pillars)
- g.drawImage(_fl,G.cx-660,G.cy-354,1320,618); // v150 bigger floor
+ g.fillStyle='rgba(6,4,14,.42)';g.beginPath(); // SE contact shadow
+ g.ellipse(G.cx+52,G.cy+430,860,72,.02,0,6.29);g.fill();
+ // lower floor terrace: one tier larger + darker, thick oblique faces
+ g.save();g.filter='brightness(.8) saturate(1.05)';
+ g.drawImage(_lo,G.cx-940,G.cy-300,1880,760);g.restore();
+ // upper altar floor, same size/anchor as the god altar floors
+ g.drawImage(_fl,G.cx-740,G.cy-350,1480,722);
+ // tall seal back wall behind the pedestal (god temples have one;
+ // Your Temple never did — that was the flat look Harper flagged)
+ g.drawImage(_bw,G.cx-440,G.cy-548,880,440);
+ // wide grand stairs over the south face, foot on the lower terrace
+ g.drawImage(_st,G.cx-330,G.cy+162,660,338);
  // low stone rails the 18 god-crystal slots stand on
- for(const sgn of[-1,1]){const rx=G.cx+sgn*360; // v150 wider crystal rails
+ for(const sgn of[-1,1]){const rx=G.cx+sgn*360;
   g.fillStyle='rgba(5,8,14,.38)';g.fillRect(rx-22,G.cy-214,48,440);
   g.save();_chamferPath(g,rx-24,G.cy-220,48,440,14);g.clip();
-  g.fillStyle='#59564d';g.fillRect(rx-24,G.cy-220,48,440);
-  g.fillStyle='#7c786c';g.fillRect(rx-24,G.cy-190,15,380);
-  g.fillStyle='rgba(8,12,22,.28)';g.fillRect(rx+11,G.cy-190,13,380);
+  g.fillStyle='#3a2c54';g.fillRect(rx-24,G.cy-220,48,440);
+  g.fillStyle='#5b4782';g.fillRect(rx-24,G.cy-190,15,380);
+  g.fillStyle='rgba(8,12,22,.34)';g.fillRect(rx+11,G.cy-190,13,380);
   g.restore();
   _chamferPath(g,rx-24,G.cy-220,48,440,14);
-  g.strokeStyle='#b08d4f';g.lineWidth=2.4;g.stroke();
-  _diamond(g,rx,G.cy-220,8,'#b08d4f');_diamond(g,rx,G.cy+220,8,'#b08d4f')}
- // v151 STAIRS RESTORED TO THE v148 SPRITE STYLE (Harper: tangga v150
- // jelek gak serasi, bagusan yang tadi): a frontal weathered-stone sprite
- // flight in the exact v148 palette, wide (760px) and centred on the
- // avenue axis. Its top landing overlaps the altar floor diamond and its
- // foot lands on the avenue runner, so avenue -> stairs -> top altar is
- // one connected wide path (collision gap stays +-330 from v150).
- // v160 Harper: "tangganya kurang turun sedikit biar pas sama lantai
- // atas altar..dan tangganya biar nyentuh tanah" — the flight is
- // lowered 33px so the top landing sits flush with the upper altar
- // floor, and drawn taller (540 -> 632) so its foot reaches past the
- // altar floor's front face and touches the ground paving at cy+540
- // instead of hanging over the face (lower floor deleted, see above).
- g.drawImage(_st,G.cx-380,G.cy-92,760,632);
+  g.strokeStyle='#b8945a';g.lineWidth=2.4;g.stroke();
+  _diamond(g,rx,G.cy-220,8,'#b8945a');_diamond(g,rx,G.cy+220,8,'#b8945a')}
  return _templeBase={canvas:c,ox:OX,oy:OY,w:W2,h:H2}}
+function drawSeal205Lamp(x,baseY,h,seed){const im=IMG.seal205lamp;
+ if(!im||!im.complete||!im.naturalWidth)return false;
+ const w=h*im.naturalWidth/im.naturalHeight;
+ _contactShadow(x,baseY,w*.38,13);
+ ctx.drawImage(im,x-w/2,baseY-h,w,h);
+ const pulse=.5+.5*Math.sin(time/9+seed*3.7);
+ drawGlow(x,baseY-h*.92,86,'#a855f7',.34+.22*pulse);
+ drawGlow(x,baseY-h*.92,42,'#e9d5ff',.30+.18*pulse);
+ if(pulse>.8)_star4(ctx,x+14,baseY-h*.98,9*pulse,'rgba(255,255,255,.95)');
+ return true}
+function seal205PedestalPiece(){const cx=2600,cy=1900;
+ return[[cy+56,()=>{ // offering pedestal, Y-sorted; orb seated on its bowl
+  if(!_alt148('seal205pedestal',cx,cy+56,250)){
+   ctx.save();ctx.filter='brightness(.65) hue-rotate(30deg) saturate(1.3)';
+   _drawPedestal(ctx,cx,cy,'#a855f7','#e9d5ff');ctx.restore()}
+  drawGlow(cx,cy-150,130,'#a855f7',.30+.10*Math.sin(time/8))}]]}
 
 // ===== BUILD v130: GRAND TEMPLE COMPLEX (Harper) =====
 // Harper: "bangunan di temple upgrade" + "di temple cuma altar saja
@@ -6611,9 +6621,9 @@ function drawTempleAltarPieces(frontPass){
   if(time%22===0)fxFeathers(G.cx,G.cy-420,4,'#fff7d6')}
  const col=altar?'#a855f7':'#8b7bb8',light=altar?'#e9d5ff':'#c4b5fd';
  // v149: crystal slots Y-sort in the same pass as pillars/braziers
- drawGodAltarPieces(G,col,light,frontPass,true,
-  templeCrystalSlots(G).map((s,i)=>[s.y,
-   ()=>drawTempleCrystalSlot(s.x,s.y,s.id,i*1.37+1)]))}
+ drawGodAltarPieces(G,col,light,frontPass,'seal205',
+  seal205PedestalPiece().concat(templeCrystalSlots(G).map((s,i)=>[s.y,
+   ()=>drawTempleCrystalSlot(s.x,s.y,s.id,i*1.37+1)])))}
 function drawTempleAltarPlaque(){
  const G=templeHomeGeom();
  ctx.textAlign='center';ctx.font='bold 15px Georgia';
@@ -6621,13 +6631,13 @@ function drawTempleAltarPlaque(){
   ' · GOD CRYSTALS '+sealedCount()+' / 18 LIT';
  const lw=ctx.measureText(lt).width+38;
  ctx.fillStyle='rgba(10,8,28,.93)';ctx.beginPath();
-  ctx.roundRect(G.cx-470-lw/2,G.cy+384,lw,29,9);ctx.fill(); // v150 off the path
+  ctx.roundRect(G.cx-560-lw/2,G.cy+548,lw,29,9);ctx.fill(); // v150 off the path
  ctx.strokeStyle=altar?'#b08d4f':'#8b7bb8';ctx.lineWidth=2.2;ctx.stroke();
-  ctx.fillStyle=altar?'#fef3c7':'#c4b5fd';ctx.fillText(lt,G.cx-470,G.cy+404)}
+  ctx.fillStyle=altar?'#fef3c7':'#c4b5fd';ctx.fillText(lt,G.cx-560,G.cy+568)}
 function drawTempleHomeBack(){
  if(!drawTilemap('templehome')){ctx.fillStyle='#241a38';ctx.fillRect(0,0,W,H)}
  drawTempleDioBack(); // v204 raised miniature slab + dais + altar base
- drawTemplePaving();_dioPlazaInlay(); // v204 diamond inlay on plaza // BUILD v130 temple avenues + altar plaza
+ // v205 old grey plaza paving + inlay deleted — grand seal floors cover it
  drawPropsGround(regionProps('templehome')); // BUILD v111 tidy edge trees
  drawTempleSanctuary(); // v157 statues + seal portal, no building
  drawTempleFog(false); // v147 low fog at the stair foot
@@ -6647,15 +6657,15 @@ function drawTempleHomeBack(){
   'TEMPLE Lv.'+templeLv+' · [E] UPGRADE TEMPLE '+(templeLv+1)+' — '+c.wood+' wood · '+c.stone+' stone · '+c.coins+' coins';
  ctx.font='bold 15px Georgia';const w2=ctx.measureText(label).width+36;
  ctx.fillStyle='rgba(10,8,28,.92)';ctx.beginPath();
-  ctx.roundRect(G.cx+470-w2/2,G.cy+384,w2,28,8);ctx.fill(); // v150 off the path
+  ctx.roundRect(G.cx+560-w2/2,G.cy+548,w2,28,8);ctx.fill(); // v150 off the path
  ctx.strokeStyle='#c084fc';ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle='#fef3c7';ctx.fillText(label,G.cx+470,G.cy+403);
+  ctx.fillStyle='#fef3c7';ctx.fillText(label,G.cx+560,G.cy+567);
  if(!altar){ctx.font='bold 16px Georgia';ctx.fillStyle='#fde68a';
-   ctx.fillText('[E] BUILD THE VOID ALTAR — 3 wood + 3 stone',G.cx+470,G.cy+438)}
+   ctx.fillText('[E] BUILD THE VOID ALTAR — 3 wood + 3 stone',G.cx+560,G.cy+602)}
  const wk=templeWorkers().length;
  ctx.font='bold 14px Georgia';ctx.fillStyle='#a5f3fc';
   ctx.fillText(wk?''+wk+' temple worker'+(wk>1?'s':'')+' on shift — they gather wood, stone, coins'
-  :'Capture support monsters (Minor Seal) — extras become temple workers',G.cx-470,G.cy+438)}
+  :'Capture support monsters (Minor Seal) — extras become temple workers',G.cx-560,G.cy+602)}
 function drawTempleHomeFront(){
  drawTempleDioFront(); // v204 south strata faces in front of hero feet
  const G=templeHomeGeom();
@@ -6668,17 +6678,13 @@ function drawTempleHomeFront(){
  // v160 Harper: "bola hitamnya belum pas di atas kotak batu diatas" —
  // the orb sat at cy-175, in front of the stone box baked into the
  // altar floor sprite (box top face centre is cy-299, x exactly cx).
- // Seat it on the box: centre cy-314, bottom overlapping the top face,
+ // v205 seat it in the new pedestal bowl: centre cy-238,
  // gentle bob so it stays seated instead of floating off the stone.
- drawGodOrb(G.cx,G.cy-314+Math.sin(time/20)*4,
+ drawGodOrb(G.cx,G.cy-238+Math.sin(time/20)*4,
   altar?'#a855f7':'#8b7bb8',altar?'#e9d5ff':'#c4b5fd',false,false);
  if(boss&&boss.id==='seraphine')bar(G.cx-140,G.cy+150,280,13,altarHp,300+templeLv*40,'#f59e0b')}
 function collideTempleHome(f,prev){
- const G=templeHomeGeom(),segs=[...G.rails]; // v150 stair cheek rails
- for(const[x,y,w,h,ch]of G.tiers){const x2=x+w,y2=y+h;
-  segs.push([x+ch,y,x2-ch,y],[x2-ch,y,x2,y+ch],[x2,y+ch,x2,y2-ch],
-   [x2,y2-ch,x2-ch,y2],[x+ch,y2,G.gap[0],y2],[G.gap[1],y2,x2-ch,y2],
-   [x,y2-ch,x+ch,y2],[x,y+ch,x,y2-ch],[x,y+ch,x+ch,y])}
+ const G=templeHomeGeom(),segs=altarWallsOf(G); // v205 grand walls + side exits, same as god altars
  const circles=altarCirclesOf(G).concat(templeCrystalSlots(G).map(s=>[s.x,s.y-4,8])); // v150 passable slot spacing
  // BUILD v130 precinct: walls solid except the four gate openings,
  // corner towers + gate pillars + avenue braziers solid, hall front
@@ -11678,7 +11684,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v204 — TEMPLE DIORAMA · SEAL CHAINS · LIVING IDLE');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v205 — GRAND SEAL TEMPLE · OBLIQUE 3D');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -12025,7 +12031,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v204 — TEMPLE DIORAMA · SEAL CHAINS · LIVING IDLE',586,572);
+  ctx.fillText('BUILD v205 — GRAND SEAL TEMPLE · OBLIQUE 3D',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -12050,11 +12056,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v204 — TEMPLE DIORAMA · SEAL CHAINS · LIVING IDLE · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v205 — GRAND SEAL TEMPLE · OBLIQUE 3D · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v204 — TEMPLE DIORAMA · SEAL CHAINS · LIVING IDLE · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v205 — GRAND SEAL TEMPLE · OBLIQUE 3D · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
