@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v194</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v195</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -582,21 +582,24 @@ function _townTex(key,x,y,w,h,tile){const im=IMG[key];
  if(im&&im.complete&&im.naturalWidth){const x0=Math.floor(x/tile)*tile,y0=Math.floor(y/tile)*tile;
   for(let ty=y0;ty<y+h;ty+=tile)for(let tx=x0;tx<x+w;tx+=tile){
    if(!inView(tx+tile/2,ty+tile/2,tile))continue;
-   ctx.drawImage(im,tx,ty,tile,tile)}}
+   ctx.save();ctx.translate(tx+tile/2,ty+tile/2); // v195 mirrored neighbours = no paving seams
+   ctx.scale(((tx/tile)%2+2)%2?-1:1,((ty/tile)%2+2)%2?-1:1);
+   ctx.drawImage(im,-tile/2,-tile/2,tile,tile);ctx.restore()}}
  else{ctx.fillStyle=key==='t191lawn'?'#5d8a46':'#e7dbc2';ctx.fillRect(x,y,w,h)}}
 function drawTownPaving(){ // v193 SEALBOUND: dark moss + basalt, tidy layout, NO plot/gold lines
  _townTex('t191lawn',0,0,W,H,512);
  ctx.fillStyle='rgba(14,28,24,.56)';ctx.fillRect(0,0,W,H); // deep moss ground
  ctx.fillStyle='rgba(76,29,149,.10)';ctx.fillRect(0,0,W,H);
- const basalt=(x,y,w,h)=>{ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
-  _townTex('t191paving',x,y,w,h,512);
-  ctx.fillStyle='rgba(22,20,40,.78)';ctx.fillRect(x,y,w,h); // dark stone over ivory paving
-  ctx.fillStyle='rgba(124,58,237,.10)';ctx.fillRect(x,y,w,h);ctx.restore()};
- for(const r of TOWN_ROADS)basalt(r[0],r[1],r[2],r[3]);
- basalt(1620,1300,1960,1200); // wide clean landmark plaza, no border lines
- // straight seal-chain inlay strips on the east avenue (no circle lines)
- ctx.save();ctx.strokeStyle='rgba(167,139,250,.34)';ctx.lineWidth=5;ctx.setLineDash([26,18]);
- ctx.beginPath();ctx.moveTo(3620,1900);ctx.lineTo(W-330,1900);ctx.stroke();ctx.restore()}
+ // v195 roads+plaza drawn as ONE union clip with ONE dark overlay, so
+ // overlapping rects no longer stack alpha into straight paving seams
+ ctx.save();ctx.beginPath();
+ for(const r of TOWN_ROADS)ctx.rect(r[0],r[1],r[2],r[3]);
+ ctx.rect(1620,1300,1960,1200); // wide clean landmark plaza, no border lines
+ ctx.clip();_townTex('t191paving',0,0,W,H,512);
+ ctx.fillStyle='rgba(22,20,40,.78)';ctx.fillRect(0,0,W,H); // dark stone over ivory paving
+ ctx.fillStyle='rgba(124,58,237,.10)';ctx.fillRect(0,0,W,H);ctx.restore()
+ // v195: dashed avenue inlay removed (Harper: no guide lines across roads)
+}
 // shortest gate-to-gate route across the world grid (for arrow + map)
 function routeTo(to){if(to===area)return[area];
  const prev={};prev[area]=null;const q=[area];
@@ -865,7 +868,16 @@ function drawTownEastPortal(){ // v192 grand east portal gate, clear from the av
  ctx.fillStyle='rgba(255,255,255,.95)';
  for(let i=0;i<22;i++){const pp=((time*1.3+i*29)%90)/90;
   ctx.beginPath();ctx.arc(W-250+((i*67)%220),cy+190-pp*380,2.2+(i%3)*1.3,0,6.29);ctx.fill()}
- // twin grand pillars north + south of the opening, white-gold town package
+ // v195 twin grand pillars: volume-3D t194 portal-pillar sprites flanking
+ // the opening (bases clear of the avenue corridor, crystal finials baked in)
+ if(townImg('t194portalpillar')){
+  for(const py of[cy-430,cy+430]){
+   drawTownSprite('t194portalpillar',W-150,py+56,500,{shadow:230});
+   ctx.save();ctx.globalCompositeOperation='lighter';
+   ctx.globalAlpha=.42+.14*Math.sin(time/9+py);
+   ctx.drawImage(glowSprite('#c084fc'),W-225,py-500,150,150);ctx.restore();ctx.globalAlpha=1}
+  return}
+ // fallback while the sprite loads: twin code-drawn pillars
  for(const py of[cy-330,cy+330]){
   ctx.fillStyle='rgba(5,4,16,.46)';ctx.beginPath();
   ctx.ellipse(W-150,py+58,120,22,.14,0,6.29);ctx.fill(); // SE contact shadow
@@ -915,10 +927,21 @@ function drawBorderSigns(){if(!P)return;
   if(area==='havenreach'&&g.dx>0){drawTownEastPortal();
    ctx.font='bold 24px Georgia';ctx.textAlign='center';
    const pl='EAST PORTAL · YOUR TEMPLE →',pw=ctx.measureText(pl).width+64;
+   const plx=W-900,ply=cy2-300; // v195 grounded signboard, clear of top HUD/quest pill
+   for(const sx of[-pw/2+34,pw/2-34]){ // basalt posts planted in the avenue edge
+    ctx.fillStyle='rgba(5,4,16,.45)';ctx.beginPath();
+    ctx.ellipse(plx+sx+6,ply+182,30,8,0,0,6.29);ctx.fill();
+    const pg2=ctx.createLinearGradient(plx+sx-11,0,plx+sx+11,0);
+    pg2.addColorStop(0,'#575173');pg2.addColorStop(.55,'#353149');pg2.addColorStop(1,'#211e33');
+    ctx.fillStyle=pg2;ctx.fillRect(plx+sx-11,ply+30,22,150);
+    ctx.fillStyle='#17142a';ctx.fillRect(plx+sx-17,ply+168,34,14); // plinth
+    ctx.fillStyle='#8b5cf6';ctx.fillRect(plx+sx-11,ply+52,22,6)} // violet band
    ctx.fillStyle='rgba(10,8,28,.93)';ctx.beginPath();
-   ctx.roundRect(W-500-pw/2,cy2-403,pw,46,12);ctx.fill();
+   ctx.roundRect(plx-pw/2,ply,pw,46,12);ctx.fill();
    ctx.strokeStyle='#c084fc';ctx.lineWidth=3;ctx.stroke();
-   ctx.fillStyle='#f3e8ff';ctx.fillText(pl,W-500,cy2-372);continue}
+   ctx.fillStyle='#fbbf24';for(const bx of[plx-pw/2+14,plx+pw/2-14]){
+    ctx.beginPath();ctx.arc(bx,ply+23,4.5,0,6.29);ctx.fill()} // mounting bolts
+   ctx.fillStyle='#f3e8ff';ctx.fillText(pl,plx,ply+31);continue}
   if(g.dx){const px=g.dx<0?56:W-56;
    drawGatePillar(px,g.y-GATE_HALF-16,col,townGate);
    drawGatePillar(px,g.y+GATE_HALF+16,col,townGate)}
@@ -6443,7 +6466,7 @@ function collideTown(f){ // f = feet point; rect + fountain/lamp circle push-out
   else if(dd===0){const dl=Math.min(f.x-rx,rx+rw-f.x,f.y-ry,ry+rh-f.y);
    if(dl===f.y-ry)f.y=ry-R;else if(dl===ry+rh-f.y)f.y=ry+rh+R;
    else if(dl===f.x-rx)f.x=rx-R;else f.x=rx+rw+R}}
- const circles=[[2600,1960,205],[5050,1600,78],[5050,2260,78]].concat(TOWN_DECOR.map(d=>[d.x,d.y-8,d.r]),
+ const circles=[[2600,1960,205],[5050,1500,84],[5050,2320,84],[4112,1782,26],[4488,1782,26]].concat(TOWN_DECOR.map(d=>[d.x,d.y-8,d.r]),
   TOWN_POTS.map(l=>[l[0],l[1]+16,52]),TOWN_BENCHES.map(l=>[l[0],l[1]+8,62])); // v191 decor solid
  for(const[cx,cy,cr]of circles){
   const dx=f.x-cx,dy=f.y-cy,dd=Math.hypot(dx,dy),min=cr+R;
@@ -6662,13 +6685,21 @@ function drawTownBuilding(b){
  // v194 chains+crystals baked into volume sprite corners
   if(b.label){ctx.font='bold 25px Georgia';ctx.textAlign='center';
    const sw=ctx.measureText(b.label).width+104;
-   const py=bottom-h-64+Math.sin(time/24+b.x)*2;
+   // v195 plaque MOUNTED on the facade/eave (per-building anchor over the
+   // front face, overlapping roof edge) — no floating gap, no bobbing.
+   const anch={shop:[-.12,.62],inn:[-.16,.42],quest:[-.12,.58],storage:[-.14,.57]}[b.kind]||[0,.6];
+   const px=b.x+anch[0]*(w||b.w),py=bottom-h*anch[1]-29;
+   ctx.fillStyle='#17142a'; // iron mounting straps up into the eave/roof
+   for(const sx of[-sw/3,sw/3])ctx.fillRect(px+sx-5,py-38,10,48);
    ctx.fillStyle='rgba(17,13,38,.95)';ctx.beginPath();
-   ctx.roundRect(b.x-sw/2,py,sw,58,12);ctx.fill();
+   ctx.roundRect(px-sw/2,py,sw,58,12);ctx.fill();
    ctx.strokeStyle='#f59e0b';ctx.lineWidth=3;ctx.stroke();
-   drawIcon(b.icon,b.x-sw/2+32,py+29,50);
-   ctx.fillStyle='#ede9fe';ctx.fillText(b.label,b.x+26,py+29);
-   ctx.font='15px Georgia';ctx.fillStyle='#c4b5fd';ctx.fillText(b.sub,b.x+26,py+50)}}
+   ctx.fillStyle='#fbbf24';for(const sx of[-sw/3,sw/3]){ // strap bolts
+    ctx.beginPath();ctx.arc(px+sx,py-26,4.5,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.arc(px+sx,py+50,4,0,6.29);ctx.fill()}
+   drawIcon(b.icon,px-sw/2+32,py+29,50);
+   ctx.fillStyle='#ede9fe';ctx.fillText(b.label,px+26,py+29);
+   ctx.font='15px Georgia';ctx.fillStyle='#c4b5fd';ctx.fillText(b.sub,px+26,py+50)}}
 function drawTownStall(st){if(!inView(st.x,st.y,380))return;
  if(!townImg(st.spr)){drawTownStallVector(st);return}
  drawTownSprite(st.spr,st.x,st.y+48,400,{shadow:560}); // v194 volume stall, canopy from above
@@ -6686,27 +6717,49 @@ function drawTownFountain(){const fx=2600,fy=2160;
  if(!inView(fx,1900,560))return;
  if(!townImg('t194fountain'))return;
  drawTownSprite('t194fountain',fx,fy,500,{shadow:760}); // v194 volume fountain seated on plaza
- // black seal orb chained to the basin — GODHUNTER identity, plaza stays clean/wide
- ctx.save();ctx.strokeStyle='rgba(196,181,253,.9)';ctx.lineWidth=4;
- for(const sx of[-230,-120,120,230]){for(let i=0;i<=10;i++){const t=i/10;
-   ctx.beginPath();ctx.ellipse(fx+sx*t,1668+330*t+Math.sin(t*3.14)*34,8,12,i%2?.6:-.6,0,6.29);ctx.stroke()}}
- const og=ctx.createRadialGradient(fx-22,1642,8,fx,1672,78);
- og.addColorStop(0,'#4c1d95');og.addColorStop(.55,'#17102e');og.addColorStop(1,'#05030f');
- ctx.fillStyle=og;ctx.beginPath();ctx.arc(fx,1672,66,0,6.29);ctx.fill();
- ctx.strokeStyle='#a78bfa';ctx.lineWidth=4;ctx.stroke();
- ctx.save();ctx.translate(fx,1672);ctx.rotate(Math.PI/4);
- ctx.fillStyle='#c4b5fd';ctx.fillRect(-15,-15,30,30);
- ctx.fillStyle='#fff';ctx.fillRect(-6,-6,12,12);ctx.restore();ctx.restore();
- drawGlow(fx,1672,150,'#8b5cf6',.5+.14*Math.sin(time/8));
- // animated water over the sprite: falling streams, droplets, ripples
- ctx.strokeStyle='rgba(196,181,253,.55)';ctx.lineWidth=3;ctx.lineCap='round';
- for(const sx of[-78,-40,0,40,78]){const wob=Math.sin(time/5+sx)*4;
-  ctx.beginPath();ctx.moveTo(fx+sx*.42,1810);
-  ctx.quadraticCurveTo(fx+sx*1.8+wob,1910,fx+sx*2.7,2030);ctx.stroke()}
- ctx.fillStyle='rgba(224,242,254,.95)';
- for(let i=0;i<16;i++){const p=((time*1.6+i*17)%68)/68,a=i*2.4;
-  ctx.beginPath();ctx.arc(fx+Math.cos(a)*(26+p*118),
-   1800+p*230-Math.sin(p*3.14)*56,2.6+p*2.4,0,6.29);ctx.fill()}
+ // v195 black seal orb SEATED in a basalt socket cup on the fountain's
+ // top bowl — grounded/attached, no floating gap, no chain loops at all.
+ const oy=1782; // orb centre, bottom held inside the socket cup
+ ctx.fillStyle='rgba(5,4,16,.45)';ctx.beginPath(); // contact shadow on the bowl water
+ ctx.ellipse(fx,1848,92,17,0,0,6.29);ctx.fill();
+ // socket back-post seated on the top bowl (covers the sprite's baked
+ // floating crystal/finial, so nothing hovers behind the orb)
+ const post=ctx.createLinearGradient(fx-34,0,fx+34,0);
+ post.addColorStop(0,'#575173');post.addColorStop(.55,'#353149');post.addColorStop(1,'#211e33');
+ ctx.fillStyle=post;ctx.beginPath();
+ ctx.moveTo(fx-36,1850);ctx.lineTo(fx-29,1672);ctx.lineTo(fx-18,1652);
+ ctx.lineTo(fx+18,1652);ctx.lineTo(fx+29,1672);ctx.lineTo(fx+36,1850);
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(10,8,24,.85)';ctx.lineWidth=3;ctx.stroke();
+ ctx.strokeStyle='rgba(167,139,250,.6)';ctx.lineWidth=2.4;ctx.beginPath();
+ ctx.moveTo(fx-29,1672);ctx.lineTo(fx-18,1652);ctx.lineTo(fx+18,1652);ctx.lineTo(fx+29,1672);ctx.stroke();
+ ctx.save();ctx.translate(fx,1666);ctx.rotate(Math.PI/4); // post cap gem
+ ctx.fillStyle='#a855f7';ctx.fillRect(-7,-7,14,14);
+ ctx.fillStyle='#e9d5ff';ctx.fillRect(-3,-3,6,6);ctx.restore();
+ const og=ctx.createRadialGradient(fx-16,oy-20,8,fx,oy,60);
+ og.addColorStop(0,'#3b1470');og.addColorStop(.55,'#140c28');og.addColorStop(1,'#05030f');
+ ctx.fillStyle=og;ctx.beginPath();ctx.arc(fx,oy,52,0,6.29);ctx.fill();
+ ctx.strokeStyle='rgba(167,139,250,.9)';ctx.lineWidth=3.4;ctx.stroke();
+ ctx.save();ctx.translate(fx,oy);ctx.rotate(Math.PI/4);
+ ctx.fillStyle='#c4b5fd';ctx.fillRect(-13,-13,26,26);
+ ctx.fillStyle='#fff';ctx.fillRect(-5,-5,10,10);ctx.restore();
+ // socket cup front lip over the orb's bottom edge = visibly held, not hovering
+ const cup=ctx.createLinearGradient(fx-72,0,fx+72,0);
+ cup.addColorStop(0,'#4b4568');cup.addColorStop(.55,'#2a2740');cup.addColorStop(1,'#17142a');
+ ctx.fillStyle=cup;ctx.beginPath();
+ ctx.moveTo(fx-72,1814);ctx.quadraticCurveTo(fx,1844,fx+72,1814);
+ ctx.lineTo(fx+58,1854);ctx.lineTo(fx-58,1854);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#8b5cf6';ctx.lineWidth=3;ctx.stroke();
+ ctx.fillStyle='#17142a';ctx.fillRect(fx-60,1838,120,7); // iron band on the cup
+ for(const dx of[-36,0,36]){ctx.save();ctx.translate(fx+dx,1841);ctx.rotate(Math.PI/4);
+  ctx.fillStyle='#a855f7';ctx.fillRect(-6,-6,12,12);ctx.restore()} // band studs
+ drawGlow(fx,oy,86,'#8b5cf6',.22+.07*Math.sin(time/8));
+ // v195 animated water: soft droplets only (sprite waterfalls are baked;
+ // the old straight stream strokes read as diagonal guide lines)
+ ctx.fillStyle='rgba(224,242,254,.9)';
+ for(let i=0;i<14;i++){const p=((time*1.6+i*17)%68)/68,a=i*2.4;
+  ctx.beginPath();ctx.arc(fx+Math.cos(a)*(30+p*96),
+   1860+p*170-Math.sin(p*3.14)*40,2.4+p*2.2,0,6.29);ctx.fill()}
  // BUILD v120: fountain ripple rings removed
  drawGlow(fx,1796,96,'#a78bfa',.38+.13*Math.sin(time/9))}
 function drawTownBench(bn){const[bx,by]=bn;if(!inView(bx,by,300))return;
@@ -10895,7 +10948,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v194 — HAVENREACH 3D TOWN · DAY-NIGHT');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v195 — HAVENREACH 3D TOWN FIX · DAY-NIGHT');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -11242,7 +11295,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v194 — HAVENREACH 3D TOWN · DAY-NIGHT',586,572);
+  ctx.fillText('BUILD v195 — HAVENREACH 3D TOWN FIX · DAY-NIGHT',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -11267,11 +11320,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v194 — HAVENREACH 3D TOWN · DAY-NIGHT · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v195 — HAVENREACH 3D TOWN FIX · DAY-NIGHT · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v194 — HAVENREACH 3D TOWN · DAY-NIGHT · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v195 — HAVENREACH 3D TOWN FIX · DAY-NIGHT · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
