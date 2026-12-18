@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v208</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v209</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -157,7 +157,9 @@ function _startImg(k){const im=_imgCache[k];if(!im||im._started)return;im._start
  let done=false;const fin=()=>{if(done)return;done=true;loaded++;
   if(_coreSet[k])coreLoaded++;_inflight--;if(pri>0)_hiInflight--;_pqPump()};
  im.onload=()=>{fin()};im.onerror=()=>{fin()};
- loadAsset(src,u=>{if(u){im.src=u;if(im.decode)im.decode().catch(()=>{})}else fin()},pri)}
+ loadAsset(src,u=>{if(u){im.src=u; // v209: track async decode so bakers can wait for it instead of sync-decoding on first drawImage
+   if(im.decode){im.decode().then(()=>im._decoded=1).catch(()=>im._decoded=1);
+    setTimeout(()=>im._decoded=1,3000)}else im._decoded=1}else fin()},pri)}
 function ensureImg(k,pri){let im=_imgCache[k];
  if(im){if(pri===undefined)pri=2; // drawn now = urgent, promote it
   if(!im._started&&_pqSet[k]===undefined){ // pruned earlier: requeue
@@ -6870,8 +6872,11 @@ function npcWalkPoses(dir,key){const P=[];
    lean:dir==='side'?.034:.008*sn,sway:.012*sn,hipx:-.010*sn,head:-.008*sn,
    sy:1+.006*Math.cos(2*ph),flow:-.016-.010*sn})}
  return P}
-function npcPrepFor(key){
- if(NPC_WALK.prep[key])return NPC_WALK.prep[key];
+// BUILD v209: prep (premultiply + bbox scan) is resumable and sliced by
+// rows against _bakeDeadline, like the warp below. npcPrepSlice returns
+// the finished prep, or null while rows remain / sprite still loading.
+let _bakeDeadline=0;
+function npcPrepStart(key){
  const img=IMG[key];
  if(!img||!img.complete||!img.naturalWidth)return null;
  const H=240,sc=Math.min(1.3,H/img.naturalHeight); // v125 crisper npc bake
@@ -6879,12 +6884,23 @@ function npcPrepFor(key){
  const px=Math.round(bw*.15),py=Math.round(bh*.12),W2=bw+px*2,HH=bh+py*2;
  const c=document.createElement('canvas');c.width=W2;c.height=HH;
  const g=c.getContext('2d');g.drawImage(img,px,py,bw,bh);
- let data;try{data=g.getImageData(0,0,W2,HH)}catch(e){return null}
- const d=data.data,pre=new Float32Array(W2*HH*4);
- let minX=W2,maxX=0,minY=HH,maxY=0;
- for(let y=0;y<HH;y++)for(let x=0;x<W2;x++){const i=(y*W2+x)*4,a=d[i+3]/255;
-  pre[i]=d[i]*a;pre[i+1]=d[i+1]*a;pre[i+2]=d[i+2]*a;pre[i+3]=d[i+3];
-  if(d[i+3]>10){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}}
+ return {key,g,px,py,bw,bh,W2,HH,pre:new Float32Array(W2*HH*4),y:0,
+  minX:W2,maxX:0,minY:HH,maxY:0}}
+function npcPrepSlice(st){
+ const{W2,HH,pre}=st;
+ while(st.y<HH){
+  const band=Math.min(24,HH-st.y);
+  let data;try{data=st.g.getImageData(0,st.y,W2,band)}catch(e){st.y=HH;st.failed=1;break}
+  const d=data.data;
+  for(let yy=0;yy<band;yy++){const y=st.y+yy;
+   for(let x=0;x<W2;x++){const i=(y*W2+x)*4,j=(yy*W2+x)*4,a=d[j+3]/255;
+    pre[i]=d[j]*a;pre[i+1]=d[j+1]*a;pre[i+2]=d[j+2]*a;pre[i+3]=d[j+3];
+    if(d[j+3]>10){if(x<st.minX)st.minX=x;if(x>st.maxX)st.maxX=x;
+     if(y<st.minY)st.minY=y;if(y>st.maxY)st.maxY=y}}}
+  st.y+=band;
+  if(performance.now()>=_bakeDeadline&&st.y<HH)return null}
+ if(st.failed)return null;
+ let{minX,maxX,minY,maxY}=st;const{px,py,bw,bh}=st;
  if(maxX<=minX){minX=px;maxX=px+bw;minY=py;maxY=py+bh}
  const cx=(minX+maxX)/2,bboxH=Math.max(1,maxY-minY);
  const colU=new Float32Array(W2),colS=new Float32Array(W2),colWs=new Float32Array(W2),colWpn=new Float32Array(W2);
@@ -6897,22 +6913,41 @@ function npcPrepFor(key){
   rowArm[y]=Math.exp(-((v-.52)*(v-.52))/(2*.09));
   rowFlow[y]=_sstep(.35,1,v);rowFlap[y]=_sstep(.85,.25,v);
   rowSin[y]=Math.sin(Math.PI*Math.max(0,Math.min(1,v)))}
- return NPC_WALK.prep[key]={pre,W:W2,HH,hs:HH/bh,bboxH,colU,colS,colWs,colWpn,
-  rowV,rowLeg,rowTop,rowArm,rowFlow,rowFlap,rowSin}}
+ return NPC_WALK.prep[st.key]={pre,W:W2,HH,hs:HH/bh,bboxH,minX,maxX,minY,maxY,
+  colU,colS,colWs,colWpn,rowV,rowLeg,rowTop,rowArm,rowFlow,rowFlap,rowSin}}
+function npcPrepFor(key){ // synchronous wrapper (kept for any direct caller)
+ if(NPC_WALK.prep[key])return NPC_WALK.prep[key];
+ const st=npcPrepStart(key);if(!st)return null;
+ const save=_bakeDeadline;_bakeDeadline=Infinity;
+ const r=npcPrepSlice(st);_bakeDeadline=save;return r}
 function npcWalkFrame(key,dir,phase){
  let set=NPC_WALK.cache[key];
  if(!set){set=NPC_WALK.cache[key]={frames:[]};
   npcWalkPoses(dir,key).forEach((p,idx)=>NPC_WALK.queue.push({key,dir,idx,p}))}
  const f=set.frames[Math.floor(phase)%6];
  return f||null}
-function npcWalkPump(){ // bake one walk frame per tick, like the gods
- if(!NPC_WALK.queue.length)return;
- const job=NPC_WALK.queue[0];
- if(!NPC_WALK.cache[job.key]){NPC_WALK.queue.shift();return} // v128 evicted
- const prep=npcPrepFor(job.key);
- if(!prep)return; // sprite still loading — retry next tick
- NPC_WALK.queue.shift();
- NPC_WALK.cache[job.key].frames[job.idx]={img:godWarpFrame(prep,job.p,job.dir),hs:prep.hs}}
+function npcWalkPump(){ // BUILD v209: bake within the per-tick budget.
+ // Prep and warp both resume row-by-row across ticks; a frame is only
+ // published when finished, so draw falls back to the base sprite
+ // (npcWalkFrame -> null) until then. Same pixels once baked.
+ while(NPC_WALK.queue.length){
+  const job=NPC_WALK.queue[0];
+  if(!NPC_WALK.cache[job.key]){NPC_WALK.queue.shift();continue} // v128 evicted
+  let prep=NPC_WALK.prep[job.key];
+  if(!prep){
+   const _im=IMG[job.key];
+   if(_im&&_im._started&&!_im._decoded)return; // v209: decode off-thread first
+   if(!job._prep){job._prep=npcPrepStart(job.key);
+    if(!job._prep)return} // sprite still loading — retry next tick
+   prep=npcPrepSlice(job._prep);
+   if(!prep)return; // budget spent mid-prep — resume next tick
+   job._prep=null}
+  if(!job._warp)job._warp=godWarpStart(prep,job.p,job.dir);
+  const img=godWarpSlice(job._warp);
+  if(!img)return; // budget spent mid-warp — resume next tick
+  NPC_WALK.queue.shift();
+  NPC_WALK.cache[job.key].frames[job.idx]={img,hs:prep.hs};
+  if(performance.now()>=_bakeDeadline)return}}
 // acceleration-limited steering toward (tx,ty); stop=true eases to rest
 function npcSteer(n,maxSpd,stop){
  if(n.vx===undefined){n.vx=0;n.vy=0;n.dist=0}
@@ -8140,6 +8175,7 @@ function elder163Frame(m){const base=m.hunt?m.id:'mon_'+m.id;
  if(!ELDER163[base])return null;
  const key=base+'Sheet'+(m.dir==='up'?'U':m.dir==='side'?'S':'D'),img=IMG[key];
  if(!img||!img.complete||!img.naturalWidth)return null; // v162 pose until sheet loads
+ if(img._started&&!img._decoded)return null; // v209: no sync decode in draw
  const row=m.atkT>0?2:(m.amp||0)>.25?1:0;
  const frame=row===2?Math.min(3,Math.max(0,Math.floor((1-m.atkT/28)*4))): // v168 windup+lunge
   row===1?Math.floor(m.phase||0)%4:
@@ -9653,7 +9689,7 @@ function trySkill(){if(screen!=='play'||!P||sealing)return;
  sfx('hero_'+hero.id); // v141 one flat 2D cue synced to sprite frames
  fireSkill(); // INSTANT: full effect lands now, no charge / loading wait
  skillCd=SKILL_CD/powerMul('skill')} // cooldown only after the skill has been used
-function update(){time++;godAnimPump();npcWalkPump(); // BUILD v120if(skillMsgT>0)skillMsgT--;if(msgT>0)msgT--;
+function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAnimPump();npcWalkPump(); // BUILD v209: animation baking is time-sliced to a few ms per tick so entering a map no longer hitches; unfinished frames fall back to the base sprite (v120 pumps)if(skillMsgT>0)skillMsgT--;if(msgT>0)msgT--;
  if(screen==='loading'){loadT++;
   if((coreLoaded>=coreTotal&&loadT>60)||loadT>420){loadFade+=.03;if(loadFade>=1){screen='title';loadFade=0}}return}
  if(screen==='ending'){updateEnding();return} // BUILD v106 cinematic tick
@@ -10420,17 +10456,40 @@ function godAnimPrepFor(id,dir){
   rowArm[y]=Math.exp(-((v-.52)*(v-.52))/(2*.09));
   rowFlow[y]=_sstep(.35,1,v);rowFlap[y]=_sstep(.85,.25,v);
   rowSin[y]=Math.sin(Math.PI*Math.max(0,Math.min(1,v)))}
- return godAnimPrep[key]={pre,W,HH,hs:HH/bh,bboxH,colU,colS,colWs,colWpn,
-  rowV,rowLeg,rowTop,rowArm,rowFlow,rowFlap,rowSin}}
-function godWarpFrame(prep,p,dir){
+ return godAnimPrep[key]={pre,W,HH,hs:HH/bh,bboxH,minX,maxX,minY,maxY,
+  colU,colS,colWs,colWpn,rowV,rowLeg,rowTop,rowArm,rowFlow,rowFlap,rowSin}}
+// BUILD v209: the warp is resumable — godWarpStart captures the pose,
+// godWarpSlice processes rows until _bakeDeadline, publishing nothing
+// until the frame is complete. Row/column range is clipped to the
+// sprite bbox plus a per-pose displacement bound (outside it the
+// output alpha is provably 0), and column tables are hoisted out of
+// the pixel loop. The per-pixel math is unchanged.
+function godWarpStart(prep,p,dir){
+ const{W,HH,bboxH:B}=prep;
+ const out=new ImageData(W,HH);
+ const bx=Math.ceil(B*(Math.abs(p.lean||0)*1.5+Math.abs(p.sway||0)*.6+Math.abs(p.hipx||0)
+  +Math.abs(p.head||0)+Math.abs(p.armSwingX||0)+Math.abs(p.armsOut||0)
+  +Math.abs(p.wpnX||0)+Math.abs(p.flow||0)+Math.abs(p.step||0)*.13)
+  +Math.abs((p.sx||1)-1)*(W*.5)*2.2)+3;
+ const by=Math.ceil(B*(Math.abs((p.sy||1)-1)*1.5+Math.abs(p.boby||0)+Math.abs(p.heady||0)
+  +Math.abs(p.armSwing||0)+Math.abs(p.armsY||0)+Math.abs(p.flap||0)
+  +Math.abs(p.flowY||0)+Math.abs(p.wpnY||0)+Math.abs(p.step||0)*.15))+3;
+ const minX=prep.minX===undefined?0:prep.minX,maxX=prep.maxX===undefined?W-1:prep.maxX;
+ const minY=prep.minY===undefined?0:prep.minY,maxY=prep.maxY===undefined?HH-1:prep.maxY;
+ return{prep,p,dir,out,od:out.data,
+  x0:Math.max(0,minX-bx),x1:Math.min(W-1,maxX+bx),
+  y:Math.max(0,minY-by),y1:Math.min(HH-1,maxY+by)}}
+function godWarpSlice(job){
+ const{prep,p,dir,od}=job;
  const{W,HH,pre,bboxH:B}=prep;
- const out=new ImageData(W,HH),od=out.data;
  const sy=p.sy||1,sx=p.sx||1,lean=p.lean||0,sway=p.sway||0,hipx=p.hipx||0,
   head=p.head||0,heady=p.heady||0,boby=p.boby||0,step=p.step||0,
   armSwing=p.armSwing||0,armSwingX=p.armSwingX||0,armsY=p.armsY||0,armsOut=p.armsOut||0,
   wpnY=p.wpnY||0,wpnX=p.wpnX||0,flap=p.flap||0,flow=p.flow||0,flowY=p.flowY||0;
  const side=dir==='side',stepSign=step<0?-1:1;
- for(let y=0;y<HH;y++){
+ const colU=prep.colU,colS=prep.colS,colWs=prep.colWs,colWpn=prep.colWpn;
+ for(let y=job.y;y<=job.y1;y++){
+  if((y&7)===0&&y>job.y&&performance.now()>=_bakeDeadline){job.y=y;return null}
   const v=prep.rowV[y],wLeg=prep.rowLeg[y],wArm=prep.rowArm[y]*B;
   const rowDx=lean*(1-v)*B+sway*prep.rowSin[y]*B*.6+hipx*wLeg*B+head*prep.rowTop[y]*B;
   const rowDy=(v-1)*(sy-1)*B+boby*B*(1-wLeg*.55)+heady*prep.rowTop[y]*B;
@@ -10440,10 +10499,10 @@ function godWarpFrame(prep,p,dir){
   const kStepX=step*wLeg*B*(side?.13:.022);
   const kStepY=(side||p.grounded)?0:-step*wLeg*B*.075; // v162 grounded feet
   const kStepLift=(side&&!p.grounded)?-Math.abs(step)*.5*wLeg*B*.06:0; // v162 no hover
-  for(let x=0;x<W;x++){
-   const s=prep.colS[x],ws=prep.colWs[x];
-   let dx=prep.colU[x]*(sx-1)*(W*.5)+rowDx+s*ws*kArmX+prep.colWpn[x]*wpnX*wArm+ws*kFlowX+s*kStepX;
-   let dy=rowDy+s*ws*kArmY+ws*kSideY+prep.colWpn[x]*wpnY*wArm+s*kStepY
+  for(let x=job.x0;x<=job.x1;x++){
+   const s=colS[x],ws=colWs[x];
+   let dx=colU[x]*(sx-1)*(W*.5)+rowDx+s*ws*kArmX+colWpn[x]*wpnX*wArm+ws*kFlowX+s*kStepX;
+   let dy=rowDy+s*ws*kArmY+ws*kSideY+colWpn[x]*wpnY*wArm+s*kStepY
      +(side?kStepLift*(1+s*stepSign):0);
    const srcx=x-dx,srcy=y-dy;
    if(srcx<-1||srcx>W||srcy<-1||srcy>HH)continue;
@@ -10460,8 +10519,11 @@ function godWarpFrame(prep,p,dir){
    od[oi+2]=(pre[i00+2]*w00+pre[i10+2]*w10+pre[i01+2]*w01+pre[i11+2]*w11)*inv;
    od[oi+3]=a}}
  const c=document.createElement('canvas');c.width=W;c.height=HH;
- c.getContext('2d').putImageData(out,0,0);return c}
-let sheetStep=0; // BUILD v127: god sheet slicing progress
+ c.getContext('2d').putImageData(job.out,0,0);return c}
+function godWarpFrame(prep,p,dir){ // synchronous wrapper (legacy callers)
+ const save=_bakeDeadline;_bakeDeadline=Infinity;
+ const r=godWarpSlice(godWarpStart(prep,p,dir));_bakeDeadline=save;return r}
+let sheetStep=0; // BUILD v127/v209: god sheet slicing progress (cells, 0..47)
 function queueGodAnim(id){
  if(godAnimFor===id)return;
  godAnimFor=id;godAnimPrep={};GOD_ANIM_Q.length=0;
@@ -10482,24 +10544,34 @@ function godAnimPump(){
  // (idle/walk first, then attack/skill; down/side/up each). Every cell
  // shares one anchor + feet baseline, hs matches the padded cell height.
  if(godAnimFor){
-  if(sheetStep>=12)return;
+  // BUILD v209: sheetStep counts CELLS (0..47), not rows. Slice cells
+  // until the tick budget is spent (at most one row), publishing each
+  // frame as it lands; bossAnimFrame already falls back to the base
+  // pose for any frame not baked yet. Idle/walk rows still come first.
+  if(sheetStep>=48)return;
   const order=[['down','idle'],['side','idle'],['up','idle'],
    ['down','walk'],['side','walk'],['up','walk'],
    ['down','atk'],['side','atk'],['up','atk'],
    ['down','skill'],['side','skill'],['up','skill']];
-  const[dir,st]=order[sheetStep];
-  const img=IMG[godAnimFor+(dir==='down'?'SheetD':dir==='side'?'SheetS':'SheetU')];
-  if(!img||!img.complete||!img.naturalWidth)return; // sheet still loading
-  const row=['idle','walk','atk','skill'].indexOf(st);
-  const cw=img.naturalWidth/4,ch=img.naturalHeight/4,frames=[];
-  // side walk reads stride-passing-stride-passing in this order
-  const cols=(dir==='side'&&st==='walk')?[0,2,1,3]:[0,1,2,3];
-  for(const col of cols){const c=document.createElement('canvas');
+  for(let n=0;n<4&&sheetStep<48;n++){
+   const[dir,st]=order[sheetStep>>2];
+   const img=IMG[godAnimFor+(dir==='down'?'SheetD':dir==='side'?'SheetS':'SheetU')];
+   if(!img||!img.complete||!img.naturalWidth)return; // sheet still loading
+   if(img._started&&!img._decoded)return; // v209: wait for async decode, base pose meanwhile
+   const row=['idle','walk','atk','skill'].indexOf(st);
+   const cw=img.naturalWidth/4,ch=img.naturalHeight/4;
+   // side walk reads stride-passing-stride-passing in this order
+   const cols=(dir==='side'&&st==='walk')?[0,2,1,3]:[0,1,2,3];
+   const idx=sheetStep&3,col=cols[idx];
+   const c=document.createElement('canvas');
    c.width=cw;c.height=ch;
    c.getContext('2d').drawImage(img,col*cw,row*ch,cw,ch,0,0,cw,ch);
-   frames.push({img:c,hs:1.26})}
-  GOD_ANIM[godAnimFor+'|'+dir+'|'+st]={frames,hs:1.26};
-  sheetStep++;return}
+   const key=godAnimFor+'|'+dir+'|'+st;
+   if(!GOD_ANIM[key])GOD_ANIM[key]={frames:[],hs:1.26};
+   GOD_ANIM[key].frames[idx]={img:c,hs:1.26};
+   sheetStep++;
+   if(performance.now()>=_bakeDeadline)return}
+  return}
  if(!GOD_ANIM_Q.length)return;
  if(Q.level===2&&(time&1))return; // v124 low quality: bake every other tick
  const job=GOD_ANIM_Q[0];
@@ -11803,7 +11875,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v208 — TEMPLE PERF · CACHED SLAB');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v209 — SMOOTH MAP ENTRY');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -12150,7 +12222,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v208 — TEMPLE PERF · CACHED SLAB',586,572);
+  ctx.fillText('BUILD v209 — SMOOTH MAP ENTRY',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -12175,11 +12247,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v208 — TEMPLE PERF · CACHED SLAB · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v209 — SMOOTH MAP ENTRY · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v208 — TEMPLE PERF · CACHED SLAB · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v209 — SMOOTH MAP ENTRY · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
