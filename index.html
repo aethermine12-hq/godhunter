@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v205</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v206</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -2659,7 +2659,7 @@ function drawBrazierFlame(x,bowlY,sc,seed,fire){ // v166 fire=true: pure fire la
   ctx.fillStyle=i%3?'#fbbf24':(fire?'#f97316':'#c084fc');ctx.beginPath();
   ctx.arc(ex,ey,(2.6-p*1.4)*sc,0,6.29);ctx.fill()}
  ctx.restore();ctx.globalAlpha=1}
-function drawBrazierSprite(x,baseY,h,seed){
+function drawBrazierSprite(x,baseY,h,seed,tint){ // v206 optional stone tint
  const im=IMG.alt148brazier;
  if(!im||!im.complete||!im.naturalWidth)return false;
  const w=h*im.naturalWidth/im.naturalHeight;
@@ -2673,8 +2673,10 @@ function drawBrazierSprite(x,baseY,h,seed){
  // crop the baked flame: draw only bowl+pedestal (below 33.5% of the
  // sprite), the living flame above is drawn animated instead
  const cut=.335,sy=im.naturalHeight*cut;
+ if(tint){ctx.save();ctx.filter=tint} // v206 tint stone only, flame stays alive
  ctx.drawImage(im,0,sy,im.naturalWidth,im.naturalHeight-sy,
   x-w/2,baseY+sink-h+h*cut,w,h*(1-cut));
+ if(tint)ctx.restore();
  drawBrazierFlame(x,baseY+sink-h*.585,h/182,seed||1);
  return true}
 // all separate pieces of one altar, Y-sorted against the hero's feet
@@ -2831,11 +2833,11 @@ function drawGodAltarPieces(G,col,light,frontPass,spriteSet,extra){
    ctx.ellipse(sx+16,G.cy+150,86,20,.5,0,6.29);ctx.fill();
    for(let i=0;i<3;i++){const w2=146-i*24,y2=G.cy-6+i*50;
     ctx.fillStyle='rgba(10,14,24,.55)';ctx.fillRect(sx-w2/2,y2+34,w2,16); // riser shade
-    ctx.fillStyle=['#565f6e','#646e7e','#727c8c'][i];ctx.fillRect(sx-w2/2,y2,w2,38);
+    ctx.fillStyle=(G.seal205?['#33254e','#3d2c58','#463464']:['#565f6e','#646e7e','#727c8c'])[i];ctx.fillRect(sx-w2/2,y2,w2,38); // v206 seal steps
     ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(sx-w2/2,y2,w2,5);
     ctx.strokeStyle='rgba(16,22,36,.55)';ctx.lineWidth=2;
     for(let tx=sx-w2/2+36;tx<sx+w2/2-8;tx+=36){ctx.beginPath();ctx.moveTo(tx,y2+4);ctx.lineTo(tx,y2+36);ctx.stroke()}
-    ctx.fillStyle=col;ctx.globalAlpha=.65;ctx.fillRect(sx-w2/2,y2+36,w2,3.4);ctx.globalAlpha=1;
+    ctx.fillStyle=G.seal205?'#b8945a':col;ctx.globalAlpha=.8;ctx.fillRect(sx-w2/2,y2+36,w2,3.4);ctx.globalAlpha=1; // v206 gold step edge
     ctx.strokeStyle='rgba(16,22,36,.85)';ctx.lineWidth=3;ctx.strokeRect(sx-w2/2,y2,w2,50)}}]);
  if(extra)pieces.push(...extra);
  (G.crystals||[]).forEach((c,i)=>pieces.push([c[1],
@@ -5497,8 +5499,9 @@ function _dioSlabTop(x,y,w,h,ch,base,pal,seed){ // basalt tile top
    g.fillRect(tx+3,ty+3,150,98);
    g.fillStyle='rgba(255,255,255,.05)';g.fillRect(tx+3,ty+3,150,10);
    g.fillStyle='rgba(5,3,12,.30)';g.fillRect(tx+3,ty+88,150,13);
-   if(hs>.82)_diamond(g,tx+78,ty+52,13,'rgba(192,132,252,.5)');
-   if(hs<.12){g.fillStyle='rgba(102,121,76,.5)';g.beginPath();
+   if(hs>.60)_diamond(g,tx+78,ty+52,13,'rgba(192,132,252,.5)'); // v206
+   if(hs>.86)_diamond(g,tx+78,ty+52,6,'rgba(184,148,90,.75)');
+   if(hs<.12){g.fillStyle='rgba(124,58,237,.28)';g.beginPath(); // v206 violet dust, no moss
     g.ellipse(tx+30+hs*300,ty+86,26,7,.15,0,6.29);g.fill()}}
  const hg=g.createLinearGradient(x,y,x,y+h);
  hg.addColorStop(0,'rgba(190,170,255,.10)');hg.addColorStop(1,'rgba(20,8,36,.20)');
@@ -5525,23 +5528,24 @@ function drawTempleDioBack(){
  ctx.save();_chamferPath(ctx,1464,566,2440,2480,180);
  ctx.fillStyle='rgba(4,2,10,.5)';ctx.fill();ctx.restore();
  _dioEastFace(1380,470,2440,2480,118,180);
- _dioSlabTop(1380,470,2440,2480,180,'#241839',
-  ['#3a2c54','#312447','#2a1e40'],3);
+ _dioSlabTop(1380,470,2440,2480,180,'#1a1130', // v206 seal basalt
+  ['#2e2148','#261a3e','#201636'],3);
  // second tier, warmer violet, diamond inlay grid
  _dioEastFace(1470,560,2260,2300,74,150);
- _dioSlabTop(1470,560,2260,2300,150,'#2e2148',
-  ['#42325e','#382a52','#312447'],5);
+ _dioSlabTop(1470,560,2260,2300,150,'#221740', // v206 seal basalt
+  ['#372a56','#2e2148','#271b3f'],5);
  // sanctuary dais under statues + seal portal, 3 south steps
  _dioEastFace(1980,540,1240,430,46,90);
- _dioSlabTop(1980,540,1240,430,90,'#362854',
-  ['#4a3868','#40305e','#382a52'],11);
+ _dioSlabTop(1980,540,1240,430,90,'#2a1e42', // v206 seal basalt
+  ['#3f3060','#352652','#2c2048'],11);
  for(let i=0;i<7;i++){const dx=2140+i*153;
   if(inView(dx,900,200)){_diamond(ctx,dx,900,15,'rgba(184,148,90,.9)');
    _diamond(ctx,dx,900,8,'#c084fc')}}
  // stepped altar base ring around the old plaza floor
  _dioEastFace(1720,1120,1760,1560,82,150);
- _dioSlabTop(1720,1120,1760,1560,150,'#33254e',
-  ['#463464','#3d2c58','#362854'],7);
+ _dioSlabTop(1720,1120,1760,1560,150,'#261a3e', // v206 seal basalt
+  ['#3a2c54','#312447','#2a1e40'],7);
+ _dioPlazaInlay(); // v206: was defined in v204 but never called — flat slab
  drawTempleDioFaces(false)}
 function drawTempleDioFront(){drawTempleDioFaces(true)}
 function _dioPlazaInlay(){ // violet/gold diamond inlay over altar plaza
@@ -5668,17 +5672,23 @@ function drawTempleComplexPieces(frontPass){
  // v159 Harper: hapus semua bendera — no temple banners anywhere
  for(const[bx,by,sd]of[[2320,1180,1],[2880,1180,2],[2320,2640,3],[2880,2640,4],
   [1500,1900,5],[3700,1900,6]])
-  add(by,()=>{if(!drawBrazierSprite(bx,by+14,182,sd))drawAltarBrazier(bx,by,1.08,sd,'#a855f7','#e9d5ff')}); // v159 living flame
+  add(by,()=>{if(!drawBrazierSprite(bx,by+14,182,sd,'brightness(.72) hue-rotate(215deg) saturate(1.1)')) // v206 seal tint
+   drawAltarBrazier(bx,by,1.08,sd,'#a855f7','#e9d5ff')}); // v159 living flame
  // v156: avenue stone furnaces removed
  // v147 colonnade: free-standing pillars flanking the avenue (hero
  // walks between them), guardian statues + torches at the stair foot;
  // east pillar of the second pair is broken — symmetry, then age
  for(const[px,py,br,sd]of[[2280,1060,false,81],[2920,1060,false,82],
   [2280,1300,false,83],[2920,1300,true,84]])
-  add(py,()=>{if(!_alt148(br?'alt148broken':'alt148pillar',px,py+8,br?196:330))
-   _templePillar(px,py,br,sd)});
- add(884,()=>{if(!_alt148('alt148statue',2140,892,336,false))_templeStatue(2140,884,false,91)});
- add(884,()=>{if(!_alt148('alt148statue',3060,892,336,true))_templeStatue(3060,884,true,92)});
+  add(py,()=>{ctx.save();ctx.filter='brightness(.72) hue-rotate(215deg) saturate(1.1)'; // v206 seal tint
+   const _ok=_alt148(br?'alt148broken':'alt148pillar',px,py+8,br?196:330);ctx.restore();
+   if(!_ok)_templePillar(px,py,br,sd)});
+ add(884,()=>{ctx.save();ctx.filter='brightness(.72) hue-rotate(215deg) saturate(1.1)'; // v206 seal tint
+  const _ok=_alt148('alt148statue',2140,892,336,false);ctx.restore();
+  if(!_ok)_templeStatue(2140,884,false,91)});
+ add(884,()=>{ctx.save();ctx.filter='brightness(.72) hue-rotate(215deg) saturate(1.1)'; // v206 seal tint
+  const _ok=_alt148('alt148statue',3060,892,336,true);ctx.restore();
+  if(!_ok)_templeStatue(3060,884,true,92)});
  for(const[tx2,ty2,sd]of[[2386,892,93],[2814,892,94],
   [2280,1186,95],[2920,1186,96]])
   add(ty2,()=>_templeTorch(tx2,ty2,sd));
@@ -6076,8 +6086,11 @@ function drawTempleSanctuary(){ // v157 building behind statues REMOVED
  // stay, flanking a free-standing master-seal portal to the Seal
  // Halls (drawn in drawBorderSigns), gems lighting per sealed god.
  if(!inView(2600,700,1100))return;
- if(!_alt148('alt148statue',2320,792,300,false))_templeStatue(2320,784,false,95);
- if(!_alt148('alt148statue',2880,792,300,true))_templeStatue(2880,784,true,96);
+ ctx.save();ctx.filter='brightness(.72) hue-rotate(215deg) saturate(1.1)'; // v206 seal tint
+ const _st1=_alt148('alt148statue',2320,792,300,false);
+ const _st2=_alt148('alt148statue',2880,792,300,true);ctx.restore();
+ if(!_st1)_templeStatue(2320,784,false,95);
+ if(!_st2)_templeStatue(2880,784,true,96);
  _templeTorch(2448,792,97);_templeTorch(2752,792,98);
  const bob=Math.sin(time/16)*5;
  drawGlow(2600,560+bob,130,'#a855f7',.42+.14*Math.sin(time/11));
@@ -6585,9 +6598,12 @@ function sealPanelTap(p){const g=sealPanelGeom();
 function drawTempleCrystalSlot(x,y,id,seed){
  const cfg=GODS[id],got=!!sealed[id];
  _contactShadow(x,y,22,7);
- ctx.fillStyle='#4c4a43';ctx.fillRect(x-16,y-9,32,9);
- ctx.fillStyle='#6b675c';ctx.fillRect(x-16,y-9,32,3.2);
- ctx.fillStyle=got?'#b08d4f':'#5b5348';ctx.fillRect(x-16,y-9,32,2.2);
+ ctx.fillStyle='#2c2048';ctx.fillRect(x-16,y-9,32,9); // v206 violet basalt socket
+ ctx.fillStyle='#4a3868';ctx.fillRect(x-16,y-9,32,3.2);
+ ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(x-16,y-9,11,9); // NW light
+ ctx.fillStyle='rgba(5,3,12,.34)';ctx.fillRect(x+7,y-9,9,9); // east shade
+ ctx.fillStyle=got?'#d9a94f':'#8a6d3f';ctx.fillRect(x-16,y-9,32,2.2); // gold trim
+ ctx.strokeStyle='rgba(12,7,24,.85)';ctx.lineWidth=1.4;ctx.strokeRect(x-16,y-9,32,9);
  if(got){
   drawGlow(x,y-24,30,cfg.color,.4+.13*Math.sin(time/7+seed));
   ctx.fillStyle=cfg.color;ctx.beginPath();
@@ -6604,7 +6620,7 @@ function drawTempleCrystalSlot(x,y,id,seed){
   // empty socket: dark hollow + a dim unlit shard outline
   ctx.fillStyle='#171126';ctx.beginPath();
   ctx.ellipse(x,y-8,10,3.6,0,0,6.29);ctx.fill();
-  ctx.globalAlpha=.5;ctx.fillStyle='#4b4458';ctx.beginPath();
+  ctx.globalAlpha=.55;ctx.fillStyle='#5b4782';ctx.beginPath(); // v206 violet unlit shard
   ctx.moveTo(x-7,y-8);ctx.lineTo(x,y-30);ctx.lineTo(x+7,y-8);
   ctx.closePath();ctx.fill();ctx.globalAlpha=1;
   ctx.strokeStyle='rgba(148,130,200,.45)';ctx.lineWidth=1.4;ctx.beginPath();
@@ -11684,7 +11700,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v205 — GRAND SEAL TEMPLE · OBLIQUE 3D');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v206 — SEAL TEMPLE FINISH · OBLIQUE 3D');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -12031,7 +12047,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v205 — GRAND SEAL TEMPLE · OBLIQUE 3D',586,572);
+  ctx.fillText('BUILD v206 — SEAL TEMPLE FINISH · OBLIQUE 3D',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -12056,11 +12072,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v205 — GRAND SEAL TEMPLE · OBLIQUE 3D · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v206 — SEAL TEMPLE FINISH · OBLIQUE 3D · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v205 — GRAND SEAL TEMPLE · OBLIQUE 3D · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v206 — SEAL TEMPLE FINISH · OBLIQUE 3D · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
