@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v224</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v225</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -1054,7 +1054,8 @@ let autoBattle=false,autoAim=null,autoDash=false,autoMsgT=0,autoStuck=0,autoDeto
 const TIPS=['Tip: [B] teleports to Havenreach Town (20 coins, 45s cooldown) — [B] again returns to your last field!','Tip: SKILL [K] strikes instantly where you face — no charging, just press!','Tip: Watch the god glow and the ! — dash [SHIFT] away before the strike lands.','Tip: Weaken a god to 20% HP, then press [E] and stop the chain ring in the gold zone.','Tip: Every territory is ringed by a barrier — cross only through its labelled ENTRANCE GATES. The quest pill names your next god; the map [M] shows the gate route.','Tip: Field order: Havenreach Town → Your Temple → Eldermere → each god field in turn, ending at Vorathiel in the far north-west.','Tip: Seal 17 gods... then Vorathiel waits in the far north-west Rift.','Tip: Weaken a support monster, then [E] MINOR SEAL — companions fight, workers gather.','Tip: Cyan Aevharis Shards hide at field corners. Explore the wide world!','Tip: AUTO BATTLE [F] hunts, attacks, skills and dodges for you — sealing stays manual.'];
 function sealedCount(){return MAP_DEFS.filter(d=>sealed[d[1]]).length} // BUILD v104: only the 18 map gods
 function initNPC(){const R=REGIONS[area];npcState=null;initTownNPCs(); // BUILD v113
- if(false&&R&&R.npc){ // BUILD v135 Harper: no NPCs in god worlds — town/temple onlyconst no=tileObjects(area,'npc')[0];
+ if(false&&R&&R.npc){ // BUILD v135 Harper: no NPCs in god worlds — town/temple only (v225 restored swallowed const below)
+  const no=tileObjects(area,'npc')[0];
   const hx=no?no.x:R.npcHome[0],hy=no?no.y:R.npcHome[1];
   npcState={id:R.npc,x:hx,y:hy,hx,hy,tx:hx,ty:hy,t:0,dir:'down',face:1,phase:0,moving:false}}}
 function nextGodHint(){ // where the hunt leads next, for quest/message text
@@ -1241,7 +1242,8 @@ function godScaledHP(id){const cfg=GODS[id];if(!cfg)return 100;
  return Math.round(cfg.hp*(1+.16*sealedCount()+.03*godGate(id))*(1+.6*ngPlus))} // BUILD v106 NG+ gods return stronger
 function powerMul(key){let v=1;
  for(const id in GOD_INFO)if(sealed[id]&&GOD_INFO[id][2]===key)v+=GOD_INFO[id][3];
- if(key==='dmg'){v+=templeLv*.02;v+=relicDmgBonus();v+=absorbTotal()*.02} // v152 absorbed god powerif(key==='xp')v+=templeLv*.03;
+ if(key==='dmg'){v+=templeLv*.02;v+=relicDmgBonus();v+=absorbTotal()*.02} // v152 absorbed god power
+ if(key==='xp')v+=templeLv*.03; // v225 restored: temple blessing +3% XP per cell (was swallowed into comment above)
  return v}
 function activeCompanions(){return captured.filter(c=>c.active).slice(0,3)}
 function templeWorkers(){return captured.filter(c=>!c.active)}
@@ -9618,7 +9620,8 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  equippedRelic=(s.equippedRelic&&relics[s.equippedRelic])?s.equippedRelic:null;
  guardLv=_clamp(Math.round(_num(s.guardLv,0)),0,5);envoyDoneAt=_clamp(Math.round(_num(s.envoyDoneAt,0)),0,18);
  absorbLv={};if(s.absorbLv)for(const id in GODS)if(s.absorbLv[id])absorbLv[id]=_clamp(Math.round(_num(s.absorbLv[id],0)),0,3);
- sealEscapeAt=Math.max(0,Math.round(_num(s.sealEscapeAt,0)));sealPanel=null;sealWeak=null; // v152for(const id in relics)if(relics[id])sealed[id]=true; // v137 relic owned = god sealed, prison never shows it free
+ sealEscapeAt=Math.max(0,Math.round(_num(s.sealEscapeAt,0)));sealPanel=null;sealWeak=null; // v152
+ for(const id in relics)if(relics[id])sealed[id]=true; // v137 relic owned = god sealed, prison never shows it free (v225 restored: was swallowed into comment above)
 grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
   ngPlus=_clamp(Math.round(_num(s.ngPlus,0)),0,99);endingSeen=!!s.endingSeen; // BUILD v106
   endingChoice=['dawn','lastgod','warden'].includes(s.endingChoice)?s.endingChoice:null;
@@ -10105,7 +10108,9 @@ function drawSealChains(){if(!boss)return;
    ctx.strokeStyle='#fde68a';ctx.lineWidth=1.6;ctx.stroke()}
   ctx.restore()}
  drawGlow(boss.x,boss.y-24-capP*40,96+sealPulse*4,'#a855f7',.45)}
-function hurtP(d,src){if(P.inv>0||P.dash>0)return;if(boss&&boss.dmgMul)d*=boss.dmgMul;P.hp-=d;P.inv=35;shake=Math.max(shake,10);hitstop=Math.max(hitstop,5);combo=0;comboT=0;sfx('hurt');impactFX(P.x,P.y-10,'#f87171',false);{const kb=src||boss;if(kb){const l=Math.hypot(P.x-kb.x,P.y-kb.y)||1;P.x+=(P.x-kb.x)/l*34;P.y+=(P.y-kb.y)/l*34}} // v167 monster hits shove the herotry{navigator.vibrate&&navigator.vibrate(35)}catch(e){}float(P.x,P.y-80,'-'+Math.round(d),'#f87171',20);
+function hurtP(d,src){if(P.inv>0||P.dash>0)return;if(boss&&boss.dmgMul)d*=boss.dmgMul;P.hp-=d;P.inv=35;shake=Math.max(shake,10);hitstop=Math.max(hitstop,5);combo=0;comboT=0;sfx('hurt');impactFX(P.x,P.y-10,'#f87171',false);{const kb=src||boss;if(kb){const l=Math.hypot(P.x-kb.x,P.y-kb.y)||1;P.x+=(P.x-kb.x)/l*34;P.y+=(P.y-kb.y)/l*34}} // v167 monster hits shove the hero
+ try{navigator.vibrate&&navigator.vibrate(35)}catch(e){} // v225 restored: was swallowed into comment above
+ float(P.x,P.y-80,'-'+Math.round(d),'#f87171',20);
  if(P.hp<=0){P.hp=P.maxhp*.6;
   if(boss){if(boss.id!=='seraphine'){boss.hp=boss.maxhp;boss.weak=false;boss.atkState='idle'}
    bossByArea[area]=boss;boss=null}
@@ -10148,7 +10153,8 @@ function trySkill(){if(screen!=='play'||!P||sealing)return;
  sfx('hero_'+hero.id); // v141 one flat 2D cue synced to sprite frames
  fireSkill(); // INSTANT: full effect lands now, no charge / loading wait
  skillCd=SKILL_CD/powerMul('skill')} // cooldown only after the skill has been used
-function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAnimPump();npcWalkPump(); // BUILD v209: animation baking is time-sliced to a few ms per tick so entering a map no longer hitches; unfinished frames fall back to the base sprite (v120 pumps)if(skillMsgT>0)skillMsgT--;if(msgT>0)msgT--;
+function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAnimPump();npcWalkPump(); // BUILD v209: animation baking is time-sliced to a few ms per tick so entering a map no longer hitches; unfinished frames fall back to the base sprite (v120 pumps)
+ if(skillMsgT>0)skillMsgT--;if(msgT>0)msgT--; // v225 restored: was swallowed into comment above
  if(screen==='loading'){loadT++;
   if((coreLoaded>=coreTotal&&loadT>60)||loadT>420){loadFade+=.03;if(loadFade>=1){screen='title';loadFade=0}}return}
  if(screen==='ending'){updateEnding();return} // BUILD v106 cinematic tick
@@ -11765,7 +11771,8 @@ function drawMhFx(f,p){
   ctx.restore()}
  // ---- impact: flame-tongue petal burst + white core + debris ----
  const bp=clamp01((p-.16)/.46);
- if(bp>0&&bp<1){ // v143 skip fully-faded impact shapesctx.save();ctx.translate(f.tx,f.ty-16);
+ if(bp>0&&bp<1){ // v143 skip fully-faded impact shapes
+  ctx.save();ctx.translate(f.tx,f.ty-16); // v225 restored: was swallowed into comment above
   ctx.globalCompositeOperation='lighter';
   const grow=easeOut(Math.min(1,bp*1.6)),fadeB=1-bp*bp;
   for(let i=0;i<14;i++){const a=i/14*6.283+rnd(i+150)*.4;
@@ -12340,7 +12347,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v224 — SKILL HOTFIX');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v225 — SWALLOWED-CODE FIX');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -12687,7 +12694,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v224 — SKILL HOTFIX',586,572);
+  ctx.fillText('BUILD v225 — SWALLOWED-CODE FIX',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -12712,11 +12719,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v224 — SKILL HOTFIX · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v225 — SWALLOWED-CODE FIX · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v224 — SKILL HOTFIX · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v225 — SWALLOWED-CODE FIX · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
