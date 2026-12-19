@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v225</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v232</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -101,7 +101,7 @@ function loadAsset(path,cb,pri){
  s.onerror=()=>{_assetUrl[path]='';done('')};
  document.head.appendChild(s)}
 
-const SRC={t191paving:'assets/town191-paving.webp',t191lawn:'assets/town191-lawn.webp',t191shop:'assets/town191-shop.webp',t191inn:'assets/town191-inn.webp',t191quest:'assets/town191-quest.webp',t191storage:'assets/town191-storage.webp',t191house:'assets/town191-house.webp',t191bench:'assets/town191-bench.webp',t191planter:'assets/town191-planter.webp',t191fountain:'assets/town191-fountain.webp',t194shop:'assets/town194-shop.webp',t194inn:'assets/town194-inn.webp',t194quest:'assets/town194-quest.webp',t194storage:'assets/town194-storage.webp',t194house:'assets/town194-house.webp',t194fountain:'assets/town194-fountain.webp',t194statue:'assets/town194-statue.webp',t194lamp:'assets/town194-lamp.webp',t194stallp:'assets/town194-stall-purple.webp',t194stallg:'assets/town194-stall-green.webp',t194oak:'assets/town194-oak.webp',t194blossom:'assets/town194-blossom.webp',t194cypress:'assets/town194-cypress.webp',t194bench:'assets/town194-bench.webp',t194planter:'assets/town194-planter.webp',t194board:'assets/town194-board.webp',t194portalpillar:'assets/town194-portal-pillar.webp',t194gatepillar:'assets/town194-gate-pillar.webp', // BUILD v194 volume-3D town assets
+const SRC={t191paving:'assets/town191-paving.webp',t191lawn:'assets/town191-lawn.webp',t191shop:'assets/town191-shop.webp',t191inn:'assets/town191-inn.webp',t191quest:'assets/town191-quest.webp',t191storage:'assets/town191-storage.webp',t191house:'assets/town191-house.webp',t191bench:'assets/town191-bench.webp',t191planter:'assets/town191-planter.webp',t191fountain:'assets/town191-fountain.webp',t194shop:'assets/town194-shop.webp',t194inn:'assets/town194-inn.webp',t194quest:'assets/town194-quest.webp',t194storage:'assets/town194-storage.webp',t194house:'assets/town194-house.webp',t194fountain:'assets/town194-fountain.webp',t194statue:'assets/town194-statue.webp',t194lamp:'assets/town194-lamp.webp',t194stallp:'assets/town194-stall-purple.webp',t194stallg:'assets/town194-stall-green.webp',t194oak:'assets/town194-oak.webp',t194blossom:'assets/town194-blossom.webp',t194cypress:'assets/town194-cypress.webp',t194bench:'assets/town194-bench.webp',t194planter:'assets/town194-planter.webp',t194board:'assets/town194-board.webp',t194portalpillar:'assets/town194-portal-pillar.webp',t194gatepillar:'assets/town194-gate-pillar.webp',t226shop:'assets/iso226-shop.webp',t226inn:'assets/iso226-inn.webp',t226quest:'assets/iso226-quest.webp',t226storage:'assets/iso226-storage.webp',t226house:'assets/iso226-house.webp',t226fountain:'assets/iso226-fountain.webp',t226stall:'assets/iso226-stall.webp',t226board:'assets/iso226-board.webp',t226lamp:'assets/iso226-lamp.webp',t226statue:'assets/iso226-statue.webp',tw227tree:'assets/iso227-tree_root.webp',tw227pitcher:'assets/iso227-pitcher.webp',tw227flower:'assets/iso227-flower.webp',tw227rock:'assets/iso227-rock.webp',tw227grass:'assets/iso227-grass.webp',tw227bramble:'assets/iso227-bramble.webp',tw227ground:'assets/iso227-ground.webp',tw227path:'assets/iso227-path.webp',ef228throne:'assets/iso228-throne.webp',ef228tree:'assets/iso228-tree.webp',ef228rock:'assets/iso228-rock.webp',ef228ground:'assets/iso228-ground.webp',ef228ash:'assets/iso228-ash.webp',ef228lava:'assets/iso228-lava.webp',tw229plateau:'assets/iso229-plateau.webp', // BUILD v230 detailed Thornlord Plateau real sprite // BUILD v230 Emberfall iso assets (generated obsidian throne/ember flora, flat code-drawn bridge decks + diamond tiles) // BUILD v227 Thornwild iso assets // BUILD v226 isometric Havenreach assets (Harper reference: iso 3D town) // BUILD v194 volume-3D town assets
 tpaving:'assets/town-paving.webp',tshop:'assets/town-shop.webp',tinn:'assets/town-inn.webp',tquest:'assets/town-quest.webp',tstorage:'assets/town-storage.webp',tfountain:'assets/town-fountain.webp',tstallr:'assets/town-stall-red.webp',tstallb:'assets/town-stall-blue.webp',tpot:'assets/town-pot.webp',tbench:'assets/town-bench.webp',tboard:'assets/town-board.webp',tnpc_miraD:'assets/town-npc-miraD.webp',tnpc_miraS:'assets/town-npc-miraS.webp',tnpc_miraU:'assets/town-npc-miraU.webp',tnpc_bramD:'assets/town-npc-bramD.webp',tnpc_bramS:'assets/town-npc-bramS.webp',tnpc_bramU:'assets/town-npc-bramU.webp',tnpc_seraD:'assets/town-npc-seraD.webp',tnpc_seraS:'assets/town-npc-seraS.webp',tnpc_seraU:'assets/town-npc-seraU.webp',tnpc_wrenD:'assets/town-npc-wrenD.webp',tnpc_wrenS:'assets/town-npc-wrenS.webp',tnpc_wrenU:'assets/town-npc-wrenU.webp',tnpc_pipD:'assets/town-npc-pipD.webp',tnpc_pipS:'assets/town-npc-pipS.webp',tnpc_pipU:'assets/town-npc-pipU.webp',tnpc_oddaD:'assets/town-npc-oddaD.webp',tnpc_oddaS:'assets/town-npc-oddaS.webp',tnpc_oddaU:'assets/town-npc-oddaU.webp',tnpc_luneD:'assets/town-npc-luneD.webp',tnpc_luneS:'assets/town-npc-luneS.webp',tnpc_luneU:'assets/town-npc-luneU.webp',tnpc_garrickD:'assets/town-npc-garrickD.webp',tnpc_garrickS:'assets/town-npc-garrickS.webp',tnpc_garrickU:'assets/town-npc-garrickU.webp', // BUILD v144 distinct town folk faces
 varkos:'assets/spr-varkos.webp',nyraelle:'assets/spr-nyraelle.webp',morvain:'assets/spr-morvain.webp',kaelithra:'assets/god-v127-kaelithra-front.webp',vaelthorne:'assets/god-v127-vaelthorne-front.webp',seraphine:'assets/god-v127-seraphine-front.webp',logo:'assets/spr-logo.webp',tree:'assets/tree-fruit.webp',pine:'assets/tree-pine.webp',rock:'assets/spr-rock.webp',altar:'assets/spr-altar.webp',grass:'assets/spr-grass.webp',varkos_td:'assets/spr-varkos.webp',nyraelle_td:'assets/spr-nyraelle.webp',morvain_td:'assets/spr-morvain.webp',kaelithra_td:'assets/god-v127-kaelithra-front.webp',godaltar:'assets/spr-godaltar.webp',rotree:'assets/tree-oak.webp',vwillow:'assets/tree-virell-willow.webp',vmangrove:'assets/tree-virell-mangrove.webp',vbirch:'assets/tree-virell-birch.webp',efireoak:'assets/tree-elder-oak.webp',efirepine:'assets/tree-elder-pine.webp',efirewillow:'assets/tree-elder-willow.webp', // BUILD v165 Eldermere fire trees (ember oak / volcanic pine / magma willow)
 rorock:'assets/spr-rorock.webp',varkosatk0:'assets/spr-varkosatk0.webp',varkosatk1:'assets/spr-varkosatk1.webp',varkosatk2:'assets/spr-varkosatk2.webp',varkosatk3:'assets/spr-varkosatk3.webp',nyraelleatk0:'assets/spr-nyraelleatk0.webp',nyraelleatk1:'assets/spr-nyraelleatk1.webp',nyraelleatk2:'assets/spr-nyraelleatk2.webp',nyraelleatk3:'assets/spr-nyraelleatk3.webp',morvainatk0:'assets/spr-morvainatk0.webp',morvainatk1:'assets/spr-morvainatk1.webp',morvainatk2:'assets/spr-morvainatk2.webp',morvainatk3:'assets/spr-morvainatk3.webp',eground:'assets/spr-eground.webp',kael0:'assets/god-v127-kaelithra-front.webp',kael1:'assets/god-v127-kaelithra-front.webp',kael2:'assets/god-v127-kaelithra-front.webp',kael3:'assets/god-v127-kaelithra-front.webp',varkoswalkD0:'assets/spr-varkoswalkD0.webp',varkoswalkD1:'assets/spr-varkoswalkD1.webp',varkoswalkD2:'assets/spr-varkoswalkD2.webp',varkoswalkD3:'assets/spr-varkoswalkD3.webp',varkoswalkS0:'assets/spr-varkoswalkS0.webp',varkoswalkS1:'assets/spr-varkoswalkS1.webp',varkoswalkS2:'assets/spr-varkoswalkS2.webp',varkoswalkS3:'assets/spr-varkoswalkS3.webp',varkoswalkU0:'assets/spr-varkoswalkU0.webp',varkoswalkU1:'assets/spr-varkoswalkU1.webp',varkoswalkU2:'assets/spr-varkoswalkU2.webp',varkoswalkU3:'assets/spr-varkoswalkU3.webp',nyraellewalkD0:'assets/spr-nyraellewalkD0.webp',nyraellewalkD1:'assets/spr-nyraellewalkD1.webp',nyraellewalkD2:'assets/spr-nyraellewalkD2.webp',nyraellewalkD3:'assets/spr-nyraellewalkD3.webp',nyraellewalkS0:'assets/spr-nyraellewalkS0.webp',nyraellewalkS1:'assets/spr-nyraellewalkS1.webp',nyraellewalkS2:'assets/spr-nyraellewalkS2.webp',nyraellewalkS3:'assets/spr-nyraellewalkS3.webp',nyraellewalkU0:'assets/spr-nyraellewalkU0.webp',nyraellewalkU1:'assets/spr-nyraellewalkU1.webp',nyraellewalkU2:'assets/spr-nyraellewalkU2.webp',nyraellewalkU3:'assets/spr-nyraellewalkU3.webp',morvainwalkD0:'assets/spr-morvainwalkD0.webp',morvainwalkD1:'assets/spr-morvainwalkD1.webp',morvainwalkD2:'assets/spr-morvainwalkD2.webp',morvainwalkD3:'assets/spr-morvainwalkD3.webp',morvainwalkS0:'assets/spr-morvainwalkS0.webp',morvainwalkS1:'assets/spr-morvainwalkS1.webp',morvainwalkS2:'assets/spr-morvainwalkS2.webp',morvainwalkS3:'assets/spr-morvainwalkS3.webp',morvainwalkU0:'assets/spr-morvainwalkU0.webp',morvainwalkU1:'assets/spr-morvainwalkU1.webp',morvainwalkU2:'assets/spr-morvainwalkU2.webp',morvainwalkU3:'assets/spr-morvainwalkU3.webp',kaelS:'assets/god-v127-kaelithra-side.webp',kaelSatk:'assets/god-v127-kaelithra-side.webp',kaelU:'assets/god-v127-kaelithra-back.webp',kaelDatk:'assets/god-v127-kaelithra-front.webp',aeralis:'assets/god-v127-aeralis-front.webp',ondrelle:'assets/ondrelle-v126-front.webp',durnok:'assets/god-v127-durnok-front.webp',marivelle:'assets/god-v127-marivelle-front.webp',kazerath:'assets/god-v142-kazerath-front.webp',nocthelia:'assets/god-v127-nocthelia-front.webp',aurelith:'assets/god-v127-aurelith-front.webp',goldric:'assets/god-v127-goldric-front.webp',vharos:'assets/god-v127-vharos-front.webp',vexmora:'assets/god-v127-vexmora-front.webp',thalorune:'assets/god-v127-thalorune-front.webp',ignivar:'assets/god-v127-ignivar-front.webp',sylvarune:'assets/god-v127-sylvarune-front.webp',caelivorn:'assets/god-v127-caelivorn-front.webp',aevaris:'assets/god-v127-aevaris-front.webp',vorathiel:'assets/god-v127-vorathiel-front.webp',seraphine_ro:'assets/god-v127-seraphine-front.webp',npc_seraluneD:'assets/spr-npc_seraluneD.webp',npc_seraluneS:'assets/spr-npc_seraluneS.webp',npc_seraluneU:'assets/spr-npc_seraluneU.webp',npc_corvaneD:'assets/spr-npc_corvaneD.webp',npc_corvaneS:'assets/spr-npc_corvaneS.webp',npc_corvaneU:'assets/spr-npc_corvaneU.webp',npc_aldricusD:'assets/spr-npc_aldricusD.webp',npc_aldricusS:'assets/spr-npc_aldricusS.webp',npc_aldricusU:'assets/spr-npc_aldricusU.webp',npc_veylaD:'assets/spr-npc_veylaD.webp',npc_veylaS:'assets/spr-npc_veylaS.webp',npc_veylaU:'assets/spr-npc_veylaU.webp',keyart:'assets/spr-keyart.webp',vaelthorneS:'assets/god-v127-vaelthorne-side.webp',vaelthorneU:'assets/god-v127-vaelthorne-back.webp',aeralisS:'assets/god-v127-aeralis-side.webp',aeralisU:'assets/god-v127-aeralis-back.webp',goldricS:'assets/god-v127-goldric-side.webp',goldricU:'assets/god-v127-goldric-back.webp',aurelithS:'assets/god-v127-aurelith-side.webp',aurelithU:'assets/god-v127-aurelith-back.webp',durnokS:'assets/god-v127-durnok-side.webp',durnokU:'assets/god-v127-durnok-back.webp',kazerathS:'assets/god-v142-kazerath-side.webp',kazerathU:'assets/god-v142-kazerath-back.webp',ondrelleS:'assets/ondrelle-v126-side.webp',ondrelleU:'assets/ondrelle-v126-back.webp',ondrelleSheetD:'assets/ondrelle-v126-down.webp',ondrelleSheetS:'assets/ondrelle-v126-side-sheet.webp',ondrelleSheetU:'assets/ondrelle-v126-up.webp',marivelleS:'assets/god-v127-marivelle-side.webp',marivelleU:'assets/god-v127-marivelle-back.webp',thaloruneS:'assets/god-v127-thalorune-side.webp',thaloruneU:'assets/god-v127-thalorune-back.webp',ignivarS:'assets/god-v127-ignivar-side.webp',ignivarU:'assets/god-v127-ignivar-back.webp',vharosS:'assets/god-v127-vharos-side.webp',vharosU:'assets/god-v127-vharos-back.webp',vexmoraS:'assets/god-v127-vexmora-side.webp',vexmoraU:'assets/god-v127-vexmora-back.webp',aevarisS:'assets/god-v127-aevaris-side.webp',aevarisU:'assets/god-v127-aevaris-back.webp',noctheliaS:'assets/god-v127-nocthelia-side.webp',noctheliaU:'assets/god-v127-nocthelia-back.webp',sylvaruneS:'assets/god-v127-sylvarune-side.webp',sylvaruneU:'assets/god-v127-sylvarune-back.webp',caelivornS:'assets/god-v127-caelivorn-side.webp',caelivornU:'assets/god-v127-caelivorn-back.webp',vorathielS:'assets/god-v127-vorathiel-side.webp',vorathielU:'assets/god-v127-vorathiel-back.webp',mon_sylkin:'assets/spr-mon_sylkin.webp',mon_varghul:'assets/spr-mon_varghul.webp',mon_lumivane:'assets/spr-mon_lumivane.webp',mon_durnkin:'assets/spr-mon_durnkin.webp',mon_shardling:'assets/spr-mon_shardling.webp',mon_galewing:'assets/spr-mon_galewing.webp',mon_ondrin:'assets/spr-mon_ondrin.webp',mon_reedwarden:'assets/spr-mon_reedwarden.webp',mon_virellune:'assets/spr-mon_virellune.webp',mon_emberkin:'assets/spr-mon_emberkin.webp',mon_ashwraith:'assets/spr-mon_ashwraith.webp',mon_magmavor:'assets/spr-mon_magmavor.webp',mon_goldkin:'assets/spr-mon_goldkin.webp',mon_dawnling:'assets/spr-mon_dawnling.webp',mon_zephyrin:'assets/spr-mon_zephyrin.webp',mon_coralkin:'assets/spr-mon_coralkin.webp',mon_tideclaw:'assets/spr-mon_tideclaw.webp',mon_abyssalume:'assets/spr-mon_abyssalume.webp',mon_bonekin:'assets/spr-mon_bonekin.webp',mon_graveshade:'assets/spr-mon_graveshade.webp',mon_mirrormaw:'assets/spr-mon_mirrormaw.webp',mon_tickling:'assets/spr-mon_tickling.webp',mon_glasswing:'assets/spr-mon_glasswing.webp',mon_chronovane:'assets/spr-mon_chronovane.webp',mon_cloudkin:'assets/spr-mon_cloudkin.webp',mon_stormherald:'assets/spr-mon_stormherald.webp',mon_caelivane:'assets/spr-mon_caelivane.webp',mon_sylkinS:'assets/spr-mon_sylkinS.webp',mon_sylkinU:'assets/spr-mon_sylkinU.webp',mon_varghulS:'assets/spr-mon_varghulS.webp',mon_varghulU:'assets/spr-mon_varghulU.webp',mon_lumivaneS:'assets/spr-mon_lumivaneS.webp',mon_lumivaneU:'assets/spr-mon_lumivaneU.webp',mon_durnkinS:'assets/spr-mon_durnkinS.webp',mon_durnkinU:'assets/spr-mon_durnkinU.webp',mon_shardlingS:'assets/spr-mon_shardlingS.webp',mon_shardlingU:'assets/spr-mon_shardlingU.webp',mon_galewingS:'assets/spr-mon_galewingS.webp',mon_galewingU:'assets/spr-mon_galewingU.webp',mon_ondrinS:'assets/spr-mon_ondrinS.webp',mon_ondrinU:'assets/spr-mon_ondrinU.webp',mon_reedwardenS:'assets/spr-mon_reedwardenS.webp',mon_reedwardenU:'assets/spr-mon_reedwardenU.webp',mon_virelluneS:'assets/spr-mon_virelluneS.webp',mon_virelluneU:'assets/spr-mon_virelluneU.webp',mon_emberkinS:'assets/spr-mon_emberkinS.webp',mon_emberkinU:'assets/spr-mon_emberkinU.webp',mon_ashwraithS:'assets/spr-mon_ashwraithS.webp',mon_ashwraithU:'assets/spr-mon_ashwraithU.webp',mon_magmavorS:'assets/spr-mon_magmavorS.webp',mon_magmavorU:'assets/spr-mon_magmavorU.webp',mon_goldkinS:'assets/spr-mon_goldkinS.webp',mon_goldkinU:'assets/spr-mon_goldkinU.webp',mon_dawnlingS:'assets/spr-mon_dawnlingS.webp',mon_dawnlingU:'assets/spr-mon_dawnlingU.webp',mon_zephyrinS:'assets/spr-mon_zephyrinS.webp',mon_zephyrinU:'assets/spr-mon_zephyrinU.webp',mon_coralkinS:'assets/spr-mon_coralkinS.webp',mon_coralkinU:'assets/spr-mon_coralkinU.webp',mon_tideclawS:'assets/spr-mon_tideclawS.webp',mon_tideclawU:'assets/spr-mon_tideclawU.webp',mon_abyssalumeS:'assets/spr-mon_abyssalumeS.webp',mon_abyssalumeU:'assets/spr-mon_abyssalumeU.webp',mon_bonekinS:'assets/spr-mon_bonekinS.webp',mon_bonekinU:'assets/spr-mon_bonekinU.webp',mon_graveshadeS:'assets/spr-mon_graveshadeS.webp',mon_graveshadeU:'assets/spr-mon_graveshadeU.webp',mon_mirrormawS:'assets/spr-mon_mirrormawS.webp',mon_mirrormawU:'assets/spr-mon_mirrormawU.webp',mon_ticklingS:'assets/spr-mon_ticklingS.webp',mon_ticklingU:'assets/spr-mon_ticklingU.webp',mon_glasswingS:'assets/spr-mon_glasswingS.webp',mon_glasswingU:'assets/spr-mon_glasswingU.webp',mon_chronovaneS:'assets/spr-mon_chronovaneS.webp',mon_chronovaneU:'assets/spr-mon_chronovaneU.webp',mon_cloudkinS:'assets/spr-mon_cloudkinS.webp',mon_cloudkinU:'assets/spr-mon_cloudkinU.webp',mon_stormheraldS:'assets/spr-mon_stormheraldS.webp',mon_stormheraldU:'assets/spr-mon_stormheraldU.webp',mon_caelivaneS:'assets/spr-mon_caelivaneS.webp',mon_caelivaneU:'assets/spr-mon_caelivaneU.webp',kaelithraSheetD:'assets/god-v127-kaelithra-sheet-down.webp',kaelithraSheetS:'assets/god-v127-kaelithra-sheet-side.webp',kaelithraSheetU:'assets/god-v127-kaelithra-sheet-up.webp',vaelthorneSheetD:'assets/god-v127-vaelthorne-sheet-down.webp',vaelthorneSheetS:'assets/god-v127-vaelthorne-sheet-side.webp',vaelthorneSheetU:'assets/god-v127-vaelthorne-sheet-up.webp',aeralisSheetD:'assets/god-v127-aeralis-sheet-down.webp',aeralisSheetS:'assets/god-v127-aeralis-sheet-side.webp',aeralisSheetU:'assets/god-v127-aeralis-sheet-up.webp',goldricSheetD:'assets/god-v127-goldric-sheet-down.webp',goldricSheetS:'assets/god-v127-goldric-sheet-side.webp',goldricSheetU:'assets/god-v127-goldric-sheet-up.webp',aurelithSheetD:'assets/god-v127-aurelith-sheet-down.webp',aurelithSheetS:'assets/god-v127-aurelith-sheet-side.webp',aurelithSheetU:'assets/god-v127-aurelith-sheet-up.webp',durnokSheetD:'assets/god-v127-durnok-sheet-down.webp',durnokSheetS:'assets/god-v127-durnok-sheet-side.webp',durnokSheetU:'assets/god-v127-durnok-sheet-up.webp',kazerathSheetD:'assets/god-v142-kazerath-sheet-down.webp',kazerathSheetS:'assets/god-v142-kazerath-sheet-side.webp',kazerathSheetU:'assets/god-v142-kazerath-sheet-up.webp',marivelleSheetD:'assets/god-v127-marivelle-sheet-down.webp',marivelleSheetS:'assets/god-v127-marivelle-sheet-side.webp',marivelleSheetU:'assets/god-v127-marivelle-sheet-up.webp',thaloruneSheetD:'assets/god-v127-thalorune-sheet-down.webp',thaloruneSheetS:'assets/god-v127-thalorune-sheet-side.webp',thaloruneSheetU:'assets/god-v127-thalorune-sheet-up.webp',ignivarSheetD:'assets/god-v127-ignivar-sheet-down.webp',ignivarSheetS:'assets/god-v127-ignivar-sheet-side.webp',ignivarSheetU:'assets/god-v127-ignivar-sheet-up.webp',vharosSheetD:'assets/god-v127-vharos-sheet-down.webp',vharosSheetS:'assets/god-v127-vharos-sheet-side.webp',vharosSheetU:'assets/god-v127-vharos-sheet-up.webp',vexmoraSheetD:'assets/god-v127-vexmora-sheet-down.webp',vexmoraSheetS:'assets/god-v127-vexmora-sheet-side.webp',vexmoraSheetU:'assets/god-v127-vexmora-sheet-up.webp',aevarisSheetD:'assets/god-v127-aevaris-sheet-down.webp',aevarisSheetS:'assets/god-v127-aevaris-sheet-side.webp',aevarisSheetU:'assets/god-v127-aevaris-sheet-up.webp',noctheliaSheetD:'assets/god-v127-nocthelia-sheet-down.webp',noctheliaSheetS:'assets/god-v127-nocthelia-sheet-side.webp',noctheliaSheetU:'assets/god-v127-nocthelia-sheet-up.webp',sylvaruneSheetD:'assets/god-v127-sylvarune-sheet-down.webp',sylvaruneSheetS:'assets/god-v127-sylvarune-sheet-side.webp',sylvaruneSheetU:'assets/god-v127-sylvarune-sheet-up.webp',caelivornSheetD:'assets/god-v127-caelivorn-sheet-down.webp',caelivornSheetS:'assets/god-v127-caelivorn-sheet-side.webp',caelivornSheetU:'assets/god-v127-caelivorn-sheet-up.webp',vorathielSheetD:'assets/god-v127-vorathiel-sheet-down.webp',vorathielSheetS:'assets/god-v127-vorathiel-sheet-side.webp',vorathielSheetU:'assets/god-v127-vorathiel-sheet-up.webp',seraphineSheetD:'assets/god-v127-seraphine-sheet-down.webp',seraphineSheetS:'assets/god-v127-seraphine-sheet-side.webp',seraphineSheetU:'assets/god-v127-seraphine-sheet-up.webp',kaelithraS:'assets/god-v127-kaelithra-side.webp',kaelithraU:'assets/god-v127-kaelithra-back.webp',seraphineS:'assets/god-v127-seraphine-side.webp',seraphineU:'assets/god-v127-seraphine-back.webp',vornath:'assets/envoy-v134-vornath-front.webp',vornathS:'assets/envoy-v134-vornath-side.webp',vornathU:'assets/envoy-v134-vornath-back.webp',vornathSheetD:'assets/envoy-v134-vornath-sheet-down.webp',vornathSheetS:'assets/envoy-v134-vornath-sheet-side.webp',vornathSheetU:'assets/envoy-v134-vornath-sheet-up.webp',arbiter:'assets/envoy-v134-arbiter-front.webp',arbiterS:'assets/envoy-v134-arbiter-side.webp',arbiterU:'assets/envoy-v134-arbiter-back.webp',arbiterSheetD:'assets/envoy-v134-arbiter-sheet-down.webp',arbiterSheetS:'assets/envoy-v134-arbiter-sheet-side.webp',arbiterSheetU:'assets/envoy-v134-arbiter-sheet-up.webp',relicIcons:'assets/relic-v142-icons.webp',tileset:'assets/spr-tileset.webp',
@@ -209,8 +209,8 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
  if(id==='templehome')keys.push('seal205floor','seal205lower','seal205backwall','seal205stairs','seal205pillar','seal205lamp','seal205pedestal','seal210obelisk','seal210cluster','seal210torch','seal210statue','seal210pillar','seal210broken','seal210brazier','seal210portal','seal210carpet','seal210cliff','seal210slot','tmp161barrier','tmp161pillar','tree','pine','rotree','alt148pillar','alt148broken','alt148brazier','alt148statue'); // v205 grand seal set first
  if(id==='sealhalls')keys.push('seal153floor','seal153cell','seal153pillar','seal153chain');
  if(id==='sealhalls'&&typeof GODS!=='undefined')for(const gid in GODS)if(gid!=='seraphine')keys.push(gid,gid+'SheetD'); // v152 every prisoner visible
- if(id==='eldermere')keys.push('efireoak','efirepine','efirewillow','fire166floor','fire166pillar','fire166lamp','fire166pedestal','fire166stairs','fire166backwall'); // v165 fire trees + v166 fire altar
- if(id==='vaelthorne')keys.push('vaeloak','vaelpine','vaelwillow','forest170floor','forest170pillar','forest170lamp','forest170pedestal','forest170stairs','forest170backwall'); // v170 forest trees + altar
+ if(id==='eldermere')keys.push('efireoak','efirepine','efirewillow','ef228throne','ef228tree','ef228rock','ef228ground','ef228ash','ef228lava'); // v228 Emberfall iso set, centre fire altar deleted
+ if(id==='vaelthorne')keys.push('vaeloak','vaelpine','vaelwillow','tw227tree','tw227pitcher','tw227flower','tw227rock','tw227grass','tw227bramble','tw227ground','tw227path','tw229plateau'); // v227 Thornwild iso flora + diamond ground
  if(id==='aeralis')keys.push('aeroak','aerpine','aerwillow','wind171floor','wind171pillar','wind171lamp','wind171pedestal','wind171stairs','wind171backwall'); // v171 wind trees + altar
  if(id==='goldric')keys.push('goldoak','goldpine','goldwillow','harvest175floor','harvest175pillar','harvest175lamp','harvest175pedestal','harvest175stairs','harvest175backwall'); // v175 harvest trees + altar
  if(id==='goldric'){const B=['hunt_goldric0','hunt_goldric1','hunt_goldric2','hunt_goldric3','hunt_goldric4','hunt_goldric5','mon_goldkin','mon_dawnling','mon_harvesthorn'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v175 down sheets first
@@ -420,8 +420,8 @@ const GODS={
 // no rivers, no roads.
 const MAP_DEFS=[
  // [mapId, godId, mapName, shrineName, groundTiles[base,accent,detail], tint, underlay, propKinds, flavor, npc, shrineEdge, shrinePal, lava]
- ['eldermere','kaelithra','ELDERMERE','GRAND FIRE ALTAR',[1,3,17],'rgba(255,122,42,.08)','#141a2e',['efireoak','efirepine','efirewillow'],'Your temple. Kaelithra, Goddess of Fire, reigns here.',null,11,[5,5,4,11],0],
- ['vaelthorne','vaelthorne','HUNTING GROUNDS','GRAND FOREST ALTAR',[1,2,17],'rgba(124,252,154,.09)','#16281e',['vaeloak','vaelpine','vaelwillow'],'Vaelthorne, God of the Hunt, stalks these grounds.',null,11,[5,4,5,11],0],
+ ['eldermere','kaelithra','EMBERFALL CALDERA','OBSIDIAN THRONE',[1,3,17],'rgba(255,122,42,.08)','#141a2e',['efireoak','efirepine','efirewillow'],'Kaelithra, Goddess of Fire, holds the Obsidian Throne in the north-west, across the lava river — cross by the basalt bridges.',null,11,[5,5,4,11],0],
+ ['vaelthorne','vaelthorne','THORNWILD MAZE','THORNLORD PLATEAU',[1,2,17],'rgba(124,252,154,.09)','#16281e',['vaeloak','vaelpine','vaelwillow'],'Vaelthorne, God of the Hunt, waits on the Thornlord Plateau at the far north-east end of the maze.',null,11,[5,4,5,11],0],
  ['aeralis','aeralis','WIND PLAINS','GRAND WIND ALTAR',[2,1,17],'rgba(45,212,191,.10)','#142830',['aeroak','aerpine','aerwillow'],'Aeralis, God of Wind, rides the plains gales.',null,11,[5,4,5,11],0],
  ['goldric','goldric','HARVEST FIELDS','GRAND HARVEST ALTAR',[2,1,17],'rgba(250,204,21,.12)','#4a3d1e',['goldoak','goldpine','goldwillow'],'Goldric, God of Harvest, taxes every field.',null,11,[5,4,5,11],0],
  ['aurelith','aurelith','DAWN TERRACE','GRAND DAWN ALTAR',[2,1,17],'rgba(251,146,60,.12)','#5c3a34',['dawnoak','dawnpine','dawnwillow'],'Aurelith, God of Dawn, greets the first light.',null,11,[5,4,5,11],0],
@@ -448,7 +448,7 @@ MAP_DEFS.forEach((d,i)=>{
  // simply walks across the border. portals stays as an empty list so
  // older code paths that scan it remain harmless.
  const portals=[];
- REGIONS[map]={name,god,arena:[2600,1900], // BUILD v111: altar dead-centre of every map
+ REGIONS[map]={name,god,arena:map==='vaelthorne'?[4050,880]:map==='eldermere'?[1100,620]:[2600,1900], // v228 Emberfall: throne NW across lava; v227 Thornwild NE plateau
   gods:[god],npc,npcHome:[1300,2550],portals,tiles,under,propsKinds:props};
  const ambVy=['durnok','kazerath','caelivorn','nocthelia'].includes(map)?.9:
   ['ignivar','aevaris','vorathiel','vexmora'].includes(map)?-.9:.3;
@@ -458,11 +458,12 @@ MAP_DEFS.forEach((d,i)=>{
  // tile-built shrine altar stands at the EXACT centre of its map
  // (2600,1900) — Eldermere's grand fire altar included.
  GOD_SHRINES[god]=map==='eldermere'
-  ?{region:map,x:2600,y:1900,name:shrine,grand:1}
+  ?{region:map,x:1100,y:620,name:shrine,grand:1} // v228 Obsidian Throne, far NW across the lava river
+  :map==='vaelthorne'?{region:map,x:4050,y:880,name:shrine,edge,pal} // v227 Thornlord Plateau, far NE end
   :{region:map,x:2600,y:1900,name:shrine,edge,pal,...(lava?{lava:1}:{})};
  }); // BUILD v108: world-map positions come from WORLD_GRID below
 function shrinesIn(rid){return Object.keys(GOD_SHRINES).filter(id=>GOD_SHRINES[id].region===rid&&!GOD_SHRINES[id].grand).map(id=>({id,...GOD_SHRINES[id]}))}
-function shrineSpawn(id){const sh=GOD_SHRINES[id];return sh?[sh.x,sh.y+95]:REGIONS[area].arena} // BUILD v101 god stands south of the offering pedestal
+function shrineSpawn(id){const sh=GOD_SHRINES[id];return sh?[sh.x,sh.y+(id==='vaelthorne'?0:95)]:REGIONS[area].arena} // v229 Vaelthorne stands on plateau court // BUILD v101 god stands south of the offering pedestal
 // BUILD v101 YOUR TEMPLE home map + its portal by the Eldermere temple plot
 REGIONS.templehome={name:'YOUR TEMPLE',god:null,arena:[2600,1900],gods:[],npc:null,
  npcHome:[1300,2550],portals:[], // BUILD v108: temple is a chunk in the world, walk in/out
@@ -600,6 +601,45 @@ function drawTownPaving(){ // v193 SEALBOUND: dark moss + basalt, tidy layout, N
  ctx.clip();_townTex('t191paving',0,0,W,H,512);
  ctx.fillStyle='rgba(22,20,40,.78)';ctx.fillRect(0,0,W,H); // dark stone over ivory paving
  ctx.fillStyle='rgba(124,58,237,.10)';ctx.fillRect(0,0,W,H);ctx.restore()
+ // BUILD v226 ISOMETRIC ground: diamond cobble grid (2:1 iso tiles) over
+ // roads+plaza, diamond building-plot pads, plaza diamond inlay. Layout,
+ // collision and avenues unchanged — only the ground read becomes iso.
+ ctx.save();ctx.beginPath();
+ for(const r of TOWN_ROADS)ctx.rect(r[0],r[1],r[2],r[3]);
+ ctx.rect(1620,1300,1960,1200);ctx.clip();
+ ctx.lineWidth=3;
+ for(let d=-H;d<W+H;d+=150){ // NW-SE iso seams
+  ctx.strokeStyle='rgba(196,181,253,.13)';ctx.beginPath();
+  ctx.moveTo(d,0);ctx.lineTo(d+H*2,H);ctx.stroke();
+  ctx.strokeStyle='rgba(5,4,16,.28)';ctx.beginPath();
+  ctx.moveTo(d+4,0);ctx.lineTo(d+4+H*2,H);ctx.stroke()}
+ for(let d=0;d<W+H*2;d+=150){ // NE-SW iso seams
+  ctx.strokeStyle='rgba(196,181,253,.13)';ctx.beginPath();
+  ctx.moveTo(d,0);ctx.lineTo(d-H*2,H);ctx.stroke();
+  ctx.strokeStyle='rgba(5,4,16,.28)';ctx.beginPath();
+  ctx.moveTo(d+4,0);ctx.lineTo(d+4-H*2,H);ctx.stroke()}
+ ctx.restore();
+ // grass diamond checker outside roads (subtle iso lawn tiles)
+ ctx.save();ctx.globalAlpha=.10;ctx.fillStyle='#86efac';
+ for(let gy=0;gy<H;gy+=150)for(let gx=((gy/150)%2)*150;gx<W;gx+=300){
+  if(onRoad('havenreach',gx+75,gy+37,40))continue;
+  ctx.beginPath();ctx.moveTo(gx+75,gy);ctx.lineTo(gx+150,gy+37);
+  ctx.lineTo(gx+75,gy+75);ctx.lineTo(gx,gy+37);ctx.closePath();ctx.fill()}
+ ctx.restore();
+ // diamond plot pads under every building (iso footprint)
+ for(const b of TOWN_BUILDINGS){const rx=b.w*.52,ry=rx*.42,cy2=b.y-6;
+  ctx.fillStyle='rgba(30,26,52,.55)';ctx.beginPath();
+  ctx.moveTo(b.x,cy2-ry);ctx.lineTo(b.x+rx,cy2);ctx.lineTo(b.x,cy2+ry);
+  ctx.lineTo(b.x-rx,cy2);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(245,158,11,.55)';ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle='rgba(196,181,253,.35)';ctx.lineWidth=2;ctx.beginPath();
+  ctx.moveTo(b.x,cy2-ry+16);ctx.lineTo(b.x+rx-32,cy2);ctx.lineTo(b.x,cy2+ry-16);
+  ctx.lineTo(b.x-rx+32,cy2);ctx.closePath();ctx.stroke()}
+ // plaza diamond inlay around the fountain landmark
+ for(const[rx,col,lw]of[[880,'rgba(245,158,11,.26)',4],[760,'rgba(167,139,250,.22)',3]]){
+  ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
+  ctx.moveTo(2600,1960-rx/2);ctx.lineTo(2600+rx,1960);ctx.lineTo(2600,1960+rx/2);
+  ctx.lineTo(2600-rx,1960);ctx.closePath();ctx.stroke()}
  // v195: dashed avenue inlay removed (Harper: no guide lines across roads)
 }
 // shortest gate-to-gate route across the world grid (for arrow + map)
@@ -630,9 +670,9 @@ function huntTarget(){const n=sealedCount();if(n>=18)return null;
  if(stage===2||stage===4)return{id:'templehome',god:null,x:2600,y:1900,
   label:'YOUR TEMPLE',color:'#c084fc'};
  if(stage<=1&&!sealed.kaelithra)return{id:'eldermere',god:'kaelithra',
-  x:2600,y:1900,label:'KAELITHRA · ELDERMERE',color:GODS.kaelithra.color};
+  x:1100,y:620,label:'KAELITHRA · EMBERFALL CALDERA',color:GODS.kaelithra.color};
  if(stage===3&&!sealed.vaelthorne)return{id:'vaelthorne',god:'vaelthorne',
-  x:2600,y:1900,label:'VAELTHORNE · HUNTING GROUNDS',color:GODS.vaelthorne.color};
+  x:4050,y:880,label:'VAELTHORNE · THORNWILD MAZE',color:GODS.vaelthorne.color};
  let pool=MAP_DEFS.filter(d=>!sealed[d[1]]);
  const noVor=pool.filter(d=>d[1]!=='vorathiel');if(noVor.length)pool=noVor;
  const staged=pool.filter(d=>!(d[1]==='vaelthorne'&&stage<3));
@@ -975,9 +1015,9 @@ function drawNeighborChunks(camX,camY){const vw=viewW/CAM_ZOOM;
    const base=buildTempleBase();
    if(base)ctx.drawImage(base.canvas,base.ox,base.oy,base.w,base.h);
    drawTempleAltarPieces(false);drawTempleAltarPieces(true);drawTempleAltarPlaque()}
-  else if(id==='eldermere'){drawFireAltarBack();
-   drawPropsGround(window._elderProps||regionProps(id))}
-  else if(id==='vaelthorne'){drawForestAltarBack();
+  else if(id==='eldermere'){drawEmberfallGround();
+   drawPropsGround(regionProps(id))}
+  else if(id==='vaelthorne'){drawThornwildGround();
    drawPropsGround(regionProps(id))}
   else if(id==='aeralis'){drawWindAltarBack();
    drawPropsGround(regionProps(id))}
@@ -1081,7 +1121,7 @@ function spawnNextGod(quiet){if(boss||!P)return;
  // the far edge of its territory does not start the boss fight.
  if(Math.hypot(P.x-sp[0],P.y-sp[1])>1900)return; // v110 Lumivara field
  if(id==='vaelthorne'&&stage<3&&sealedCount()<2){
-  if(!quiet)say('The Hunting Grounds are quiet... Vaelthorne will come once Kaelithra is imprisoned in your temple.',300);return}
+  if(!quiet)say('Thornwild Maze is quiet... Vaelthorne will come once Kaelithra is imprisoned in your temple.',300);return}
  if(id==='vorathiel'&&sealedCount()<17){ // the final god comes last
   if(!quiet)say('The God-Eater Rift is silent. Vorathiel will come when the other 17 gods are sealed ('+sealedCount()+'/17).',320);return}
  spawnBoss(id,GODS[id].name,GODS[id].hp,sp[0],sp[1],GODS[id].color);
@@ -1194,7 +1234,7 @@ function questText(){const n=sealedCount();
   return['Havenreach Town — safe','Shop · Quests · Inn · Storage — talk with [E]']}
  if(boss)return['Quest: Seal '+boss.name.split(' —')[0]+' ('+n+'/18)','Weaken '+boss.name.split(' —')[0]+' to 20%, then [E] seal'+(boss.gate?' · Lv.'+boss.gate+' god':'')];
  if(stage===2)return['Quest: Build Altar + Fire Cell','Walk west to YOUR TEMPLE (between Eldermere and Havenreach), then [E] at the Void Seal Altar'];
- if(stage===3)return['Quest: Hunt Vaelthorne ('+n+'/18)','Vaelthorne stalks the Hunting Grounds, east of Eldermere — take the EAST gate'];
+ if(stage===3)return['Quest: Hunt Vaelthorne ('+n+'/18)','Vaelthorne waits on the Thornlord Plateau, far NE of Thornwild Maze — east of Eldermere, then follow the dirt path'];
  if(stage===4)return['Quest: Build Vaelthorne Cell','Walk home to YOUR TEMPLE, then [E] at the altar'];
  if(n>=18)return['Quest: Complete — 18/18','Aevharis is free. Press E at your temple altar to relive the ending.'];
  if(quest&&Math.floor(time/240)%2===1)return questTitle(quest);
@@ -1501,6 +1541,38 @@ function regionProps(id){const R=REGIONS[id];if(id==='sealhalls'||id==='havenrea
    !(id==='templehome'&&Math.hypot(x-2600,y-2540)<380)&& // v207 hero spawn clear
    !(id==='templehome'&&((x<980&&y<760)||(x>W-980&&y<760)||(x<980&&y>H-760)||(x>W-980&&y>H-760)))&& // v207 HUD corners clear
    !props.some(q=>Math.hypot(q[1]-x,q[2]-y)<(id==='templehome'?255:145)); // v207 min dist
+ if(id==='eldermere'){ // v228 EMBERFALL dense ember flora (generated iso assets)
+  let _sd=228;const rnd=()=>{_sd|=0;_sd=_sd+0x6D2B79F5|0;let t=Math.imul(_sd^_sd>>>15,1|_sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const flora=[['ef228tree',300],['ef228tree',260],['ef228rock',170],['efireoak',270],['efirepine',260],['ef228rock',120]];
+  for(let y=300;y<H-240;y+=265)for(let x=300;x<W-240;x+=265){
+   const x2=Math.round(x+(rnd()-.5)*160),y2=Math.round(y+(rnd()-.5)*140);
+   if(rnd()<.44)continue;
+   if(emberfallLava(x2,y2))continue;
+   if(EMBER_BRIDGES.some(bx=>Math.abs(x2-bx)<300&&Math.abs(y2-emberRiverY(bx))<560))continue;
+   if(Math.hypot(x2-1100,y2-620)<820)continue; // throne island clear
+   if(gatesOf(id).some(g=>Math.hypot(x2-Math.max(200,Math.min(W-200,g.x)),y2-Math.max(200,Math.min(H-200,g.y)))<380))continue;
+   const f=flora[Math.floor(rnd()*flora.length)];
+   props.push([f[0],x2,y2,Math.round(f[1]*(0.8+rnd()*0.45)),rnd()<.5])}
+  props.push(['ef228tree',420,430,430,false],['ef228tree',1800,430,430,true],
+   ['ef228rock',560,760,230,false],['ef228rock',1660,760,230,true]); // throne backdrop flanks
+ }
+ if(id==='vaelthorne'){ // v227 THORNWILD MAZE dense iso flora (real prototype assets)
+  let _sd=227;const rnd=()=>{_sd|=0;_sd=_sd+0x6D2B79F5|0;let t=Math.imul(_sd^_sd>>>15,1|_sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const flora=[['tw227tree',300],['tw227pitcher',190],['tw227flower',86],['tw227rock',104],['tw227grass',74],['tw227bramble',150],['vaeloak',280],['vaelwillow',260]];
+  for(let y=300;y<H-240;y+=215)for(let x=300;x<W-240;x+=215){
+   const x2=Math.round(x+(rnd()-.5)*150),y2=Math.round(y+(rnd()-.5)*130);
+   if(rnd()<.30)continue;
+   if(thornwildPathDist(x2,y2)<210)continue; // dirt path stays walkable/readable
+   if(Math.hypot((x2-1350)/620,(y2-2820)/430)<1.15)continue; // pond
+   if(Math.hypot(x2-4050,y2-880)<780)continue; // boss plateau clear
+   if(gatesOf(id).some(g=>Math.hypot(x2-Math.max(200,Math.min(W-200,g.x)),y2-Math.max(200,Math.min(H-200,g.y)))<360))continue;
+   const f=flora[Math.floor(rnd()*flora.length)];
+   props.push([f[0],x2,y2,Math.round(f[1]*(0.8+rnd()*0.45)),rnd()<.5])}
+  // thorn throne backdrop flanking the plateau (behind boss, north side)
+  props.push(['tw227tree',3520,560,430,false],['tw227tree',4580,560,430,true],
+   ['tw227pitcher',3720,600,260,false],['tw227pitcher',4380,600,260,true],
+   ['tw227bramble',4050,520,230,false]);
+ }
  const kinds=R.propsKinds||['rotree','tree','pine','rotree']; // BUILD v97: prop kinds per god map
  let ki=0;const put=(x,y,h)=>{if(clear(x,y))props.push([kinds[ki++%kinds.length],x,y,h||132,(ki%2)===0])};
  // two neat staggered rows along every edge (outer 215, inner 400)
@@ -1513,7 +1585,7 @@ function regionProps(id){const R=REGIONS[id];if(id==='sealhalls'||id==='havenrea
  for(let y=470;y<=H-470;y+=260){put(215,y,276);put(W-215,y,276)}
  for(let y=600;y<=H-600;y+=260){put(400,y,236);put(W-400,y,236)}
  // ordered 3x2 groves tucked into the four corners
- for(const [gx,gy] of [[760,760],[W-760,760],[760,H-760],[W-760,H-760]]){
+ for(const [gx,gy] of ((id==='vaelthorne'||id==='eldermere')?[]:[[760,760],[W-760,760],[760,H-760],[W-760,H-760]])){ // v228 no generic corner groves in Emberfall
   if(id==='havenreach'&&gy<1000)continue; // v119: no north corner groves by the top wall either
   for(let r2=0;r2<2;r2++)for(let c2=0;c2<3;c2++)put(gx+(c2-1)*210,gy+(r2-.5)*210,220)}
  // one neat rock ring inside the tree rows (v165: none in Eldermere — road stones removed)
@@ -1542,7 +1614,7 @@ function drawPropSprite(p){const[kind,x,y,h,flip]=p;
 function drawPropsGround(list){for(const p of list)if(inView(p[1],p[2],440))drawPropGround(p);
  for(const p of list)if((!P||p[2]<=P.y+34)&&inView(p[1],p[2],440))drawPropSprite(p)}
 function drawPropsFore(list){for(const p of list)if(P&&p[2]>P.y+34&&inView(p[1],p[2],440))drawPropSprite(p)}
-function currentProps(){return area==='eldermere'?(window._elderProps||[]):regionProps(area)}
+function currentProps(){return regionProps(area)} // v228 eldermere props = regionProps ember flora
 // ===== BUILD v98: MAP AUDIT + ELEMENT ORNAMENTS + ATMOSPHERE =====
 // Audit of all 18 god maps (houses / roads / rivers / plaza / dock):
 // every map's ground+detail tiles, props and objects were checked tile
@@ -1928,7 +2000,19 @@ const TILEMAPS={"eldermere":{"ground":"1x74,3x4,1x16,3x6,1x11,3x1,1x7,3x4,1x2,3x
    {type:'monster_spawn',name:'monster_spawn',x:4700,y:3200,species_index:2},
    {type:'monster_spawn',name:'monster_spawn',x:1600,y:3200,species_index:1}]}
 const _tmCache={},_tmCanvas={},_tmThumb={};
-function minimapImg(){const src=_tmCanvas[area];if(!src)return null; // BUILD v98: old worldmap painting (river/roads/houses) deleted
+function minimapImg(){
+ if(area==='eldermere'){ // v228 schematic: lava diagonal + bridges + NW throne
+  if(!_tmThumb.eldermere){const c=document.createElement('canvas');c.width=176;c.height=130;
+   const g=c.getContext('2d');g.fillStyle='#2a2320';g.fillRect(0,0,176,130);
+   g.strokeStyle='#f97316';g.lineWidth=9;g.beginPath();
+   g.moveTo(0,900/H*130);g.lineTo(176,(900+.30*W)/H*130);g.stroke();
+   g.strokeStyle='#d6c9b8';g.lineWidth=4;
+   for(const bx of[2000,3900]){const mx=bx/W*176,my=(900+.30*bx)/H*130;
+    g.beginPath();g.moveTo(mx,my-13);g.lineTo(mx,my+13);g.stroke()}
+   g.fillStyle='#fbbf24';g.beginPath();g.arc(1100/W*176,620/H*130,5,0,6.29);g.fill();
+   _tmThumb.eldermere=c}
+  return _tmThumb.eldermere}
+ const src=_tmCanvas[area];if(!src)return null; // BUILD v98: old worldmap painting (river/roads/houses) deleted
  if(!_tmThumb[area]){const c=document.createElement('canvas');c.width=176;c.height=130;
   c.getContext('2d').drawImage(src,0,0,176,130);_tmThumb[area]=c}
  return _tmThumb[area]}
@@ -1981,6 +2065,260 @@ function drawTilemapSlice(rid,ox,oy,camX,camY){const c=chunkCanvas(rid);if(!c)re
  ctx.drawImage(c,vx0*.75,vy0*.75,(vx1-vx0)*.75,(vy1-vy0)*.75,vx0,vy0,vx1-vx0,vy1-vy0);return true} // v125 3/4-scale ground
 function drawTilemap(rid){
  return drawTilemapSlice(rid,0,0,window._camX||0,window._camY||0)}
+// ===== BUILD v227 THORNWILD MAZE ISOMETRIC (Harper: dunia god beda
+// konsep, jangan altar kuil di tengah semua) =====
+// Vaelthorne's world is now the isometric Thornwild from the approved
+// prototype, integrated into the real 5200x3800 map: 2:1 diamond ground
+// tiles, winding dirt path west gate -> NE boss plateau, pond SW, dense
+// root-tree / pitcher-plant flora. Boss + 3 support live on the plateau
+// at the far NE end (4050,880). Movement/collision stay on the game axes
+// (same honest limit as v226 town: iso look, not rotated projection).
+function thornwildPathY(x){const t=Math.max(0,Math.min(1,x/4050));
+ return 1900+(880-1900)*t+Math.sin(t*9.4)*300*(1-t*.55)}
+function thornwildPathDist(x,y){return Math.abs(y-thornwildPathY(x))}
+function _twDiamond(cx,cy,w,h,fill){ctx.beginPath();ctx.moveTo(cx,cy-h/2);
+ ctx.lineTo(cx+w/2,cy);ctx.lineTo(cx,cy+h/2);ctx.lineTo(cx-w/2,cy);
+ ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}}
+function drawThornwildGround(){
+ const gImg=IMG.tw227ground,pImg=IMG.tw227path;
+ const vx0=(window._camX||0)-260,vy0=(window._camY||0)-260;
+ const vx1=vx0+viewW/CAM_ZOOM+520,vy1=vy0+VIEW_H+520;
+ // pond SW (under tiles edge glow first)
+ _twDiamond(1350,2820,1240,860,'#1d3a5f');
+ _twDiamond(1350,2820,1080,740,'#2a4a6d');
+ ctx.fillStyle='rgba(160,220,255,.16)';ctx.beginPath();
+ ctx.ellipse(1350,2790,330,120,0,0,6.29);ctx.fill();
+ // iso diamond tiles 192x96, staggered rows, view-culled
+ const TW2=192,TH2=96;
+ ctx.fillStyle='#37302b';ctx.fillRect(vx0,vy0,vx1-vx0,vy1-vy0); // base under diamonds, no gaps
+ const r0=Math.max(0,Math.floor(vy0/(TH2/2))-1),r1=Math.min(Math.ceil(H/(TH2/2))+1,Math.ceil(vy1/(TH2/2))+1);
+ for(let r=r0;r<r1;r++){const cy=r*(TH2/2),off=(r%2)?TW2/2:0;
+  const c0=Math.max(-1,Math.floor((vx0-off)/TW2)-1),c1=Math.min(Math.ceil(W/TW2)+1,Math.ceil((vx1-off)/TW2)+1);
+  for(let c=c0;c<c1;c++){const cx=c*TW2+off;
+   if(Math.hypot((cx-1350)/620,(cy-2820)/430)<0.92)continue; // pond water shows
+   const onPath=thornwildPathDist(cx,cy)<150&&cx<4250;
+   const img=onPath?pImg:gImg;
+   if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,cx-TW2/2,cy-TH2/2,TW2,TH2);
+   else _twDiamond(cx,cy,TW2+1,TH2+1,onPath?'#5d4a38':'#3d2f4a')}}
+ // soften diamond checker with violet-green wash, then dirt path band
+ ctx.fillStyle='rgba(24,44,34,.52)';ctx.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
+ ctx.lineCap='round';ctx.lineJoin='round';
+ for(const [wd,col] of [[300,'rgba(74,56,38,.55)'],[210,'rgba(96,74,48,.60)'],[120,'rgba(122,96,62,.55)']]){
+  ctx.strokeStyle=col;ctx.lineWidth=wd;ctx.beginPath();
+  for(let x=0;x<=4050;x+=150){const y=thornwildPathY(x);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+  ctx.stroke()}
+ // boss plateau NE: detailed generated real-sprite platform (v229)
+ const px=4050,py=880,pl=IMG.tw229plateau;
+ // grounded cast shadow first; sprite itself carries terraces, cliff
+ // faces, south stairs, roots, crystals, bones and antler totems.
+ ctx.fillStyle='rgba(0,0,0,.34)';ctx.beginPath();
+ ctx.ellipse(px+55,py+470,760,105,.03,0,6.29);ctx.fill();
+ if(pl&&pl.complete&&pl.naturalWidth){
+  // squash the tall generated cliff into the game's 2:1 iso plane.
+  // Top flagstone court stays centred under Vaelthorne; carved stair
+  // lands on the south path apron, not floating over the field.
+  ctx.drawImage(pl,px-850,py-405,1700,900);
+ }else{ // loading fallback, replaced as soon as chunk arrives
+  _twDiamond(px,py,1520,860,'#463653');_twDiamond(px,py,1360,760,'#4c3a5c')}
+ // living crystal glow + drifting spores over the detailed court
+ for(const [gx,gy,gr] of [[px,py-330,150],[px-500,py-80,90],[px+505,py-55,95],[px+390,py+155,80]]){
+  const grd=ctx.createRadialGradient(gx,gy,0,gx,gy,gr);
+  grd.addColorStop(0,'rgba(110,255,170,.20)');grd.addColorStop(1,'rgba(110,255,170,0)');
+  ctx.fillStyle=grd;ctx.beginPath();ctx.arc(gx,gy,gr,0,6.29);ctx.fill()}
+ // worn dirt apron meets the foot of the carved south stairs
+ if(pImg&&pImg.complete&&pImg.naturalWidth)
+  for(let i=0;i<4;i++)ctx.drawImage(pImg,px-96+(i%2)*70,py+455+i*58,192,96);
+}
+function drawThornwildFront(){
+ // soft front cliff shadow so plateau reads raised in front of hero feet
+ ctx.fillStyle='rgba(0,0,0,.20)';ctx.beginPath();
+ ctx.ellipse(4050,880+585,620,64,0,0,6.29);ctx.fill();
+}
+// ===== BUILD v230 GROUNDED PLATEAU + MAGMA COLLISION (Harper: map luas buat
+// farming, letak dewa jangan identik) =====
+// Kaelithra's world: wide 5200x3800 basalt/ash caldera split by a
+// diagonal lava river (NW->SE). Obsidian Throne at the far NW
+// (1100,620) — opposite corner from Vaelthorne's NE plateau — reached
+// from the west gate by two basalt bridges. Centre grand altar and
+// its collision are deleted; the centre is open farming ground.
+// 3 hunting sub-zones: ash fields S, lava bank NE, burnt forest W.
+// Diamond ground is deliberately subtle (low-contrast tiles + wash),
+// softer than v227's checkerboard. Movement axes unchanged.
+const EMBER_BRIDGES=[2000,3900];
+function emberRiverY(x){return 900+.30*x} // v228 centre (2600,1900) stays clear south-bank farming ground
+function emberLavaDist(x,y){return Math.abs(y-emberRiverY(x))/1.063}
+function emberOnBridge(x,y){return EMBER_BRIDGES.some(bx=>
+ Math.abs(x-bx)<175&&Math.abs(y-emberRiverY(bx))<460)}
+function emberfallLava(x,y){return emberLavaDist(x,y)<150&&!emberOnBridge(x,y)}
+function emberBridgeWaypoint(m,tx,ty){ // v230 opposite banks: route via nearest basalt bridge, never through magma
+ if(area!=='eldermere')return null;
+ const sm=(m.y+30-emberRiverY(m.x))>=0?1:-1,st=(ty+30-emberRiverY(tx))>=0?1:-1;
+ if(sm===st)return null;
+ const bx=EMBER_BRIDGES.reduce((a,b)=>Math.abs(b-m.x)<Math.abs(a-m.x)?b:a);
+ if(Math.abs(m.x-bx)<175)return{x:bx,y:emberRiverY(bx)-sm*520}; // aligned/on deck: cross to far foot
+ return{x:bx,y:emberRiverY(bx)+sm*520}} // head for the bridge foot on my bank
+function emberfallMonCollide(m,ox,oy){ // v230 Harper: "monster kenapa bisa lewat sungai magma" — same lava banks bind every monster/companion; bridges still cross
+ if(area!=='eldermere')return;
+ const f=emberfallCollide({x:m.x,y:m.y+30},{x:ox,y:oy+30});
+ m.x=f.x;m.y=f.y-30}
+function emberfallCollide(f,prev){ // lava banks solid, bridges cross
+ if(!emberfallLava(f.x,f.y))return f;
+ const side=(prev.y-emberRiverY(prev.x))>=0?1:-1; // stay on the bank you came from
+ f.y=emberRiverY(f.x)+side*162*1.063; // v230 margin: feet never touch the lava edge
+ if(emberOnBridge(f.x,f.y))return f;
+ return f}
+function drawEmberfallGround(){
+ const gImg=IMG.ef228ground,aImg=IMG.ef228ash,lImg=IMG.ef228lava;
+ const vx0=(window._camX||0)-260,vy0=(window._camY||0)-260;
+ const vx1=vx0+viewW/CAM_ZOOM+520,vy1=vy0+VIEW_H+520;
+ const TW2=192,TH2=96;
+ const r0=Math.max(0,Math.floor(vy0/TH2)-1),r1=Math.min(Math.ceil(H/TH2)+1,Math.ceil(vy1/TH2)+1);
+ for(let r=r0;r<r1;r++){const cy=r*TH2,off=(r%2)?TW2/2:0;
+  const c0=Math.max(-1,Math.floor((vx0-off)/TW2)-1),c1=Math.min(Math.ceil(W/TW2)+1,Math.ceil((vx1-off)/TW2)+1);
+  for(let c=c0;c<c1;c++){const cx=c*TW2+off;
+   if(emberLavaDist(cx,cy)<190)continue; // lava drawn in second pass, continuous
+   const ash=cy>emberRiverY(cx)+260||((cx*7+cy*13)%5===0&&cx<1800);
+   const img=ash?aImg:gImg;
+   ctx.globalAlpha=.38; // subtle diamond: texture whispers over base
+   if(img&&img.complete&&img.naturalWidth)ctx.drawImage(img,cx-TW2/2,cy-TH2/2,TW2,TH2);
+   else _twDiamond(cx,cy,TW2+1,TH2+1,ash?'#4a423c':'#332e2c');
+   ctx.globalAlpha=1}}
+ // unify wash: keeps 2:1 diamond readability, kills harsh checkerboard
+ ctx.fillStyle='rgba(32,24,20,.34)';ctx.fillRect(vx0,vy0,vx1-vx0,vy1-vy0);
+ // dark basalt banks framing the flow (widest first), so the river
+ // reads as a river cut into rock, not a thin orange band
+ ctx.lineCap='round';
+ for(const [lw,col] of [[462,'#120c0a'],[424,'#20130e'],[396,'#331a0d']]){
+  ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
+  ctx.moveTo(-180,emberRiverY(-180));ctx.lineTo(W+180,emberRiverY(W+180));ctx.stroke()}
+ // lava river second pass: full-strength diamonds, no basalt overlap
+ for(let r=r0*2;r<r1*2;r++){const cy=r*(TH2/2),off=(r%2)?TW2/2:0; // 48px rows: full view height
+  const c0=Math.max(-1,Math.floor((vx0-off)/TW2)-1),c1=Math.min(Math.ceil(W/TW2)+1,Math.ceil((vx1-off)/TW2)+1);
+  for(let c=c0;c<c1;c++){const cx=c*TW2+off;
+   if(emberLavaDist(cx,cy)>=190)continue;
+   if(lImg&&lImg.complete&&lImg.naturalWidth)ctx.drawImage(lImg,cx-TW2/2,cy-TH2/2,TW2,TH2);
+   else _twDiamond(cx,cy,TW2+1,TH2+1,'#c2410c')}}
+ // lava glow breathing over the river band
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ ctx.globalAlpha=.13+.04*Math.sin(time/13);ctx.strokeStyle='#f97316';
+ ctx.lineWidth=300;ctx.lineCap='round';ctx.beginPath();
+ ctx.moveTo(-100,emberRiverY(-100));ctx.lineTo(W+100,emberRiverY(W+100));ctx.stroke();
+ ctx.restore();ctx.globalAlpha=1;
+ // bright flow centre + glowing bank rims (visible beside/under decks)
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ ctx.globalAlpha=.13+.04*Math.sin(time/11);ctx.strokeStyle='#fb923c';
+ ctx.lineWidth=110;ctx.beginPath();
+ ctx.moveTo(-180,emberRiverY(-180));ctx.lineTo(W+180,emberRiverY(W+180));ctx.stroke();
+ ctx.restore();ctx.globalAlpha=1;
+ // v231: dashed bank rim lines deleted (Harper: garis-garis)
+ // FLAT basalt bridge decks over the lava (runs N-S, plan view)
+ for(const bx of EMBER_BRIDGES){const by=emberRiverY(bx),
+   x0=bx-175,x1=bx+175,y0=by-430,y1=by+430; // = collision corridor
+  if(x1+40<vx0||x0>vx1||y1+40<vy0||y0>vy1)continue;
+  // v231 soft shadow on the lava: overlapping ellipses, NO box outline
+  for(let i=0;i<9;i++){const sy=y0+60+i*96;
+   const sg=ctx.createRadialGradient(bx+34,sy,10,bx+34,sy,215);
+   sg.addColorStop(0,'rgba(0,0,0,.42)');sg.addColorStop(1,'rgba(0,0,0,0)');
+   ctx.fillStyle=sg;ctx.beginPath();
+   ctx.ellipse(bx+34,sy,215,86,0,0,6.29);ctx.fill()}
+  // flat abutment pads seated on both banks, wings clear of the deck
+  for(const ay of [y0-64,y1+64]){ // v231 organic abutment, no outline
+   for(const [ox,oy,rw,col] of [[0,10,300,'#2b2320'],[-120,26,190,'#2b2320'],
+     [130,24,185,'#2b2320'],[0,0,248,'#3a302a'],[-90,14,150,'#42362e'],
+     [96,12,146,'#42362e']]){
+    ctx.fillStyle=col;ctx.beginPath();
+    ctx.ellipse(bx+ox,ay+oy,rw,rw*.34,ox/900,0,6.29);ctx.fill()}}
+  // low slab thickness: east + south faces only, deck stays horizontal
+  ctx.fillStyle='#151013';ctx.beginPath();
+  ctx.moveTo(x1,y0);ctx.lineTo(x1+22,y0+24);ctx.lineTo(x1+22,y1+24);
+  ctx.lineTo(x1,y1);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#1f171b';ctx.beginPath();
+  ctx.moveTo(x0,y1);ctx.lineTo(x1,y1);ctx.lineTo(x1+22,y1+24);
+  ctx.lineTo(x0+22,y1+24);ctx.closePath();ctx.fill();
+  // deck top: basalt slabs in plan (rows across the walk direction)
+  ctx.fillStyle='#38302e';ctx.fillRect(x0,y0,350,860);
+  if(gImg&&gImg.complete&&gImg.naturalWidth){ctx.save();
+   ctx.beginPath();ctx.rect(x0,y0,350,860);ctx.clip();ctx.globalAlpha=.58;
+   for(let r=0;r<10;r++)for(let c=0;c<3;c++)
+    ctx.drawImage(gImg,x0-30+c*150+(r%2)*70,y0+r*92,192,96);
+   ctx.restore();ctx.globalAlpha=1}
+  // v231 worn stone shading only — slab grid / joint lines deleted
+  for(let i=0;i<26;i++){const sd=Math.sin(bx*.61+i*2.17)*43758.5,
+    fx=sd-Math.floor(sd),sd2=Math.sin(bx*.43+i*3.71)*12543.8,
+    fy=sd2-Math.floor(sd2);
+   ctx.fillStyle=i%2?'rgba(255,235,210,.05)':'rgba(0,0,0,.11)';
+   ctx.beginPath();ctx.ellipse(x0+40+fx*270,y0+30+fy*800,
+    46+fx*70,20+fy*26,fx-.5,0,6.29);ctx.fill()}
+  // centre walkway sheen (soft, no trim lines)
+  const wg=ctx.createLinearGradient(bx-120,0,bx+120,0);
+  wg.addColorStop(0,'rgba(255,220,180,0)');
+  wg.addColorStop(.5,'rgba(255,220,180,.08)');
+  wg.addColorStop(1,'rgba(255,220,180,0)');
+  ctx.fillStyle=wg;ctx.fillRect(bx-120,y0,240,860);
+  // glowing ember cracks in the stone (deterministic per bridge)
+  ctx.strokeStyle='rgba(249,115,22,.48)';ctx.lineWidth=3;ctx.lineCap='round';
+  for(let i=0;i<12;i++){const seed=Math.sin(bx*.37+i*2.39)*43758.5,
+    fx=seed-Math.floor(seed),cx=x0+56+fx*238,cy=y0+52+i*70;
+   ctx.beginPath();ctx.moveTo(cx-30,cy+fx*10);
+   ctx.lineTo(cx-6,cy+16-fx*8);ctx.lineTo(cx+14,cy+8+fx*12);
+   ctx.lineTo(cx+32,cy+20-fx*10);ctx.stroke()}
+  // low rails: curb strip + posts with ember caps, walkway kept clear
+  for(const sgn of [-1,1]){const rx=bx+sgn*156;
+   // v231 broken curb stones, no continuous straight rail lines
+   for(let i=0;i<22;i++){const cy2=y0+22+i*39+((i*29)%13)-6;
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();
+    ctx.ellipse(rx+5,cy2+9,25,11,0,0,6.29);ctx.fill();
+    ctx.fillStyle=i%2?'#4a3d36':'#53443a';ctx.beginPath();
+    ctx.ellipse(rx,cy2,24,17,((i*31)%20-10)/50,0,6.29);ctx.fill();
+    ctx.fillStyle='rgba(255,235,210,.10)';ctx.beginPath();
+    ctx.ellipse(rx-6,cy2-6,13,7,-.3,0,6.29);ctx.fill()}
+   for(let i=0;i<=6;i++){const py2=y0+18+i*137;
+    ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();
+    ctx.ellipse(rx+7,py2+17,25,8,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#57463c';ctx.fillRect(rx-21,py2-15,42,32);
+    ctx.fillStyle='#6b574a';ctx.fillRect(rx-21,py2-15,42,10);
+    ctx.fillStyle='#fb923c';ctx.beginPath(); // ember cap diamond
+    ctx.moveTo(rx,py2-9);ctx.lineTo(rx+8,py2+1);ctx.lineTo(rx,py2+11);
+    ctx.lineTo(rx-8,py2+1);ctx.closePath();ctx.fill()}}
+  // end steps where deck meets each bank (bands across, flat)
+  for(const ey of [y0+16,y1-16]){ // v231 soft threshold, no gold line
+   const tg=ctx.createRadialGradient(bx,ey,20,bx,ey,210);
+   tg.addColorStop(0,'rgba(0,0,0,.30)');tg.addColorStop(1,'rgba(0,0,0,0)');
+   ctx.fillStyle=tg;ctx.beginPath();
+   ctx.ellipse(bx,ey,210,52,0,0,6.29);ctx.fill()}}
+ // throne island NW: raised basalt diamond, cliff faces SW/SE
+ const px=1100,py=620;
+ ctx.fillStyle='#1c1512';ctx.beginPath();
+ ctx.moveTo(px+820,py);ctx.lineTo(px,py+460);ctx.lineTo(px,py+460+140);
+ ctx.lineTo(px+820,py+140);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#2a201c';ctx.beginPath();
+ ctx.moveTo(px-820,py);ctx.lineTo(px,py+460);ctx.lineTo(px,py+460+140);
+ ctx.lineTo(px-820,py+140);ctx.closePath();ctx.fill();
+ _twDiamond(px,py,1640,920,'#3d322c');
+ _twDiamond(px,py,1300,730,'#453831');
+ if(gImg&&gImg.complete&&gImg.naturalWidth){ctx.save();
+  _twDiamond(px,py,1300,730,null);ctx.clip();
+  for(let r=0;r<18;r++)for(let c=0;c<9;c++)
+   ctx.drawImage(gImg,px-860+c*192+(r%2)*96,py-440+r*48,192,96);
+  ctx.fillStyle='rgba(30,20,16,.30)';ctx.fillRect(px-820,py-460,1640,920);
+  ctx.restore()}
+ // v231: throne diamond outline deleted
+ // obsidian throne behind the god (generated sprite, grounded)
+ const tImg=IMG.ef228throne;
+ ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();
+ ctx.ellipse(px+30,py+96,300,46,0,0,6.29);ctx.fill();
+ drawGlow(px,py-180,380,'#f97316',.42+.08*Math.sin(time/9));
+ if(tImg&&tImg.complete&&tImg.naturalWidth){
+  const th=410,tw=th*tImg.naturalWidth/tImg.naturalHeight; // v228 fix: god reads large in front, horns clear of top HUD
+  ctx.drawImage(tImg,px-tw/2,py+112-th,tw,th)}
+ drawGlow(px,py-160,260,'#f97316',.20+.06*Math.sin(time/9));
+}
+function drawEmberfallFront(){
+ ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();
+ ctx.ellipse(1100,620+600,640,60,0,0,6.29);ctx.fill();
+ if(P&&Math.hypot(P.x-1100,P.y-620)<950)
+  drawWorldLabel('OBSIDIAN THRONE — KAELITHRA, GODDESS OF FIRE',1100,1120,'#fb923c',760);
+}
 function drawRegionGround(){
  if(area==='havenreach'){if(!drawTilemap(area)){ctx.fillStyle='#2e4630';ctx.fillRect(0,0,W,H)}
   drawTownGround();drawPropsGround(regionProps(area));drawOrnaments(false);return} // BUILD v113 safe town
@@ -1989,7 +2327,7 @@ function drawRegionGround(){
  if(!drawTilemap(area)){ctx.fillStyle='#274435';ctx.fillRect(0,0,W,H)}
  drawGateLanes(area); // BUILD v116 paved entrance lanes (none in Virell Vale, v121)
  if(area==='ondrelle')drawVirellGlow(); // BUILD v121 river-element glow
- if(area==='vaelthorne')drawForestAltarBack(); // v170 grand forest altar, old shrine floor deleted
+ if(area==='vaelthorne')drawThornwildGround(); // v227 iso diamond ground + path + pond + plateau, centre altar deleted
  if(area==='aeralis')drawWindAltarBack(); // v171 grand wind altar, old shrine floor deleted
  if(area==='goldric')drawHarvestAltarBack(); // v175 grand harvest altar, old shrine floor deleted
  if(area==='aurelith')drawDawnAltarBack(); // v176 grand dawn altar, old shrine floor deleted
@@ -5052,7 +5390,7 @@ function drawDayNight(camX,camY){
  if(cfg){const G=cfg.G();
   pool(ALTAR_CX,ALTAR_CY-40,430*CAM_ZOOM+120,cfg.col,.18+.04*Math.sin(time/11));
   for(const b of G.braziers)pool(b[0],b[1]-120,150*CAM_ZOOM+46,cfg.lamp,.25+.06*Math.sin(time/6+b[0]*.01));
-  const props=area==='eldermere'?(window._elderProps||regionProps(area)):regionProps(area);
+  const props=regionProps(area); // v228
   for(const p of props)pool(p[1],p[2]-p[3]*.62,110*CAM_ZOOM+32,cfg.tree,.10);
   if(boss&&boss.id===(REGIONS[area]||{}).god)pool(boss.x,boss.y-20,210*CAM_ZOOM+60,cfg.col,.18)}
  if(P)pool(P.x,P.y-10,150*CAM_ZOOM+40,cfg?cfg.hero:'#fde68a',.12); // hero readable
@@ -5314,9 +5652,7 @@ function drawShrinesFront(){
 // solid shrine collision per part, same rules as the grand altar
 function collideShrines(f,prev){
  for(const sh of shrinesIn(area)){
-  if(sh.id==='vaelthorne'){ // v170 forest altar collision (grand footprint)
-   if(Math.hypot(f.x-sh.x,f.y-sh.y)>820)continue;
-   const fp=collideGodAltar(f,prev,_FOREST_G);f.x=fp.x;f.y=fp.y;continue}
+  if(sh.id==='vaelthorne')continue; // v227 Thornwild: open plateau, no altar collision
   if(sh.id==='aeralis'){ // v171 wind altar collision (grand footprint)
    if(Math.hypot(f.x-sh.x,f.y-sh.y)>820)continue;
    const fp=collideGodAltar(f,prev,_WIND_G);f.x=fp.x;f.y=fp.y;continue}
@@ -7400,14 +7736,14 @@ const TOWN_TP_COST=20,TOWN_TP_CD=45; // fair: 20 coins out, free return, 45s sha
 // BUILD v117: front-facing top-down RPG facades in two aligned rows
 // (north row faces the plaza, south row faces its own street).
 const TOWN_BUILDINGS=[ // v191 white-gold / orange-roof set, aligned to grid plots
- {kind:'shop',spr:'t194shop',x:1970,y:1420,w:700,dh:540,label:'GENERAL SHOP',sub:'Mira · buy & sell',icon:'shop'},
- {kind:'inn',spr:'t194inn',x:3230,y:1420,w:560,dh:640,label:'HAVEN INN',sub:'Bram · rest & heal',icon:'inn'},
- {kind:'quest',spr:'t194quest',x:1970,y:2720,w:840,dh:620,label:'QUEST HALL',sub:'Captain Sera · quests',icon:'quest'},
- {kind:'storage',spr:'t194storage',x:3230,y:2720,w:780,dh:540,label:'STORAGE',sub:'Elder Wren · keep items',icon:'storage'},
- {kind:'house',spr:'t194house',x:650,y:1420,w:520,dh:480,label:'',sub:'',icon:''},
- {kind:'house',spr:'t194house',flip:1,x:4550,y:1420,w:520,dh:480,label:'',sub:'',icon:''},
- {kind:'house',spr:'t194house',flip:1,x:650,y:2720,w:520,dh:480,label:'',sub:'',icon:''},
- {kind:'house',spr:'t194house',x:4550,y:2720,w:520,dh:480,label:'',sub:'',icon:''}];
+ {kind:'shop',spr:'t226shop',x:1970,y:1420,w:700,dh:640,label:'GENERAL SHOP',sub:'Mira · buy & sell',icon:'shop'},
+ {kind:'inn',spr:'t226inn',x:3230,y:1420,w:560,dh:760,label:'HAVEN INN',sub:'Bram · rest & heal',icon:'inn'},
+ {kind:'quest',spr:'t226quest',x:1970,y:2720,w:840,dh:700,label:'QUEST HALL',sub:'Captain Sera · quests',icon:'quest'},
+ {kind:'storage',spr:'t226storage',x:3230,y:2720,w:780,dh:580,label:'STORAGE',sub:'Elder Wren · keep items',icon:'storage'},
+ {kind:'house',spr:'t226house',x:650,y:1420,w:520,dh:560,label:'',sub:'',icon:''},
+ {kind:'house',spr:'t226house',flip:1,x:4550,y:1420,w:520,dh:560,label:'',sub:'',icon:''},
+ {kind:'house',spr:'t226house',flip:1,x:650,y:2720,w:520,dh:560,label:'',sub:'',icon:''},
+ {kind:'house',spr:'t226house',x:4550,y:2720,w:520,dh:560,label:'',sub:'',icon:''}];
 const TOWN_DECOR=[]; // v191 explicit tidy trees / lamps / statues / towers
 {const add=(key,x,y,h,r,shadow)=>TOWN_DECOR.push({key,x,y,h,r,shadow:shadow||h*.72});
  // garden-plot trees: olive/blossom centred in plots, cypress in neat pairs
@@ -7422,9 +7758,9 @@ const TOWN_DECOR=[]; // v191 explicit tidy trees / lamps / statues / towers
   add(cy<1500?'t194blossom':'t194oak',cx-360,cy,270,42);add(cy<1500?'t194oak':'t194blossom',cx+360,cy,270,42)}
  // crystal lamps at avenue corners (never in road centres)
  for(const x of[1120,1540,2400,2800,3660,4080])for(const y of[470,910,1480,2320,2710,3110])
-  if(!(x>1620&&x<3580&&y>1300&&y<2500))add('t194lamp',x,y,250,26,90); // v192 none in clean plaza
+  if(!(x>1620&&x<3580&&y>1300&&y<2500))add('t226lamp',x,y,250,26,90); // v192 none in clean plaza
  // guardian statues in north gardens + crystal towers flanking gates
- add('t194statue',1970,500,430,86,330);add('t194statue',3230,500,430,86,330);
+ add('t226statue',1970,500,430,86,330);add('t226statue',3230,500,430,86,330);
 } // v192 grand portal pillars replace crystal towers at east gate
 // BUILD v119 (Harper: "Keranjang buah dan papan pengumuman hadap depan
 // gaya top down"): the fruit carts (red + blue) and the announcement /
@@ -7432,7 +7768,7 @@ const TOWN_DECOR=[]; // v191 explicit tidy trees / lamps / statues / towers
 // symmetric, slight top view of canopy/roof and counter, no isometric
 // side) in assets/town-stall-red.webp / town-stall-blue.webp /
 // town-board.webp, drawn upright with no sway/flip, tidy in place.
-const TOWN_STALLS=[{x:1380,y:1900,c:'#8a5cff',spr:'t194stallp'},{x:3820,y:1900,c:'#4f8a55',spr:'t194stallg'}]; // v194 volume stalls outside clean plaza
+const TOWN_STALLS=[{x:1380,y:1900,c:'#8a5cff',spr:'t226stall'},{x:3820,y:1900,c:'#4f8a55',spr:'t226stall'}]; // v194 volume stalls outside clean plaza
 // BUILD v118 (Harper: "Rapikan pot bunga hadap depan gaya top down..dan
 // kursi taman rapikan hadap depan gaya top down...hapus lampu bendera
 // kuning dan kurangi bendera di sekitar"): the six yellow flag-lamp
@@ -7697,11 +8033,11 @@ function drawTownBuilding(b){
    ctx.font='15px Georgia';ctx.fillStyle='#c4b5fd';ctx.fillText(b.sub,px+26,py+50)}}
 function drawTownStall(st){if(!inView(st.x,st.y,380))return;
  if(!townImg(st.spr)){drawTownStallVector(st);return}
- drawTownSprite(st.spr,st.x,st.y+48,400,{shadow:560}); // v194 volume stall, canopy from above
+ drawTownSprite(st.spr,st.x,st.y+48,430,{shadow:560,flip:st.x>2600}) // v226 iso stall, mirrored pair; // v194 volume stall, canopy from above
  drawGlow(st.x,st.y-120,86,'#a78bfa',.2+.07*Math.sin(time/9+st.x))}
 function drawTownBoard(){const{x,y}=TOWN_BOARD;if(!inView(x,y,340))return;
- if(!townImg('t194board')){drawTownBoardVector();return}
- drawTownSprite('t194board',x,y+38,252,{shadow:240}); // v194 quest board
+ if(!townImg('t226board')){drawTownBoardVector();return}
+ drawTownSprite('t226board',x,y+38,300,{shadow:240}) // v226 iso board; // v194 quest board
   drawIcon('quest',x-58,y-234,40);
   ctx.fillStyle='#fef3c7';ctx.font='bold 19px Georgia';ctx.textAlign='center';
   ctx.fillText('QUESTS',x+16,y-228);
@@ -7710,6 +8046,13 @@ function drawTownBoard(){const{x,y}=TOWN_BOARD;if(!inView(x,y,340))return;
   ctx.fillText(ready?'✓':'!',x,y-262+Math.sin(time/6)*4)}}
 function drawTownFountain(){const fx=2600,fy=2160;
  if(!inView(fx,1900,560))return;
+ if(townImg('t226fountain')){ // v226 iso diamond-basin fountain, orb baked seated in cup
+  drawTownSprite('t226fountain',fx,fy,520,{shadow:820});
+  ctx.fillStyle='rgba(224,242,254,.9)';
+  for(let i=0;i<14;i++){const p=((time*1.6+i*17)%68)/68,a=i*2.4;
+   ctx.beginPath();ctx.arc(fx+Math.cos(a)*(30+p*96),
+    1860+p*170-Math.sin(p*3.14)*40,2.4+p*2.2,0,6.29);ctx.fill()}
+  drawGlow(fx,1720,110,'#8b5cf6',.22+.07*Math.sin(time/8));return}
  if(!townImg('t194fountain'))return;
  drawTownSprite('t194fountain',fx,fy,500,{shadow:760}); // v194 volume fountain seated on plaza
  // v195 black seal orb SEATED in a basalt socket cup on the fountain's
@@ -8224,6 +8567,7 @@ function spawnEliteMonster(){if(area==='templehome'||area==='havenreach')return 
  if(wildMons.some(m=>m.eliteHunt))return null;
  const m=spawnOneMonster(true);if(!m)return null;
  const gate=monGateLv();m.eliteHunt=true;m.elite=true;m.rare=true;m.size=172;
+ if(area==='eldermere'){m.x=m.hx=m.tx=2000;m.y=m.hy=m.ty=1240} // v228 elite guards main bridge
  m.name='ELITE '+m.name;m.hp=m.maxhp=Math.round(m.maxhp*3.4+gate*22);
  m.dmg=Math.round(m.dmg*1.8);m.xpMul=3.2;return m} // v134 1 elite, distinct big silhouette
 function supportCount(){return wildMons.filter(m=>m.support).length}
@@ -8232,7 +8576,7 @@ function spawnSupportMonsters(cx,cy){ // exactly 3, once per map visit
  const list=(MONSTERS[area]||[]).slice(0,3);if(list.length<3)return;
  const godId=REGIONS[area]&&REGIONS[area].god,tier=godId&&GODS[godId]?GODS[godId].tier:1,n=sealedCount();
  const baseHp=Math.round((tier>=3?165:tier===2?130:95)*(1+.18*n)); // v167 guards tougher
- const offs=(area==='eldermere'||area==='vaelthorne'||area==='aeralis'||area==='goldric'||area==='aurelith'||area==='durnok'||area==='kazerath'||area==='ondrelle'||area==='marivelle'||area==='thalorune'||area==='ignivar'||area==='vharos'||area==='vexmora'||area==='aevaris'||area==='nocthelia'||area==='sylvarune'||area==='caelivorn'||area==='vorathiel')?[[-350,60],[350,60],[0,585]]:[[-350,60],[350,60],[0,485]]; // v171/v175/v176 grand altar stair foot clear // v166 south support clear of fire stair foot
+ const offs=area==='vaelthorne'?[[-360,20],[360,20],[0,170]]:area==='eldermere'?[[-340,180],[340,180],[0,360]]:((area==='eldermere'||area==='aeralis'||area==='goldric'||area==='aurelith'||area==='durnok'||area==='kazerath'||area==='ondrelle'||area==='marivelle'||area==='thalorune'||area==='ignivar'||area==='vharos'||area==='vexmora'||area==='aevaris'||area==='nocthelia'||area==='sylvarune'||area==='caelivorn'||area==='vorathiel')?[[-350,60],[350,60],[0,585]]:[[-350,60],[350,60],[0,485]]); // v228 emberfall throne support ring // v227 thornwild plateau // v171 grand altar stair foot clear // v166 south support clear of fire stair foot
  list.forEach((sp,i)=>{const gx=cx+offs[i][0],gy=cy+offs[i][1],elite=i===0;
   const hp=elite?Math.round(baseHp*2.2):baseHp;
   wildMons.push({id:sp[0],name:(elite?'ELITE ':'')+sp[1],role:sp[2],job:sp[3],x:gx,y:gy,hx:gx,hy:gy,tx:gx,ty:gy,
@@ -8242,6 +8586,9 @@ function spawnSupportMonsters(cx,cy){ // exactly 3, once per map visit
 function spawnGodGuards(id,x,y){spawnSupportMonsters(x,y)} // v123: the 3 support ARE the guards
 function monDocile(){const R=REGIONS[area];return R&&R.gods.length&&R.gods.every(g=>sealed[g])}
 function monZones(){
+ if(area==='eldermere')return[[900,3100],[2100,3300], // v228 ash fields (south)
+  [3100,1400],[4400,1800], // lava-bank hunting (north-east bank)
+  [650,2450],[1550,2850]]; // burnt forest (west/south-west)
  const objs=tileObjects(area,'monster_spawn').map(o=>[o.x,o.y]);
  if(objs.length)return objs;
  return [[700,600],[4500,600],[700,3200],[4500,3200],[2600,3250],[1300,2400],[3900,2400],[2600,650]]}
@@ -8259,7 +8606,8 @@ function spawnOneMonster(far){ // one HUNTING monster, least-represented type fi
   x=Math.max(BARRIER+90,Math.min(W-BARRIER-90,x));
   y=Math.max(BARRIER+90,Math.min(H-BARRIER-90,y));
    ok=Math.hypot(x-P.x,y-P.y)>(far?820:430)&&
-   Math.hypot(x-2600,y-1900)>980&& // v150 bigger centre altar stays clear
+   (area==='eldermere'?(Math.hypot(x-1100,y-620)>760&&!emberfallLava(x,y+30))
+    :Math.hypot(x-2600,y-1900)>980)&& // v228 throne clear + no lava spawns; v150 centre altar clear elsewhere
    !gatesOf(area).some(g=>Math.hypot(x-Math.max(220,Math.min(W-220,g.x)),
      y-Math.max(220,Math.min(H-220,g.y)))<340)&&
    !wildMons.some(m=>Math.hypot(x-m.x,y-m.y)<165)&&!tileBlocked(x,y+30)}
@@ -8287,7 +8635,7 @@ function spawnMonsters(){_monSeq=0;monRespawn=0;
  wildMons=[];
  for(let i=0;i<HUNT_CAP;i++)spawnOneMonster(false); // v134 6 types x 4
  spawnEliteMonster(); // + 1 elite
- spawnSupportMonsters(2600,1900)} // exactly 3 capturable support by the god
+ spawnSupportMonsters(REGIONS[area].arena[0],REGIONS[area].arena[1])} // exactly 3 capturable support by the god (v228: at its throne/plateau, not map centre)
 function spawnShards(){shards=[];if(area==='havenreach'||area==='sealhalls'||shardsGot[area]>=3)return; // v113 no shards in town
  const spots=[[330,330],[W-330,330],[330,H-330],[W-330,H-330],[W/2,320],[W/2,H-320]];
  let s=0;for(const c of area)s=s*31+c.charCodeAt(0);
@@ -8399,7 +8747,8 @@ function updateMonsters(){
    if(dP<154&&m.atkCd<=0){const l=dP||1;m.atkDx=(P.x-m.x)/l;m.atkDy=(P.y-m.y)/l;
     m.atkT=28;m.atkHit=false;m.atkCd=enraged?44:(m.eliteHunt?50:58);sfx('swing2')} // v168 attacks sooner, oftener
    else if(dP>70){const lead=Math.min(26,dP/18), // v168 intercept: cut off where the hero is running
-     tx=P.x+(P.vx||0)*lead-m.x,ty=P.y+(P.vy||0)*lead-m.y,tl=Math.hypot(tx,ty)||1;
+     wp=emberBridgeWaypoint(m,P.x,P.y), // v230 cross magma only on a bridge
+     tx=(wp?wp.x:P.x+(P.vx||0)*lead)-m.x,ty=(wp?wp.y:P.y+(P.vy||0)*lead)-m.y,tl=Math.hypot(tx,ty)||1;
     vx=tx/tl;vy=ty/tl;monSetDir(m,tx,ty);
     spd=(enraged?3.25:2.75)*(m.spdMul||1)*(dP>220?1.18:1)}} // v168 faster than a walking hero, surge from afar
   else if(m.support&&m.hp<=m.maxhp*.3){monSetDir(m,P.x-m.x,P.y-m.y)} // v124 exhausted support waits to be sealed
@@ -8408,6 +8757,7 @@ function updateMonsters(){
    if(d>14){vx=dx/d;vy=dy/d;spd=m.hunt?.92:.62;monSetDir(m,dx,dy)}} // v168 hunting patrols actively
   const _ox=m.x,_oy=m.y;
   m.x=Math.max(BARRIER+36,Math.min(W-BARRIER-36,m.x+vx*spd));m.y=Math.max(BARRIER+36,Math.min(H-BARRIER-36,m.y+vy*spd));
+  emberfallMonCollide(m,_ox,_oy); // v230 no magma crossing (wander/chase/lunge)
   // BUILD v128: step cycle is driven by distance actually travelled
   // (6-frame cycle, one frame per 24px like NPCs), amplitude eases in/out so
   // monsters settle still instead of bobbing in place.
@@ -8419,7 +8769,9 @@ function updateMonsters(){
    const a=wildMons[i],b=wildMons[j];if(a.envoy||b.envoy)continue;
    const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=(a.support||b.support)?96:78;
    if(d>0&&d<min){const push=(min-d)/d*.28;
-    a.x-=dx*push;a.y-=dy*push;b.x+=dx*push;b.y+=dy*push}}
+    const _ax=a.x,_ay=a.y,_bx=b.x,_by=b.y;
+    a.x-=dx*push;a.y-=dy*push;b.x+=dx*push;b.y+=dy*push;
+    emberfallMonCollide(a,_ax,_ay);emberfallMonCollide(b,_bx,_by)}} // v230 separation respects lava
   // BUILD v123: hunting monsters respawn continuously (one every
   // ~2.5s, far from the hero, least-represented of the 5 types) so
   // the field can be farmed forever. Support never respawns here.
@@ -8432,12 +8784,14 @@ function updateMonsters(){
   const slot={x:P.x-86+i*86,y:P.y+74};
   let tx=slot.x,ty=slot.y;
   if(target&&Math.hypot(target.x-P.x,target.y-P.y)<430){tx=target.x+(i-1)*64;ty=target.y+56}
-  const dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy);
+  const _cwp=emberBridgeWaypoint(c,tx,ty);if(_cwp){tx=_cwp.x;ty=_cwp.y} // v230 bridges only
+  const dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy),_cox=c.x,_coy=c.y;
   if(d>16){const sp=Math.min(3.4,d/14);c.x+=dx/d*sp;c.y+=dy/d*sp;c.phase=(c.phase||0)+sp/24;c.amp=Math.min(1,(c.amp||0)+.16);monSetDir(c,dx,dy)}else c.amp=Math.max(0,(c.amp||0)-.1) // v128 distance steps
   {const hd=Math.hypot(c.x-P.x,c.y-(P.y+26)); // v130 friendly spacing: step aside, never shove/lunge at the hero
    if(hd>0&&hd<58){c.x+=(c.x-P.x)/hd*(58-hd)*.6;c.y+=(c.y-(P.y+26))/hd*(58-hd)*.6}}
   c.x=Math.max(BARRIER+24,Math.min(W-BARRIER-24,c.x));
   c.y=Math.max(BARRIER+24,Math.min(H-BARRIER-24,c.y)); // v109 inside the barrier
+  emberfallMonCollide(c,_cox,_coy); // v230 companions use bridges too
   if(target&&c.atkCd<=0&&Math.hypot(target.x-c.x,target.y-c.y)<128){
    c.atkCd=Math.max(48,78-(c.lv||1)*2);c.atkT=18;monSetDir(c,target.x-c.x,target.y-c.y); // v163
    burst(target.x,target.y-16,'#67e8f9',12,3);ring(c.x,c.y+20,'#67e8f9',54,10,4);sfx('hit');
@@ -9662,7 +10016,7 @@ grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
   boss.hp=_clamp(_num(bs.hp,boss.maxhp),1,boss.maxhp);boss.weak=!!bs.weak;
   if(boss.weak)boss.hp=Math.min(boss.hp,Math.round(boss.maxhp*.2))}
  else if(area==='eldermere'&&!sealed.kaelithra)
-  spawnBoss('kaelithra','KAELITHRA — Goddess of Fire',260,2600,1995,'#ff7a2a');
+  spawnBoss('kaelithra','KAELITHRA — Goddess of Fire',260,1100,715,'#ff7a2a') // v228 NW throne;
  else if(area==='templehome'&&stage===5)
   spawnBoss('seraphine','SERAPHINE — Angel of War',380,
    templePoint().x+420,templePoint().y-260,'#ffe9a3');
@@ -10263,11 +10617,10 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
  // collision: circle push-out vs props/buildings/altar
  {const solids=[];
   if(area==='eldermere'){
-   // BUILD v95: tier walls + staircase gap + pedestal + piece bases,
-   // resolved in feet space (P.y+40)
-   const feet=collideAltar({x:P.x,y:P.y+40},{x:ox,y:oy+40});
-   P.x=feet.x;P.y=feet.y-40;
-   if(window._scatter)for(const p of window._scatter)if(p[0]!=='rotree')solids.push([p[1],p[2],20])}
+   // v228 Emberfall: centre altar + its collision deleted; only the
+   // lava river banks are solid, basalt bridges cross. Feet space.
+   const feet=emberfallCollide({x:P.x,y:P.y+40},{x:ox,y:oy+40});
+   P.x=feet.x;P.y=feet.y-40}
   {const feet2=collideShrines({x:P.x,y:P.y+40},{x:ox,y:oy+40}); // BUILD v96 shrine walls
    P.x=feet2.x;P.y=feet2.y-40}
   if(area==='templehome'){const feet3=collideTempleHome({x:P.x,y:P.y+TEMPLE_HERO_FEET_DY},{x:ox,y:oy+TEMPLE_HERO_FEET_DY}); // v214 feet space
@@ -10278,8 +10631,8 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
    P.x=feet5.x;P.y=feet5.y-40}
   for(const s of solids){const dx2=P.x-s[0],dy2=P.y-s[1],dd=Math.hypot(dx2,dy2),min=s[2]+14;
    if(dd>0&&dd<min){P.x=s[0]+dx2/dd*min;P.y=s[1]+dy2/dd*min}}
-  window._solids=area==='eldermere'?solids.concat(ALTAR_CIRCLES):solids}
- if(area==='eldermere')for(const t of trees.concat(rocks)){const d=Math.hypot(P.x-t.x,P.y-t.y);if(d<t.r+14&&d>0){P.x=t.x+(P.x-t.x)/d*(t.r+14);P.y=t.y+(P.y-t.y)/d*(t.r+14)}}
+  window._solids=solids} // v228 no altar circles in Emberfall
+ if(false)for(const t of trees.concat(rocks)) // v228 old eldermere tree solids deleted with centre altar{const d=Math.hypot(P.x-t.x,P.y-t.y);if(d<t.r+14&&d>0){P.x=t.x+(P.x-t.x)/d*(t.r+14);P.y=t.y+(P.y-t.y)/d*(t.r+14)}}
  // BUILD v172 Vaelthorne anti-stuck rescue (Harper: "stuk disitu gabisa
  // gerak kemana mana"): if the hero is on the forest altar, keeps trying
  // to move in 3+ directions for ~2s and still has not displaced, set him
@@ -10600,8 +10953,10 @@ function bossStartTele(rage,combo){const l=Math.hypot(P.x-boss.x,P.y-boss.y)||1;
 // sides of the outer platform, collide with the altar pieces in feet
 // space like the hero, and a watchdog frees a boss that somehow still
 // cannot move. Feet = boss.y+88 (shadow line in the boss draw).
-function grandAltarGeomFor(id){return id==='eldermere'||id==='kaelithra'?_FIRE_G:
- id==='vaelthorne'?_FOREST_G:id==='aeralis'?_WIND_G:id==='goldric'?_HARVEST_G:id==='aurelith'?_DAWN_G:id==='durnok'?_MOUNT_G:id==='kazerath'?_BOLT_G:id==='ondrelle'?_RIVER_G:id==='marivelle'?_SHALLOW_G:id==='thalorune'?_ABYSS_G:id==='ignivar'?_VOLCANO_G:id==='vharos'?_DEATH_G:id==='vexmora'?_NIGHTMARE_G:id==='aevaris'?_TIME_G:id==='nocthelia'?_MOON_G:id==='sylvarune'?_ANCIENT_G:id==='caelivorn'?_STORM_G:id==='vorathiel'?_VOID_G:null} // v189 exit via stairs too
+function grandAltarGeomFor(id){return id==='kaelithra'?null: // v228 throne NW, no centre altar geom
+ id==='eldermere'?_FIRE_G:
+ id==='vaelthorne'?null: // v227 boss roams plateau, no altar geom
+ id==='aeralis'?_WIND_G:id==='goldric'?_HARVEST_G:id==='aurelith'?_DAWN_G:id==='durnok'?_MOUNT_G:id==='kazerath'?_BOLT_G:id==='ondrelle'?_RIVER_G:id==='marivelle'?_SHALLOW_G:id==='thalorune'?_ABYSS_G:id==='ignivar'?_VOLCANO_G:id==='vharos'?_DEATH_G:id==='vexmora'?_NIGHTMARE_G:id==='aevaris'?_TIME_G:id==='nocthelia'?_MOON_G:id==='sylvarune'?_ANCIENT_G:id==='caelivorn'?_STORM_G:id==='vorathiel'?_VOID_G:null} // v189 exit via stairs too
 function _inGrandAltar(G,x,feetY){const t=G.tiers[0];
  return x>t[0]+24&&x<t[0]+t[2]-24&&feetY>t[1]+24&&feetY<t[1]+t[3]-10}
 function _segHitsRect(x1,y1,x2,y2,r){ // segment vs rect (slab test)
@@ -10646,7 +11001,10 @@ function bossNavWaypoint(){ // null = steer straight at the hero
   return wp2}
  if(!crosses)boss._navStage=0;
  return null}
-function bossCollideAltar(ox,oy){const G=grandAltarGeomFor(boss.id);if(!G||boss.escape)return;
+function bossCollideAltar(ox,oy){
+ if(boss.id==='kaelithra'&&area==='eldermere'&&!boss.escape){ // v228 lava banks bind the god too (bridges cross)
+  const f=emberfallCollide({x:boss.x,y:boss.y+88},{x:ox,y:oy+88});boss.x=f.x;boss.y=f.y-88;return}
+ const G=grandAltarGeomFor(boss.id);if(!G||boss.escape)return;
  if(Math.hypot(boss.x-G.cx,boss.y-G.cy)>900)return;
  const f=collideGodAltar({x:boss.x,y:boss.y+88},{x:ox,y:oy+88},G);
  boss.x=f.x;boss.y=f.y-88}
@@ -12347,7 +12705,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v225 — SWALLOWED-CODE FIX');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v232 — PLATEAU REVERT V229');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -12438,7 +12796,7 @@ function startNGPlus(){ngPlus++;ending=null;endingSeen=false;win=false;
  window._camX=undefined;window._camY=undefined;window._hintT=540;
  initNPC();spawnMonsters();spawnShards();
  activeCompanions().forEach((c,i)=>{c.x=P.x-86+i*86;c.y=P.y+74});
- spawnBoss('kaelithra','KAELITHRA — Goddess of Fire',260,2600,1995,'#ff7a2a');
+ spawnBoss('kaelithra','KAELITHRA — Goddess of Fire',260,1100,715,'#ff7a2a') // v228 NW throne;
  screen='play';bannerT=190;sfx('portal');
  say('NEW GAME+ — Cycle '+ngPlus+': the gods return stronger (HP +'+(ngPlus*60)+
   '%, damage +'+(ngPlus*35)+'%). Seal all 18 again, '+hero.name+'!',520);
@@ -12694,7 +13052,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v225 — SWALLOWED-CODE FIX',586,572);
+  ctx.fillText('BUILD v232 — PLATEAU REVERT V229',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -12719,11 +13077,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v225 — SWALLOWED-CODE FIX · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v232 — PLATEAU REVERT V229 · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v225 — SWALLOWED-CODE FIX · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v232 — PLATEAU REVERT V229 · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
@@ -12761,44 +13119,8 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  ctx.fillStyle=(REGIONS[area]&&REGIONS[area].under)||'#274435'; // BUILD v112: region ground colour beyond the barrier — no black void, no other map shows
  ctx.fillRect(camX-700,camY-400,(viewW/CAM_ZOOM)+1400,VIEW_H+800); // BUILD v111 far view
  if(area!=='eldermere'){drawRegionGround()} // BUILD v97: god map — element ground, shrine, props; no houses/rivers/roads
- else{if(!drawTilemap('eldermere')){ctx.fillStyle='#10162c';ctx.fillRect(0,0,W,H)} // v166 night ground fallback
-   drawGateLanes('eldermere'); // BUILD v116 paved entrance lanes
-  // BUILD v89: fire-god altar assembled tile by tile (platform tiers,
-  // staircase, pillars, braziers, rune stones, pedestal) — no single
-  // altar picture. Front pillars/braziers draw here only while the
-  // hero is south of them; otherwise they draw over the hero (front
-  // pass below), and the fireball orb floats above everything.
-  drawFireAltarBack(); // BUILD v95: front pieces Y-sort in the fore pass
-  drawShrinesBack(); // (Eldermere holds only Kaelithra's grand altar)
-  // hunting area scatter rules: clusters at edges, keep-clear arena/temple
-  if(!window._scatter){window._scatter=[];
-   // BUILD v83: decorative trees in neat, evenly spaced rows along the
-   // edges; arena, temple plot, portals and battle field stay clear.
-   // BUILD v111: outer decorative row (inset 215) + corner groves only;
-   // centre altar and battle field completely clear, gates open.
-   const clearS=(x,y)=>Math.hypot(x-2600,y-1900)>900&&
-    !gatesOf('eldermere').some(g=>Math.hypot(x-Math.max(200,Math.min(W-200,g.x)),
-      y-Math.max(200,Math.min(H-200,g.y)))<340)&& // v109 gate approaches clear
-    !onRoad('eldermere',x,y,95); // BUILD v116: no tree in the paved lane
-   let _ft=0;const putS=(x,y,h)=>{if(clearS(x,y))window._scatter.push([['efireoak','efirepine','efirewillow'][_ft++%3],x,y,h||276,(x+y)%2===0])}; // BUILD v165 fire trees
-   for(let x=340;x<=W-340;x+=260){putS(x,215,276);putS(x,H-215,276)}
-   for(let y=470;y<=H-470;y+=260){putS(215,y,276);putS(W-215,y,276)}
-   for(const [gx,gy] of [[760,760],[W-760,760],[760,H-760],[W-760,H-760]])
-    for(let r2=0;r2<2;r2++)for(let c2=0;c2<3;c2++)putS(gx+(c2-1)*210,gy+(r2-.5)*210,220)
-   window._scatterProps=window._scatter}
-  // props flanking the grand altar in neat symmetric pairs (no stone path)
-  const PROPS=[]; // v165 stones on/around the old road removed (Harper: batu batu di jalannya hapus)
-  // BUILD v88/v98: no houses/buildings on the fire-god map — only
-  // the altar, temple, tidy tree rows/groves, rocks and altar lamps.
-  if(!window._elderProps)window._elderProps=(window._scatter||[]).concat(
-   trees.map((tr,i)=>[['efireoak','efirepine','efirewillow'][i%3],tr.x,tr.y+40,236,i%2===0])); // v165 fire trees, no road stones
-  drawPropsGround(window._elderProps);drawOrnaments(false); // BUILD v98 lava rocks
-
-  for(let i=0;i<90;i++){const px=(i*373)%W,py=(i*271)%H;if(!inView(px,py,200))continue;
-   ctx.fillStyle=i%3?'rgba(24,20,34,.22)':'rgba(249,115,22,.07)'; // v166 ash + ember ground patches (no green)
-   ctx.beginPath();ctx.ellipse(px,py,60+(i%5)*22,26+(i%4)*12,i,0,6.29);ctx.fill()}
-  // BUILD v88: no roads, no rivers, no houses — natural grass field everywhere
- }
+ else{drawEmberfallGround(); // v228 iso diamond caldera + lava river + bridges + NW throne
+  drawPropsGround(regionProps('eldermere'));drawOrnaments(false)} // v98 lava-rock ornaments
  // arena
   
  // BUILD v102: no small altar, no build-spot icon, no temple plaque in
@@ -13060,8 +13382,8 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  drawShrinesFront(); // BUILD v97: shrine front pieces + element orb
  if(area==='templehome')drawTempleHomeFront(); // BUILD v101 front pieces + black orb
  if(area==='sealhalls')drawSealHallsFront(); // v152 cells/pillar in front of hero (Y-sort)
- if(area==='eldermere'){drawFireAltarFront();drawFireballOrb()}
- if(area==='vaelthorne'){drawForestAltarFront();drawForestOrb()} // v170
+ if(area==='eldermere')drawEmberfallFront(); // v228 throne label + bridge front shadow
+ if(area==='vaelthorne')drawThornwildFront(); // v227 plateau front cliff + thorn throne backdrop
  if(area==='aeralis'){drawWindAltarFront();drawWindOrb()} // v171
  if(area==='goldric'){drawHarvestAltarFront();drawHarvestOrb()} // v175
  if(area==='aurelith'){drawDawnAltarFront();drawDawnOrb()} // v176
