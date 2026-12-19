@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v219</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v223</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -5195,12 +5195,12 @@ function dioMotif(kind,x,y,h,col,flip){
   ctx.lineTo(36*u,0);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle=col;for(let i=0;i<5;i++){ctx.beginPath();
    ctx.arc((-16+i*9)*u,(-58-i*7)*u,3.2*u,0,6.29);ctx.fill()}}
- else if(kind==='seal'){ // v204 temple: chained padlock seal
-  ctx.lineWidth=5*u;ctx.beginPath();ctx.arc(0,-62*u,15*u,Math.PI,0);ctx.stroke();
-  ctx.lineWidth=1.6;ctx.beginPath();
-  ctx.roundRect(-24*u,-64*u,48*u,58*u,9*u);ctx.fill();ctx.stroke();
-  ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,-56*u);ctx.lineTo(11*u,-38*u);
-  ctx.lineTo(0,-16*u);ctx.lineTo(-11*u,-38*u);ctx.closePath();ctx.fill();
+ else if(kind==='seal'){ // v204+v223 temple: GODHUNTER seal crystal
+  ctx.lineWidth=1.6;ctx.beginPath(); // gold seal-diamond frame
+  ctx.moveTo(0,-92*u);ctx.lineTo(34*u,-38*u);ctx.lineTo(0,4*u);ctx.lineTo(-34*u,-38*u);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,-78*u);ctx.lineTo(17*u,-38*u);
+  ctx.lineTo(0,0);ctx.lineTo(-17*u,-38*u);ctx.closePath();ctx.fill();
   ctx.strokeStyle=col;ctx.lineWidth=3.4*u;
   for(const dx of[-38,38]){ctx.beginPath();ctx.moveTo(dx*u,-96*u);
    ctx.quadraticCurveTo(dx*1.25*u,-52*u,dx*.82*u,-8*u);ctx.stroke();
@@ -8363,7 +8363,7 @@ function tryMinorSeal(){ // v123: ONLY the 3 support monsters can be sealed
  captured.push({friendly:true,id:m.id,name:m.name.replace(/^ELITE /,''),species:m.name.replace(/^ELITE /,''), // v130 friendly forever
   role:m.role,job:m.job,x:P.x,y:P.y,dir:'down',face:1,atkCd:0,phase:0,
   lv:m.elite?1+Math.floor(sealedCount()/3):1,xp:0,active:party,rare:!!m.rare,elite:!!m.elite});
- burst(m.x,m.y,'#67e8f9',50,4);ring(m.x,m.y,'#67e8f9',150);sfx('seal');
+ burst(m.x,m.y,'#67e8f9',50,4);ring(m.x,m.y,'#67e8f9',150);sfx('seal');fxSheet('chainseal',m.x,m.y-24,430,0); // v221
  gainXP(m.elite?110:m.rare?90:55);questProgress('capture',1);
   say(m.name+' SEALED with the Minor Seal! '+(party?'It travels with you as a companion.':'It will work at your temple ('+m.job+').')+' Manage party with the PARTY icon. ('+captured.length+' captured)',380);
  autosave('capture');return true} // v123 support does not respawn this visit
@@ -8804,17 +8804,69 @@ function addSpark(o){fxPush(sparks,o,FX_CAP.sparks)}
 // Original spectacular effects rendered as 24fps video, frames cut and
 // packed into 12-frame sprite sheets (4x3, black bg, additive 'lighter').
 // sealnova / fireburst / stormfall / voidstar. Sheets lazy-load on first use.
+// BUILD v220 adds tidalsurge / leafstorm / terrashatter (sfx220- chunks,
+// same pipeline) + exact god-color mapping in fxSheetForColor.
+// BUILD v221 adds chainseal (sfx221- chunk): crystal stakes flare, chains
+// wrap in three tightening bands, diagonal anchor chains slam the seal
+// shut — on every landed seal chain, seal finish/complete,
+// minor seal, and Nyraelle's chain-blade skill.
+// BUILD v223 (Harper: jangan gambar gembok, ganti gambar segel
+// GODHUNTER): chainseal sheet regenerated — the slam centre is now the
+// GODHUNTER seal emblem (violet chained crystal, icon-seal) inside a
+// gold seal-diamond frame with 18 orbiting gems; the in-game seal-chain
+// midpoint padlock and padlock icon fallbacks are emblems too.
+// BUILD v222 adds magiccircle (sfx222- chunk): a rune magic circle blooms
+// on the ground under every relic-skill target (Harper: SFX skill relic,
+// di bawah ada lingkaran sihir) — grayscale sheet tinted per relic color,
+// squashed to the ground plane, drawn under boss/monsters/hero.
 const SFX219={},sfx219Fx=[];
 function sfx219Load(kind){if(SFX219[kind])return SFX219[kind];
  const im=new Image();SFX219[kind]=im;
- loadAsset('assets/sfx219-'+kind+'.webp',url=>{if(url)im.src=url},1);return im}
+ const pre=kind==='magiccircle'?'sfx222-':kind==='chainseal'?'sfx221-':(kind==='tidalsurge'||kind==='leafstorm'||kind==='terrashatter')?'sfx220-':'sfx219-'; // v220+v221+v222
+ loadAsset('assets/'+pre+kind+'.webp',url=>{if(url)im.src=url},1);return im}
 function fxSheet(kind,x,y,size,rot){sfx219Load(kind);
  if(sfx219Fx.length>14)sfx219Fx.shift();
  sfx219Fx.push({kind,x,y,size:size||340,rot:rot||0,t:0,life:26})}
-function fxSheetForColor(color){const c=(color||'').toLowerCase();
- if(/f97316|ff7a2a|ef4444|dc2626|f59e0b|fbbf24|fdba74|fb923c/.test(c))return'fireburst';
- if(/38bdf8|67e8f9|22d3ee|0ea5e9|7dd3fc|a5f3fc/.test(c))return'stormfall';
- if(/e879f9|d946ef|f0abfc/.test(c))return'voidstar';
+// BUILD v222: relic magic circle ground layer (under targets, tinted)
+const magicFx=[],_mcTint={};
+function fxMagicCircle(x,y,size,color,delay){sfx219Load('magiccircle');
+ if(magicFx.length>16)magicFx.shift();
+ magicFx.push({x,y,size:size||340,color:color||'#c084fc',delay:delay||0,t:0,life:58})}
+function mcTinted(color){if(_mcTint[color])return _mcTint[color];
+ const im=SFX219.magiccircle;if(!im||!im.complete||!im.naturalWidth)return null;
+ const c=document.createElement('canvas');c.width=1280;c.height=960;
+ const g=c.getContext('2d');g.drawImage(im,0,0);
+ let r=192,gg=132,b=252;const m=/^#([0-9a-f]{6})$/i.exec(color||'');
+ if(m){const n=parseInt(m[1],16);r=n>>16&255;gg=n>>8&255;b=n&255}
+ const mix=v=>Math.round(v+(255-v)*.30); // lift toward white so dark relic colors still glow
+ g.globalCompositeOperation='multiply';
+ g.fillStyle='rgb('+mix(r)+','+mix(gg)+','+mix(b)+')';g.fillRect(0,0,1280,960);
+ return _mcTint[color]=c}
+function drawMagicCircles(){if(!magicFx.length)return;
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(const f of magicFx){const lt=f.t-f.delay;if(lt<0)continue;
+  const im=mcTinted(f.color);if(!im)continue;
+  if(!inView(f.x,f.y,f.size))continue;
+  const fr=Math.min(11,Math.floor(lt/f.life*12));
+  const sx=(fr%4)*320,sy=Math.floor(fr/4)*320;
+  const w=f.size*(.70+.40*Math.min(1,lt/9));
+  ctx.save();ctx.translate(f.x,f.y);ctx.scale(1,.42); // ground plane
+  ctx.globalAlpha=(lt>f.life-8?(f.life-lt)/8:1)*.95;
+  ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);ctx.restore()}
+ ctx.restore();ctx.globalAlpha=1}
+function fxSheetForColor(color){const c=(color||'').toLowerCase(); // v220 elemental mapping, exact GODS hexes first
+ if(/facc15|22d3ee|67e8f9|a5f3fc/.test(c))return'stormfall'; // Kazerath/Caelivorn lightning, rare-monster cyan
+ if(/38bdf8|2dd4bf|2563eb|0ea5e9|7dd3fc|bae6fd|ccfbf1|93c5fd/.test(c))return'tidalsurge'; // Ondrelle/Marivelle/Thalorune (+Aeralis shares #2dd4bf)
+ if(/7cfc9a|4ade80|eab308|84cc16|65a30d|a3e635|d9f99d|bbf7d0|22c55e|16a34a/.test(c))return'leafstorm'; // Vaelthorne/Sylvarune/Goldric harvest (+Vharos #84cc16)
+ if(/a8a29e|e7e5e4|78716c|d6d3d1|92400e|b45309|d97706/.test(c))return'terrashatter'; // Durnok mountain grey, rock-gather
+ if(/f97316|ff7a2a|ef4444|dc2626|f59e0b|fbbf24|fdba74|fb923c|f87171/.test(c))return'fireburst'; // Kaelithra/Ignivar/Aurelith, crit/elite
+ if(/e879f9|d946ef|f0abfc|a855f7/.test(c))return'voidstar'; // Vorathiel/Vexmora
+ if(/c084fc|818cf8|ffe9a3|fde68a/.test(c))return'sealnova'; // Aevaris time, Nocthelia moon, Seraphine, seal finish
+ const m=/^#([0-9a-f]{6})$/.exec(c);if(m){const n=parseInt(m[1],16),r=n>>16&255,g=n>>8&255,b=n&255;
+  if(g>r+20&&g>b+10)return'leafstorm';
+  if(b>r+30&&b>=g-10&&g<200)return'tidalsurge';
+  if(r>g&&g>b&&r-b>40&&g-b>15&&r<205)return'terrashatter';
+  if(r>200&&g<175&&b<95)return'fireburst'}
  return'sealnova'}
 function drawSfx219(){if(!sfx219Fx.length)return;
  ctx.save();ctx.globalCompositeOperation='lighter';
@@ -8830,7 +8882,9 @@ function drawSfx219(){if(!sfx219Fx.length)return;
   ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);ctx.restore()}
  ctx.restore();ctx.globalAlpha=1}
 function updateSfx219(){for(const f of sfx219Fx)f.t++;
- for(let i=sfx219Fx.length-1;i>=0;i--)if(sfx219Fx[i].t>=sfx219Fx[i].life)sfx219Fx.splice(i,1)}
+ for(let i=sfx219Fx.length-1;i>=0;i--)if(sfx219Fx[i].t>=sfx219Fx[i].life)sfx219Fx.splice(i,1);
+ for(const f of magicFx)f.t++;
+ for(let i=magicFx.length-1;i>=0;i--)if(magicFx[i].t>=magicFx[i].life+magicFx[i].delay)magicFx.splice(i,1)}
 
 const _glowCache={};
 function glowSprite(color){if(_glowCache[color])return _glowCache[color];
@@ -8847,7 +8901,7 @@ function glowSprite(color){if(_glowCache[color])return _glowCache[color];
 // ===== BUILD v94: hand-drawn vector button icons =====
 // The old emoji glyphs (⚔ 💨) rendered as tofu boxes on phones, so
 // every button icon is now drawn with canvas paths in a 48x48 box:
-// crossed swords, wind swoosh, padlock+chain, per-hero skill emblem
+// crossed swords, wind swoosh, chained seal crystal, per-hero skill emblem
 // (sun / crescent moon / void star), auto arrows, map, hero swap.
 function iconStar4(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();
  for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,rr=i%2?r*.34:r;
@@ -8876,17 +8930,15 @@ function drawBtnIcon(kind,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s/24,s/
    ctx.arc(x1+4.5,yy-4.5,4.5,Math.PI/2,-Math.PI*.65,true);ctx.stroke()};
   swoosh(-11,-19,3,'#bae6fd');swoosh(0,-22,8,'#ffffff');swoosh(11,-16,0,'#7dd3fc');
   iconStar4(15,14,5,'#e0f2fe')}
- else if(kind==='seal'||kind==='gods'){ // padlock with chain links
-  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=4;
-  for(const [lx,ly,lr] of [[-15,-13,-.7],[15,-13,.7]]){ctx.save();ctx.translate(lx,ly);ctx.rotate(lr);
-   ctx.beginPath();ctx.roundRect(-8,-4.6,16,9.2,4.6);ctx.stroke();ctx.restore()}
-  ctx.strokeStyle='#e2e8f0';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,-3,9.5,Math.PI,0);ctx.stroke();
-  const lg=ctx.createLinearGradient(0,-4,0,20);lg.addColorStop(0,'#fde68a');lg.addColorStop(.55,'#f59e0b');lg.addColorStop(1,'#b45309');
-  ctx.fillStyle=lg;ctx.beginPath();ctx.roundRect(-13,-4,26,24,5);ctx.fill();
-  ctx.strokeStyle='rgba(120,53,15,.8)';ctx.lineWidth=1.6;ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.roundRect(-10.5,-1.5,21,5,2.5);ctx.fill();
-  ctx.fillStyle='#451a03';ctx.beginPath();ctx.arc(0,6.5,4.2,0,6.29);ctx.fill();
-  ctx.beginPath();ctx.moveTo(-2.4,8);ctx.lineTo(2.4,8);ctx.lineTo(3.4,15.5);ctx.lineTo(-3.4,15.5);ctx.closePath();ctx.fill()}
+ else if(kind==='seal'||kind==='gods'){ // GODHUNTER seal: chained violet crystal
+  const cg3=ctx.createLinearGradient(0,-22,0,22);cg3.addColorStop(0,'#e9d5ff');cg3.addColorStop(.45,'#a855f7');cg3.addColorStop(1,'#581c87');
+  ctx.fillStyle=cg3;ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(13,-2);ctx.lineTo(0,22);ctx.lineTo(-13,-2);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.8;ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(6,-8);ctx.lineTo(0,-2);ctx.lineTo(-5,-10);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#e2e8f0';ctx.lineWidth=3.6; // silver chain links across
+  for(const [lx,ly,lr] of [[-13,-9,-.7],[-4,-2,-.7],[5,5,-.7],[14,12,-.7],[-14,10,.7],[-5,4,.7],[6,-5,.7],[14,-12,.7]]){
+   ctx.save();ctx.translate(lx,ly);ctx.rotate(lr);
+   ctx.beginPath();ctx.roundRect(-6.5,-3.6,13,7.2,3.6);ctx.stroke();ctx.restore()}}
  else if(kind==='skill'){const id=hero.id;
   if(id==='varkos'){ctx.fillStyle='#f59e0b'; // SUNBREAKER sun
    for(let i=0;i<8;i++){const a=i*Math.PI/4,L=i%2?17:22.5;ctx.save();ctx.rotate(a);
@@ -9855,7 +9907,7 @@ function trySealOrBuild(){
   if(area==='templehome'&&(dist(P,templePoint())<300||P.y<700)){buildTempleCell();return}
 }
 function trySealHit(){if(!sealing||sealing.hold>0)return;const r=sealing.r;
- if(sealInGold(r)){sealing.n++;sfx('seal');impactFX(boss.x,boss.y,'#c084fc',true); // v203 chain slam
+ if(sealInGold(r)){sealing.n++;sfx('seal');fxSheet('chainseal',boss.x,boss.y-40,640,0); // v221 chain slam
   bolt(P.x,P.y-30,boss.x,boss.y-30,'#c084fc',7,20);bolt(P.x,P.y-30,boss.x,boss.y-30,'#fbbf24',3,20);
   fxNova(boss.x,boss.y,'#a855f7',360);flashT=Math.max(flashT,7);flashColor='#c084fc';
   shake=Math.max(shake,10);hitstop=Math.max(hitstop,4);sealPulse=22;
@@ -9874,12 +9926,12 @@ function finishSeal(){const id=boss.id,cfg=GODS[id]||{color:'#c084fc',name:id.to
  meteors=[];bossNova=null;tornadoes=[];
  bolt(P.x,P.y-30,boss.x,boss.y-40,'#e9d5ff',9,30);bolt(P.x,P.y-30,boss.x,boss.y-40,'#fbbf24',4,30);
  fxNova(boss.x,boss.y,'#a855f7',640);fxPillar(boss.x,boss.y+50,'#c084fc',860,80,72);
- impactFX(boss.x,boss.y-20,'#c084fc',true);flashT=Math.max(flashT,12);flashColor='#e9d5ff';
+ fxSheet('chainseal',boss.x,boss.y-40,840,0); // v221 chains closeflashT=Math.max(flashT,12);flashColor='#e9d5ff';
  guncang(12);sfx('seal');sfx('roar');sfx('boom');
  say('THE CHAINS CLOSE — '+cfg.name+' IS BEING SEALED INTO THE VOID ORB!',240)}
 function completeSeal(){const id=sealCapture.id,cfg=sealCapture.cfg,wasEscape=!!sealCapture.escape;
  sealCapture=null;
- fxSheet('sealnova',boss.x,boss.y-40,760,0); // v219
+ fxSheet('chainseal',boss.x,boss.y-40,900,0); // v221+v223 seal emblem slam
  burst(boss.x,boss.y-40,cfg.color,80,5.4);burst(boss.x,boss.y-40,'#c084fc',50,4);
  burst(boss.x,boss.y-40,'#ffffff',30,6);
  guncang(16);hitstop=8;flashT=Math.max(flashT,16);flashColor='#e9d5ff'; // v154 shake tepat sebelum segel tersimpan
@@ -10039,17 +10091,17 @@ function drawSealChains(){if(!boss)return;
    const px=hx+(tx2-hx)*t,py=hy+(ty2-hy)*t+sag,ps=13+7*Math.sin(t*Math.PI);
    ctx.globalAlpha=.95;ctx.drawImage(glowSprite(k?'#e9d5ff':'#fbbf24'),px-ps,py-ps,ps*2,ps*2)}
   ctx.globalAlpha=1;
-  // padlock seal at the chain midpoint, grows with each landed chain
+  // GODHUNTER seal emblem at the chain midpoint, grows per landed chain
   const mx=(hx+tx2)/2,my=(hy+ty2)/2+(34+sealPulse*1.2)*(1-capP*.6);
   const ls=(1+n*.16)*(1+(sealPulse>0?Math.sin(sealPulse/22*Math.PI)*.35:0));
   ctx.save();ctx.translate(mx,my);ctx.scale(ls,ls);
-  ctx.globalAlpha=.8;ctx.drawImage(glowSprite('#fbbf24'),-42,-42,84,84);ctx.globalAlpha=1;
-  ctx.strokeStyle='#e7e5e4';ctx.lineWidth=5;ctx.beginPath();ctx.arc(0,-8,11,Math.PI,0);ctx.stroke();
-  const lg=ctx.createLinearGradient(0,-8,0,20);lg.addColorStop(0,'#fde68a');lg.addColorStop(.55,'#f59e0b');lg.addColorStop(1,'#b45309');
-  ctx.fillStyle=lg;ctx.beginPath();ctx.roundRect(-15,-8,30,28,6);ctx.fill();
-  ctx.strokeStyle='rgba(120,53,15,.85)';ctx.lineWidth=1.8;ctx.stroke();
-  ctx.fillStyle='#451a03';ctx.beginPath();ctx.arc(0,4,4.6,0,6.29);ctx.fill();
-  ctx.beginPath();ctx.moveTo(-2.6,6);ctx.lineTo(2.6,6);ctx.lineTo(3.8,15);ctx.lineTo(-3.8,15);ctx.closePath();ctx.fill();
+  ctx.globalAlpha=.8;ctx.drawImage(glowSprite('#a855f7'),-46,-46,92,92);ctx.globalAlpha=1;
+  ctx.strokeStyle='#f59e0b';ctx.lineWidth=2.4;ctx.beginPath(); // gold seal-diamond frame
+  ctx.moveTo(0,-34);ctx.lineTo(25,0);ctx.lineTo(0,34);ctx.lineTo(-25,0);ctx.closePath();ctx.stroke();
+  if(!drawIcon('seal',0,0,58)){ // fallback: violet seal crystal diamond
+   const cg2=ctx.createLinearGradient(0,-24,0,24);cg2.addColorStop(0,'#e9d5ff');cg2.addColorStop(.45,'#a855f7');cg2.addColorStop(1,'#581c87');
+   ctx.fillStyle=cg2;ctx.beginPath();ctx.moveTo(0,-24);ctx.lineTo(13,0);ctx.lineTo(0,24);ctx.lineTo(-13,0);ctx.closePath();ctx.fill();
+   ctx.strokeStyle='#fde68a';ctx.lineWidth=1.6;ctx.stroke()}
   ctx.restore()}
  drawGlow(boss.x,boss.y-24-capP*40,96+sealPulse*4,'#a855f7',.45)}
 function hurtP(d,src){if(P.inv>0||P.dash>0)return;if(boss&&boss.dmgMul)d*=boss.dmgMul;P.hp-=d;P.inv=35;shake=Math.max(shake,10);hitstop=Math.max(hitstop,5);combo=0;comboT=0;sfx('hurt');impactFX(P.x,P.y-10,'#f87171',false);{const kb=src||boss;if(kb){const l=Math.hypot(P.x-kb.x,P.y-kb.y)||1;P.x+=(P.x-kb.x)/l*34;P.y+=(P.y-kb.y)/l*34}} // v167 monster hits shove the herotry{navigator.vibrate&&navigator.vibrate(35)}catch(e){}float(P.x,P.y-80,'-'+Math.round(d),'#f87171',20);
@@ -11083,7 +11135,7 @@ function equipRelic(id){if(!relics[id])return;equippedRelic=id;const r=RELIC_BY_
 function fxRelicFx(style,x,y,ang,color,life,targets){
  fxPushLayer({kind:'relicfx',style,x,y,ang,color,life,max:life,
   seed:Math.random()*97+3,tx:(targets||[]).slice(0,10).map(m=>[m.x,m.y])})}
-function fxRelicSkill(r,targets){
+function fxRelicSkill(r,targets,bossHit){
  const ang0=Math.atan2((boss?boss.y:P.y-200)-P.y,(boss?boss.x:P.x+200)-P.x);
  const style={kaelithra:'inferno',vaelthorne:'thorn',aeralis:'cyclone',
   goldric:'harvest',aurelith:'dawn',durnok:'quake',kazerath:'storm',
@@ -11091,6 +11143,9 @@ function fxRelicSkill(r,targets){
   vharos:'grave',vexmora:'nightmare',aevaris:'time',nocthelia:'moonfall',
   sylvarune:'roots',caelivorn:'lance',vorathiel:'void'}[r.id]||'void';
  fxRelicFx(style,P.x,P.y,ang0,r.color,r.id==='ondrelle'?98:84,targets);
+ // v222: magic circle blooms under every target, staggered outward
+ (targets||[]).slice(0,10).forEach((m,i)=>fxMagicCircle(m.x,m.y+46,(m.elite||m.eliteHunt)?390:305,r.color,i*3));
+ if(!(targets||[]).length&&!bossHit)fxMagicCircle(P.x+Math.cos(ang0)*300,P.y+Math.sin(ang0)*300+40,430,r.color,0);
  fxMhSkill(P.x,P.y,boss?boss.x:P.x+Math.cos(ang0)*300,boss?boss.y:P.y+Math.sin(ang0)*300,ang0,r.color,r.skill,1.18); // v143
  // shaped particle accents only (shards/feathers/dust), never a flash
  if(r.id==='ondrelle'||r.id==='marivelle'||r.id==='thalorune')
@@ -11382,7 +11437,7 @@ function drawRelicFx(f,p){
 // Varkos slams a sun spear that splits the ground in a fissure, Nyraelle
 // throws nine chained crescent blades under a moon. Damage stays instant.
 function fxHeroSkill(kind){
- fxSheet(hero.id==='varkos'?'fireburst':hero.id==='nyraelle'?'stormfall':'voidstar',P.x+skillDx*90,P.y-20+skillDy*90,470,0); // v219const sk=SKILLS[kind],life=kind==='morvain'?96:84;
+ fxSheet(hero.id==='varkos'?'fireburst':hero.id==='nyraelle'?'chainseal':'voidstar',P.x+skillDx*90,P.y-20+skillDy*90,470,0); // v219+v221const sk=SKILLS[kind],life=kind==='morvain'?96:84;
  fxPushLayer({kind:'herofx',style:kind,x:P.x,y:P.y,dx:skillDx,dy:skillDy,
   ang:Math.atan2(skillDy,skillDx),color:sk.color,life,max:life,
   seed:Math.random()*97+3,tx:skillTx,ty:skillTy});
@@ -11598,11 +11653,12 @@ function tryRelicSkill(){if(screen!=='play'||paused||sealing||sealCapture)return
  float(P.x,P.y-158,r.skill+'!',r.color,30);
  const range=430+lv*36;let hit=0;
  const targets=wildMons.filter(m=>!m.support&&!m.descendT&&Math.hypot(m.x-P.x,m.y-P.y)<range);
- fxRelicSkill(r,targets);
+ const bossHit=!!(boss&&Math.hypot(boss.x-P.x,boss.y-P.y)<range+140);
+ fxRelicSkill(r,targets,bossHit);
  for(const m of targets){hit++;
   fxShards(m.x,m.y-24,r.color,7); // v139 shaped impact, no pillar flash
   damageMonster(m,dmg*(m.hp<m.maxhp*.3&&r.id==='vharos'?1.7:1))}
- if(boss&&Math.hypot(boss.x-P.x,boss.y-P.y)<range+140){hit++;
+ if(bossHit){hit++;fxMagicCircle(boss.x,boss.y+86,570,r.color,0); // v222 under the god
   fxShards(boss.x,boss.y-40,r.color,16);damageBoss(dmg*.9)}
  if(r.id==='aurelith')P.hp=Math.min(P.maxhp,P.hp+24+lv*10);
  if(r.id==='marivelle'){P.stam=100;P.energy=Math.min(100,P.energy+30)}
@@ -12282,7 +12338,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v219 — VIDEO-FRAME SFX');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v223 — SEAL EMBLEM SFX');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -12629,7 +12685,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v219 — VIDEO-FRAME SFX',586,572);
+  ctx.fillText('BUILD v223 — SEAL EMBLEM SFX',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -12654,11 +12710,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v219 — VIDEO-FRAME SFX · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v223 — SEAL EMBLEM SFX · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v219 — VIDEO-FRAME SFX · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v223 — SEAL EMBLEM SFX · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
@@ -12850,6 +12906,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
     ctx.beginPath();ctx.ellipse(off,yy,ww,13,0,0,6.29);ctx.fill()}
    ctx.globalAlpha=1}
   ctx.restore()}
+ drawMagicCircles(); // v222 relic ground circles, under every target
  if(boss){
   if(boss.id!=='seraphine'&&boss.atkState==='godskill'){
    const gr=120+(48-boss.atkT)*3.4;
