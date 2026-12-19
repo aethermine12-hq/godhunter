@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v218</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v219</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -8800,6 +8800,38 @@ function fxPush(arr,item,cap){cap=Math.max(4,Math.round(cap*Q.fxMul)); // v124 a
  if(arr.length>=cap)arr.shift();arr.push(item)}
 function addPart(o){fxPush(parts,o,FX_CAP.parts)}
 function addSpark(o){fxPush(sparks,o,FX_CAP.sparks)}
+// ===== BUILD v219 VIDEO-FRAME SFX (Harper: SFX from cut video frames) =====
+// Original spectacular effects rendered as 24fps video, frames cut and
+// packed into 12-frame sprite sheets (4x3, black bg, additive 'lighter').
+// sealnova / fireburst / stormfall / voidstar. Sheets lazy-load on first use.
+const SFX219={},sfx219Fx=[];
+function sfx219Load(kind){if(SFX219[kind])return SFX219[kind];
+ const im=new Image();SFX219[kind]=im;
+ loadAsset('assets/sfx219-'+kind+'.webp',url=>{if(url)im.src=url},1);return im}
+function fxSheet(kind,x,y,size,rot){sfx219Load(kind);
+ if(sfx219Fx.length>14)sfx219Fx.shift();
+ sfx219Fx.push({kind,x,y,size:size||340,rot:rot||0,t:0,life:26})}
+function fxSheetForColor(color){const c=(color||'').toLowerCase();
+ if(/f97316|ff7a2a|ef4444|dc2626|f59e0b|fbbf24|fdba74|fb923c/.test(c))return'fireburst';
+ if(/38bdf8|67e8f9|22d3ee|0ea5e9|7dd3fc|a5f3fc/.test(c))return'stormfall';
+ if(/e879f9|d946ef|f0abfc/.test(c))return'voidstar';
+ return'sealnova'}
+function drawSfx219(){if(!sfx219Fx.length)return;
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(const f of sfx219Fx){const im=SFX219[f.kind];
+  if(!im||!im.complete||!im.naturalWidth)continue;
+  if(!inView(f.x,f.y,f.size))continue;
+  const fr=Math.min(11,Math.floor(f.t/f.life*12));
+  const sx=(fr%4)*320,sy=Math.floor(fr/4)*320;
+  const grow=.72+.38*Math.min(1,f.t/7);
+  const w=f.size*grow;
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);
+  ctx.globalAlpha=(f.t>f.life-5?(f.life-f.t)/5:1)*.88;
+  ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);ctx.restore()}
+ ctx.restore();ctx.globalAlpha=1}
+function updateSfx219(){for(const f of sfx219Fx)f.t++;
+ for(let i=sfx219Fx.length-1;i>=0;i--)if(sfx219Fx[i].t>=sfx219Fx[i].life)sfx219Fx.splice(i,1)}
+
 const _glowCache={};
 function glowSprite(color){if(_glowCache[color])return _glowCache[color];
  let r=255,g=255,b=255;const m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color||'');
@@ -9358,7 +9390,8 @@ function cloneTrail(x1,y1,x2,y2,key,flip,color,h,n){for(let i=0;i<(n||8);i++){co
 function dust(x,y,n){for(let i=0;i<(n||6);i++)fxPush(dusts,{x:x+(Math.random()*36-18),
  y:y+(Math.random()*8-4),vx:Math.random()*1.6-.8,vy:-.3-Math.random()*.7,
  r:5+Math.random()*8,l:26+Math.random()*18},FX_CAP.dusts)}
-function impactFX(x,y,color,crit){ // v203 damage explosion: white-hot core, starburst shards, embers, ground glow
+function impactFX(x,y,color,crit){ // v203 damage explosion
+ fxSheet(fxSheetForColor(color),x,y,crit?390:235,Math.random()*.6-.3); // v219: white-hot core, starburst shards, embers, ground glow
  addPart({x,y,vx:0,vy:0,l:crit?20:15,max:crit?20:15,color,sz:crit?86:58,shape:'boom'});
  addPart({x,y,vx:0,vy:0,l:12,max:12,color:'#ffffff',sz:crit?44:30,shape:'boom'});
  burst(x,y,color,crit?26:16,crit?6.4:4.4);
@@ -9846,6 +9879,7 @@ function finishSeal(){const id=boss.id,cfg=GODS[id]||{color:'#c084fc',name:id.to
  say('THE CHAINS CLOSE — '+cfg.name+' IS BEING SEALED INTO THE VOID ORB!',240)}
 function completeSeal(){const id=sealCapture.id,cfg=sealCapture.cfg,wasEscape=!!sealCapture.escape;
  sealCapture=null;
+ fxSheet('sealnova',boss.x,boss.y-40,760,0); // v219
  burst(boss.x,boss.y-40,cfg.color,80,5.4);burst(boss.x,boss.y-40,'#c084fc',50,4);
  burst(boss.x,boss.y-40,'#ffffff',30,6);
  guncang(16);hitstop=8;flashT=Math.max(flashT,16);flashColor='#e9d5ff'; // v154 shake tepat sebelum segel tersimpan
@@ -10325,7 +10359,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
   if(p.x<0||p.x>W||p.y<0||p.y>H)p.dead=true}
  projs=projs.filter(p=>!p.dead);
  if(P.dash>0)dust(P.x,P.y+48,2);
- for(const p of parts){p.x+=p.vx;p.y+=p.vy;if(p.g)p.vy+=p.g;if(p.drag){p.vx*=p.drag;p.vy*=p.drag}p.l--}parts=parts.filter(p=>p.l>0);
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;if(p.g)p.vy+=p.g;if(p.drag){p.vx*=p.drag;p.vy*=p.drag}p.l--}parts=parts.filter(p=>p.l>0);updateSfx219();
  for(const s of sparks){s.x+=s.vx;s.y+=s.vy;s.vx*=.88;s.vy=s.vy*.88+.12;s.l--}sparks=sparks.filter(s=>s.l>0);
  for(const r of rings){r.r+=(r.max-r.r)*.2;r.l--}rings=rings.filter(r=>r.l>0);updateFxLayers(); // v134
  for(const b of bolts)b.l--;bolts=bolts.filter(b=>b.l>0);
@@ -11347,7 +11381,8 @@ function drawRelicFx(f,p){
 // Morvain opens a void rift and rains star spears into a devouring maw,
 // Varkos slams a sun spear that splits the ground in a fissure, Nyraelle
 // throws nine chained crescent blades under a moon. Damage stays instant.
-function fxHeroSkill(kind){const sk=SKILLS[kind],life=kind==='morvain'?96:84;
+function fxHeroSkill(kind){
+ fxSheet(hero.id==='varkos'?'fireburst':hero.id==='nyraelle'?'stormfall':'voidstar',P.x+skillDx*90,P.y-20+skillDy*90,470,0); // v219const sk=SKILLS[kind],life=kind==='morvain'?96:84;
  fxPushLayer({kind:'herofx',style:kind,x:P.x,y:P.y,dx:skillDx,dy:skillDy,
   ang:Math.atan2(skillDy,skillDx),color:sk.color,life,max:life,
   seed:Math.random()*97+3,tx:skillTx,ty:skillTy});
@@ -12247,7 +12282,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v218 — SIDE STAIRS FACING OUT, ON THE AISLE CARPET');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v219 — VIDEO-FRAME SFX');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -12594,7 +12629,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v218 — SIDE STAIRS FACING OUT, ON THE AISLE CARPET',586,572);
+  ctx.fillText('BUILD v219 — VIDEO-FRAME SFX',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createLinearGradient(0,0,0,600);g.addColorStop(0,'#160b2e');g.addColorStop(1,'#2b1030');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -12619,11 +12654,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.strokeStyle='#a78bfa';ctx.lineWidth=2;ctx.stroke();
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v218 — SIDE STAIRS FACING OUT, ON THE AISLE CARPET · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v219 — VIDEO-FRAME SFX · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v218 — SIDE STAIRS FACING OUT, ON THE AISLE CARPET · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v219 — VIDEO-FRAME SFX · AUTOSAVE ON',480,530);return}
  if(screen==='select'){ctx.fillStyle='#160b2e';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);ctx.textAlign='center';
   ctx.fillStyle='#fbbf24';ctx.font='bold 34px Georgia';ctx.fillText('CHOOSE YOUR HUNTER',480,80);
   if(saveMeta){ctx.fillStyle='rgba(20,10,40,.88)';ctx.beginPath();ctx.roundRect(16,16,134,46,10);ctx.fill();
@@ -13050,6 +13085,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.globalAlpha=Math.min(1,r.l/14)*.5;
   ctx.drawImage(glowSprite(r.color),-r.r,-r.r,r.r*2,r.r*2);ctx.restore()}ctx.globalAlpha=1;
  drawFxLayers(); // v134 layered FX
+ drawSfx219(); // v219 video-frame SFX sheets
  for(const c of clones){if(!inView(c.x,c.y,180))continue;ctx.save();ctx.globalAlpha=Math.min(.62,c.l/c.max*.75);
   drawSprite(tintSprite(IMG[c.key],c.color),c.x,c.y+8,c.h,c.flip,false);ctx.restore()}
  for(const v of vortexes){if(!inView(v.x,v.y,v.r+80))continue;const vp=v.l/v.max;ctx.save();ctx.translate(v.x,v.y);
