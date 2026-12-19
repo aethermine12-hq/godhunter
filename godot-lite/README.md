@@ -1,11 +1,11 @@
 # GODHUNTER — Godot Lite
 
-BUILD v214 (Godot 4.3)
+BUILD v215 (Godot 4.3)
 
-Zip: `godhunter-godot-lite.zip` — 23,623,774 bytes (22.53 MiB)
-SHA-256: `71de8b94cbada65cfdb07ba8649304d2f662cee8175c12635702afca30219a52`
+Zip: `godhunter-godot-lite.zip` — 24,744,656 bytes (23.60 MiB)
+SHA-256: `bbb7978784c32a52d4724b4bae0955e63c28979cec60da8220e5d2b17247c003`
 
-The zip is stored as 9 base64 text parts because the upload
+The zip is stored as 10 base64 text parts because the upload
 connector only accepts UTF-8 text. Reassemble it with:
 
 ```sh
