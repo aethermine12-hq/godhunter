@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v261</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v262</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -2109,14 +2109,119 @@ function updateSummon(){
    sfx('portal');autosave('summon')}}
  else if(summonCd>0)summonCd=Math.max(0,summonCd-1/60)}
 function compAtk(c){const lv=c.lv||1,n=sealedCount(); // BUILD v135 guards buffed, scale with sealed gods
- return Math.round((c.role==='fighter'?15:11)*(1+(lv-1)*.26)*(1+n*.16+templeLv*.05)+n*2)}
+ return Math.round(((c.role==='fighter'?15:11)*(1+(lv-1)*.26)*(1+n*.16+templeLv*.05)+n*2)*(1+evoOf(c)*.35))} // v262 evolution
 function compMaxHp(c){const n=sealedCount();
- return Math.round(115*(1+((c.lv||1)-1)*.34)*(1+n*.20+templeLv*.06)+n*14)}
+ return Math.round((115*(1+((c.lv||1)-1)*.34)*(1+n*.20+templeLv*.06)+n*14)*(1+evoOf(c)*.4))} // v262 evolution
 function compGainXP(n){for(const c of captured){c.lv=c.lv||1;c.xp=(c.xp||0)+n;
   let need=60+c.lv*45;
   while(c.xp>=need){c.xp-=need;c.lv++;need=60+c.lv*45;
    if(c.active&&c.summoned&&summonT>0){float(c.x,c.y-84,c.name+' Lv.'+c.lv+'!','#67e8f9',19); // v259
     burst(c.x,c.y-20,'#67e8f9',22,3.4);ring(c.x,c.y+24,'#67e8f9',80)}}}}
+
+// ===== BUILD v262: GUARD EVOLUTION =====
+// Captured guards/workers evolve twice: Lv.10 -> ASCENDANT (form II),
+// Lv.20 -> APEX (form III), paid in hunting materials + Depth Essence
+// (dungeon) + coins from the SUMMON GUARDS panel. Each form: +35% ATK,
+// +40% HP, bigger sprite with orbiting seal diamonds, faster attacks;
+// evolved workers also gather more. Same sprite identity (true-frame
+// sheets stay), form shown by size/aura/pips — no fake new species.
+const EVO_FORMS=['','ASCENDANT','APEX'];
+const EVO_COST=[null,{lv:10,mat:18,ess:3,coins:250},{lv:20,mat:40,ess:8,coins:700}];
+function evoOf(c){return Math.max(0,Math.min(2,c.evo||0))}
+function evoName(c){const e=evoOf(c);return e?(c.species||c.name)+' '+EVO_FORMS[e]:(c.species||c.name)}
+function evoCost(c){return EVO_COST[evoOf(c)+1]||null}
+function evolveGuard(c){const e=evoOf(c),cost=evoCost(c);
+ if(!cost){say(c.name+' is already APEX form - fully evolved.',240);sfx('ui');return false}
+ if((c.lv||1)<cost.lv){say(c.name+' evolves at Lv.'+cost.lv+' (now Lv.'+(c.lv||1)+'). Guards gain XP beside you and from work.',320);sfx('ui');return false}
+ const ess=mats.sealdepths||0,other=matTotal()-ess;
+ if(other<cost.mat||ess<cost.ess||RPG.coins<cost.coins){
+  say('EVOLVE '+c.name+' needs '+cost.mat+' materials + '+cost.ess+' Depth Essence + '+cost.coins+' coins. You have '+other+'m + '+ess+' essence + '+RPG.coins+'c. Essence drops in the SEALBOUND DEPTHS.',420);
+  sfx('ui');return false}
+ let need=cost.mat;for(const k in mats){if(need<=0)break;if(k==='sealdepths')continue;
+  const take=Math.min(mats[k]||0,need);mats[k]-=take;need-=take}
+ mats.sealdepths=ess-cost.ess;RPG.coins-=cost.coins;c.evo=e+1;
+ c.hp=compMaxHp(c);c.maxhp=compMaxHp(c);
+ sfx('levelup');sfx('seal');shake=Math.max(shake,5);
+ if(c.x!==undefined){burst(c.x,c.y-30,'#fbbf24',52,4.6);burst(c.x,c.y-30,'#67e8f9',36,3.8);
+  ring(c.x,c.y+24,'#fbbf24',150,20,6);float(c.x,c.y-104,c.name+' EVOLVED!', '#fde68a',22);
+  float(c.x,c.y-80,EVO_FORMS[c.evo]+' FORM','#a5f3fc',17)}
+ say(c.name+' EVOLVED into '+evoName(c)+'! ATK '+compAtk(c)+' - HP '+compMaxHp(c)+
+  (c.active?' - summon it with [X].':' - it gathers more at the temple.'),420);
+ autosave('evolve');return true}
+// ===== BUILD v262: LIGHT GOD-WORLD MECHANICS =====
+// Harper worried mechanics = harder / pushed constantly. They are not:
+// one telegraphed event every ~30-40s in a god world, announced 1.5s
+// ahead, mostly a small buff (heal / energy / monsters slowed /
+// cooldowns ripple). Wind/current worlds push GENTLY (0.5px/frame,
+// ~15% of walk speed) for 3s, then stop. No damage ever; paused
+// during sealing, panels, warp, and while a god is WEAK.
+const WORLD_MECH={
+ eldermere:{name:'EMBER UPDRAFT',kind:'energy',color:'#fb923c'},
+ vaelthorne:{name:'SPORE DRIFT',kind:'heal',color:'#7CFC9a'},
+ aeralis:{name:'SKY GUST',kind:'gust',color:'#2dd4bf'},
+ goldric:{name:'SUN SHOWER',kind:'energy',color:'#fde68a'},
+ aurelith:{name:'DAWN RAY',kind:'heal',color:'#fef3c7'},
+ durnok:{name:'SNOW SQUALL',kind:'slow',color:'#e0f2fe'},
+ kazerath:{name:'STATIC CHARGE',kind:'energy',color:'#facc15'},
+ ondrelle:{name:'RIVER CURRENT',kind:'current',color:'#38bdf8'},
+ marivelle:{name:'PEARL TIDE',kind:'heal',color:'#5eead4'},
+ thalorune:{name:'DEEP PRESSURE',kind:'slow',color:'#22d3ee'},
+ ignivar:{name:'EMBER VENT',kind:'energy',color:'#f97316'},
+ vharos:{name:'GRAVE MIST',kind:'slow',color:'#a3e635'},
+ vexmora:{name:'DREAM DRIFT',kind:'energy',color:'#e879f9'},
+ aevaris:{name:'TIME RIPPLE',kind:'time',color:'#c084fc'},
+ nocthelia:{name:'MOONLIGHT',kind:'heal',color:'#a5b4fc'},
+ sylvarune:{name:'HEARTROOT POLLEN',kind:'heal',color:'#86efac'},
+ caelivorn:{name:'STORM GUST',kind:'gust',color:'#7dd3fc'},
+ vorathiel:{name:'VOID SLOW',kind:'slow',color:'#c084fc'}};
+let mechArea=null,mechT=720,mechActive=0,mechDir=0,mechWarned=false,mechSlowT=0;
+function mechPushVec(){const m=WORLD_MECH[area];
+ if(!m||mechActive<=0||(m.kind!=='gust'&&m.kind!=='current'))return null;
+ return{x:Math.cos(mechDir)*.5,y:Math.sin(mechDir)*.5*.72}}
+function updateWorldMech(){const m=WORLD_MECH[area];
+ if(area!==mechArea){mechArea=area;mechT=720;mechActive=0;mechWarned=false;mechSlowT=0}
+ if(mechSlowT>0)mechSlowT--;
+ if(!m||!P||warp||sealing||sealCapture||showParty||showBag||showMap||
+  showGods||townPanel||sealPanel||buildPanel!==null||(boss&&boss.weak))return;
+ if(mechActive>0){mechActive--;
+  if(time%5===0){const pv=mechPushVec();
+   if(pv)burst(P.x-pv.x*70+(Math.random()*90-45),P.y-20-pv.y*70+(Math.random()*70-35),m.color,3,1.6)}
+  return}
+ mechT--;
+ if(mechT===90&&!mechWarned){mechWarned=true;
+  mechDir=(Math.floor(time/1800)%4)*(Math.PI/2)+(m.kind==='current'?0:.4);
+  float(P.x,P.y-132,m.name+'...',m.color,16)}
+ if(mechT>0)return;
+ mechT=1800+Math.floor(Math.random()*600);mechWarned=false; // ~30-40s apart
+ float(P.x,P.y-132,m.name+'!',m.color,19);
+ if(m.kind==='gust'||m.kind==='current'){mechActive=180; // 3s gentle push, then stops
+  sfx('wind');burst(P.x,P.y-24,m.color,26,3)}
+ else if(m.kind==='heal'){const amt=Math.max(4,Math.round(P.maxhp*.04));
+  P.hp=Math.min(P.maxhp,P.hp+amt);float(P.x,P.y-104,'+'+amt+' HP','#86efac',17);
+  burst(P.x,P.y-30,m.color,30,2.6);sfx('levelup')}
+ else if(m.kind==='energy'){P.energy=Math.min(100,(P.energy||0)+35);
+  float(P.x,P.y-104,'+35 ENERGY','#fde68a',17);
+  burst(P.x,P.y-30,m.color,30,3);sfx('zap')}
+ else if(m.kind==='slow'){mechSlowT=360; // monsters slowed 6s, hero untouched
+  burst(P.x,P.y-24,m.color,34,2.4);ring(P.x,P.y+30,m.color,170,16,4);sfx('wind')}
+ else if(m.kind==='time'){skillCd=Math.max(0,skillCd-180);relicCd=Math.max(0,relicCd-180);
+  if(summonCd>0)summonCd=Math.max(0,summonCd-5);
+  float(P.x,P.y-104,'COOLDOWNS RIPPLE','#e9d5ff',16);
+  burst(P.x,P.y-30,m.color,32,3);sfx('portal')}}
+function drawWorldMech(){const m=WORLD_MECH[area];if(!m||!P)return;
+ const warn=mechT<=90&&mechActive<=0&&mechWarned;
+ if(mechActive<=0&&!warn&&mechSlowT<=0)return;
+ ctx.save();ctx.strokeStyle=m.color;ctx.lineCap='round';
+ if(mechActive>0||warn){const pv=mechPushVec()||{x:Math.cos(mechDir)*.5,y:Math.sin(mechDir)*.5*.72};
+  const n=warn?7:15;ctx.globalAlpha=warn?.5:.8;ctx.lineWidth=3.2;
+  for(let i=0;i<n;i++){const ph=((time*3+i*47)%220)-110;
+   const sx=P.x+pv.x*ph*2+Math.sin(i*2.7)*70,sy=P.y-24+pv.y*ph*2+Math.cos(i*1.9)*46;
+   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+pv.x*52,sy+pv.y*52);ctx.stroke()}}
+ if(mechSlowT>0){ctx.globalAlpha=.4;ctx.lineWidth=2;
+  for(let i=0;i<8;i++){const sx=P.x+Math.sin(i*2.4+time/30)*130,
+   sy=P.y-70+((time*1.4+i*53)%150);
+   ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+7,sy+13);ctx.stroke()}}
+ ctx.restore();ctx.globalAlpha=1}
 function cellCost(){return{wood:6+templeLv*4,stone:6+templeLv*4,coins:80+templeLv*70}}
 function buildTempleCell(){const n=sealedCount();
  if(!n){say('Seal a god first — then strengthen your temple.',260);return false}
@@ -10552,6 +10657,7 @@ function updateMonsters(){
    const dx=_wx-m.x,dy=_wy-m.y,d=Math.hypot(dx,dy);
    if(d>14){vx=dx/d;vy=dy/d;spd=m.hunt?.92:.62;monSetDir(m,dx,dy)}} // v168 hunting patrols actively
   const _ox=m.x,_oy=m.y;
+  if(mechSlowT>0&&!m.envoy)spd*=.62; // v262 world-mechanic slow field
   m.x=Math.max(BARRIER+36,Math.min(W-BARRIER-36,m.x+vx*spd));m.y=Math.max(BARRIER+36,Math.min(H-BARRIER-36,m.y+vy*spd));
   emberfallMonCollide(m,_ox,_oy);{const _r=monBodyR(m);collideAssetBody(m,30,_r[0],_r[1],{x:_ox,y:_oy})} // v237 no asset penetration
   // BUILD v128: step cycle is driven by distance actually travelled
@@ -10620,10 +10726,10 @@ function updateMonsters(){
   c.y=Math.max(BARRIER+24,Math.min(H-BARRIER-24,c.y)); // v109 inside the barrier
   emberfallMonCollide(c,_cox,_coy);collideAssetBody(c,30,20,13,{x:_cox,y:_coy}); // v237 companions respect assets
   if(target&&c.atkCd<=0&&Math.hypot(target.x-c.x,target.y-c.y)<128){
-   c.atkCd=Math.max(48,78-(c.lv||1)*2);c.atkT=28;monSetDir(c,target.x-c.x,target.y-c.y); // v256 full attack row (was 18, truncated)
+   c.atkCd=Math.max(40,78-(c.lv||1)*2-evoOf(c)*7);c.atkT=28;monSetDir(c,target.x-c.x,target.y-c.y); // v256 full attack row (was 18, truncated)
    {const _ad=Math.hypot(target.x-c.x,target.y-c.y)||1;c.lungeT=9;c.lungeVx=(target.x-c.x)/_ad*2.6;c.lungeVy=(target.y-c.y)/_ad*2.6}
    burst(target.x,target.y-16,'#67e8f9',12,3);ring(c.x,c.y+20,'#67e8f9',54,10,4);sfx('hit');
-   if(target===boss)damageBoss(compAtk(c));else damageMonster(target,(compAtk(c)+2)*(target.envoy?1.35:1));fxCrescent(target.x,target.y-20,Math.atan2(target.y-c.y,target.x-c.x),'#67e8f9',74)}});
+   if(target===boss)damageBoss(compAtk(c));else damageMonster(target,(compAtk(c)+2)*(target.envoy?1.35:1));fxCrescent(target.x,target.y-20,Math.atan2(target.y-c.y,target.x-c.x),evoOf(c)?'#fbbf24':'#67e8f9',74+evoOf(c)*22)}}); // v262
  // BUILD v101 workers visibly wander/work in the temple home
  if(area==='templehome')templeResidents().forEach((c,i)=>{ // v258 roster waits at temple
   const foe=wildMons.find(m=>m.envoy&&!m.descendT); // v134 workers defend the temple too
@@ -10645,7 +10751,7 @@ function updateMonsters(){
  const workers=templeWorkers();
  if(workers.length){workT++;
   if(workT>1200){workT=0;const w=workers[Math.floor(Math.random()*workers.length)];
-   const amt=2+Math.floor((w.lv||1)/4);
+   const amt=2+Math.floor((w.lv||1)/4)+evoOf(w); // v262 evolved workers gather more
    if(w.job==='mine'||w.job==='forge'){stone+=amt;questProgress('gather',amt)}
    else if(w.job==='farm'||w.job==='water'||w.job==='grove'){wood+=amt;questProgress('gather',amt)}
    else if(w.job==='heal'){P.hp=Math.min(P.maxhp,P.hp+25+(w.lv||1)*4)}
@@ -10747,7 +10853,7 @@ function elder163Frame(m){const base=m.hunt?m.id:'mon_'+m.id;
  return ELDER163_CACHE[ck]}
 function drawMonsters(front){const all=wildMons.concat(activeCompanions().map(c=>({...c,companion:true}))).concat(area==='templehome'?templeResidents().map(c=>({...c,companion:true,worker:!c.active,guard:!!c.active})).concat(templeGuards):[]); // v134 guards in war
  for(const m of all){if(front!==(m.y>P.y+20)||!inView(m.x,m.y,220))continue;
-   const h=m.templeGuard?132:m.eliteHunt?172:m.hunt?(m.rare?126:112):m.size||(m.rare?104:88),amp=m.amp||0,key=monSpriteKey(m), // v134 fierce hunting + guards
+   const h=(m.templeGuard?132:m.eliteHunt?172:m.hunt?(m.rare?126:112):m.size||(m.rare?104:88))*(m.companion?1+evoOf(m)*.15:1),amp=m.amp||0,key=monSpriteKey(m), // v134 fierce hunting + guards; v262 evolved form bigger
     // v128: baked 6-frame walk cycle from the direction pose itself
     // (same baker as NPCs v120) — identity/colors/scale/baseline are
     // pixel-identical in every frame; idle monsters rest on the pose.
@@ -10760,7 +10866,14 @@ function drawMonsters(front){const all=wildMons.concat(activeCompanions().map(c=
    ctx.fillStyle='rgba(5,10,16,.40)';ctx.beginPath();ctx.ellipse(m.x+h*.13,feetY+5,h*.30,h*.085,.53,0,6.29);ctx.fill(); // v146 tail 1.7:1, core at feet
    ctx.fillStyle='rgba(5,10,16,.32)';ctx.beginPath();ctx.ellipse(m.x,feetY,h*.25,h*.075,0,0,6.29);ctx.fill();
    if(m.companion){ctx.fillStyle='rgba(34,211,238,.20)';ctx.beginPath(); // v130 friendly marker
-    ctx.ellipse(m.x,feetY,40,13,0,0,6.29);ctx.fill()}
+    ctx.ellipse(m.x,feetY,40,13,0,0,6.29);ctx.fill();
+    if(evoOf(m)){ // v262 evolved: gold ground glow + orbiting seal diamonds
+     ctx.fillStyle='rgba(251,191,36,.16)';ctx.beginPath();
+     ctx.ellipse(m.x,feetY,52+evoOf(m)*8,16+evoOf(m)*3,0,0,6.29);ctx.fill();
+     for(let di=0;di<2+evoOf(m);di++){const da=time/34+di*2.1+(m.seed||0);
+      const ddx=m.x+Math.cos(da)*(h*.42),ddy=m.y-14+Math.sin(da)*h*.26;
+      ctx.save();ctx.translate(ddx,ddy);ctx.rotate(Math.PI/4);
+      ctx.fillStyle=di%2?'#67e8f9':'#fbbf24';ctx.fillRect(-4,-4,8,8);ctx.restore()}}}
    if(m.support&&!m.companion){ctx.strokeStyle='rgba(251,191,36,'+(.65+.3*Math.sin(time/6))+')';ctx.lineWidth=3;
     ctx.beginPath();ctx.ellipse(m.x,feetY,42,14,0,0,6.29);ctx.stroke()} // v123 gold ring = capturable support
    if(m.hunt&&!m.companion)drawFierceAura(m.x,m.y-8,h); // v134 hunting monsters look menacing
@@ -10773,7 +10886,7 @@ function drawMonsters(front){const all=wildMons.concat(activeCompanions().map(c=
    if(m.support&&!m.companion&&P&&Math.hypot(P.x-m.x,P.y-m.y)<340)drawIcon('seal',m.x,m.y-82+bob,30);
   if(m.companion&&P&&Math.hypot(P.x-m.x,P.y-m.y)<340){
    ctx.font='bold 11px Georgia';ctx.textAlign='center';
-   const label=m.templeGuard?'⚔ '+m.name+' · ATK '+m.atk+' · HP '+Math.max(0,Math.ceil(m.hp)):'♥ '+m.name+' Lv.'+(m.lv||1)+(m.worker?' · '+m.job:m.guard?' · summon guard':' · guard '+Math.ceil(summonT)+'s');
+   const label=m.templeGuard?'⚔ '+m.name+' · ATK '+m.atk+' · HP '+Math.max(0,Math.ceil(m.hp)):'♥ '+m.name+' Lv.'+(m.lv||1)+(evoOf(m)?' '+'★'.repeat(evoOf(m)):'')+(m.worker?' · '+m.job:m.guard?' · summon guard':' · guard '+Math.ceil(summonT)+'s'); // v262 form pips
    const w=ctx.measureText(label).width+14;
    ctx.fillStyle='#0009';ctx.fillRect(m.x-w/2,m.y-72,w,17);
    ctx.fillStyle='#a5f3fc';ctx.fillText(label,m.x,m.y-59)}
@@ -11472,9 +11585,10 @@ function partyPanelGeom(){const x=100,y=30,w=760,h=540;
  return{x,y,w,h,rowY:y+92,rowH:64,rowGap:8,per:6,
   prev:{x:x+24,y:y+h-52,w:110,h:38},next:{x:x+w-134,y:y+h-52,w:110,h:38}}}
 function partyRowBtns(g,i){const ry=g.rowY+i*(g.rowH+g.rowGap);
- return{toggle:{x:g.x+438,y:ry+13,w:132,h:38},
-  rename:{x:g.x+578,y:ry+13,w:82,h:38},
-  release:{x:g.x+668,y:ry+13,w:82,h:38}}}
+ return{toggle:{x:g.x+438,y:ry+3,w:132,h:27},
+  rename:{x:g.x+578,y:ry+3,w:82,h:27},
+  release:{x:g.x+668,y:ry+3,w:82,h:27},
+  evolve:{x:g.x+438,y:ry+34,w:312,h:27}}} // v262 evolution
 function drawPartyPanel(){const g=partyPanelGeom();
  uiBackdrop();uiPanel(g.x,g.y,g.w,g.h,'#38bdf8');
   if(!drawIcon('party',g.x+46,g.y+38,52))drawBtnIcon('party',g.x+46,g.y+38,21);
@@ -11486,7 +11600,7 @@ function drawPartyPanel(){const g=partyPanelGeom();
    ctx.beginPath();ctx.moveTo(g.x+g.w-38,g.y+26);ctx.lineTo(g.x+g.w-20,g.y+44);
    ctx.moveTo(g.x+g.w-20,g.y+26);ctx.lineTo(g.x+g.w-38,g.y+44);ctx.stroke()}
  ctx.textAlign='left';ctx.font='italic 14px Georgia';ctx.fillStyle='#bae6fd';
- ctx.fillText('Choose 3 guards. They wait at your temple - SUMMON [X] calls them for '+SUMMON_DUR+'s ('+SUMMON_CD+'s cooldown). The rest work and gather.',g.x+28,g.y+76);
+ ctx.fillText('Choose 3 guards - SUMMON [X] calls them for '+SUMMON_DUR+'s. EVOLVE at Lv.10 / Lv.20 (materials + Depth Essence).',g.x+28,g.y+76); // v262
  if(!captured.length){ctx.textAlign='center';ctx.font='bold 20px Georgia';ctx.fillStyle='#e0f2fe';
   ctx.fillText('No guards yet.',480,g.y+230);
   ctx.font='16px Georgia';ctx.fillStyle='#bae6fd';
@@ -11503,9 +11617,9 @@ function drawPartyPanel(){const g=partyPanelGeom();
   if(img&&img.complete&&img.naturalWidth)
    drawSprite(img,g.x+56,ry+34+Math.sin(time/14+idx)*1.6,54,false,false);
   ctx.textAlign='left';ctx.fillStyle='#fff7ed';ctx.font='bold 18px Georgia';
-  ctx.fillText(c.name+'  Lv.'+(c.lv||1),g.x+96,ry+26);
+  ctx.fillText(c.name+'  Lv.'+(c.lv||1)+(evoOf(c)?' '+'★'.repeat(evoOf(c)):''),g.x+96,ry+26); // v262
   ctx.font='13px Georgia';ctx.fillStyle='#bae6fd';
-  ctx.fillText((c.species||c.name)+' · job: '+c.job+(c.elite?' · ★ ELITE':''),g.x+96,ry+45); // v259 role clashed with GUARD/WORKER
+  ctx.fillText(evoName(c)+' · job: '+c.job+(c.elite?' · ELITE':''),g.x+96,ry+45); // v262 evolved form name
   ctx.font='bold 13px Georgia';ctx.fillStyle='#fde68a';
   ctx.fillText('ATK '+compAtk(c)+' · HP '+compMaxHp(c),g.x+318,ry+26);
   const need=60+(c.lv||1)*45;
@@ -11518,7 +11632,10 @@ function drawPartyPanel(){const g=partyPanelGeom();
   _panelBtn(btns.toggle,c.active?'SET WORKER':'SET GUARD',null,c.active?'#6d28d9':'#0369a1');
   _panelBtn(btns.rename,'RENAME',null,'#475569');
   _panelBtn(btns.release,partyReleaseArm===idx?'SURE?':'RELEASE',null,
-   partyReleaseArm===idx?'#dc2626':'#7f1d1d')});
+   partyReleaseArm===idx?'#dc2626':'#7f1d1d');
+  const _ec=evoCost(c); // v262 evolution button, cost in the label
+  _panelBtn(btns.evolve,_ec?'EVOLVE '+EVO_FORMS[evoOf(c)+1]+' Lv.'+_ec.lv+' · '+_ec.mat+'m+'+_ec.ess+'ess · '+_ec.coins+'c':'★ APEX FORM - FULLY EVOLVED',
+   null,_ec?((c.lv||1)>=_ec.lv?'#b45309':'#475569'):'#065f46')});
  _panelBtn(g.prev,'← PREV',null,'#334155');
  _panelBtn(g.next,'NEXT →',null,'#334155');
  ctx.textAlign='center';ctx.font='bold 15px Georgia';ctx.fillStyle='#e0f2fe';
@@ -11697,7 +11814,7 @@ function serializeSave(){const byArea={};
   sealed:{...sealed},cellBuilt:{...cellBuilt},quest:quest?{...quest}:null,envoyWave,
   templeReturn:templeReturn?{...templeReturn}:null,
   captured:captured.map(c=>({id:c.id,name:c.name,species:c.species||c.name,role:c.role,
-   job:c.job,lv:c.lv||1,xp:Math.round(c.xp||0),active:!!c.active,summoned:!!c.summoned,rare:!!c.rare,
+   job:c.job,lv:c.lv||1,xp:Math.round(c.xp||0),evo:evoOf(c),active:!!c.active,summoned:!!c.summoned,rare:!!c.rare, // v262
    elite:!!c.elite,x:Math.round(c.x||P.x),y:Math.round(c.y||P.y),dir:c.dir||'down',face:c.face||1})),
   shardsGot:{...shardsGot},
   potions:{...potions},autoPotion:!!autoPotion,autoRelic:!!autoRelic,
@@ -11761,7 +11878,7 @@ function sanitizeCaptured(list){if(!Array.isArray(list))return[];
    species:String(c.species||sp[1]).slice(0,24),
    role:['fighter','worker','mount','utility'].includes(c.role)?c.role:sp[2],
    job:String(c.job||sp[3]).slice(0,16),
-   lv:_clamp(Math.round(_num(c.lv,1)),1,99),xp:Math.max(0,Math.round(_num(c.xp,0))),
+   lv:_clamp(Math.round(_num(c.lv,1)),1,99),xp:Math.max(0,Math.round(_num(c.xp,0))),evo:_clamp(Math.round(_num(c.evo,0)),0,2), // v262
    active,summoned:!!c.summoned,rare:!!c.rare,elite:!!c.elite,
    x:_clamp(_num(c.x,2600),40,W-40),y:_clamp(_num(c.y,2388),40,H-40),
    dir:['down','up','side'].includes(c.dir)?c.dir:'down',face:c.face<0?-1:1,atkCd:0,phase:0,seed:(c.id.charCodeAt(0)*7+c.id.length*13)%40})}
@@ -12008,6 +12125,7 @@ let _lastTap={t:0,kind:'',x:0,y:0};function onTap(e,kind){const now=performance.
      say(c.name+' joins your SUMMON GUARDS! (Lv.'+(c.lv||1)+', ATK '+compAtk(c)+') '+(summonT>0?'It joins the next summon.':'Tap SUMMON or [X] to call them.'),300)}
     else say('Guard roster full - set a guard to WORKER first, then choose.',280);
     autosave('party');sfx('ui');return}
+   if(inBtn(btns.evolve)){partyReleaseArm=-1;evolveGuard(c);return} // v262
    if(inBtn(btns.rename)){partyReleaseArm=-1;openRename(c);sfx('ui');return}
    if(inBtn(btns.release)){
     if(partyReleaseArm===start+i){captured.splice(start+i,1);partyReleaseArm=-1;
@@ -12389,7 +12507,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
    else if(warp.phase==='card')warp.phase='in';
    else warp=null}
   return}
- playTime++;updateAutoPotion();updateAutoRelic();updateSummon();if(bannerT>0)bannerT--;
+ playTime++;updateAutoPotion();updateAutoRelic();updateSummon();updateWorldMech();if(bannerT>0)bannerT--; // v262
   if(townTpCd>0)townTpCd=Math.max(0,townTpCd-1/60); // BUILD v114 (v258 restored: was swallowed in comment)
  if(time%30===0&&!boss&&!sealCapture)spawnNextGod(true); // BUILD v108: god wakes near its shrine
  if(time%600===0&&!sealCapture)autosave('interval'); // BUILD v105: every 10s
@@ -12447,6 +12565,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
  if(P.vx===undefined){P.vx=0;P.vy=0;P.phase=0}
  const k=1-Math.exp(-12/60);
  P.vx+=(dx*sp-P.vx)*k;P.vy+=(dy*sp-P.vy)*k;
+ {const _mp=mechPushVec();if(_mp&&!sealing){P.vx+=_mp.x*.18;P.vy+=_mp.y*.18}} // equilibrium ~0.5px/frame drift // v262 gentle gust/current, 3s only
  let ox=P.x,oy=P.y; // v169 let: reset after a gate crossing (below)
  if(!sealing){const px0=P.x,py0=P.y;P.x+=P.vx;
   if(tileBlocked(P.x,P.y+34))P.x=px0;
@@ -14642,7 +14761,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v261 — SEALBOUND DEPTHS');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v262 — GUARD EVOLUTION');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -14989,7 +15108,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v261 — SEALBOUND DEPTHS',586,572);
+  ctx.fillText('BUILD v262 — GUARD EVOLUTION',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createRadialGradient(480,210,40,480,300,760);g.addColorStop(0,'#3b1a6e');g.addColorStop(.5,'#1b0d3d');g.addColorStop(1,'#09041c');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -15017,11 +15136,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v261 — SEALBOUND DEPTHS · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v262 — GUARD EVOLUTION · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v261 — SEALBOUND DEPTHS · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v262 — GUARD EVOLUTION · AUTOSAVE ON',480,530);return}
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -15320,7 +15439,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
     ctx.globalAlpha=.35+.3*Math.sin(time/13+i*1.7);
     ctx.drawImage(glowSprite(SKILLS[hero.id].color),P.x+Math.cos(ma)*44-ms,P.y-18+Math.sin(ma)*30-ms,ms*2,ms*2)}ctx.globalAlpha=1;
    }}} // v92: no name plate over the hero
- drawPropsFore(currentProps());drawOrnaments(true);drawMonsters(true);drawTownFront(); // BUILD v98 Y-sort ornaments + v113 town front
+ drawPropsFore(currentProps());drawOrnaments(true);drawMonsters(true);drawTownFront();drawWorldMech(); // BUILD v98 Y-sort; v262 light mechanics
  drawShrinesFront(); // BUILD v97: shrine front pieces + element orb
  if(area==='templehome')drawTempleHomeFront(); // BUILD v101 front pieces + black orb
  if(area==='sealhalls')drawSealHallsFront(); // v152 cells/pillar in front of hero (Y-sort)
