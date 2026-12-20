@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
-<title>DARKBOUND — City of Gates · BUILD v6</title>
+<title>DARKBOUND — City of Gates · BUILD v7</title>
 <style>
-html,body,#canvas{margin:0;padding:0;border:0}
+html,body{margin:0;padding:0;border:0;width:100dvw;height:100dvh;overflow:hidden;background:#07050f}
+#canvas{margin:0;padding:0;border:0;width:100dvw;height:100dvh;display:block}
 body{color:#fff;background:#07050f;overflow:hidden;touch-action:none;font-family:system-ui,'Noto Sans',Arial,sans-serif}
 #canvas{display:block}
 #canvas:focus{outline:none}
@@ -21,19 +22,19 @@ body{color:#fff;background:#07050f;overflow:hidden;touch-action:none;font-family
 <noscript>Your browser does not support JavaScript.</noscript>
 <div id="status">
 <h1>DARKBOUND</h1>
-<div class="sub">CITY OF GATES · BUILD v6</div>
+<div class="sub">CITY OF GATES · BUILD v7</div>
 <progress id="status-progress"></progress>
 <div id="status-notice">Loading…</div>
 </div>
 <script>
-// DARKBOUND BUILD v6 web loader.
+// DARKBOUND BUILD v7 web loader.
 // GitHub connector pushes are UTF-8 text only, so the Godot wasm/pck are
 // stored as gzip+base64 text parts under data/. This loader fetches the
 // parts, decodes + gunzips them in the browser, and serves them to the
 // Godot Engine through a fetch intercept for index.wasm / index.pck.
 const DB_FILES = {
   'index.wasm': ['data/wasm-00.b64.txt','data/wasm-01.b64.txt','data/wasm-02.b64.txt','data/wasm-03.b64.txt'],
-  'index.pck': ['data/pck-00.b64.txt','data/pck-01.b64.txt','data/pck-02.b64.txt','data/pck-03.b64.txt','data/pck-04.b64.txt','data/pck-05.b64.txt','data/pck-06.b64.txt','data/pck-07.b64.txt','data/pck-08.b64.txt']
+  'index.pck': ['data/pck-00.b64.txt','data/pck-01.b64.txt','data/pck-02.b64.txt','data/pck-03.b64.txt','data/pck-04.b64.txt','data/pck-05.b64.txt','data/pck-06.b64.txt','data/pck-07.b64.txt','data/pck-08.b64.txt','data/pck-09.b64.txt']
 };
 const DB_CACHE = {};
 const _dbFetch = window.fetch.bind(window);
@@ -66,7 +67,7 @@ async function dbLoadFile(name, onPart) {
 </script>
 <script src="index.js"></script>
 <script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17175728,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":1,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":19223616,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 (function () {
@@ -91,11 +92,11 @@ const engine = new Engine(GODOT_CONFIG);
   let doneParts = 0;
   statusProgress.max = totalParts;
   statusProgress.value = 0;
-  statusNotice.textContent = 'Downloading DARKBOUND v6… (first load ~24 MB)';
+  statusNotice.textContent = 'Downloading DARKBOUND v7… (first load ~36 MB)';
   const onPart = () => {
     doneParts++;
     statusProgress.value = doneParts;
-    statusNotice.textContent = 'Downloading DARKBOUND v6… ' + Math.round(doneParts * 100 / totalParts) + '%';
+    statusNotice.textContent = 'Downloading DARKBOUND v7… ' + Math.round(doneParts * 100 / totalParts) + '%';
   };
   (async () => {
     await dbLoadFile('index.wasm', onPart);
@@ -112,6 +113,17 @@ const engine = new Engine(GODOT_CONFIG);
     statusOverlay.remove();
   })().catch(fail);
 }());
+// Landscape fullscreen: first tap enters fullscreen + locks landscape.
+let fsTried=false;
+function goFullscreen(){
+  if(fsTried) return; fsTried=true;
+  const el=document.documentElement;
+  const req=el.requestFullscreen||el.webkitRequestFullscreen;
+  const lock=()=>{ if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); };
+  if(req){ const r=req.call(el); if(r&&r.then) r.then(lock).catch(lock); else lock(); } else lock();
+}
+addEventListener('pointerdown',goFullscreen,{once:false});
+addEventListener('touchend',goFullscreen,{once:false});
 </script>
 </body>
 </html>
