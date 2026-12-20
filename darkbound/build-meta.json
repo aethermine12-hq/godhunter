@@ -1,5 +1,5 @@
 {
-  "build": "v6",
+  "build": "v7",
   "files": {
     "index.wasm": {
       "parts": [
@@ -22,11 +22,12 @@
         "data/pck-05.b64.txt",
         "data/pck-06.b64.txt",
         "data/pck-07.b64.txt",
-        "data/pck-08.b64.txt"
+        "data/pck-08.b64.txt",
+        "data/pck-09.b64.txt"
       ],
-      "gz_bytes": 17115510,
-      "raw_bytes": 17175728,
-      "sha256": "f170523cc15b9677baa3ba7741d6bdd73a20560ff9b0f3074d6a945dc562525f"
+      "gz_bytes": 19153884,
+      "raw_bytes": 19223616,
+      "sha256": "09699ce76e1699d208684fd8d8d0467992e738cc3fdca4db1f2836beb901b438"
     }
   }
 }
