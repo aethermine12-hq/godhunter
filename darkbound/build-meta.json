@@ -1,0 +1,32 @@
+{
+  "build": "v6",
+  "files": {
+    "index.wasm": {
+      "parts": [
+        "data/wasm-00.b64.txt",
+        "data/wasm-01.b64.txt",
+        "data/wasm-02.b64.txt",
+        "data/wasm-03.b64.txt"
+      ],
+      "gz_bytes": 7997635,
+      "raw_bytes": 35376909,
+      "sha256": "fe5cebc590758c10bc4469be5a591e28edbde5ec8f458f21baeb83db50d028b9"
+    },
+    "index.pck": {
+      "parts": [
+        "data/pck-00.b64.txt",
+        "data/pck-01.b64.txt",
+        "data/pck-02.b64.txt",
+        "data/pck-03.b64.txt",
+        "data/pck-04.b64.txt",
+        "data/pck-05.b64.txt",
+        "data/pck-06.b64.txt",
+        "data/pck-07.b64.txt",
+        "data/pck-08.b64.txt"
+      ],
+      "gz_bytes": 17115510,
+      "raw_bytes": 17175728,
+      "sha256": "f170523cc15b9677baa3ba7741d6bdd73a20560ff9b0f3074d6a945dc562525f"
+    }
+  }
+}
