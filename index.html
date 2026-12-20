@@ -6,7 +6,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v259</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v260</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -1768,6 +1768,10 @@ function endSummonEarly(){if(summonT<=0||activeCompanions().length)return;
  say('No summoned guards left - they return to the temple. SUMMON recharges in '+SUMMON_CD+'s.',280);
  sfx('portal');autosave('summon')}
 function trySummon(){if(screen!=='play'||warp||!P)return;
+ // v260: never start (and burn) the 30s timer during the seal
+ // minigame/capture or behind a panel; message stays untouched.
+ if(paused||sealing||sealCapture||showParty||showMap||showBag||
+  showGods||townPanel||sealPanel||buildPanel!==null)return;
  const guards=summonGuards();
  if(!guards.length){say('No summon guards yet - Minor-Seal a support monster, then choose up to 3 guards in the GUARDS menu (paw icon).',340);sfx('ui');return}
  if(summonT>0){say('Guards summoned - '+Math.ceil(summonT)+'s left, then they return to the temple.',200);return}
@@ -1776,6 +1780,7 @@ function trySummon(){if(screen!=='play'||warp||!P)return;
  guards.forEach((c,i)=>{c.x=Math.max(BARRIER+40,Math.min(W-BARRIER-40,P.x+(i-1)*96));
   c.y=Math.max(BARRIER+40,Math.min(H-BARRIER-40,P.y+92));c.vx=0;c.vy=0;c.atkCd=0;c.atkT=0;
   c.hp=compMaxHp(c);c.maxhp=compMaxHp(c);c.dir='down';c.face=1;c.idleTx=undefined;c.idleTy=undefined;
+  collideAssetBody(c,30,20,13,{x:c.x,y:c.y}); // v260 spawn dry: never in lava/deep hazard, FX on land
   burst(c.x,c.y-24,'#67e8f9',30,3.6);ring(c.x,c.y+24,'#67e8f9',92,16,5);
   float(c.x,c.y-92,c.name,'#a5f3fc',18)});
  ring(P.x,P.y+32,'#38bdf8',190,20,6);burst(P.x,P.y-30,'#a5f3fc',36,4);
@@ -2942,7 +2947,12 @@ function emberBridgeWaypoint(m,tx,ty){ // v253: on-deck bodies exit at the
  const sm=(m.y+30-emberRiverY(m.x))>=0?1:-1,st=(ty+30-emberRiverY(tx))>=0?1:-1;
  const deck=EMBER_BRIDGES.find(bx=>Math.abs(m.x-bx)<195&&
   Math.abs(m.y+30-emberRiverY(bx))<500);
- if(deck!==undefined)return{x:deck,y:emberRiverY(deck)+st*560}; // centred exit
+ if(deck!==undefined){
+  // v260: target on the SAME deck (hero/guards mid-bridge): walk
+  // straight to it. The foot exit below sent summoned guards to
+  // the south foot, pinned ~470px from a mid-bridge hero.
+  if(Math.abs(tx-deck)<380&&Math.abs(ty+30-emberRiverY(deck))<500)return null; // slot just off deck edge: rails hold the body
+  return{x:deck,y:emberRiverY(deck)+st*560}} // centred exit
  if(sm===st)return null;
  const bx=EMBER_BRIDGES.reduce((a,b)=>Math.abs(b-m.x)<Math.abs(a-m.x)?b:a);
  if(Math.abs(m.x-bx)<195)return{x:bx,y:emberRiverY(bx)-sm*560}; // aligned: cross
@@ -11866,7 +11876,7 @@ function updateSealCapture(){if(sealPulse>0)sealPulse--;
    vx:-Math.cos(a)*4.4,vy:-Math.sin(a)*3-1.6,l:22,
    color:Math.random()<.5?'#c084fc':'#fbbf24',sz:14+Math.random()*10})}
  if(sealCapture.t%24===0)sfx('seal');
- if(sealCapture.t%18===0)bolt(P.x,P.y-30,boss.x,boss.y-40-capP*50,Math.random()<.5?'#c084fc':'#fbbf24',5,14); // v203
+ if(sealCapture.t%18===0)bolt(P.x,P.y-30,boss.x,boss.y-40-p*50,Math.random()<.5?'#c084fc':'#fbbf24',5,14); // v203
  if(sealCapture.t===sealCapture.dur-14){flashT=Math.max(flashT,12);flashColor='#ffffff'}
  if(sealCapture.t>=sealCapture.dur)completeSeal()}
 // timing visual: golden glow disc + chain links closing in (no lines)
@@ -14247,7 +14257,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v259 — SUMMON GUARDS');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v260 — SUMMON GUARDS');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -14594,7 +14604,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v259 — SUMMON GUARDS',586,572);
+  ctx.fillText('BUILD v260 — SUMMON GUARDS',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createRadialGradient(480,210,40,480,300,760);g.addColorStop(0,'#3b1a6e');g.addColorStop(.5,'#1b0d3d');g.addColorStop(1,'#09041c');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -14622,11 +14632,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v259 — SUMMON GUARDS · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v260 — SUMMON GUARDS · AUTOSAVE ON',480,562);
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v259 — SUMMON GUARDS · AUTOSAVE ON',480,530);return}
+  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v260 — SUMMON GUARDS · AUTOSAVE ON',480,530);return}
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
