@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover">
+<title>DARKBOUND — City of Gates · BUILD v6</title>
+<style>
+html,body,#canvas{margin:0;padding:0;border:0}
+body{color:#fff;background:#07050f;overflow:hidden;touch-action:none;font-family:system-ui,'Noto Sans',Arial,sans-serif}
+#canvas{display:block}
+#canvas:focus{outline:none}
+#status{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;background:radial-gradient(ellipse at 50% 65%,#2a1450 0%,#120826 45%,#07050f 100%);text-align:center;padding:20px;box-sizing:border-box}
+#status h1{margin:0;font-size:clamp(30px,7vw,58px);letter-spacing:.14em;color:#e9e2ff;text-shadow:0 0 24px #7b3ff2,0 2px 0 #000}
+#status .sub{color:#b9a8e8;letter-spacing:.22em;font-size:clamp(11px,2.4vw,15px)}
+#status-progress{width:min(520px,80vw);height:14px;accent-color:#8b4dff}
+#status-notice{color:#d8ccff;font-size:14px;line-height:1.5;max-width:560px;white-space:pre-line}
+</style>
+</head>
+<body>
+<canvas id="canvas">Your browser does not support the canvas tag.</canvas>
+<noscript>Your browser does not support JavaScript.</noscript>
+<div id="status">
+<h1>DARKBOUND</h1>
+<div class="sub">CITY OF GATES · BUILD v6</div>
+<progress id="status-progress"></progress>
+<div id="status-notice">Loading…</div>
+</div>
+<script>
+// DARKBOUND BUILD v6 web loader.
+// GitHub connector pushes are UTF-8 text only, so the Godot wasm/pck are
+// stored as gzip+base64 text parts under data/. This loader fetches the
+// parts, decodes + gunzips them in the browser, and serves them to the
+// Godot Engine through a fetch intercept for index.wasm / index.pck.
+const DB_FILES = {
+  'index.wasm': ['data/wasm-00.b64.txt','data/wasm-01.b64.txt','data/wasm-02.b64.txt','data/wasm-03.b64.txt'],
+  'index.pck': ['data/pck-00.b64.txt','data/pck-01.b64.txt','data/pck-02.b64.txt','data/pck-03.b64.txt','data/pck-04.b64.txt','data/pck-05.b64.txt','data/pck-06.b64.txt','data/pck-07.b64.txt','data/pck-08.b64.txt']
+};
+const DB_CACHE = {};
+const _dbFetch = window.fetch.bind(window);
+window.fetch = function (input, init) {
+  const url = (typeof input === 'string') ? input : (input && input.url) || '';
+  const name = url.split('?')[0].split('/').pop();
+  if ((name === 'index.wasm' || name === 'index.pck') && DB_CACHE[name]) {
+    return Promise.resolve(new Response(DB_CACHE[name].slice(0), {
+      status: 200,
+      headers: { 'Content-Type': name.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' }
+    }));
+  }
+  return _dbFetch(input, init);
+};
+async function dbLoadFile(name, onPart) {
+  const parts = DB_FILES[name];
+  let b64 = '';
+  for (let i = 0; i < parts.length; i++) {
+    const r = await _dbFetch(parts[i]);
+    if (!r.ok) throw new Error('Failed loading ' + parts[i] + ' (' + r.status + ')');
+    b64 += (await r.text()).trim();
+    onPart();
+  }
+  const bin = atob(b64);
+  const gz = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) gz[i] = bin.charCodeAt(i);
+  const stream = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+  DB_CACHE[name] = await new Response(stream).arrayBuffer();
+}
+</script>
+<script src="index.js"></script>
+<script>
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":17175728,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_THREADS_ENABLED = false;
+const engine = new Engine(GODOT_CONFIG);
+(function () {
+  const statusOverlay = document.getElementById('status');
+  const statusProgress = document.getElementById('status-progress');
+  const statusNotice = document.getElementById('status-notice');
+  function fail(err) {
+    console.error(err);
+    statusNotice.textContent = 'Error\n' + (err instanceof Error ? err.message : String(err));
+    statusProgress.style.display = 'none';
+  }
+  const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+  if (missing.length !== 0) {
+    fail(new Error('Missing features:\n' + missing.join('\n')));
+    return;
+  }
+  if (typeof DecompressionStream === 'undefined') {
+    fail(new Error('This browser is too old (no DecompressionStream). Please update Chrome/Safari.'));
+    return;
+  }
+  const totalParts = DB_FILES['index.wasm'].length + DB_FILES['index.pck'].length;
+  let doneParts = 0;
+  statusProgress.max = totalParts;
+  statusProgress.value = 0;
+  statusNotice.textContent = 'Downloading DARKBOUND v6… (first load ~24 MB)';
+  const onPart = () => {
+    doneParts++;
+    statusProgress.value = doneParts;
+    statusNotice.textContent = 'Downloading DARKBOUND v6… ' + Math.round(doneParts * 100 / totalParts) + '%';
+  };
+  (async () => {
+    await dbLoadFile('index.wasm', onPart);
+    await dbLoadFile('index.pck', onPart);
+    statusNotice.textContent = 'Starting engine…';
+    await engine.startGame({
+      onProgress: function (current, total) {
+        if (current > 0 && total > 0) {
+          statusProgress.max = total;
+          statusProgress.value = current;
+        }
+      }
+    });
+    statusOverlay.remove();
+  })().catch(fail);
+}());
+</script>
+</body>
+</html>
