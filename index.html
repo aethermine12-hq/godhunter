@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v270</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v271</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -10030,7 +10030,7 @@ function openTownPanel(role){townPanel=role;townPage=0;shopTab='buy';
  showMap=showGods=showParty=false;moveTarget=null;joy=null;
  if(role==='quest')ensureTownQuests();sfx('ui')}
 function townInteract(){const it=nearestTownInteract();if(!it)return false;
- if(it.role==='folk'){it.npc.talk=(it.npc.talk||0)+1;say(it.npc.line,340);sfx('ui');return true}
+ if(it.role==='folk'){it.npc.talk=(it.npc.talk||0)+1;say(npcStoryLine(it.npc),380);sfx('ui');return true} // v271 chapter-aware
  openTownPanel(it.role);return true}
 // ---- BUILD v114: TOWN TELEPORT + RETURN TO LAST FIELD ----
 // Convenient while hunting: [B] / TOWN button / tap Havenreach on the
@@ -10468,6 +10468,10 @@ function drawTownPanel(){if(!townPanel)return;const g=townPanelGeom();
   drawIcon(townPanel,g.x+48,g.y+34,52);
   ctx.textAlign='left';ctx.fillStyle='#fef3c7';ctx.font='bold 26px Georgia';
   ctx.fillText(titles[townPanel],g.x+82,g.y+44);
+  {const _sn=townNPCs.find(n=>n.role===townPanel); // v271 NPC story line in panel
+   if(_sn){ctx.font='italic 12.5px Georgia';ctx.fillStyle='#cbbfa5';
+    let _sl=npcStoryLine(_sn);while(ctx.measureText(_sl).width>g.w-240&&_sl.length>20)_sl=_sl.slice(0,-2);
+    ctx.fillText(_sl,g.x+82,g.y+60)}}
   ctx.textAlign='right';ctx.fillStyle='#fbbf24';ctx.font='bold 19px Georgia';
   ctx.fillText(potions.hp,g.x+g.w-64,g.y+44);
   drawIcon('potion',g.x+g.w-64-ctx.measureText(''+potions.hp).width-16,g.y+36,30);
@@ -12124,6 +12128,7 @@ function serializeSave(){const byArea={};
   buildSlots:buildSlots.map(b=>b?{...b}:null), // v242
   gear:{...gear},dungeonClears, // v261 gear crafting + dungeon
   chronicleClaimed:[...chronicleClaimed],envoyWins,musicOn:!!musicOn, // v264
+  story:{seen:{...storySeen},met:{...storyMet}}, // v271 story flags
   sealed:{...sealed},cellBuilt:{...cellBuilt},quest:quest?{...quest}:null,envoyWave,
   templeReturn:templeReturn?{...templeReturn}:null,
   captured:captured.map(c=>({id:c.id,name:c.name,species:c.species||c.name,role:c.role,
@@ -12315,6 +12320,7 @@ grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
  else spawnNextGod(true);
  streamChunks();
  screen='play';bannerT=170;
+ storyLoad(s.story); // v271 retroactive chapters + offer current scene
  const envoyAssigned=maybeAssignEnvoyOnLoad(); // BUILD v138: reachable envoy war for old saves
  if(sealedCount()>=18&&!endingSeen)startEnding(); // BUILD v106: 18/18 save that never saw the ending
  else if(!envoyAssigned)say('Welcome back, '+hero.name+' — autosave loaded · '+sealedCount()+
@@ -12325,6 +12331,7 @@ function startGame(h){hero=h;P={x:2600,y:2420,hp:h.hp,maxhp:h.hp,face:1,atk:0,at
  RPG={lv:1,xp:0,next:80,coins:0};quest=null;templeLv=0;potions={hp:2,elixir:0};autoPotion=true;autoPotionCd=0;autoPotionWarnCd=0;autoRelic=true;summonT=0;summonCd=0;summonWarned=false;echoCd=0;echoActive=null;storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;absorbLv={};sealEscapeAt=0;sealPanel=null;sealWeak=null;buildSlots=[null,null,null,null];buildPanel=null;gear={weapon:0,armor:0,boots:0,charm:0};dungeonClears=0;_gearHpApplied=0;dungeon=null;chronicleClaimed=Array(9).fill(false);envoyWins=0;/*v264*/showBag=false;templeGuards=[];fxLayers=[];townPanel=null;/*v264 un-swallow v261*/ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
  HEROES.forEach(hh=>{const b={varkos:[160,16],nyraelle:[105,12],morvain:[120,14]}[hh.id];hh.hp=b[0];hh.dmg=b[1]});tornadoes=[];pendingSpawn=0;initNPC();altarHp=300;win=false;ngPlus=0;endingSeen=false;endingChoice=null;playTime=0;ending=null;projs=[];parts=[];varghuls=[];floats=[];rings=[];dusts=[];sparks=[];bolts=[];clones=[];vortexes=[];meteors=[];bossNova=null;flashT=0;skillLock=false;hitstop=0;combo=0;comboT=0;shake=0;
  captured=[];shardsGot={};workT=0;sealCapture=null;sealBanner=null;huntPortal=null;autoBattle=false;autoAim=null;window._camX=undefined;window._camY=undefined;spawnMonsters();spawnShards();preloadHero(hero.id,2);prefetchArea(area);prefetchKeys([hero.id+'walkD0',hero.id+'walkD1',hero.id+'walkD2',hero.id+'walkD3',hero.id+'walkS0',hero.id+'walkS1',hero.id+'walkS2',hero.id+'walkS3',hero.id+'walkU0',hero.id+'walkU1',hero.id+'walkU2',hero.id+'walkU3',hero.id+'atk0',hero.id+'atk1',hero.id+'atk2',hero.id+'atk3']);window._hintT=540;screen='play';bannerT=190;
+ storyReset();storyQueueScene('prologue'); // v271 prologue cutscene
  say('Welcome to Havenreach! EAST gate → Temple → Eldermere.',420); // BUILD v114
  newGameConfirm=false;autosave('new')}
 function spawnBoss(id,name,hp,x,y,color){const cfg=GODS[id];
@@ -12351,7 +12358,7 @@ addEventListener('keydown',e=>{if(window._renaming)return;
  else if(screen==='select'&&e.key==='Escape'&&saveMeta)screen='title';
  else if(screen==='select'&&['1','2','3'].includes(e.key))startGame(HEROES[+e.key-1]);
   else if(screen==='ending')endingKey(e); // BUILD v106
- else if(screen==='play'){if(warp)return;const kk=e.key.toLowerCase();
+ else if(screen==='play'){if(storyScene){storyKey(e);e.preventDefault();return}if(warp)return;const kk=e.key.toLowerCase(); // v271
   if(autoBattle&&!e.repeat&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','j','z','k','shift'].includes(kk))toggleAuto(false,'manual');
   if(kk==='f'&&!e.repeat)toggleAuto();if(kk==='u'&&!e.repeat)toggleMusic();/*v264 music U*/if(e.key==='`')window._showFps=!window._showFps;
   if(e.key==='F3'&&!e.repeat){debugTemple=!debugTemple; // v214 debug overlay
@@ -12425,6 +12432,7 @@ let _lastTap={t:0,kind:'',x:0,y:0};function onTap(e,kind){const now=performance.
   for(let i=0;i<3;i++){const x=90+i*280;if(p.x>x&&p.x<x+240&&p.y>150&&p.y<500){startGame(HEROES[i]);return}}return}
  if(screen==='end'){screen='title';return}
   if(screen==='ending'){endingTap(p);return} // BUILD v106
+ if(storyScene){storyTap(p);return} // v271 dialogue tap/skip
  if(warp)return; // BUILD v85: no input mid-warp
  // BUILD v94: prison-cells panel — tap a cell to see its name, tap
  // outside (or the X) to close. World map likewise closes on tap.
@@ -12633,9 +12641,9 @@ function completeSeal(){const id=sealCapture.id,cfg=sealCapture.cfg,wasEscape=!!
   (info&&id!=='kaelithra'&&id!=='vaelthorne'?' · Power granted: '+info[1]:'');
  sealBanner={t:300,max:300,title:'⛓ '+cfg.name+(wasEscape?' RESEALED':' SEALED')+' ⛓',sub:wasEscape?'Back into its cell in the Seal Halls':sub,color:cfg.color,
   onDone:(!wasEscape&&n>=18)?'ending':null}; // BUILD v106: ending cinematic, not the old static card
- if(n>=18&&!wasEscape){win=true;autosave('seal');return}
+ if(n>=18&&!wasEscape){win=true;storySeen.epilogue=true;autosave('seal');return} // v271 epilogue in ending
  say(cfg.name+' SEALED! ('+n+'/18) '+(t?'Take the entrance gates to the next hunt — '+t.label+'!':'')+
-  (quest?' Side quest: '+questTitle(quest)[1]:''),520);autosave('seal')}
+  (quest?' Side quest: '+questTitle(quest)[1]:''),520);if(!wasEscape)storyOnSeal(n);autosave('seal')} // v271 chapter scene queued
 function updateSealCapture(){if(sealPulse>0)sealPulse--;
  if(sealBanner){sealBanner.t--;
   if(sealBanner.t<=0){const done=sealBanner.onDone;sealBanner=null;
@@ -12873,6 +12881,8 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
    else if(warp.phase==='card')warp.phase='in';
    else warp=null}
   return}
+ if(storyScene){storyTick();return} // v271 dialogue freezes world
+ if(storyTryStart())return; // v271 safe-moment story triggers
  playTime++;updateAutoPotion();updateAutoRelic();updateSummon();updateEcho();updateWorldMech();if(bannerT>0)bannerT--; // v262
   if(townTpCd>0)townTpCd=Math.max(0,townTpCd-1/60); // BUILD v114 (v258 restored: was swallowed in comment)
  if(time%30===0&&!boss&&!sealCapture)spawnNextGod(true); // BUILD v108: god wakes near its shrine
@@ -14702,7 +14712,7 @@ function drawRelicIcon(id,x,y,sz,dim){const r=RELIC_BY_ID[id],img=IMG.relicIcons
 let bookPage=0,bookFlipT=0,bookOpenT=0,_bookWas=false;
 const BOOK_TABS=[['PASSPORT','#7c3aed','hero'],['GODS','#b45309','gods'],
  ['QUESTS','#0e7490','quest'],['ITEMS','#92400e','bag'],
- ['GEAR','#6d28d9','build']]; // v261 gear crafting
+ ['GEAR','#6d28d9','build'],['STORY','#7c3aed','codex']]; // v261 gear + v271 story
 function bookGeom(){return{x:78,y:30,w:776,h:540}}
 function _bookPage(g,side){ // parchment page with soft spine shading
  const cx=g.x+g.w/2,px=side<0?g.x+24:cx+12,pw=g.w/2-36,py=g.y+22,ph=g.h-44;
@@ -14748,12 +14758,12 @@ function drawBagPanel(){prefetchMaterialIcons();const g=bookGeom();
  ctx.save();ctx.translate(g.x+g.w/2,g.y+g.h/2);
  ctx.scale(.55+.45*open,.8+.2*open);ctx.translate(-(g.x+g.w/2),-(g.y+g.h/2));
  // side tabs (behind cover, right edge) — tap to flip pages
- BOOK_TABS.forEach((t,i)=>{const ty=g.y+52+i*96,sel=bookPage===i;
+ BOOK_TABS.forEach((t,i)=>{const ty=g.y+40+i*80,sel=bookPage===i; // v271 6 tabs
   ctx.fillStyle=t[1];ctx.beginPath();
-  ctx.roundRect(g.x+g.w-8,ty,sel?52:42,82,9);ctx.fill();
+  ctx.roundRect(g.x+g.w-8,ty,sel?52:42,72,9);ctx.fill();
   ctx.strokeStyle='#fde68a';ctx.lineWidth=sel?2.4:1.2;ctx.stroke();
-  drawIcon(t[2],g.x+g.w+(sel?18:13),ty+28,32);
-  ctx.save();ctx.translate(g.x+g.w+(sel?18:13),ty+70);ctx.rotate(-Math.PI/2);
+  drawIcon(t[2],g.x+g.w+(sel?18:13),ty+24,32);
+  ctx.save();ctx.translate(g.x+g.w+(sel?18:13),ty+62);ctx.rotate(-Math.PI/2);
   ctx.fillStyle='#fff7ed';ctx.font='bold 11px Georgia';ctx.textAlign='center';
   ctx.fillText(t[0],0,4);ctx.restore()});
  // leather cover
@@ -14778,7 +14788,8 @@ function drawBagPanel(){prefetchMaterialIcons();const g=bookGeom();
  else if(bookPage===1)_bookGods(L,R);
  else if(bookPage===2)_bookQuests(L,R);
  else if(bookPage===3)_bookItems(L,R);
- else _bookGear(L,R); // v261
+ else if(bookPage===4)_bookGear(L,R); // v261
+ else _bookStory(L,R); // v271 story chapters
  // page-flip sheet while switching tabs
  if(bookFlipT>0){const f=1-bookFlipT,cx=g.x+g.w/2;
   const wdt=Math.abs(Math.cos(f*Math.PI))*(g.w/2-36);
@@ -14795,7 +14806,7 @@ function drawBagPanel(){prefetchMaterialIcons();const g=bookGeom();
  drawIcon('close',g.x+g.w-26,g.y+26,34);
  ctx.textAlign='center';ctx.fillStyle='rgba(253,230,138,.85)';
  ctx.font='italic 11px Georgia';
- ctx.fillText('✦ GODHUNTER ADVENTURE PASSPORT · '+(bookPage+1)+' / 5 · [I] close ✦',g.x+g.w/2,g.y+15);
+ ctx.fillText('✦ GODHUNTER ADVENTURE PASSPORT · '+(bookPage+1)+' / 6 · [I] close ✦',g.x+g.w/2,g.y+15);
  ctx.restore()}
 function _bookBtn(b,label,col){const cg=ctx.createLinearGradient(b.x,b.y,b.x,b.y+b.h);
  cg.addColorStop(0,col);cg.addColorStop(1,'#1e1145');ctx.fillStyle=cg;
@@ -14907,6 +14918,8 @@ function chroniclePillText(){ // quest pill: claimable stage wins, else alternat
  const urgent=area==='sealdepths'||area==='sealhalls'||!!boss;
  if(!urgent){const ci=chronicleClaimable();
   if(ci>=0)return 'Chronicle: '+CHRONICLE[ci].name+' — CLAIM in BOOK [I]';
+  const so=storyObjectiveText(); // v271 story objective in pill
+  if(so&&Math.floor(time/480)%3===2)return so;
   const ni=chronicleNext();
   if(ni>=0&&Math.floor(time/480)%2===1)
    return 'Chronicle: '+CHRONICLE[ni].name+' '+chronicleProgress(ni)+'/'+CHRONICLE[ni].need}
@@ -15079,8 +15092,8 @@ function _bookGear(L,R){ // v261 equipment crafting
  wrapText('The depths grow stronger with every god sealed — and every clear.',R.x+22,R.y+506,R.w-130,16)}
 function bagTap(p){const g=bookGeom();
  // side tabs flip pages
- for(let i=0;i<5;i++){const ty=g.y+52+i*96;
-  if(p.x>g.x+g.w-10&&p.x<g.x+g.w+46&&p.y>ty&&p.y<ty+82){
+ for(let i=0;i<6;i++){const ty=g.y+40+i*80; // v271 6 tabs
+  if(p.x>g.x+g.w-10&&p.x<g.x+g.w+46&&p.y>ty&&p.y<ty+72){
    if(bookPage!==i){bookPage=i;bookFlipT=1;sfx('ui')}return}}
  if(p.x<g.x||p.x>g.x+g.w||p.y<g.y||p.y>g.y+g.h||
     (p.x>g.x+g.w-52&&p.y<g.y+54)){showBag=false;_bookWas=false;return}
@@ -15089,6 +15102,7 @@ function bagTap(p){const g=bookGeom();
   const inB3=b=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
   chronicleRows(L).forEach((r,i)=>{if(inB3(r.btn))claimChronicle(i)});
   return}
+ if(bookPage===5){storyBookTap(p,L);return} // v271 story replay
  if(bookPage===4){ // v261 gear craft buttons
   const inB2=b=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
   Object.keys(GEAR_DEFS).forEach((slot,i)=>{
@@ -15120,6 +15134,340 @@ function drawEnvoyBanner(){if(envoyBannerT<=0||screen!=='play')return;
   'Return to YOUR TEMPLE — heaven descends there to free its gods!',0,24);
  ctx.restore()}
 
+
+
+// ===== BUILD v271: STORY (Harper: "Ini game belum ada storynya") =====
+// The story from the design docs, now playable: prologue cutscene on
+// NEW GAME, chapter scenes at seal milestones + envoy leaders, a
+// first-meeting confrontation for every god, chapter-aware town NPC
+// dialogue, BOOK > STORY chapter list with replay, and the quest pill
+// naming the current story objective. Dialogue freezes the world (no
+// damage mid-scene), is skippable, autosaves its flags, and old saves
+// get finished chapters marked retroactively with only the current
+// scene offered once. English in-game; original GODHUNTER identity.
+let storySeen={},storyMet={},storyQueue=[],storyScene=null;
+const STORY_CHAPTERS=[
+ {id:'prologue',title:'PROLOGUE — THE DYING FLAME',need:0,
+  obj:'Story: Seal KAELITHRA, Goddess of Fire (0/18)',lines:[
+  ['narrator','AEVHARIS','#c4b5fd','A thousand years ago, the Great Gods died in the War of Heaven. The small gods who survived came down to earth, seized territories, and demanded worship again.'],
+  ['kaelithra','KAELITHRA','#fb923c','My temple flame died three nights ago. Three nights, humans. This town forgot who kept the dark from its doors.'],
+  ['hero','HERO','#fff','You burned their homes over a dead flame?'],
+  ['kaelithra','KAELITHRA','#fb923c','I burned them so the rest would remember to light it. That is how gods work, little hunter. That is how it has always worked.'],
+  ['narrator','THE VOID SEAL','#c4b5fd','Then the chains woke in your hand — violet, ancient, hungry. A seal no living god had seen for a thousand years.'],
+  ['mentor','THE MENTOR','#a78bfa','Do not kill her, child. Kill a god, and heaven sends a replacement. Imprison her. Use her fire. Make her work for the people she burned.'],
+  ['hero','HERO','#fff','Who are you?'],
+  ['mentor','THE MENTOR','#a78bfa','The last one who failed. Now — pull the chains. Seal Kaelithra, build her prison, and heaven will notice you. That is where our story truly begins.']]},
+ {id:'firstseal',title:'CHAPTER 1 — THE FIRST CHAIN',need:1,
+  obj:'Story: Build the fire cell at YOUR TEMPLE',lines:[
+  ['mentor','THE MENTOR','#a78bfa','One god in a cell. Seventeen still wearing crowns they stole. Feel the chain on your arm? Every seal adds another.'],
+  ['hero','HERO','#fff','And heaven?'],
+  ['mentor','THE MENTOR','#a78bfa','Heaven counts every chain, child. Build her cell at your temple, grow stronger, and hunt the next god — before the sky answers.']]},
+ {id:'heaven',title:'CHAPTER 2 — HEAVEN ANSWERS',need:3,
+  obj:'Story: Defend YOUR TEMPLE from the envoys',lines:[
+  ['seraphine','SERAPHINE','#fde68a','Three gods stolen from their thrones. The Dawn Host has weighed your little temple, hunter — and found it wanting.'],
+  ['hero','HERO','#fff','They burned towns. They starved villages. I only gave them a cell with a view.'],
+  ['seraphine','SERAPHINE','#fde68a','You gave yourself their power. Return to your temple, Godhunter. Heaven is coming to free its own — and to judge you.'],
+  ['mentor','THE MENTOR','#a78bfa','Hold the altar, child. If the envoys break the seal, every prisoner walks free.']]},
+ {id:'kingdoms',title:'CHAPTER 3 — THE PRICE OF PRAYER',need:6,
+  obj:'Story: Seal 9 gods — the kingdoms are watching',lines:[
+  ['sera','CAPTAIN SERA','#93c5fd','Six gods chained. Traders pray at your temple now, hunter. Some of my own guards kneel when you pass.'],
+  ['hero','HERO','#fff','I never asked for that.'],
+  ['sera','CAPTAIN SERA','#93c5fd','The gods never asked either. They only... accepted. Then they sent the bill. Free our roads — but the day this town worships you louder than it obeys its own law, we have a problem.'],
+  ['vornath','VORNATH','#fca5a5','Hear that, little jailer? Even your friends fear what you are becoming. Heaven merely says it with spears.']]},
+ {id:'whisper',title:'CHAPTER 4 — THE WHISPER',need:9,
+  obj:'Story: Seal 12 gods — ignore the voice',lines:[
+  ['mentor','THE MENTOR','#a78bfa','You hear it too. Your chains ring by themselves at night. That means—'],
+  ['voice','???','#7c3aed','—it means you have gathered enough, little Warden. Keep going. Your temple grows fuller. Richer. More... delicious.'],
+  ['hero','HERO','#fff','Mentor?'],
+  ['mentor','THE MENTOR','#a78bfa','...I said nothing, child. Nothing at all. Hunt on. And whatever speaks through the seal — do not answer it.']]},
+ {id:'arbiter',title:'CHAPTER 5 — THE JUDGMENT',need:12,
+  obj:'Story: Seal 15 gods — heaven is judging you',lines:[
+  ['arbiter','THE ARBITER','#e7e5e4','The scales of heaven have weighed this temple. On one side: twelve gods stolen from their thrones. On the other: one human who calls himself justice.'],
+  ['hero','HERO','#fff','And the verdict?'],
+  ['arbiter','THE ARBITER','#e7e5e4','Undecided. That is what the trial is for. Survive it — or every prisoner you hold walks free before dawn.'],
+  ['mentor','THE MENTOR','#a78bfa','Heaven fears you as much as the gods now, child. Good. Fear means the chains are working.']]},
+ {id:'darkgods',title:'CHAPTER 6 — SOMETHING KILLED THE GODS',need:15,
+  obj:'Story: Seal 17 gods — learn what killed heaven',lines:[
+  ['vharos','VHAROS','#a8a29e','The souls in my necropolis tell it the same way, hunter. The Great Gods did not kill each other in the War of Heaven.'],
+  ['hero','HERO','#fff','Then what did?'],
+  ['vharos','VHAROS','#a8a29e','Something that eats gods. Something patient. It has waited a thousand years for a fool to gather its meal in one place.'],
+  ['voice','???','#7c3aed','Fifteen chains, little Warden. Your temple smells... wonderful.']]},
+ {id:'aevaris',title:'CHAPTER 7 — THE MEMORY OF TIME',need:17,
+  obj:'Story: Face VORATHIEL, the God-Eater',lines:[
+  ['aevaris','AEVARIS','#67e8f9','I kept one memory unbroken, hunter: the last hour of the Great Gods. Watch. Their killer was VORATHIEL — the God-Eater.'],
+  ['mentor','THE MENTOR','#a78bfa','He never died. He waited for someone to gather every small god in one place, so he could eat them all at once and become the Only God.'],
+  ['hero','HERO','#fff','The temple. My temple. The whisper through the seal—'],
+  ['mentor','THE MENTOR','#a78bfa','Was him, all along. One god remains, child. Seal Vorathiel — and choose what you become when the last chain closes.']]},
+ {id:'final',title:'FINAL CHAPTER — THE GOD-EATER',need:17,final:1,
+  obj:'Story: Seal VORATHIEL — end the whisper',lines:[
+  ['vorathiel','VORATHIEL','#c084fc','A thousand years I waited for someone to gather my meal in one place. You built the plate yourself, little Warden. Thank you.'],
+  ['mentor','THE MENTOR','#a78bfa','Listen well, child. When he falls, open every cell — seventeen gods fighting beside you is the only way we all stay... ourselves.'],
+  ['voice','???','#7c3aed','Or take it all. Fire, storm, time — every chain already on your body. One more pull, and nothing can ever threaten you again. Forever.'],
+  ['hero','HERO','#fff','I imprison gods. I do not become one. Come and take your meal, God-Eater — the chains are hungry too.']]},
+ {id:'epilogue',title:'EPILOGUE — THE CHOICE',need:18,
+  obj:'Story complete — Aevharis is free',lines:[
+  ['narrator','AEVHARIS','#c4b5fd','Eighteen chains. Eighteen cells. One human standing where a god should be.'],
+  ['mentor','THE MENTOR','#a78bfa','Free them, absorb them, or guard them forever — the choice was always the final seal, child. Choose as a human.']]}];
+const GOD_MEET={ // first-meeting confrontation, once per god
+ kaelithra:[['kaelithra','KAELITHRA','#fb923c','Another hunter with a chain? The last one screamed so prettily in my fire.'],['hero','HERO','#fff','Then you remember the chains. Good. This will be quick.']],
+ vaelthorne:[['vaelthorne','VAELTHORNE','#4ade80','You killed in my forest, hunter. Everything that kills here becomes prey.'],['hero','HERO','#fff','Then stop hunting villagers, and I will stop hunting you.']],
+ aeralis:[['aeralis','AERALIS','#7dd3fc','Careful, little chain. The wind takes roofs, hats, and heroes who climb too high.'],['hero','HERO','#fff','Hold still, then. I only need the god, not the weather.']],
+ goldric:[['goldric','GOLDRIC','#fbbf24','Half the harvest is mine by ancient right! Will you pay the tithe, or be harvested?'],['hero','HERO','#fff','The farmers eat first this year.']],
+ aurelith:[['aurelith','AURELITH','#fde68a','Kneel for the dawn, hunter. Towns that refuse my festival do not see the sunrise.'],['hero','HERO','#fff','The sun rose before you. It will rise after.']],
+ durnok:[['durnok','DURNOK','#fdba74','The pass is closed. The mountain decides who crosses, and the mountain says no.'],['hero','HERO','#fff','Then I will move the mountain.']],
+ kazerath:[['kazerath','KAZERATH','#facc15','Every tower taller than a tree insults the storm. Yours insulted me just by standing, hunter.'],['hero','HERO','#fff','Strike, then. My chains conduct.']],
+ ondrelle:[['ondrelle','ONDRELLE','#38bdf8','The river pays me gold to flow, hunter. No tribute, no water. That is the law of the delta.'],['hero','HERO','#fff','Rivers belonged to everyone before you dammed them with greed.']],
+ marivelle:[['marivelle','MARIVELLE','#2dd4bf','Pretty ships sink so beautifully in my shallows. Will your chains float, hunter?'],['hero','HERO','#fff','They sink gods. That is enough.']],
+ thalorune:[['thalorune','THALORUNE','#818cf8','The deep keeps what it takes, little light. Come closer and be kept.'],['hero','HERO','#fff','I came to take something back.']],
+ ignivar:[['ignivar','IGNIVAR','#f87171','The volcano wakes when I dream, hunter. You are standing in my dream.'],['hero','HERO','#fff','Then wake up chained.']],
+ vharos:[['vharos','VHAROS','#a8a29e','The dead here do not leave. Neither will you, hunter.'],['hero','HERO','#fff','Release the souls, Vharos. Your cell is waiting.']],
+ vexmora:[['vexmora','VEXMORA','#e879f9','I know your nightmare, hunter: yourself, crowned in chains, imprisoning everyone you love.'],['hero','HERO','#fff','Then you know why I cannot stop.']],
+ aevaris:[['aevaris','AEVARIS','#67e8f9','I have seen this meeting a thousand times. In most of them, you kneel.'],['hero','HERO','#fff','Show me the one where I do not.']],
+ nocthelia:[['nocthelia','NOCTHELIA','#a5b4fc','Sleep, hunter. Travelers who dream in my basin never wake — but their dreams show me everything.'],['hero','HERO','#fff','I will sleep when the moon is chained.']],
+ sylvarune:[['sylvarune','SYLVARUNE','#86efac','Child of axes. Every root you cut, I felt. Every tree you burned, I remember.'],['hero','HERO','#fff','I chain gods, Mother of Roots. Not forests.']],
+ caelivorn:[['caelivorn','CAELIVORN','#93c5fd','The storm answers to me, hunter. Ships, roofs, armies — all bend or break.'],['hero','HERO','#fff','Chains do not bend.']]}; // vorathiel = final chapter scene
+const NPC_STORY={ // chapter-aware town lines: [0 sealed, 1-2, 3-5, 6-11, 12-16, 17-18]
+ sera:['Sera: "East gate, hunter. Eldermere first — Kaelithra waits, and Havenreach holds its breath."',
+  'Sera: "One god chained and the whole town talks of nothing else. The board has work when you are ready."',
+  'Sera: "Heaven sent envoys over three chained gods. My guards drill twice a day now — your temple will not fall on my watch."',
+  'Sera: "Kingdoms write to me asking if you are a savior or a new god. I tell them you are Havenreach\'s hunter. Keep it that way."',
+  'Sera: "Twelve gods. The Arbiter himself came to judge you, and you are still standing. Whatever heaven decides, we stand with you."',
+  'Sera: "One god left, and it eats gods. Come back alive, hunter. That is an order."'],
+ mira:['Mira: "First hunt? Potions, timber, stone — stock up before Kaelithra, dear."',
+  'Mira: "You really chained the fire god! Materials from her fields sell fast — bring me everything."',
+  'Mira: "Envoy feathers, god crystals, relic steel — business has never been better, and I have never been more nervous."',
+  'Mira: "Merchants from three kingdoms queue at my counter now, all asking about the Godhunter. I charge them extra."',
+  'Mira: "If heaven is judging you, hunter, buy the good potions. I refuse to lose my best customer to a verdict."',
+  'Mira: "Whatever you choose at the end — free them or take their power — my shop stays open. Friends discount. Forever."'],
+ bram:['Bram: "Rest before the hunt, hunter. Gods can wait; a tired hero cannot."',
+  'Bram: "The fire god in a cell and you still standing. Bed is on the house tonight — hero\'s privilege."',
+  'Bram: "Envoys over the temple, and my inn full of refugees from god country. Sleep while you can, hunter."',
+  'Bram: "Travelers leave offerings at your temple now. I tell them: he is a man, he needs sleep like anyone."',
+  'Bram: "You look thinner, hunter. Chains heavier. Eat. The last gods can wait one night."',
+  'Bram: "After the God-Eater, whatever you become — there is a warm bed here with your name on it.\"'],
+ wren:['Wren: "Leave your treasures with me, child. Havenreach keeps them safe."',
+  'Wren: "A crystal from Kaelithra herself, stored in my vault. My grandmother would faint."',
+  'Wren: "Heaven counts your chains, hunter. I count your stored potions. Both of us worry."',
+  'Wren: "Kingdoms send tribute now, not taxes. I store it all. One day you must decide what it means."',
+  'Wren: "The old songs say the Great Gods were murdered, not defeated. Guard your dreams, child."',
+  'Wren: "Seventeen cells full. Whatever speaks through your seal, do not let it store anything in you.\"'],
+ pip:['Pip: "Are you really going to chain a god? Tell me everything when you get back!"',
+  'Pip: "You chained Kaelithra! I told everyone! Can I see the cell? Please?"',
+  'Pip: "Angels attacked your temple! I hid under the fountain. Did you win? You won, right?"',
+  'Pip: "Kids at school play Godhunter now. I always get to be you. Nobody wants to be the gods anymore."',
+  'Pip: "You look... glowy sometimes. Like the gods. That is still you in there, right?"',
+  'Pip: "Beat the God-Eater and come home, okay? Promise.\"'],
+ odda:['Odda: "Sell your materials to Mira before the long hunt, dear."',
+  'Odda: "Fire-god ash for my garden! Everything grows twice as fast now."',
+  'Odda: "Envoy feathers in the market, can you imagine? Heaven itself, plucked."',
+  'Odda: "Pilgrims buy my bread to leave at your temple. I tell them you prefer coin, like honest folk."',
+  'Odda: "The sky watches this town now, hunter. We feel it. We still bake, we still plant. That is our answer."',
+  'Odda: "One more god. Then perhaps we can all stop looking up.\"'],
+ lune:['Lune: "The fountain sparkles when a god falls. I saw it in a dream."',
+  'Lune: "It sparkled the night you chained Kaelithra. The water remembers every seal."',
+  'Lune: "I dreamed of wings over the temple before the envoys came. The fountain dreams true, hunter."',
+  'Lune: "Sometimes the fountain shows a voice with no face. It is always hungry. Do not listen to it."',
+  'Lune: "The water showed me a giant waiting in the dark, patient as winter. It knows your name."',
+  'Lune: "When the last chain closes, the fountain will shine like dawn. I will be watching.\"'],
+ garrick:['Garrick: "East gate to Your Temple and Eldermere — the hunt starts there. North gate to Virell Vale."',
+  'Garrick: "I marked Kaelithra\'s cell on my map. First god ever drawn inside a prison."',
+  'Garrick: "I redraw the map after every seal, hunter. Territories change hands — yours."',
+  'Garrick: "Kingdoms buy my maps to find your temple. Pilgrim roads, they call them now."',
+  'Garrick: "Every road I draw leads to your prison, hunter. Make sure the last road leads home."',
+  'Garrick: "North-west, the Rift. I left that corner of the map blank. Some places maps should not name.\"']};
+function storyTier(){const n=sealedCount();return n===0?0:n<3?1:n<6?2:n<12?3:n<17?4:5}
+function npcStoryLine(npc){const arr=NPC_STORY[npc&&npc.id];
+ return arr?arr[storyTier()]:(npc&&npc.line)||''}
+function storyChapter(id){return STORY_CHAPTERS.find(c=>c.id===id)||null}
+function storyUnlocked(c){return sealedCount()>=c.need}
+function storyCurrent(){let best=null;for(const c of STORY_CHAPTERS){
+  if(c.id==='epilogue')continue;
+  if(storyUnlocked(c)&&!storySeen[c.id]&&(!best||c.need>=best.need))best=c}
+ return best} // latest unlocked unseen chapter is the current one
+function storyObjectiveText(){const c=storyCurrent();
+ if(c)return c.obj;
+ if(sealedCount()>=18)return 'Story complete — Aevharis is free';
+ const nx=STORY_CHAPTERS.find(x=>!storySeen[x.id]&&x.id!=='epilogue');
+ return nx?nx.obj:null}
+function storyQueueScene(id,replay){const c=storyChapter(id);if(!c)return false;
+ if(!replay&&storySeen[id])return false;
+ if(storyQueue.some(q=>q.id===id&&!q.replay))return false;
+ storyQueue.push({id,replay:!!replay});return true}
+function storyQueueMeet(godId){if(!GOD_MEET[godId]||storyMet[godId])return false;
+ if(storyQueue.some(q=>q.meet===godId))return false;
+ storyQueue.push({meet:godId});return true}
+function storyOnSeal(n){for(const c of STORY_CHAPTERS)
+  if(!c.final&&c.id!=='epilogue'&&c.need===n)storyQueueScene(c.id)}
+function storyReset(){storySeen={};storyMet={};storyQueue=[];storyScene=null}
+function storyLoad(saved){storyReset();
+ if(saved&&typeof saved==='object'){
+  if(saved.seen)for(const c of STORY_CHAPTERS)if(saved.seen[c.id])storySeen[c.id]=true;
+  if(saved.met)for(const id in GOD_MEET)if(saved.met[id])storyMet[id]=true}
+ else{ // old save: finished chapters retroactive, offer only current
+  const n=sealedCount();
+  for(const c of STORY_CHAPTERS)if(c.need<n)storySeen[c.id]=true;
+  if(n>0)storySeen.prologue=true}
+ for(const id in GOD_MEET)if(sealed[id])storyMet[id]=true; // sealed = met
+ if(sealedCount()>=18)storySeen.epilogue=storySeen.epilogue||endingSeen;
+ const cur=storyCurrent(); // unseen current scene offered once
+ if(cur&&sealedCount()<18)storyQueueScene(cur.id)}
+function storySafe(){return screen==='play'&&!warp&&!sealing&&!sealCapture&&
+ !sealBanner&&!townPanel&&!sealPanel&&buildPanel===null&&
+ !showBag&&!showMap&&!showGods&&!showParty&&!paused&&!ending}
+function storyTryStart(){ // called from update() in safe moments only
+ if(storyScene||!storySafe())return false;
+ // god first-meeting / final chapter on approach (world freezes)
+ if(boss&&!sealed[boss.id]&&dist(P,boss)<640){
+  if(boss.id==='vorathiel')storyQueueScene('final');
+  else storyQueueMeet(boss.id)}
+ if(!storyQueue.length)return false;
+ const q=storyQueue.shift();
+ if(q.meet){storyMet[q.meet]=true;
+  storyBegin({id:'meet_'+q.meet,title:GODS[q.meet].name+' — '+GODS[q.meet].title,
+   lines:GOD_MEET[q.meet]},false);autosave('story');return true}
+ const c=storyChapter(q.id);if(!c)return false;
+ storyBegin(c,q.replay);return true}
+function storyBegin(ch,replay){const lines=ch.lines.map(l=>({
+  who:l[0],name:l[0]==='hero'?(hero?hero.name:'HERO'):l[1],color:l[2],
+  text:l[3],wrapped:null}));
+ storyScene={id:ch.id,title:ch.title,lines,i:0,chars:0,t:0,replay:!!replay};
+ autoBattle=false;moveTarget=null;joy=null;btns={};msgT=0;bannerT=0;
+ for(const l of lines)storyPortraitKey(l.who,true);
+ sfx('seal')}
+function storyPortraitKey(who,ensure){let k=null;
+ if(who==='hero'||who==='mentor')k=hero?hero.id:'varkos';
+ else if(who==='voice'||who==='vorathiel')k='vorathiel';
+ else if(who==='kaelithra')k='kael0';
+ else if(who==='seraphine')k='seraphine_ro';
+ else if(GODS[who]||who==='vornath'||who==='arbiter')k=who;
+ else if(NPC_STORY[who])k=who;
+ if(k&&ensure&&typeof ensureImg==='function')ensureImg(k);
+ return k}
+function storyLine(){return storyScene?storyScene.lines[storyScene.i]:null}
+function storyAdvance(){if(!storyScene)return;const l=storyLine();
+ if(!l){storyEnd();return}
+ if(storyScene.chars<l.text.length){storyScene.chars=l.text.length;return}
+ storyScene.i++;storyScene.chars=0;sfx('ui');
+ if(storyScene.i>=storyScene.lines.length)storyEnd()}
+function storySkip(){if(!storyScene)return;sfx('ui');storyEnd()}
+function storyEnd(){const sc=storyScene;storyScene=null;
+ if(sc&&!sc.replay&&storyChapter(sc.id)){storySeen[sc.id]=true;autosave('story')}}
+function storyTick(){if(!storyScene)return;storyScene.t++;
+ const l=storyLine();if(l&&storyScene.chars<l.text.length)
+  storyScene.chars=Math.min(l.text.length,storyScene.chars+2)}
+function storySkipRect(){return{x:822,y:16,w:118,h:42}}
+function storyTap(p){if(!storyScene)return false;const r=storySkipRect();
+ if(p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h)storySkip();
+ else storyAdvance();return true}
+function storyKey(e){if(!storyScene)return false;const kk=e.key.toLowerCase();
+ if(kk==='escape')storySkip();
+ else if([' ','enter','e','j','z'].includes(kk))storyAdvance();
+ return true}
+function storyWrap(l,maxW){if(l.wrapped)return l.wrapped;
+ ctx.font='19px Georgia';const words=l.text.split(' '),out=[];let cur='';
+ for(const w of words){const t=cur?cur+' '+w:w;
+  if(ctx.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t}
+ if(cur)out.push(cur);l.wrapped=out;return out}
+function drawStoryScene(){const sc=storyScene;if(!sc)return;const l=storyLine();
+ const barH=Math.min(64,sc.t*4); // letterbox in
+ ctx.fillStyle='rgba(3,1,10,.92)';
+ ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,barH+(viewH-600)/2);
+ ctx.fillRect(-(viewW-960)/2,600-barH,viewW,barH+(viewH-600)/2);
+ ctx.fillStyle='rgba(5,2,14,.52)';ctx.fillRect(0,barH,960,600-barH*2);
+ ctx.textAlign='center';ctx.fillStyle='#fde68a';ctx.font='bold 17px Georgia';
+ ctx.fillText('✦ '+sc.title+' ✦',480,40);
+ const r=storySkipRect(); // SKIP button
+ ctx.fillStyle='rgba(30,17,69,.9)';ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,10);ctx.fill();
+ ctx.strokeStyle='#a78bfa';ctx.lineWidth=1.8;ctx.stroke();
+ ctx.fillStyle='#e9d5ff';ctx.font='bold 15px Georgia';
+ ctx.fillText('SKIP ▸▸',r.x+r.w/2,r.y+27);
+ if(!l)return;
+ // dialogue panel
+ const bx=64,by=404,bw=832,bh=152;
+ const g=ctx.createLinearGradient(bx,by,bx,by+bh);
+ g.addColorStop(0,'rgba(43,16,84,.96)');g.addColorStop(1,'rgba(16,6,36,.97)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(bx,by,bw,bh,16);ctx.fill();
+ ctx.strokeStyle=l.color;ctx.lineWidth=2.6;ctx.stroke();
+ ctx.strokeStyle='rgba(251,191,36,.65)';ctx.lineWidth=1.2;
+ ctx.beginPath();ctx.roundRect(bx+7,by+7,bw-14,bh-14,12);ctx.stroke();
+ // portrait
+ const px=bx+18,py=by+16,pw=118,ph=bh-32;
+ ctx.save();ctx.beginPath();ctx.roundRect(px,py,pw,ph,10);ctx.clip();
+ const pg=ctx.createRadialGradient(px+pw/2,py+ph/2,8,px+pw/2,py+ph/2,110);
+ pg.addColorStop(0,'#4c1d95');pg.addColorStop(1,'#120626');
+ ctx.fillStyle=pg;ctx.fillRect(px,py,pw,ph);
+ const key=storyPortraitKey(l.who,false);
+ let img=key?IMG[key]:null;
+ if(img&&l.who==='mentor'&&typeof tintSprite==='function')img=tintSprite(img,'#a78bfa');
+ if(img&&l.who==='voice'&&typeof tintSprite==='function')img=tintSprite(img,'#2e1065');
+ if(img&&img.complete!==false&&(img.naturalWidth||img.width)){
+  ctx.globalAlpha=l.who==='mentor'?.82:1;
+  drawSprite(img,px+pw/2,py+ph-30,ph+14,false,false,true);ctx.globalAlpha=1}
+ else drawIcon('seal',px+pw/2,py+ph/2,84);
+ ctx.restore();
+ ctx.strokeStyle=l.color;ctx.lineWidth=2;
+ ctx.beginPath();ctx.roundRect(px,py,pw,ph,10);ctx.stroke();
+ // name plate + typewriter text
+ const tx=px+pw+24;
+ ctx.textAlign='left';ctx.fillStyle=l.color;ctx.font='bold 19px Georgia';
+ ctx.fillText(l.name,tx,by+36);
+ ctx.fillStyle='rgba(251,191,36,.8)';ctx.fillRect(tx,by+44,Math.min(300,bw-(tx-bx)-30),2);
+ const wrapped=storyWrap(l,bw-(tx-bx)-34);
+ ctx.fillStyle='#fff7ed';ctx.font='19px Georgia';
+ let left=sc.chars;
+ wrapped.forEach((line,li)=>{if(left<=0)return;
+  ctx.fillText(line.slice(0,left),tx,by+74+li*26);left-=line.length+1});
+ const done=sc.chars>=l.text.length;
+ if(done&&Math.floor(time/22)%2===0){ctx.textAlign='right';
+  ctx.fillStyle='#fde68a';ctx.font='bold 14px Georgia';
+  ctx.fillText(sc.i>=sc.lines.length-1?'TAP TO CLOSE ▸':'TAP / SPACE ▸',bx+bw-24,by+bh-16)}
+ ctx.textAlign='left';ctx.fillStyle='rgba(196,181,253,.75)';
+ ctx.font='12px Georgia';ctx.fillText((sc.i+1)+' / '+sc.lines.length,bx+22,by+bh-14)}
+// ---- BOOK > STORY page ----
+function storyRows(L){return STORY_CHAPTERS.map((c,i)=>{
+ const y=L.y+66+i*42;
+ return{c,x:L.x+14,y:y,w:L.w-28,h:38,btn:{x:L.x+L.w-104,y:y+5,w:90,h:28}}})}
+function _bookStory(L,R){const n=sealedCount(),cur=storyCurrent();
+ _bookTitle(L,'STORY','the hunt of the last Godhunter');
+ storyRows(L).forEach(r=>{const c=r.c,done=!!storySeen[c.id],
+   isCur=cur&&cur.id===c.id,locked=!storyUnlocked(c);
+  ctx.fillStyle=isCur?'rgba(254,243,199,.95)':done?'rgba(220,252,231,.55)':'rgba(255,251,235,.6)';
+  ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,8);ctx.fill();
+  ctx.strokeStyle=isCur?'#b45309':done?'rgba(22,101,52,.5)':'rgba(146,64,14,.4)';
+  ctx.lineWidth=isCur?2.2:1.2;ctx.stroke();
+  ctx.save();ctx.translate(r.x+17,r.y+19);ctx.rotate(Math.PI/4);
+  ctx.fillStyle=done?'#16a34a':isCur?'#f59e0b':'#a8a29e';
+  ctx.fillRect(-8,-8,16,16);ctx.restore();
+  ctx.textAlign='center';ctx.fillStyle='#fff7ed';ctx.font='bold 10px Georgia';
+  ctx.fillText(done?'✓':locked?'?':'▶',r.x+17,r.y+23);
+  ctx.textAlign='left';ctx.fillStyle=locked?'#a8a29e':'#292524';
+  ctx.font='bold 11.5px Georgia';
+  ctx.fillText(locked?'??? — seal '+c.need+' gods':c.title,r.x+34,r.y+16);
+  ctx.fillStyle='#57534e';ctx.font='10px Georgia';
+  ctx.fillText(done?'Chapter complete':isCur?'Current chapter':locked?'Locked':'Unlocked',r.x+34,r.y+31);
+  if(done||(!locked&&!isCur))_bookBtn(r.btn,'REPLAY','#6d28d9');
+  else if(isCur){ctx.textAlign='center';ctx.fillStyle='#b45309';
+   ctx.font='bold 11px Georgia';ctx.fillText('▶ NOW',r.btn.x+r.btn.w/2,r.y+23)}});
+ _bookTitle(R,'CURRENT OBJECTIVE','what the chains ask of you');
+ ctx.textAlign='left';ctx.fillStyle='#292524';ctx.font='bold 15px Georgia';
+ wrapText(storyObjectiveText()||'The hunt is complete.',R.x+22,R.y+96,R.w-44,21);
+ ctx.fillStyle='#57534e';ctx.font='13px Georgia';
+ wrapText('A thousand years ago the Great Gods died — murdered, the souls say, by something that eats gods. You are the last Godhunter: seal the eighteen small gods, defend their prison from heaven, and learn what whispers through your seal.',R.x+22,R.y+168,R.w-44,19);
+ _bookField(R,R.x+22,R.y+300,'GODS SEALED',n+' / 18');
+ _bookField(R,R.x+196,R.y+300,'CHAPTERS',STORY_CHAPTERS.filter(c=>storySeen[c.id]).length+' / '+STORY_CHAPTERS.length);
+ ctx.fillStyle='#92400e';ctx.font='bold 11px Georgia';
+ ctx.fillText('SEAL GEMS',R.x+22,R.y+372);
+ for(let i=0;i<18;i++){ctx.save();
+  ctx.translate(R.x+36+(i%9)*36,R.y+398+Math.floor(i/9)*36);ctx.rotate(Math.PI/4);
+  const d=MAP_DEFS[i];ctx.fillStyle=sealed[d[1]]?GODS[d[1]].color:'rgba(146,64,14,.25)';
+  ctx.fillRect(-10,-10,20,20);ctx.restore()}
+ ctx.fillStyle='#57534e';ctx.font='italic 12px Georgia';
+ wrapText('Tap REPLAY to relive a finished chapter. New chapters open as gods are sealed.',R.x+22,R.y+486,R.w-44,16)}
+function storyBookTap(p,L){const inB=b=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
+ for(const r of storyRows(L)){const c=r.c;
+  if(inB(r.btn)&&(storySeen[c.id]||storyUnlocked(c))){
+   showBag=false;_bookWas=false;storyQueueScene(c.id,true);sfx('ui');return true}}
+ return false}
 
 // ===== BUILD v264: PWA (installable, offline) =====
 // manifest.webmanifest + icon.svg (embedded PNG) + sw.js ship beside this file.
@@ -15166,7 +15514,11 @@ window.__gh={get P(){return P},get hero(){return hero},get boss(){return boss},g
  CHRONICLE,chronicleProgress,chronicleReady,chronicleNext,chronicleClaimable,claimChronicle,chroniclePillText,chronicleRows,
  get chronicleClaimed(){return chronicleClaimed},get envoyWins(){return envoyWins},
  musicThemeName,musicThemeDef,musicTick,toggleMusic,setMusicOn,get musicOn(){return musicOn},get musTheme(){return _musTheme},
- get installReady(){return !!_installPrompt},installBtnRect,serializeSave}; // v264
+ get installReady(){return !!_installPrompt},installBtnRect,serializeSave,
+ STORY_CHAPTERS,GOD_MEET,get storySeen(){return storySeen},get storyMet(){return storyMet},
+ get storyScene(){return storyScene},get storyQueue(){return storyQueue},storyQueueScene,
+ storyAdvance,storySkip,storyLoad,storyReset,storyOnSeal,storyCurrent,storyObjectiveText,
+ npcStoryLine,storyTier,continueGame}; // v271 story hooks
 // BUILD v73 hero sprite selection: RO walk sets in 3 directions plus true
 // 4-frame attack sets for every hero, same style and scale. SKILL reuses
 // the windup/strike/impact attack poses. Old broken frames are purged.
@@ -15433,7 +15785,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v270 — LIVING LOGO',480,592);
+ ctx.fillText('BUILD v271 — STORY',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -15484,7 +15836,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v270 — LIVING LOGO');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v271 — STORY');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -15499,7 +15851,7 @@ function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0
  if(playTime>=3600){const mins=Math.floor(playTime/3600);
   rows.push(['TIME HUNTED',Math.floor(mins/60)+'h '+(mins%60)+'m'])}
  return rows}
-function startEnding(replay){if(!hero||!P)return;
+function startEnding(replay){if(!hero||!P)return;storySeen.epilogue=true; // v271
  ending={phase:'intro',t:0,line:0,sel:1,choice:null,replay:!!replay,credits:endingCredits()};
  screen='ending';autoBattle=false;autoAim=null;sealing=null;sealBanner=null;
  showMap=showGods=showParty=false;godDetail=false;moveTarget=null;joy=null;btns={};
@@ -15824,12 +16176,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v270 — LIVING LOGO · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v271 — STORY · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v270 — LIVING LOGO · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v271 — STORY · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -16510,6 +16862,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  drawEnvoyBanner(); // BUILD v135 warning
  if(townPanel)drawTownPanel(); // BUILD v113 shop/inn/quest/storage
  drawBuildPanel(); // v242 build slot menu
+ if(storyScene)drawStoryScene(); // v271 dialogue letterbox
  // BUILD v85 arrival banner: big region name as the new map fades in
  if(bannerT>0&&!warp){const st=REGION_STYLE[area]||{accent:'#fbbf24',flavor:''};
   const a=Math.min(1,bannerT/40,(190-bannerT)/18);
