@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v265</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v266</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -3583,6 +3583,11 @@ function propDry(id,x,y,r){ // base footprint (ellipse rx=r, ry=r*.45) all dry?
  for(let i=0;i<8;i++){const a=i/8*6.283;
   if(hazardVisual(id,x+Math.cos(a)*r,y+Math.sin(a)*r*.45))return false}
  return true}
+// v266 (proactive audit): monster spawn/patrol idle points use the same
+// VISUAL hazard footprint as props — no court exemption, support guards
+// are placed on genuinely dry ground beside their god (see search in
+// spawnSupportMonsters), never standing in drawn water/trench/sea.
+function monsterDry(id,x,y,r){return propDry(id,x,y,r||45)}
 function hazardCollide(e,feetDy,prev){ // slide along the bank, never in
  if(!HAZARD_MAPS[area])return;
  const fx=e.x,fy=e.y+feetDy;
@@ -10650,9 +10655,18 @@ function spawnSupportMonsters(cx,cy){ // exactly 3, once per map visit
  const baseHp=Math.round((tier>=3?165:tier===2?130:95)*(1+.18*n)); // v167 guards tougher
  const offs=ISO_WORLDS[area]?[[-380,60],[380,60],[0,250]]:area==='vaelthorne'?[[-360,20],[360,20],[0,170]]:area==='eldermere'?[[-340,180],[340,180],[0,360]]:((area==='eldermere'||area==='aeralis'||area==='goldric'||area==='aurelith'||area==='durnok'||area==='kazerath'||area==='ondrelle'||area==='marivelle'||area==='thalorune'||area==='ignivar'||area==='vharos'||area==='vexmora'||area==='aevaris'||area==='nocthelia'||area==='sylvarune'||area==='caelivorn'||area==='vorathiel')?[[-350,60],[350,60],[0,585]]:[[-350,60],[350,60],[0,485]]); // v228 emberfall throne support ring // v227 thornwild plateau // v171 grand altar stair foot clear // v166 south support clear of fire stair foot
  list.forEach((sp,i)=>{let gx=cx+offs[i][0],gy=cy+offs[i][1];const elite=i===0;
-  for(let k=0;k<24&&(hazardField(area,gx,gy+30)||
-   (area==='eldermere'&&emberfallLava(gx,gy+30)));k++){ // v254 support stands dry
-   gx+=(cx-gx)*.12;gy+=(cy-gy)*.12}
+  if(!monsterDry(area,gx,gy+30,45)){ // v266: nearest genuinely dry spot beside the god
+   let best=null,bestScore=1e18;
+   for(let r=0;r<=780;r+=60)for(let a=0;a<24;a++){
+    const x=cx+Math.cos(a/24*6.283)*r,y=cy+Math.sin(a/24*6.283)*r*.72;
+    if(x<BARRIER+60||x>W-BARRIER-60||y<BARRIER+60||y>H-BARRIER-60)continue;
+    if(!monsterDry(area,x,y+30,45)||tileBlocked(x,y+30)||
+     assetPenetration(x,y+30,24,15)<1)continue;
+    let score=Math.hypot(x-gx,y-gy)+r*.25;
+    for(const q of wildMons)if(q.support)
+     score+=Math.max(0,230-Math.hypot(x-q.x,y-q.y))*3;
+    if(score<bestScore){bestScore=score;best=[x,y]}}
+   if(best){gx=best[0];gy=best[1]}}
   const hp=elite?Math.round(baseHp*2.2):baseHp;
   wildMons.push({id:sp[0],name:(elite?'ELITE ':'')+sp[1],role:sp[2],job:sp[3],x:gx,y:gy,hx:gx,hy:gy,tx:gx,ty:gy,
    hp,maxhp:hp,rare:elite,elite,support:true,guard:true,
@@ -10683,7 +10697,7 @@ function spawnOneMonster(far){ // one HUNTING monster, least-represented type fi
    ok=Math.hypot(x-P.x,y-P.y)>(far?1550:950)&& // v263 spawns land far away, hero must walk to the next pack
    Math.hypot(x-REGIONS[area].arena[0],y-REGIONS[area].arena[1])>(areaGodSealed()?620:HUNT_ARENA_KEEPOUT)&& // v250 arena clear while god unsealed
    (area!=='eldermere'||(emberLavaDist(x,y+30)>255&&!emberNearBridge(x,y+30)))&& // v253 no lava/bridge spawns, home clear of both
-   !hazardField(area,x,y+30)&& // v254 no spawn in pond/delta/lagoon/lake/sea/trench/rift
+   !hazardField(area,x,y+30)&&monsterDry(area,x,y+30,45)&& // v266: spawn footprint dry vs VISUAL hazard too — no hunting/elite monster standing in river/lake/sea/trench/rift/magma or on a ford/causeway/bridge (v265 swept props, spawns only checked the deep core)
    (ISO_WORLDS[area]?isoPathDist(area,x,y+30)>110:
     area==='vaelthorne'?thornwildPathDist(x,y+30)>110:true)&& // v254 not on the entry path
    !gatesOf(area).some(g=>Math.hypot(x-Math.max(220,Math.min(W-220,g.x)),
@@ -10852,9 +10866,9 @@ function updateMonsters(){
    if(d>18){vx=dx/d;vy=dy/d;spd=2.6;monSetDir(m,dx,dy)}}
   else if(m.support&&m.hp<=m.maxhp*.3){monSetDir(m,P.x-m.x,P.y-m.y)} // v124 exhausted support waits to be sealed
   else{m.t--;if(m.t<=0){m.t=160+Math.random()*220;m.tx=m.hx+(Math.random()*(m.support?180:420)-(m.support?90:210));m.ty=m.hy+(Math.random()*(m.support?140:320)-(m.support?70:160))} // v162 support guards stay by the altar, tidy
-   if((area==='eldermere'&&(emberfallLava(m.tx,m.ty+30)||
-    emberNearBridge(m.tx,m.ty+30)))||hazardField(area,m.tx,m.ty+30)){
-    m.tx=m.hx;m.ty=m.hy} // v253/v254 patrol stays off magma/deck/deep hazard
+   if((area==='eldermere'&&emberNearBridge(m.tx,m.ty+30))||
+    !monsterDry(area,m.tx,m.ty+30,45)){ // v266: every patrol idle target footprint-dry vs visual hazard
+    m.tx=m.hx;m.ty=m.hy} // v253/v254 patrol stays off magma/deck/deep hazard; crossing still routes via ford/bridge waypoint below
    const _wwp=emberBridgeWaypoint(m,m.tx,m.ty)||plateauWaypoint(m,m.tx,m.ty)||
     hazardWaypoint(m,m.tx,m.ty); // v254 patrol home crosses by ford, never pins
    const _wx=_wwp?_wwp.x:m.tx,_wy=_wwp?_wwp.y:m.ty;
@@ -15093,7 +15107,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v265 — LIVING RIVER · CLEAR ENTRANCES');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v266 — DRY SPAWNS · CLEAR FOOTER');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -15440,7 +15454,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v265 — LIVING RIVER · CLEAR ENTRANCES',586,572);
+  ctx.fillText('BUILD v266 — DRY SPAWNS · CLEAR FOOTER',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createRadialGradient(480,210,40,480,300,760);g.addColorStop(0,'#3b1a6e');g.addColorStop(.5,'#1b0d3d');g.addColorStop(1,'#09041c');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -15468,12 +15482,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v265 — LIVING RIVER · CLEAR ENTRANCES · AUTOSAVE ON',480,562);
+   ctx.fillText('BUILD v266 — DRY SPAWNS · CLEAR FOOTER · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='16px Georgia';ctx.fillText('BUILD v265 — LIVING RIVER · CLEAR ENTRANCES · AUTOSAVE ON',480,530);drawInstallBtn();return} // v264
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v266 — DRY SPAWNS · CLEAR FOOTER · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
