@@ -1,11 +1,11 @@
-// GODHUNTER service worker — BUILD v269 (PWA: installable + offline).
+// GODHUNTER service worker — BUILD v270 (PWA: installable + offline).
 // Relative URLs only so the GitHub Pages subpath (/godhunter/) works.
 // Strategy: navigations/index are network-first (new builds still
 // arrive, cache is the offline fallback); everything else same-origin
 // (assets-js chunks, icons, manifest) is cache-first with runtime fill,
 // so the game keeps working offline after the first load. Bump
 // CACHE_NAME every build; old caches are deleted on activate.
-const CACHE_NAME = 'godhunter-v269';
+const CACHE_NAME = 'godhunter-v270';
 const PRECACHE = [
   './',
   './index.html',
