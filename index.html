@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v266</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v269</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -80,7 +80,7 @@ function hudGeom(){const ox=(viewW-960)/2,oy=(viewH-600)/2,sc=Math.max(.2,fitSca
   // bottom row ATK/DASH/SEAL, above it AUTO/SKILL, top POTION/RELIC
   atk:[R-202,B-50],dash:[R-126,B-50],seal:[R-50,B-50],
   summon:[R-202,B-126],auto:[R-126,B-126],skill:[R-50,B-126],
-  potion:[R-126,B-202],relic:[R-50,B-202],
+  potion:[R-126,B-202],relic:[R-50,B-202],echo:[R-202,B-202], // v267 ECHO
   map:[R-30,T+186],hero:[R-30,T+238],pause:[R-30,T+290],
   temple:[L+330,T+40],party:[L+410,T+40],town:[L+490,T+40],
   camera:[L+570,T+40],bag:[L+650,T+40], // v252 clear of hero profile frame
@@ -1297,7 +1297,7 @@ let sealed={},bossByArea={},tornadoes=[],pendingSpawn=0,npcState=null,loadFade=0
 // BUILD v90 sealing spectacle + auto battle state
 let sealCapture=null,sealBanner=null,sealPulse=0;
 let autoBattle=false,autoAim=null,autoDash=false,autoMsgT=0,autoStuck=0,autoDetour=0,autoDetourDir=1,autoLastX=0,autoLastY=0;
-const TIPS=['Tip: [B] teleports to Havenreach Town (20 coins, 45s cooldown) — [B] again returns to your last field!','Tip: SKILL [K] strikes instantly where you face — no charging, just press!','Tip: Watch the god glow and the ! — dash [SHIFT] away before the strike lands.','Tip: Weaken a god to 20% HP, then press [E] and stop the chain ring in the gold zone.','Tip: Every territory is ringed by a barrier — cross only through its labelled ENTRANCE GATES. The quest pill names your next god; the map [M] shows the gate route.','Tip: Field order: Havenreach Town → Your Temple → Eldermere → each god field in turn, ending at Vorathiel in the far north-west.','Tip: Seal 17 gods... then Vorathiel waits in the far north-west Rift.','Tip: Weaken a support monster, then [E] MINOR SEAL - guards wait at your temple, SUMMON [X] calls them for 30s!','Tip: Cyan Aevharis Shards hide at field corners. Explore the wide world!','Tip: AUTO BATTLE [F] hunts, attacks, skills and dodges for you — sealing stays manual.','Tip: The SEALBOUND DEPTHS dungeon opens at the south arch of Your Temple — Depth Essence crafts gear in BOOK > GEAR!','Tip: BOOK [I] > QUESTS holds the SEALBOUND CHRONICLE — 9 milestones, claim their rewards!','Tip: Music follows your hunt — town, temple, fields, boss, depths. Toggle [U] or in PAUSE.']; // v261+v264
+const TIPS=['Tip: [B] teleports to Havenreach Town (20 coins, 45s cooldown) — [B] again returns to your last field!','Tip: SKILL [K] strikes instantly where you face — no charging, just press!','Tip: Watch the god glow and the ! — dash [SHIFT] away before the strike lands.','Tip: Weaken a god to 20% HP, then press [E] and stop the chain ring in the gold zone.','Tip: Every territory is ringed by a barrier — cross only through its labelled ENTRANCE GATES. The quest pill names your next god; the map [M] shows the gate route.','Tip: Field order: Havenreach Town → Your Temple → Eldermere → each god field in turn, ending at Vorathiel in the far north-west.','Tip: Seal 17 gods... then Vorathiel waits in the far north-west Rift.','Tip: Weaken a support monster, then [E] MINOR SEAL - guards wait at your temple, SUMMON [X] calls them for 30s!','Tip: Cyan Aevharis Shards hide at field corners. Explore the wide world!','Tip: AUTO BATTLE [F] hunts, attacks, skills and dodges for you — sealing stays manual.','Tip: The SEALBOUND DEPTHS dungeon opens at the south arch of Your Temple — Depth Essence crafts gear in BOOK > GEAR!','Tip: BOOK [I] > QUESTS holds the SEALBOUND CHRONICLE — 9 milestones, claim their rewards!','Tip: Summon guards arrive with an INTRO burst and leave with an OUTRO burst — time SUMMON [X] near a pack!','Tip: Dash through a strike for PERFECT DODGE slow-motion; tap ATK on the gold flash to PARRY and stagger.','Tip: SET ECHO in GUARDS, then ECHO [Y] calls that monster for one huge signature skill (20s cooldown).','Tip: Music follows your hunt — town, temple, fields, boss, depths. Toggle [U] or in PAUSE.']; // v261+v264
 function sealedCount(){return MAP_DEFS.filter(d=>sealed[d[1]]).length} // BUILD v104: only the 18 map gods
 function initNPC(){const R=REGIONS[area];npcState=null;initTownNPCs(); // BUILD v113
  if(false&&R&&R.npc){ // BUILD v135 Harper: no NPCs in god worlds — town/temple only (v225 restored swallowed const below)
@@ -2106,6 +2106,7 @@ function trySummon(){if(screen!=='play'||warp||!P)return;
   collideAssetBody(c,30,20,13,{x:c.x,y:c.y}); // v260 spawn dry: never in lava/deep hazard, FX on land
   burst(c.x,c.y-24,'#67e8f9',30,3.6);ring(c.x,c.y+24,'#67e8f9',92,16,5);
   float(c.x,c.y-92,c.name,'#a5f3fc',18)});
+ for(const c of guards)guardBurst(c,'INTRO'); // v269 intro skill per guard
  ring(P.x,P.y+32,'#38bdf8',190,20,6);burst(P.x,P.y-30,'#a5f3fc',36,4);
  sfx('portal');sfx('seal');shake=Math.max(shake,4);
  say('SUMMON GUARDS! '+guards.map(c=>c.name).join(' + ')+' fight beside you for '+SUMMON_DUR+'s.',320);
@@ -2114,13 +2115,88 @@ function updateSummon(){
  if(summonT>0){summonT-=1/60;
   if(summonT<=5&&!summonWarned){summonWarned=true;
    float(P.x,P.y-110,'Guards leave in 5s','#fde68a',17)}
-  if(summonT<=0){const _leaving=activeCompanions();summonT=0;summonCd=SUMMON_CD; // v259 only summoned guards return
-   for(const c of _leaving){burst(c.x,c.y-24,'#67e8f9',24,3.2);
+  if(summonT<=0){const _leaving=captured.filter(c=>c.active&&c.summoned).slice(0,3);summonT=0; // v269 summonT already <=0, activeCompanions() would be empty
+   summonCd=SUMMON_CD; // v259 only summoned guards return
+   for(const c of _leaving){guardBurst(c,'OUTRO'); // v269 outro skill per guard
+    burst(c.x,c.y-24,'#67e8f9',24,3.2);
     ring(c.x,c.y+24,'#67e8f9',80,14,4);float(c.x,c.y-92,'RETURN','#a5f3fc',15)}
    for(const c of captured)c.summoned=false; // v259
    say('Your guards return to the temple. SUMMON recharges in '+SUMMON_CD+'s.',280);
    sfx('portal');autosave('summon')}}
  else if(summonCd>0)summonCd=Math.max(0,summonCd-1/60)}
+
+// ===== BUILD v267: ECHO SUMMON (original GODHUNTER system) =====
+// One captured guard/worker can be equipped as the ECHO in the SUMMON
+// GUARDS panel. ECHO button / [Y] calls it for ~4s to unleash ONE
+// spectacular signature skill, then it vanishes. Cooldown 20s.
+// Distinct from SUMMON GUARDS (3 guards, 30s). Never kills a WEAK god
+// (damageBoss floors at 20% / returns when weak) or a support monster
+// (not targeted; damageMonster floors support at 1 HP anyway).
+const ECHO_CD=20,ECHO_DUR=4;
+let echoCd=0,echoActive=null;
+const ECHO_SKILL={eldermere:'EMBER NOVA',vaelthorne:'THORN REQUIEM',aeralis:'GALE REQUIEM',
+ goldric:'HARVEST SUNFALL',aurelith:'DAWN REQUIEM',durnok:'PEAK SHATTER',kazerath:'STORM REQUIEM',
+ ondrelle:'DELTA SURGE',marivelle:'PEARL TIDE NOVA',thalorune:'ABYSS REQUIEM',ignivar:'CRATER ERUPTION',
+ vharos:'GRAVE REQUIEM',vexmora:'DREAM SHATTER',aevaris:'HOURGLASS NOVA',nocthelia:'MOONMIRROR REQUIEM',
+ sylvarune:'HEARTROOT NOVA',caelivorn:'TEMPEST REQUIEM',vorathiel:'VOID REQUIEM'};
+function echoHome(c){for(const r in MONSTERS)if(MONSTERS[r].some(sp=>sp[0]===c.id))return r;return null}
+function echoColor(c){const r=echoHome(c),g=r&&REGIONS[r]&&REGIONS[r].god;
+ return (g&&GODS[g]&&GODS[g].color)||'#c084fc'}
+function equippedEcho(){return captured.find(c=>c.echo)||null}
+function equipEcho(c){for(const q of captured)q.echo=(q===c);
+ say(c.name+' equipped as your ECHO — tap ECHO or [Y] in battle for '+(ECHO_SKILL[echoHome(c)]||'ECHO NOVA')+'!',320);
+ sfx('seal');autosave('echo')}
+function burstDamage(x,y,r,dmg,color){let hit=0; // v267/v269 shared: hostiles only
+ for(const m of[...wildMons]){if(!(m.hunt||m.envoy)||m.descendT>0||m.hp<=0)continue;
+  if(Math.hypot(m.x-x,m.y-y)<=r){damageMonster(m,dmg);hit++}}
+ if(boss&&!boss.weak&&Math.hypot(boss.x-x,boss.y-y)<=r+70){damageBoss(dmg);hit++}
+ return hit}
+function echoTarget(){let best=null,bd=560;
+ for(const m of wildMons){if(!(m.hunt||m.envoy)||m.descendT>0||m.hp<=0)continue;
+  const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m}}
+ if(boss&&!boss.weak){const d=Math.hypot(boss.x-P.x,boss.y-P.y);
+  if(d<bd+80){bd=d;best=boss}}
+ return best}
+function tryEcho(){if(screen!=='play'||warp||!P)return;
+ if(paused||sealing||sealCapture||showParty||showMap||showBag||
+  showGods||townPanel||sealPanel||buildPanel!==null)return;
+ if(area==='havenreach'||area==='sealhalls'){
+  say('ECHO cannot be called here — take it to the hunting fields.',240);sfx('ui');return}
+ const c=equippedEcho();
+ if(!c){say('No ECHO equipped — open GUARDS (paw icon) and tap SET ECHO on a captured monster.',340);sfx('ui');return}
+ if(echoActive){say(c.name+' ECHO is already unleashing its skill!',180);return}
+ if(echoCd>0){say('ECHO recharging - '+Math.ceil(echoCd)+'s.',180);sfx('ui');return}
+ const tgt=echoTarget();
+ if(!tgt){say('No hostile in range for '+c.name+' ECHO — move closer to a monster or god.',260);sfx('ui');return}
+ const col=echoColor(c),skill=ECHO_SKILL[echoHome(c)]||'ECHO NOVA';
+ const dx=tgt.x-P.x,dy=tgt.y-P.y,dl=Math.hypot(dx,dy)||1;
+ const ex=Math.max(BARRIER+50,Math.min(W-BARRIER-50,P.x+dx/dl*118-dy/dl*84));
+ const ey=Math.max(BARRIER+50,Math.min(H-BARRIER-50,P.y+dy/dl*118+dx/dl*84));
+ echoActive={c,x:ex,y:ey,tx:tgt.x,ty:tgt.y,t:ECHO_DUR*60,struck:false,
+  dir:Math.abs(dy)>Math.abs(dx)*1.15?(dy>0?'down':'up'):'side',face:dx>=0?1:-1,
+  atkT:0,phase:0,amp:0,seed:c.seed||7,size:126,color:col,skill};
+ echoCd=ECHO_CD;
+ fxMagicCircle(ex,ey+34,360,col,0);ring(ex,ey+30,col,120,18,6);
+ burst(ex,ey-30,col,42,4.4);fxPillar(ex,ey+34,col,520,42,40);
+ float(ex,ey-104,c.name+' ECHO!',col,22);
+ sfx('portal');sfx('seal');shake=Math.max(shake,5);autosave('echo')}
+function updateEcho(){if(echoCd>0&&!echoActive)echoCd=Math.max(0,echoCd-1/60);
+ if(!echoActive)return;const e=echoActive;e.t--;
+ if(e.atkT>0)e.atkT--;
+ if(!e.struck&&e.t<=ECHO_DUR*60-20){e.struck=true;e.atkT=28;
+  const dmg=compAtk(e.c)*1.9+hero.dmg*.9; // v269 nerf ~40% (was 3.2/1.5): one signature hit, not a quarter of an early god
+  /* v268 name pop comes from fxMhSkill */
+  fxMagicCircle(e.tx,e.ty+40,620,e.color,0);
+  fxSheet(fxSheetForColor(e.color),e.tx,e.ty-30,560,0);
+  fxNova(e.tx,e.ty,e.color,330);fxPillar(e.tx,e.ty+40,e.color,760,58,64);
+  fxShards(e.tx,e.ty-40,e.color,26);burst(e.tx,e.ty-30,e.color,54,5);
+  ring(e.tx,e.ty+30,'#ffffff',250,20,7);
+  const ang=Math.atan2(e.ty-e.y,e.tx-e.x);
+  fxMhSkill(e.x,e.y,e.tx,e.ty,ang,e.color,e.skill,1.25);
+  hitstop=Math.max(hitstop,6);shake=Math.max(shake,11);sfx('boom');sfx('seal');
+  burstDamage(e.tx,e.ty,250,dmg,e.color)}
+ if(e.t<=0){burst(e.x,e.y-30,e.color,34,3.8);ring(e.x,e.y+30,e.color,105,16,5);
+  float(e.x,e.y-96,'ECHO FADES',e.color,15);sfx('portal');echoActive=null}}
 function compAtk(c){const lv=c.lv||1,n=sealedCount(); // BUILD v135 guards buffed, scale with sealed gods
  return Math.round(((c.role==='fighter'?15:11)*(1+(lv-1)*.26)*(1+n*.16+templeLv*.05)+n*2)*(1+evoOf(c)*.35))} // v262 evolution
 function compMaxHp(c){const n=sealedCount();
@@ -2131,6 +2207,19 @@ function compGainXP(n){for(const c of captured){c.lv=c.lv||1;c.xp=(c.xp||0)+n;
    if(c.active&&c.summoned&&summonT>0){float(c.x,c.y-84,c.name+' Lv.'+c.lv+'!','#67e8f9',19); // v259
     burst(c.x,c.y-20,'#67e8f9',22,3.4);ring(c.x,c.y+24,'#67e8f9',80)}}}}
 
+
+// ===== BUILD v269: INTRO / OUTRO SKILLS =====
+// Summon guards arrive with an Intro burst and leave with an Outro
+// burst, coloured by each guard's home element. Modest damage,
+// hostiles only (burstDamage), WEAK god/support never killed.
+function guardBurst(c,kind){const col=echoColor(c);
+ const dmg=compAtk(c)*(kind==='INTRO'?.8:1.0); // v269 nerf (was 1.2/1.5)
+ float(c.x,c.y-104,kind+'!',col,19);
+ fxMagicCircle(c.x,c.y+34,380,col,0,.5); // alpha-capped: 3 guards together blew out white
+ fxSheet(fxSheetForColor(col),c.x,c.y-26,260,0,.3); // v269 alpha cap
+ fxNova(c.x,c.y,col,180);fxShards(c.x,c.y-30,col,16);
+ burst(c.x,c.y-26,col,36,4.4);ring(c.x,c.y+30,col,170,16,6); // element ring, not white
+ return burstDamage(c.x,c.y,kind==='INTRO'?200:220,dmg,col)}
 // ===== BUILD v262: GUARD EVOLUTION =====
 // Captured guards/workers evolve twice: Lv.10 -> ASCENDANT (form II),
 // Lv.20 -> APEX (form III), paid in hunting materials + Depth Essence
@@ -10773,7 +10862,7 @@ function damageMonster(m,d){if(m.dead||m.hp<=0||m.descendT>0)return;
  // BUILD v124: support monsters can NEVER die — HP floors at 1, so a
  // skill blast or a finisher overshooting the 30% seal window cannot
  // delete one of the 3 altar companions before Harper captures it.
- if(m.support)m.hp=Math.max(1,m.hp-d);else m.hp-=d;m.flash=6;
+ if(m.support)m.hp=Math.max(1,m.hp-d);else m.hp-=d;m.flash=6;addCombo(); // v268 combo counter counts monster hits
  // v167 pack aggro: hitting one hunting monster rouses its neighbours
  if(m.hunt&&m.hp>0&&!godFightActive()){m.aggroT=900;for(const q of wildMons)if(q!==m&&q.hunt&&Math.hypot(q.x-m.x,q.y-m.y)<420)q.aggroT=Math.max(q.aggroT||0,720)} // v168 pack; v250 never into god fight; v263 neighbours only
  impactFX(m.x+(Math.random()*24-12),m.y-14,crit?'#f59e0b':'#fde68a',crit);
@@ -10819,6 +10908,7 @@ function tryMinorSeal(){ // v123: ONLY the 3 support monsters can be sealed
 function updateMonsters(){
  // wild monsters: wander / chase / 4-direction lunge attack
  for(const m of wildMons){if(m.envoy){envoyUpdate(m);continue}if(m.flash>0)m.flash--;if(m.atkCd>0)m.atkCd--;
+  if(m.stunT>0){m.stunT--;continue} // v268 parry stagger
   const dP=Math.hypot(P.x-m.x,P.y-m.y),
    leash=m.envoy||Math.hypot(m.x-m.hx,m.y-m.hy)<(m.support?840:1450); // v168 long leash: they do not give up
   if(m.aggroT>0)m.aggroT--;
@@ -11069,7 +11159,7 @@ function elder163Frame(m){const base=m.hunt?m.id:'mon_'+m.id;
   c.getContext('2d').drawImage(img,frame*cw,row*ch,cw,ch,0,0,cw,ch);
   ELDER163_CACHE[ck]=c}
  return ELDER163_CACHE[ck]}
-function drawMonsters(front){const all=wildMons.concat(activeCompanions().map(c=>({...c,companion:true}))).concat(area==='templehome'?templeResidents().map(c=>({...c,companion:true,worker:!c.active,guard:!!c.active})).concat(templeGuards):[]); // v134 guards in war
+function drawMonsters(front){const all=wildMons.concat(echoActive?[{...echoActive.c,x:echoActive.x,y:echoActive.y,dir:echoActive.dir,face:echoActive.face,atkT:echoActive.atkT,phase:0,amp:0,companion:true,echo:true,size:126}]:[]).concat(activeCompanions().map(c=>({...c,companion:true}))).concat(area==='templehome'?templeResidents().map(c=>({...c,companion:true,worker:!c.active,guard:!!c.active})).concat(templeGuards):[]); // v134 guards in war
  for(const m of all){if(front!==(m.y>P.y+20)||!inView(m.x,m.y,220))continue;
    const h=(m.templeGuard?132:m.eliteHunt?172:m.hunt?(m.rare?126:112):m.size||(m.rare?104:88))*(m.companion?1+evoOf(m)*.15:1),amp=m.amp||0,key=monSpriteKey(m), // v134 fierce hunting + guards; v262 evolved form bigger
     // v128: baked 6-frame walk cycle from the direction pose itself
@@ -11104,7 +11194,7 @@ function drawMonsters(front){const all=wildMons.concat(activeCompanions().map(c=
    if(m.support&&!m.companion&&P&&Math.hypot(P.x-m.x,P.y-m.y)<340)drawIcon('seal',m.x,m.y-82+bob,30);
   if(m.companion&&P&&Math.hypot(P.x-m.x,P.y-m.y)<340){
    ctx.font='bold 11px Georgia';ctx.textAlign='center';
-   const label=m.templeGuard?'⚔ '+m.name+' · ATK '+m.atk+' · HP '+Math.max(0,Math.ceil(m.hp)):'♥ '+m.name+' Lv.'+(m.lv||1)+(evoOf(m)?' '+'★'.repeat(evoOf(m)):'')+(m.worker?' · '+m.job:m.guard?' · summon guard':' · guard '+Math.ceil(summonT)+'s'); // v262 form pips
+   const label=m.echo?'ECHO · '+m.name+' Lv.'+(m.lv||1):m.templeGuard?'⚔ '+m.name+' · ATK '+m.atk+' · HP '+Math.max(0,Math.ceil(m.hp)):'♥ '+m.name+' Lv.'+(m.lv||1)+(evoOf(m)?' '+'★'.repeat(evoOf(m)):'')+(m.worker?' · '+m.job:m.guard?' · summon guard':' · guard '+Math.ceil(summonT)+'s'); // v262 form pips
    const w=ctx.measureText(label).width+14;
    ctx.fillStyle='#0009';ctx.fillRect(m.x-w/2,m.y-72,w,17);
    ctx.fillStyle='#a5f3fc';ctx.fillText(label,m.x,m.y-59)}
@@ -11132,6 +11222,9 @@ function drawMonsters(front){const all=wildMons.concat(activeCompanions().map(c=
     ctx.strokeText(hpTxt,m.x,by-4);ctx.fillText(hpTxt,m.x,by-4);
     if(m.atkT>18){ctx.fillStyle='#fbbf24';ctx.font='bold 22px Georgia'; // windup telegraph
      ctx.strokeText('!',m.x,by-18);ctx.fillText('!',m.x,by-18)}
+    else if(m.atkT>=5&&!m.atkHit){ctx.save();ctx.translate(m.x,by-24);ctx.rotate(Math.PI/4); // v268 parry flash: tap ATK now
+     ctx.fillStyle='#fde68a';ctx.fillRect(-8,-8,16,16);ctx.fillStyle='#b45309';ctx.fillRect(-4,-4,8,8);ctx.restore()}
+    if(m.stunT>0){ctx.fillStyle='#fde68a';ctx.font='bold 15px Georgia';ctx.fillText('★ STAGGERED',m.x,by-20)} // v268
     if(m.support&&low){ctx.fillStyle='#67e8f9';ctx.font='bold 13px Georgia';
      ctx.fillText('[E] MINOR SEAL',m.x,by-20+Math.sin(time/6)*3)}}}}
 function drawShards(){for(const sh of shards){if(!inView(sh.x,sh.y,160))continue;const pu=1+Math.sin(time/9+sh.x)*.18;
@@ -11344,14 +11437,14 @@ function sfx219Load(kind){if(SFX219[kind])return SFX219[kind];
  const im=new Image();SFX219[kind]=im;
  const pre=kind==='magiccircle'?'sfx222-':kind==='chainseal'?'sfx221-':(kind==='tidalsurge'||kind==='leafstorm'||kind==='terrashatter')?'sfx220-':'sfx219-'; // v220+v221+v222
  loadAsset('assets/'+pre+kind+'.webp',url=>{if(url)im.src=url},1);return im}
-function fxSheet(kind,x,y,size,rot){sfx219Load(kind);
+function fxSheet(kind,x,y,size,rot,alpha){sfx219Load(kind);
  if(sfx219Fx.length>14)sfx219Fx.shift();
- sfx219Fx.push({kind,x,y,size:size||340,rot:rot||0,t:0,life:26})}
+ sfx219Fx.push({kind,x,y,size:size||340,rot:rot||0,t:0,life:26,alpha:alpha===undefined?1:alpha})}
 // BUILD v222: relic magic circle ground layer (under targets, tinted)
 const magicFx=[],_mcTint={};
-function fxMagicCircle(x,y,size,color,delay){sfx219Load('magiccircle');
+function fxMagicCircle(x,y,size,color,delay,alpha){sfx219Load('magiccircle');
  if(magicFx.length>16)magicFx.shift();
- magicFx.push({x,y,size:size||340,color:color||'#c084fc',delay:delay||0,t:0,life:58})}
+ magicFx.push({x,y,size:size||340,color:color||'#c084fc',delay:delay||0,t:0,life:58,alpha:alpha===undefined?1:alpha})}
 function mcTinted(color){if(_mcTint[color])return _mcTint[color];
  const im=SFX219.magiccircle;if(!im||!im.complete||!im.naturalWidth)return null;
  const c=document.createElement('canvas');c.width=1280;c.height=960;
@@ -11371,7 +11464,7 @@ function drawMagicCircles(){if(!magicFx.length)return;
   const sx=(fr%4)*320,sy=Math.floor(fr/4)*320;
   const w=f.size*(.70+.40*Math.min(1,lt/9));
   ctx.save();ctx.translate(f.x,f.y);ctx.scale(1,.42); // ground plane
-  ctx.globalAlpha=(lt>f.life-8?(f.life-lt)/8:1)*.95;
+  ctx.globalAlpha=(lt>f.life-8?(f.life-lt)/8:1)*.95*(f.alpha===undefined?1:f.alpha);
   ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);ctx.restore()}
  ctx.restore();ctx.globalAlpha=1}
 function fxSheetForColor(color){const c=(color||'').toLowerCase(); // v220 elemental mapping, exact GODS hexes first
@@ -11398,7 +11491,7 @@ function drawSfx219(){if(!sfx219Fx.length)return;
   const grow=.72+.38*Math.min(1,f.t/7);
   const w=f.size*grow;
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);
-  ctx.globalAlpha=(f.t>f.life-5?(f.life-f.t)/5:1)*.88;
+  ctx.globalAlpha=(f.t>f.life-5?(f.life-f.t)/5:1)*.88*(f.alpha===undefined?1:f.alpha);
   ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);ctx.restore()}
  ctx.restore();ctx.globalAlpha=1}
 function updateSfx219(){for(const f of sfx219Fx)f.t++;
@@ -11806,7 +11899,7 @@ function partyRowBtns(g,i){const ry=g.rowY+i*(g.rowH+g.rowGap);
  return{toggle:{x:g.x+438,y:ry+3,w:132,h:27},
   rename:{x:g.x+578,y:ry+3,w:82,h:27},
   release:{x:g.x+668,y:ry+3,w:82,h:27},
-  evolve:{x:g.x+438,y:ry+34,w:312,h:27}}} // v262 evolution
+  evolve:{x:g.x+438,y:ry+34,w:200,h:27},echo:{x:g.x+646,y:ry+34,w:104,h:27}}} // v262+v267
 function drawPartyPanel(){const g=partyPanelGeom();
  uiBackdrop();uiPanel(g.x,g.y,g.w,g.h,'#38bdf8');
   if(!drawIcon('party',g.x+46,g.y+38,52))drawBtnIcon('party',g.x+46,g.y+38,21);
@@ -11818,7 +11911,7 @@ function drawPartyPanel(){const g=partyPanelGeom();
    ctx.beginPath();ctx.moveTo(g.x+g.w-38,g.y+26);ctx.lineTo(g.x+g.w-20,g.y+44);
    ctx.moveTo(g.x+g.w-20,g.y+26);ctx.lineTo(g.x+g.w-38,g.y+44);ctx.stroke()}
  ctx.textAlign='left';ctx.font='italic 14px Georgia';ctx.fillStyle='#bae6fd';
- ctx.fillText('Choose 3 guards - SUMMON [X] calls them for '+SUMMON_DUR+'s. EVOLVE at Lv.10 / Lv.20 (materials + Depth Essence).',g.x+28,g.y+76); // v262
+ ctx.fillText('Choose 3 guards - SUMMON [X] 30s. SET ECHO: one monster, ECHO [Y] signature skill, 20s CD.',g.x+28,g.y+76); // v267
  if(!captured.length){ctx.textAlign='center';ctx.font='bold 20px Georgia';ctx.fillStyle='#e0f2fe';
   ctx.fillText('No guards yet.',480,g.y+230);
   ctx.font='16px Georgia';ctx.fillStyle='#bae6fd';
@@ -11852,8 +11945,9 @@ function drawPartyPanel(){const g=partyPanelGeom();
   _panelBtn(btns.release,partyReleaseArm===idx?'SURE?':'RELEASE',null,
    partyReleaseArm===idx?'#dc2626':'#7f1d1d');
   const _ec=evoCost(c); // v262 evolution button, cost in the label
-  _panelBtn(btns.evolve,_ec?'EVOLVE '+EVO_FORMS[evoOf(c)+1]+' Lv.'+_ec.lv+' · '+_ec.mat+'m+'+_ec.ess+'ess · '+_ec.coins+'c':'★ APEX FORM - FULLY EVOLVED',
-   null,_ec?((c.lv||1)>=_ec.lv?'#b45309':'#475569'):'#065f46')});
+  _panelBtn(btns.evolve,_ec?'EVOLVE '+EVO_FORMS[evoOf(c)+1]+' '+_ec.mat+'m+'+_ec.ess+'e+'+_ec.coins+'c':'★ APEX FORM',
+   null,_ec?((c.lv||1)>=_ec.lv?'#b45309':'#475569'):'#065f46');
+  _panelBtn(btns.echo,c.echo?'★ ECHO':'SET ECHO',null,c.echo?'#7c3aed':'#334155')}); // v267
  _panelBtn(g.prev,'← PREV',null,'#334155');
  _panelBtn(g.next,'NEXT →',null,'#334155');
  ctx.textAlign='center';ctx.font='bold 15px Georgia';ctx.fillStyle='#e0f2fe';
@@ -12034,10 +12128,10 @@ function serializeSave(){const byArea={};
   templeReturn:templeReturn?{...templeReturn}:null,
   captured:captured.map(c=>({id:c.id,name:c.name,species:c.species||c.name,role:c.role,
    job:c.job,lv:c.lv||1,xp:Math.round(c.xp||0),evo:evoOf(c),active:!!c.active,summoned:!!c.summoned,rare:!!c.rare, // v262
-   elite:!!c.elite,x:Math.round(c.x||P.x),y:Math.round(c.y||P.y),dir:c.dir||'down',face:c.face||1})),
+   elite:!!c.elite,echo:!!c.echo,x:Math.round(c.x||P.x),y:Math.round(c.y||P.y),dir:c.dir||'down',face:c.face||1})),
   shardsGot:{...shardsGot},
   potions:{...potions},autoPotion:!!autoPotion,autoRelic:!!autoRelic,
-   summonT:Math.round(summonT*10)/10,summonCd:Math.round(summonCd*10)/10, // v258
+   summonT:Math.round(summonT*10)/10,summonCd:Math.round(summonCd*10)/10,echoCd:Math.round(echoCd*10)/10, // v258+v267
    storage:{wood:storage.wood,stone:storage.stone,
    potion:storage.potion,elixir:storage.elixir,mats:{...storage.mats}},
   townQuests:townQuests.map(q=>({...q})),townQuestDone, // BUILD v113 town
@@ -12098,7 +12192,7 @@ function sanitizeCaptured(list){if(!Array.isArray(list))return[];
    role:['fighter','worker','mount','utility'].includes(c.role)?c.role:sp[2],
    job:String(c.job||sp[3]).slice(0,16),
    lv:_clamp(Math.round(_num(c.lv,1)),1,99),xp:Math.max(0,Math.round(_num(c.xp,0))),evo:_clamp(Math.round(_num(c.evo,0)),0,2), // v262
-   active,summoned:!!c.summoned,rare:!!c.rare,elite:!!c.elite,
+   active,summoned:!!c.summoned,rare:!!c.rare,elite:!!c.elite,echo:!!c.echo, // v267
    x:_clamp(_num(c.x,2600),40,W-40),y:_clamp(_num(c.y,2388),40,H-40),
    dir:['down','up','side'].includes(c.dir)?c.dir:'down',face:c.face<0?-1:1,atkCd:0,phase:0,seed:(c.id.charCodeAt(0)*7+c.id.length*13)%40})}
  return out}
@@ -12151,6 +12245,7 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  autoRelic=s.autoRelic!==false; // v255 old saves default ON
   summonT=_clamp(_num(s.summonT,0),0,SUMMON_DUR); // v258 mid-summon continue keeps guards
   summonCd=summonT>0?0:_clamp(_num(s.summonCd,0),0,SUMMON_CD);summonWarned=summonT<=5;
+ echoCd=_clamp(_num(s.echoCd,0),0,ECHO_CD);echoActive=null; // v267
  storage={wood:Math.max(0,Math.round(_num(s.storage&&s.storage.wood,0))),
   stone:Math.max(0,Math.round(_num(s.storage&&s.storage.stone,0))),
   potion:Math.max(0,Math.round(_num(s.storage&&s.storage.potion,0))),
@@ -12180,7 +12275,7 @@ grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
   ?{map:s.templeReturn.map,x:_clamp(_num(s.templeReturn.x,520),40,W-40),
     y:_clamp(_num(s.templeReturn.y,1120),40,H-40)}:null;
  // BUILD v108: temple is a world chunk; old return-portal state ignored
- captured=sanitizeCaptured(s.captured);
+ captured=sanitizeCaptured(s.captured);{let _e=false;for(const c of captured){if(c.echo&&_e)c.echo=false;if(c.echo)_e=true}} // v267 one echo
   if(summonT>0&&!activeCompanions().length)for(const c of summonGuards())c.summoned=true; // v259 v258-save compat (after roster load)
  shardsGot={};
  if(s.shardsGot)for(const a in s.shardsGot)
@@ -12227,7 +12322,7 @@ grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
  return true}
 function startGame(h){hero=h;P={x:2600,y:2420,hp:h.hp,maxhp:h.hp,face:1,atk:0,atkDur:0,atkStep:0,atkMul:1,atkDx:0,atkDy:1,atkDir:'down',cd:0,dash:0,dcd:0,stam:100,energy:0,inv:0,vx:0,vy:0,phase:0};atkQueue=0;atkChain=0;atkChainT=0;swingStep=0;faceDir='down';skillT=0;skillCd=0;skillKind='';moveTarget=null;window._moving=false;
  stage=1;wood=0;stone=0;mats={};altar=cell1=cell2=false;area='havenreach';sealed={};bossByArea={};townReturn=null;townTpCd=0;boss=null; // BUILD v114 town first
- RPG={lv:1,xp:0,next:80,coins:0};quest=null;templeLv=0;potions={hp:2,elixir:0};autoPotion=true;autoPotionCd=0;autoPotionWarnCd=0;autoRelic=true;summonT=0;summonCd=0;summonWarned=false;storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;absorbLv={};sealEscapeAt=0;sealPanel=null;sealWeak=null;buildSlots=[null,null,null,null];buildPanel=null;gear={weapon:0,armor:0,boots:0,charm:0};dungeonClears=0;_gearHpApplied=0;dungeon=null;chronicleClaimed=Array(9).fill(false);envoyWins=0;/*v264*/showBag=false;templeGuards=[];fxLayers=[];townPanel=null;/*v264 un-swallow v261*/ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
+ RPG={lv:1,xp:0,next:80,coins:0};quest=null;templeLv=0;potions={hp:2,elixir:0};autoPotion=true;autoPotionCd=0;autoPotionWarnCd=0;autoRelic=true;summonT=0;summonCd=0;summonWarned=false;echoCd=0;echoActive=null;storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;absorbLv={};sealEscapeAt=0;sealPanel=null;sealWeak=null;buildSlots=[null,null,null,null];buildPanel=null;gear={weapon:0,armor:0,boots:0,charm:0};dungeonClears=0;_gearHpApplied=0;dungeon=null;chronicleClaimed=Array(9).fill(false);envoyWins=0;/*v264*/showBag=false;templeGuards=[];fxLayers=[];townPanel=null;/*v264 un-swallow v261*/ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
  HEROES.forEach(hh=>{const b={varkos:[160,16],nyraelle:[105,12],morvain:[120,14]}[hh.id];hh.hp=b[0];hh.dmg=b[1]});tornadoes=[];pendingSpawn=0;initNPC();altarHp=300;win=false;ngPlus=0;endingSeen=false;endingChoice=null;playTime=0;ending=null;projs=[];parts=[];varghuls=[];floats=[];rings=[];dusts=[];sparks=[];bolts=[];clones=[];vortexes=[];meteors=[];bossNova=null;flashT=0;skillLock=false;hitstop=0;combo=0;comboT=0;shake=0;
  captured=[];shardsGot={};workT=0;sealCapture=null;sealBanner=null;huntPortal=null;autoBattle=false;autoAim=null;window._camX=undefined;window._camY=undefined;spawnMonsters();spawnShards();preloadHero(hero.id,2);prefetchArea(area);prefetchKeys([hero.id+'walkD0',hero.id+'walkD1',hero.id+'walkD2',hero.id+'walkD3',hero.id+'walkS0',hero.id+'walkS1',hero.id+'walkS2',hero.id+'walkS3',hero.id+'walkU0',hero.id+'walkU1',hero.id+'walkU2',hero.id+'walkU3',hero.id+'atk0',hero.id+'atk1',hero.id+'atk2',hero.id+'atk3']);window._hintT=540;screen='play';bannerT=190;
  say('Welcome to Havenreach! EAST gate → Temple → Eldermere.',420); // BUILD v114
@@ -12265,6 +12360,7 @@ addEventListener('keydown',e=>{if(window._renaming)return;
   if(sealPanel&&(kk==='1'||kk==='2')){sealPanelAction(kk==='1'?'talk':'absorb');return}if(kk==='e')trySealOrBuild();if(kk==='h'&&!e.repeat){if(e.shiftKey)toggleAutoPotion();else usePotion()} // v248 auto potion toggle
   if(kk==='m'){showMap=!showMap;showGods=false;showParty=false;showBag=false}if(kk==='g'){showGods=!showGods;showMap=false;showParty=false;showBag=false}if(kk==='c'){showParty=!showParty;showGods=false;showMap=false;showBag=false}if(kk==='i'&&!e.repeat){showBag=!showBag;if(!showBag)_bookWas=false;showGods=false;showParty=false;showMap=false;sfx('ui')}if(kk==='r'&&!e.repeat){if(e.shiftKey)toggleAutoRelic();else tryRelicSkill()}
    if(kk==='x'&&!e.repeat)trySummon(); // v258 summon guards
+   if(kk==='y'&&!e.repeat)tryEcho(); // v267 echo
    if(kk==='t'&&screen==='play')travelToTemple();if(kk==='b'&&!e.repeat)townTeleport();if(kk==='v'&&!e.repeat)cycleCamera(); // BUILD v114 + v130 camera [V] (v258 restored: was swallowed in comment)
   if(showGods&&(e.key==='['||e.key===']')){const ids=Object.keys(GODS).filter(id=>id!=='seraphine');
    godSel=((godSel<0?0:godSel)+(e.key===']'?1:-1)+18)%18;godDetail=true;
@@ -12351,6 +12447,7 @@ let _lastTap={t:0,kind:'',x:0,y:0};function onTap(e,kind){const now=performance.
      say(c.name+' joins your SUMMON GUARDS! (Lv.'+(c.lv||1)+', ATK '+compAtk(c)+') '+(summonT>0?'It joins the next summon.':'Tap SUMMON or [X] to call them.'),300)}
     else say('Guard roster full - set a guard to WORKER first, then choose.',280);
     autosave('party');sfx('ui');return}
+   if(inBtn(btns.echo)){partyReleaseArm=-1;equipEcho(c);return} // v267
    if(inBtn(btns.evolve)){partyReleaseArm=-1;evolveGuard(c);return} // v262
    if(inBtn(btns.rename)){partyReleaseArm=-1;openRename(c);sfx('ui');return}
    if(inBtn(btns.release)){
@@ -12387,11 +12484,12 @@ let _lastTap={t:0,kind:'',x:0,y:0};function onTap(e,kind){const now=performance.
  {const _hgA=hudGeom(),_apx=_hgA.potion[0],_apy=_hgA.potion[1]-42; // v248 AUTO badge tap
   if(Math.abs(p.x-_apx)<=63&&Math.abs(p.y-_apy)<=15){toggleAutoPotion();return}
    if(Math.abs(p.x-_apx)<=63&&Math.abs(p.y-(_apy-26))<=15){toggleAutoRelic();return}} // v255
- const _hg2=hudGeom(),BTN=[[..._hg2.skill,32,'skill'],[..._hg2.seal,36,'seal'],[..._hg2.dash,32,'dash'],[..._hg2.atk,32,'atk'],[..._hg2.auto,30,'auto'],[..._hg2.summon,30,'summon'],[..._hg2.map,26,'map'],[..._hg2.temple,32,'temple'],[..._hg2.party,32,'party'],[..._hg2.town,32,'town'],[..._hg2.hero,26,'hero'],[..._hg2.pause,26,'pause'],[..._hg2.potion,30,'potion'],[..._hg2.camera,32,'camera'],[..._hg2.bag,32,'bag'],[..._hg2.relic,30,'relic']]; // v251 same geometry as draw, smaller buttons
+ const _hg2=hudGeom(),BTN=[[..._hg2.skill,32,'skill'],[..._hg2.seal,36,'seal'],[..._hg2.dash,32,'dash'],[..._hg2.atk,32,'atk'],[..._hg2.auto,30,'auto'],[..._hg2.summon,30,'summon'],[..._hg2.echo,30,'echo'],[..._hg2.map,26,'map'],[..._hg2.temple,32,'temple'],[..._hg2.party,32,'party'],[..._hg2.town,32,'town'],[..._hg2.hero,26,'hero'],[..._hg2.pause,26,'pause'],[..._hg2.potion,30,'potion'],[..._hg2.camera,32,'camera'],[..._hg2.bag,32,'bag'],[..._hg2.relic,30,'relic']]; // v251 same geometry as draw, smaller buttons
  const hitBtn=BTN.find(b=>Math.hypot(p.x-b[0],p.y-b[1])<b[2]);
  if(hitBtn){const b=hitBtn[3];btns[b]=true;
   if(b==='auto'){toggleAuto();return}
    if(b==='summon'){trySummon();return} // v258 summon guards, keeps auto battle
+  if(b==='echo'){tryEcho();return} // v267
   if(b==='map'){showMap=true;showGods=false;showParty=false;sfx('ui');return}
   if(b==='temple'){showGods=!showGods;showParty=false;showMap=false;sfx('ui');return}
   if(b==='party'){showParty=!showParty;showGods=false;showMap=false;partyReleaseArm=-1;sfx('ui');return}
@@ -12675,7 +12773,49 @@ function drawSealChains(){if(!boss)return;
    ctx.strokeStyle='#fde68a';ctx.lineWidth=1.6;ctx.stroke()}
   ctx.restore()}
  drawGlow(boss.x,boss.y-24-capP*40,96+sealPulse*4,'#a855f7',.45)}
-function hurtP(d,src){if(P.inv>0||P.dash>0)return;if(boss&&boss.dmgMul)d*=boss.dmgMul;P.hp-=d;P.inv=35;shake=Math.max(shake,10);hitstop=Math.max(hitstop,5);combo=0;comboT=0;sfx('hurt');impactFX(P.x,P.y-10,'#f87171',false);{const kb=src||boss;if(kb){const l=Math.hypot(P.x-kb.x,P.y-kb.y)||1;P.x+=(P.x-kb.x)/l*34;P.y+=(P.y-kb.y)/l*34}} // v167 monster hits shove the hero
+
+// ===== BUILD v268: PERFECT DODGE + PARRY + 3-HIT COMBO =====
+// Perfect dodge: dashing through an enemy strike that would have hit
+// triggers brief slow-motion + energy/skill-cooldown refund.
+// Parry: press ATK while an enemy strike is in its flash window
+// (monster lunge atkT 5..18 close, or god telegraph ending) to negate
+// it, stagger the attacker and open a counter window.
+// Combo: ATK chain steps deal 1.0x / 1.15x / 1.5x, counter shown,
+// chain resets after ~0.9s without attacking or when hurt.
+let slowmoT=0,parryFlashT=0;
+function perfectDodge(src){if(slowmoT>0)return;slowmoT=42;parryFlashT=26;
+ P.energy=Math.min(100,(P.energy||0)+25);skillCd=Math.max(0,skillCd-1.5);
+ P.inv=Math.max(P.inv,26);
+ float(P.x,P.y-118,'PERFECT DODGE!','#67e8f9',27);
+ ring(P.x,P.y+30,'#67e8f9',120,18,6);burst(P.x,P.y-30,'#a5f3fc',30,4);
+ fxCrescent(P.x,P.y-20,Math.atan2(P.vy||0,P.vx||1),'#67e8f9',110);
+ hitstop=Math.max(hitstop,3);sfx('dash');sfx('seal')}
+function tryParry(){if(!P||sealing)return false;
+ // monster lunge flash window
+ for(const m of wildMons){if(m.envoy&&m.descendT>0)continue;
+  if(m.atkT>=5&&m.atkT<=18&&!m.atkHit&&Math.hypot(m.x-P.x,m.y-P.y)<210){
+   m.atkHit=true;m.atkT=0;m.stunT=95;m.flash=8;P.inv=Math.max(P.inv,34);
+   P.energy=Math.min(100,(P.energy||0)+18);parryFlashT=26;
+   float(P.x,P.y-118,'PARRY!','#fbbf24',28);
+   float(m.x,m.y-104,'STAGGERED','#fde68a',17);
+   fxSheet('chainseal',m.x,m.y-24,330,0);fxCrescent(P.x,P.y-24,Math.atan2(m.y-P.y,m.x-P.x),'#fbbf24',120);
+   ring(P.x,P.y+30,'#fbbf24',110,16,6);burst(m.x,m.y-30,'#fde68a',34,4.4);
+   hitstop=Math.max(hitstop,5);shake=Math.max(shake,7);sfx('crit');sfx('seal');
+   return true}}
+ // god telegraph ending: parry the incoming strike
+ if(boss&&!boss.weak&&boss.atkState==='tele'&&boss.atkT<=12&&Math.hypot(boss.x-P.x,boss.y-P.y)<330){
+  boss.atkState='recover';boss.atkT=34;bossStun=Math.max(bossStun,70);
+  P.inv=Math.max(P.inv,40);P.energy=Math.min(100,(P.energy||0)+22);parryFlashT=26;
+  float(P.x,P.y-122,'PARRY!','#fbbf24',30);
+  float(boss.x,boss.y-150,'STAGGERED','#fde68a',19);
+  fxSheet('chainseal',boss.x,boss.y-40,520,0);
+  fxCrescent(P.x,P.y-24,Math.atan2(boss.y-P.y,boss.x-P.x),'#fbbf24',150);
+  ring(P.x,P.y+30,'#fbbf24',140,18,7);burst(boss.x,boss.y-40,'#fde68a',44,4.8);
+  hitstop=Math.max(hitstop,7);shake=Math.max(shake,10);sfx('crit');sfx('seal');
+  return true}
+ return false}
+function hurtP(d,src){if(P.dash>0&&src&&Math.hypot(src.x-P.x,src.y-P.y)<230)perfectDodge(src); // v268
+ if(P.inv>0||P.dash>0)return;if(boss&&boss.dmgMul)d*=boss.dmgMul;P.hp-=d;P.inv=35;shake=Math.max(shake,10);hitstop=Math.max(hitstop,5);combo=0;comboT=0;sfx('hurt');impactFX(P.x,P.y-10,'#f87171',false);{const kb=src||boss;if(kb){const l=Math.hypot(P.x-kb.x,P.y-kb.y)||1;P.x+=(P.x-kb.x)/l*34;P.y+=(P.y-kb.y)/l*34}} // v167 monster hits shove the hero
  try{navigator.vibrate&&navigator.vibrate(35)}catch(e){} // v225 restored: was swallowed into comment above
  float(P.x,P.y-80,'-'+Math.round(d),'#f87171',20);
  if(P.hp<=0){P.hp=P.maxhp*.6;
@@ -12733,7 +12873,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
    else if(warp.phase==='card')warp.phase='in';
    else warp=null}
   return}
- playTime++;updateAutoPotion();updateAutoRelic();updateSummon();updateWorldMech();if(bannerT>0)bannerT--; // v262
+ playTime++;updateAutoPotion();updateAutoRelic();updateSummon();updateEcho();updateWorldMech();if(bannerT>0)bannerT--; // v262
   if(townTpCd>0)townTpCd=Math.max(0,townTpCd-1/60); // BUILD v114 (v258 restored: was swallowed in comment)
  if(time%30===0&&!boss&&!sealCapture)spawnNextGod(true); // BUILD v108: god wakes near its shrine
  if(time%600===0&&!sealCapture)autosave('interval'); // BUILD v105: every 10s
@@ -12875,7 +13015,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
  if(!sealing&&(atkQueue>0||atkHeld)&&((P.atk<=0&&P.cd<=0)||(atkQueue>0&&P.atk>0&&atkPhase()>=.68)))startAttack(autoAim?autoAim.x:dx,autoAim?autoAim.y:dy);
  // damage lands on the strike frame (phase >= .5), synced with the animation
  if(P.atk>0&&!P.atkHit&&atkPhase()>=.5){P.atkHit=true;
-  const range=hero.id==='morvain'?190:112;const fin=P.atkStep===2;
+  const range=hero.id==='morvain'?190:112;const fin=P.atkStep===2;if(fin)float(P.x,P.y-104,'3-HIT COMBO!','#fbbf24',19); // v268
   const baseA=Math.atan2(P.atkDy,P.atkDx);
   burst(P.x+P.atkDx*74,P.y-8+P.atkDy*74,{varkos:'#e9d5ff',nyraelle:'#67e8f9',morvain:'#c084fc'}[hero.id],fin?18:11,fin?4.2:3.2);
   for(let i=0;i<(fin?13:9);i++){const aa=(i/((fin?13:9)-1)-.5)*2.1+baseA;addSpark({x:P.x+Math.cos(aa)*92,y:P.y-8+Math.sin(aa)*92,vx:P.atkDx*2.6,vy:P.atkDy*2.6+(swingStep?.7:-.7),l:11,color:'#fff'})}
@@ -12935,7 +13075,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
      else{boss.atkState='strike';boss.atkT=22}
      if(boss.id==='vaelthorne'){for(let i=0;i<8;i++){const aa=i/8*6.28+boss.t;projs.push({x:boss.x,y:boss.y,vx:Math.cos(aa)*3.4,vy:Math.sin(aa)*3.4,color:'#7CFC9a',dmg:11,r:8})}sfx('swing2')}
      else{projs.push({x:boss.x,y:boss.y,vx:Math.cos(a)*5.4,vy:Math.sin(a)*5.4,color:'#ffe9a3',dmg:15,r:9,altar:target!==P});sfx('skillswing')}}}
-   if(dist(boss,P)<70)hurtP(12);
+   if(dist(boss,P)<70)hurtP(12,boss); // v268
   }
   else boss.atkState='idle'}
  if(pendingSpawn>0&&--pendingSpawn<=0&&!boss&&screen==='play')spawnNextGod();
@@ -13115,7 +13255,8 @@ const ATK_DUR={varkos:24,nyraelle:16,morvain:22};
 function atkPhase(){if(!P||P.atk<=0)return -1;const d=P.atkDur||ATK_DUR[hero.id];return (d-P.atk)/d}
 function atkFrame(){const t=atkPhase();return t<0?-1:t<.28?0:t<.48?1:t<.72?2:3}
 function startAttack(dx,dy){const d=ATK_DUR[hero.id];P.atkDur=d;P.atk=d;P.cd=d+2;P.atkHit=false;atkQueue=0;
- P.atkStep=atkChain%3;atkChain++;atkChainT=55;swingStep=P.atkStep%2;P.atkMul=P.atkStep===2?1.35:1;
+ tryParry(); // v268 timed ATK parries a flashing enemy strike
+ P.atkStep=atkChain%3;atkChain++;atkChainT=55;swingStep=P.atkStep%2;P.atkMul=[1,1.15,1.5][P.atkStep]; // v268 3-hit combo
  // BUILD v74: attack follows facing. Auto-face the god when it is close
  // enough to hit; otherwise swing where the hero faces / is steering.
  let vx,vy;
@@ -15107,7 +15248,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v266 — DRY SPAWNS · CLEAR FOOTER');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v269 — ECHO · PARRY · INTRO/OUTRO');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -15454,7 +15595,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(tip).width>616&&tfs>9.5){tfs-=.5;ctx.font=tfs+'px Georgia'}
    ctx.fillText(tip,586,544)} // BUILD v114 tip fits clear of the logo
   ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-  ctx.fillText('BUILD v266 — DRY SPAWNS · CLEAR FOOTER',586,572);
+  ctx.fillText('BUILD v269 — ECHO · PARRY · INTRO/OUTRO',586,572);
   if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
   return}
  if(screen==='title'){const g=ctx.createRadialGradient(480,210,40,480,300,760);g.addColorStop(0,'#3b1a6e');g.addColorStop(.5,'#1b0d3d');g.addColorStop(1,'#09041c');ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
@@ -15482,12 +15623,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v266 — DRY SPAWNS · CLEAR FOOTER · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v269 — ECHO · PARRY · INTRO/OUTRO · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v266 — DRY SPAWNS · CLEAR FOOTER · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v269 — ECHO · PARRY · INTRO/OUTRO · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -16042,6 +16183,10 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.lineWidth=4;ctx.strokeStyle='#000a';
   const ct2='CHAIN '+sealing.n+' / '+sealing.need+(sealInGold(sealing.r)?' — NOW! TAP SEAL!':' — TAP IN THE GOLD');
   ctx.strokeText(ct2,480,148);ctx.fillText(ct2,480,148)}
+ if(slowmoT>0||parryFlashT>0){const _a=Math.min(.5,Math.max(slowmoT,parryFlashT)/42*.5); // v268 dodge/parry flash frame
+  ctx.strokeStyle=slowmoT>0?'rgba(103,232,249,'+_a+')':'rgba(251,191,36,'+_a+')';
+  ctx.lineWidth=10;ctx.strokeRect(HG.L+5,HG.T+5,HG.R-HG.L-10,HG.B-HG.T-10);
+  if(parryFlashT>0)parryFlashT--}
  // controls hint: first seconds of a run only, then the screen is clean
  if(window._hintT>0){window._hintT--;
   ctx.globalAlpha=Math.min(.85,window._hintT/60);
@@ -16084,6 +16229,14 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
     ring:summonT>0?'#38bdf8':summonCd>0?'rgba(100,116,139,.9)':'rgba(125,211,252,.95)',
     cd:summonT>0?summonT/SUMMON_DUR:summonCd>0?summonCd/SUMMON_CD:0,
     cdText:summonT>0?Math.ceil(summonT)+'':summonCd>0?Math.ceil(summonCd)+'':''})}
+ {const _ec2=equippedEcho(); // v267 ECHO button: equipped monster, CD pie
+  drawBtn(HG.echo[0],HG.echo[1],24,'gods',_ec2?'ECHO [Y]':'NO ECHO',
+   _ec2?echoColor(_ec2):'#475569','#1e1b2e',
+   {noLabel:1,alpha:_ec2?.96:.5,glow:echoActive?'#c084fc':null,
+    ring:echoActive?'#c084fc':echoCd>0?'rgba(100,116,139,.9)':'rgba(216,180,254,.95)',
+    cd:echoActive?echoActive.t/(ECHO_DUR*60):echoCd>0?echoCd/ECHO_CD:0,
+    cdText:echoActive?Math.ceil(echoActive.t/60)+'':echoCd>0?Math.ceil(echoCd)+'':''});
+  if(_ec2&&IMG['mon_'+_ec2.id])drawSprite(IMG['mon_'+_ec2.id],HG.echo[0],HG.echo[1],40,false,false,true)}
  // small utility buttons, right column under the quest pill
  drawBtn(HG.map[0],HG.map[1],20,'map','MAP','#b45309','#451a03',{noLabel:1});
  drawBtn(HG.hero[0],HG.hero[1],20,'hero','HERO','#0ea5e9','#082f49',{noLabel:1});
@@ -16207,7 +16360,9 @@ function loop(ts){requestAnimationFrame(loop);
   return}
  _acc+=Math.min(dt,100);
  let steps=0;
- try{while(_acc>=16.667&&steps<3){if(hitstop>0&&screen==='play')hitstop--;else update();_acc-=16.667;steps++}
+ try{while(_acc>=16.667&&steps<3){if(hitstop>0&&screen==='play')hitstop--;
+   else if(slowmoT>0&&screen==='play'&&(steps%2===1)){slowmoT--} // v268 slow-motion: world at half speed
+   else{if(slowmoT>0)slowmoT--;update()}_acc-=16.667;steps++}
   if(steps===3)_acc=0;
   // BUILD v107: idle title/select redraws at ~2fps instead of heating at 60
   if((screen==='title'||screen==='select')&&nowMs-lastInputAt>60000&&nowMs-_pauseDrawn<400){}
