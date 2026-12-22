@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v271</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v272</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -15280,15 +15280,19 @@ function npcStoryLine(npc){const arr=NPC_STORY[npc&&npc.id];
  return arr?arr[storyTier()]:(npc&&npc.line)||''}
 function storyChapter(id){return STORY_CHAPTERS.find(c=>c.id===id)||null}
 function storyUnlocked(c){return sealedCount()>=c.need}
-function storyCurrent(){let best=null;for(const c of STORY_CHAPTERS){
+function storyCurrent(){for(const c of STORY_CHAPTERS){
   if(c.id==='epilogue')continue;
-  if(storyUnlocked(c)&&!storySeen[c.id]&&(!best||c.need>=best.need))best=c}
- return best} // latest unlocked unseen chapter is the current one
+  if(storyUnlocked(c)&&!storySeen[c.id])return c}
+ return null} // v272 earliest unlocked unseen chapter is current (story order)
 function storyObjectiveText(){const c=storyCurrent();
  if(c)return c.obj;
- if(sealedCount()>=18)return 'Story complete — Aevharis is free';
- const nx=STORY_CHAPTERS.find(x=>!storySeen[x.id]&&x.id!=='epilogue');
- return nx?nx.obj:null}
+ const n=sealedCount();
+ if(n>=18)return 'Story complete — Aevharis is free';
+ if(n>=17)return 'Story: Seal VORATHIEL (17/18)'; // v272 final god, chapters done
+ const nx=STORY_CHAPTERS.find(x=>!storySeen[x.id]&&!x.final&&x.id!=='epilogue'&&x.need>n);
+ if(!nx)return null;
+ return nx.need<=1?'Story: Seal KAELITHRA, Goddess of Fire (0/18)'
+  :'Story: Seal '+nx.need+' gods ('+n+'/18)'} // v272 between chapters: next milestone
 function storyQueueScene(id,replay){const c=storyChapter(id);if(!c)return false;
  if(!replay&&storySeen[id])return false;
  if(storyQueue.some(q=>q.id===id&&!q.replay))return false;
@@ -15309,8 +15313,9 @@ function storyLoad(saved){storyReset();
   if(n>0)storySeen.prologue=true}
  for(const id in GOD_MEET)if(sealed[id])storyMet[id]=true; // sealed = met
  if(sealedCount()>=18)storySeen.epilogue=storySeen.epilogue||endingSeen;
- const cur=storyCurrent(); // unseen current scene offered once
- if(cur&&sealedCount()<18)storyQueueScene(cur.id)}
+ if(sealedCount()<18)for(const c of STORY_CHAPTERS) // v272 catch-up in story order;
+  if(!c.final&&c.id!=='epilogue'&&storyUnlocked(c)&&!storySeen[c.id])
+   storyQueueScene(c.id)} // final chapter waits for Vorathiel approach
 function storySafe(){return screen==='play'&&!warp&&!sealing&&!sealCapture&&
  !sealBanner&&!townPanel&&!sealPanel&&buildPanel===null&&
  !showBag&&!showMap&&!showGods&&!showParty&&!paused&&!ending}
@@ -15466,7 +15471,7 @@ function _bookStory(L,R){const n=sealedCount(),cur=storyCurrent();
 function storyBookTap(p,L){const inB=b=>p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h;
  for(const r of storyRows(L)){const c=r.c;
   if(inB(r.btn)&&(storySeen[c.id]||storyUnlocked(c))){
-   showBag=false;_bookWas=false;storyQueueScene(c.id,true);sfx('ui');return true}}
+   showBag=false;_bookWas=false;storyQueueScene(c.id,!!storySeen[c.id]);sfx('ui');return true}} // v272 NOW tap counts as seen
  return false}
 
 // ===== BUILD v264: PWA (installable, offline) =====
@@ -15785,7 +15790,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v271 — STORY',480,592);
+ ctx.fillText('BUILD v272 — STORY',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -15836,7 +15841,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v271 — STORY');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v272 — STORY');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -15931,6 +15936,7 @@ function startNGPlus(){ngPlus++;ending=null;endingSeen=false;win=false;
  screen='play';bannerT=190;sfx('portal');
  say('NEW GAME+ — Cycle '+ngPlus+': the gods return stronger (HP +'+(ngPlus*60)+
   '%, damage +'+(ngPlus*35)+'%). Seal all 18 again, '+hero.name+'!',520);
+ storyReset();storyQueueScene('prologue'); // v272 story replays in NG+
  autosave('ngplus')}
 // ---- ending drawing ----
 function drawEndingBackdrop(tint,top,bottom){
@@ -16176,12 +16182,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v271 — STORY · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v272 — STORY · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v271 — STORY · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v272 — STORY · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
