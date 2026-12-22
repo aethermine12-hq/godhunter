@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v272</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v273</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -891,7 +891,7 @@ function drawBarriers(id){const R=REGIONS[id];if(!R)return;
    if(!gap('e',y+123))seg(W-124,y+123,Math.PI/2,false)}
   return}
  const piece=(x,y,side,i)=>{if(!inView(x,y,280))return;
-  if((kind==='trees'||kind==='cliff')&&typeof propDry==='function'&&!propDry(id,x,y,54))return; // v265 no barrier tree/rock in river/hazard
+  if((kind==='trees'||kind==='cliff')&&typeof propDry==='function'&&(!propDry(id,x,y,54)||!crossingClear(id,x,y,54)))return; // v265 hazard + v273 gate mouth clear
   const j=hash(i,side.charCodeAt(0));
   if(kind==='trees'){const kinds=R.propsKinds||['rotree'];
    drawPropSprite([kinds[i%kinds.length],x,y,236+j*56,i%2===0])} // BUILD v120 big barrier trees
@@ -1297,6 +1297,7 @@ let sealed={},bossByArea={},tornadoes=[],pendingSpawn=0,npcState=null,loadFade=0
 // BUILD v90 sealing spectacle + auto battle state
 let sealCapture=null,sealBanner=null,sealPulse=0;
 let autoBattle=false,autoAim=null,autoDash=false,autoMsgT=0,autoStuck=0,autoDetour=0,autoDetourDir=1,autoLastX=0,autoLastY=0;
+let _navStuck=0,_navDetour=0,_navDir=1,_navLastD=1e9,_navGX=0,_navGY=0,_navDetX=-1e9,_navDetY=-1e9; // v273 progress-based unstuck (auto + tap-move)
 const TIPS=['Tip: [B] teleports to Havenreach Town (20 coins, 45s cooldown) — [B] again returns to your last field!','Tip: SKILL [K] strikes instantly where you face — no charging, just press!','Tip: Watch the god glow and the ! — dash [SHIFT] away before the strike lands.','Tip: Weaken a god to 20% HP, then press [E] and stop the chain ring in the gold zone.','Tip: Every territory is ringed by a barrier — cross only through its labelled ENTRANCE GATES. The quest pill names your next god; the map [M] shows the gate route.','Tip: Field order: Havenreach Town → Your Temple → Eldermere → each god field in turn, ending at Vorathiel in the far north-west.','Tip: Seal 17 gods... then Vorathiel waits in the far north-west Rift.','Tip: Weaken a support monster, then [E] MINOR SEAL - guards wait at your temple, SUMMON [X] calls them for 30s!','Tip: Cyan Aevharis Shards hide at field corners. Explore the wide world!','Tip: AUTO BATTLE [F] hunts, attacks, skills and dodges for you — sealing stays manual.','Tip: The SEALBOUND DEPTHS dungeon opens at the south arch of Your Temple — Depth Essence crafts gear in BOOK > GEAR!','Tip: BOOK [I] > QUESTS holds the SEALBOUND CHRONICLE — 9 milestones, claim their rewards!','Tip: Summon guards arrive with an INTRO burst and leave with an OUTRO burst — time SUMMON [X] near a pack!','Tip: Dash through a strike for PERFECT DODGE slow-motion; tap ATK on the gold flash to PARRY and stagger.','Tip: SET ECHO in GUARDS, then ECHO [Y] calls that monster for one huge signature skill (20s cooldown).','Tip: Music follows your hunt — town, temple, fields, boss, depths. Toggle [U] or in PAUSE.']; // v261+v264
 function sealedCount(){return MAP_DEFS.filter(d=>sealed[d[1]]).length} // BUILD v104: only the 18 map gods
 function initNPC(){const R=REGIONS[area];npcState=null;initTownNPCs(); // BUILD v113
@@ -2527,7 +2528,7 @@ function regionProps(id){const R=REGIONS[id];if(id==='sealhalls'||id==='havenrea
    Math.hypot(x-2600,y-2540)<420|| // hero spawn
    (x<980&&y<760)||(x>W-980&&y<760)||(x<980&&y>H-760)||(x>W-980&&y>H-760)|| // HUD corners (v207)
    x<150||x>W-150||y<170||y>H-170;
-  const put=(x,y)=>{if(blocked(x,y))return;
+  const put=(x,y)=>{if(blocked(x,y)||!crossingClear(id,x,y,54))return; // v273 gate approaches clear
    if(props.some(q=>Math.hypot(q[1]-x,q[2]-y)<172))return;
    const r=rnd(),kind=r<.42?'rotree':r<.76?'pine':'tree';
    const h=kind==='tree'?118+rnd()*36:238+rnd()*62; // 'tree' small = bush
@@ -2545,7 +2546,7 @@ function regionProps(id){const R=REGIONS[id];if(id==='sealhalls'||id==='havenrea
   for(let y=330;y<H-260;y+=430)for(let x=330;x<W-260;x+=430){
    const x2=x+(rnd()-.5)*220,y2=y+(rnd()-.5)*220;
    if(rnd()<.20)put(x2,y2);
-   else if(rnd()<.10&&!blocked(x2,y2)&&
+   else if(rnd()<.10&&!blocked(x2,y2)&&crossingClear(id,x2,y2,54)&& // v273
     !props.some(q=>Math.hypot(q[1]-x2,q[2]-y2)<172))
     props.push(['rorock',Math.round(x2),Math.round(y2),76,false])}
   R._props=props;return props}
@@ -2564,7 +2565,7 @@ function regionProps(id){const R=REGIONS[id];if(id==='sealhalls'||id==='havenrea
    !gatesOf(id).some(g=>Math.hypot(x-Math.max(200,Math.min(W-200,g.x)),
      y-Math.max(200,Math.min(H-200,g.y)))<330)&& // v109 gate approaches stay clear
    !onRoad(id,x,y,95)&& // BUILD v116: no tree/rock in the middle of a road or gate lane
-   propDry(id,x,y,64)&& // v265 (Harper: batu/pohon di tengah sungai) base footprint on dry land only
+   propDry(id,x,y,64)&&crossingClear(id,x,y,64)&& // v265 dry footprint + v273 crossing corridors clear
    !(id==='havenreach'&&TOWN_BUILDINGS.some(b=>Math.abs(x-b.x)<b.w/2+130&&y>b.y-560&&y<b.y+90))&& // v117 building rows clear
    !(id==='templehome'&&x>1316&&x<3884&&y>406&&y<3014)&& // v207 temple bbox +64 keep-out
    !(id==='templehome'&&Math.abs(x-2600)<300&&y>560&&y<3160)&& // v207 portal->altar path clear
@@ -2582,9 +2583,10 @@ function regionProps(id){const R=REGIONS[id];if(id==='sealhalls'||id==='havenrea
    if(Math.hypot(x2-1100,y2-620)<820)continue; // throne island clear
    if(gatesOf(id).some(g=>Math.hypot(x2-Math.max(200,Math.min(W-200,g.x)),y2-Math.max(200,Math.min(H-200,g.y)))<380))continue;
    const f=flora[Math.floor(rnd()*flora.length)],hh=Math.round(f[1]*(0.8+rnd()*0.45));
-   if(!propDry(id,x2,y2,/rock/.test(f[0])?Math.max(40,hh*.38):Math.max(42,hh*.17)))continue; // v265 footprint clear of magma
+   const _fr=/rock/.test(f[0])?Math.max(40,hh*.38):Math.max(42,hh*.17);
+   if(!propDry(id,x2,y2,_fr)||!crossingClear(id,x2,y2,_fr))continue; // v265 magma + v273 bridge feet clear
    props.push([f[0],x2,y2,hh,rnd()<.5])}
-  props.push(['ef228tree',420,430,430,false],['ef228tree',1800,430,430,true],
+  props.push(['ef228tree',580,430,430,false],['ef228tree',1620,430,430,true], // v273 east flank out of bridge approach
    ['ef228rock',560,760,230,false],['ef228rock',1660,760,230,true]); // throne backdrop flanks
  }
  if(id==='vaelthorne'){ // v227 THORNWILD MAZE dense iso flora (real prototype assets)
@@ -2598,7 +2600,8 @@ function regionProps(id){const R=REGIONS[id];if(id==='sealhalls'||id==='havenrea
    if(Math.hypot(x2-4050,y2-880)<780)continue; // boss plateau clear
    if(gatesOf(id).some(g=>Math.hypot(x2-Math.max(200,Math.min(W-200,g.x)),y2-Math.max(200,Math.min(H-200,g.y)))<360))continue;
    const f=flora[Math.floor(rnd()*flora.length)],hh=Math.round(f[1]*(0.8+rnd()*0.45));
-   if(!/flower|grass/.test(f[0])&&!propDry(id,x2,y2,/rock|pitcher|bramble/.test(f[0])?Math.max(42,hh*.34):Math.max(42,hh*.17)))continue; // v265 pond footprint
+   const _fr=/rock|pitcher|bramble/.test(f[0])?Math.max(42,hh*.34):Math.max(42,hh*.17);
+   if(!/flower|grass/.test(f[0])&&(!propDry(id,x2,y2,_fr)||!crossingClear(id,x2,y2,_fr)))continue; // v265 pond + v273 stairs/gates clear
    props.push([f[0],x2,y2,hh,rnd()<.5])}
   // thorn throne backdrop flanking the plateau (behind boss, north side)
   props.push(['tw227tree',3520,560,430,false],['tw227tree',4580,560,430,true],
@@ -2619,7 +2622,8 @@ function regionProps(id){const R=REGIONS[id];if(id==='sealhalls'||id==='havenrea
    if(cfg.shape==='headland'&&x2>4550)continue; // storm sea
    if(gatesOf(id).some(g=>Math.hypot(x2-Math.max(200,Math.min(W-200,g.x)),y2-Math.max(200,Math.min(H-200,g.y)))<360))continue;
    const f=flora[Math.floor(rnd()*flora.length)],hh=Math.round(f[1]*(0.8+rnd()*0.45));
-   if(!propDry(id,x2,y2,/boulder|basalt/.test(f[0])?Math.max(40,hh*.38):Math.max(42,hh*.17)))continue; // v265 no tree/rock in river/lake/trench/rift/sea
+   const _fr=/boulder|basalt/.test(f[0])?Math.max(40,hh*.38):Math.max(42,hh*.17);
+   if(!propDry(id,x2,y2,_fr)||!crossingClear(id,x2,y2,_fr))continue; // v265 hazard + v273 ford/causeway/gate clear
    props.push([f[0],x2,y2,hh,rnd()<.5])}}
  const kinds=R.propsKinds||['rotree','tree','pine','rotree']; // BUILD v97: prop kinds per god map
  let ki=0;const put=(x,y,h)=>{if(clear(x,y))props.push([kinds[ki++%kinds.length],x,y,h||132,(ki%2)===0])};
@@ -2706,7 +2710,7 @@ function ornamentSpots(id){if(_ornCache[id])return _ornCache[id];
   !gatesOf(id).some(g=>Math.hypot(x-Math.max(220,Math.min(W-220,g.x)),
     y-Math.max(220,Math.min(H-220,g.y)))<340)&& // BUILD v111 gate approaches clear
   !onRoad(id,x,y,70)&& // BUILD v116: ornaments off the paving too
-  propDry(id,x,y,78)&& // v265 ornament base on dry land only
+  propDry(id,x,y,78)&&crossingClear(id,x,y,78)&& // v265 dry + v273 crossings clear
   !(id==='havenreach'&&TOWN_BUILDINGS.some(b=>Math.abs(x-b.x)<b.w/2+130&&y>b.y-560&&y<b.y+90))&& // v117
   !spots.some(q=>Math.hypot(q[0]-x,q[1]-y)<330);
  const put=(x,y)=>{if(clear(x,y))spots.push([x,y,.85+((x*7+y*13)%40)/130])};
@@ -2994,7 +2998,7 @@ function assetSolids(id){
  if(id==='havenreach'){
   for(const r of townRects())out.push(['r',r[0],r[1],r[2],r[3]]);
   ell(2600,1960,205,82);ell(5050,1500,84,40);ell(5050,2320,84,40);
-  ell(4112,1782,26,16);ell(4488,1782,26,16);
+  // v273 invisible arch solids at 4112/4488,1782 deleted (no drawn asset, blocked east avenue)
   for(const d of TOWN_DECOR)ell(d.x,d.y-8,d.r,Math.max(16,d.r*.42));
   for(const l of TOWN_POTS)ell(l[0],l[1]+16,52,22);
   return _assetSolidCache[id]=out}
@@ -3029,17 +3033,17 @@ function assetSolids(id){
   for(const f of[-.34,-.17,0,.17,.34])
    ell(c.x+f*w,c.y+8-Math.abs(f)*36,w*.105,42);
   // elemental flank trees on the mound
-  for(let i=0;i<3;i++){const fx=c.x+(i-1)*640;if(propDry(id,fx,c.y+190,52))ell(fx,c.y+212,32,16)} // v265 flank tree only when drawn (dry)
+  for(let i=0;i<3;i++){const fx=c.x+(i-1)*640;if(propDry(id,fx,c.y+190,52)&&crossingClear(id,fx,c.y+190,52))ell(fx,c.y+212,32,16)} // v265/v273 flank only when drawn
   // arena mound rim rocks (same deterministic placement as the draw)
   const seed0=id.charCodeAt(0)*1.7+id.length*3.1,seed=seed0+101;
   for(let i=0;i<14;i++){const a=i/14*6.283+_isoHash(seed+i)*.3;
    const px=c.x+Math.cos(a)*720*(.9+_isoHash(seed+i*3)*.16),
          py=c.y+40+Math.sin(a)*355*(.9+_isoHash(seed+i*7)*.16);
    const sz=26+_isoHash(seed+i*5)*44;
-   if(propDry(id,px,py+sz*.42,Math.max(30,sz*.62)))ell(px,py+sz*.42-3,Math.max(24,sz*.62),Math.max(12,sz*.28))} // v265 rim rock only when drawn
+   if(propDry(id,px,py+sz*.42,Math.max(30,sz*.62))&&crossingClear(id,px,py+sz*.42,Math.max(30,sz*.62)))ell(px,py+sz*.42-3,Math.max(24,sz*.62),Math.max(12,sz*.28))} // v265/v273 rim rock only when drawn
   // feature spires / tombstones: replicate drawIsoFeature placement
   const rndAt=i=>_isoHash(i*3.7+id.length*13+id.charCodeAt(0)),sh=c.shape;
-  const spire=(x,y,h)=>{if(propDry(id,x,y+8,Math.max(42,h*.30)))ell(x,y+4,Math.max(34,h*.30),Math.max(15,h*.12))}; // v265 spire only when drawn
+  const spire=(x,y,h)=>{if(propDry(id,x,y+8,Math.max(42,h*.30))&&crossingClear(id,x,y+8,Math.max(42,h*.30)))ell(x,y+4,Math.max(34,h*.30),Math.max(15,h*.12))}; // v265/v273 spire only when drawn
   if(sh==='mesa')for(let i=0;i<13;i++){const x=520+rndAt(i)*4160,y=440+rndAt(i+40)*2920;
    if(Math.hypot(x-c.x,y-c.y)<980)continue;const w2=330+rndAt(i+80)*400;
    if(i%3===0)spire(x+w2*.4,y-w2*.1,190+rndAt(i+9)*170)}
@@ -3049,7 +3053,7 @@ function assetSolids(id){
    if(Math.hypot(x-c.x,y-c.y)<860)continue;spire(x,y,210+rndAt(i+7)*330)}
   else if(sh==='necropolis')for(let i=0;i<38;i++){const x=460+rndAt(i)*4280,y=470+rndAt(i+21)*2920;
    if(Math.hypot(x-c.x,y-c.y)<820)continue;const h=(64+rndAt(i+6)*52)*1.85;
-   if(propDry(id,x,y+6,Math.max(40,h*.34)))ell(x,y+2,Math.max(34,h*.34),Math.max(14,h*.13))}
+   if(propDry(id,x,y+6,Math.max(40,h*.34))&&crossingClear(id,x,y+6,Math.max(40,h*.34)))ell(x,y+2,Math.max(34,h*.34),Math.max(14,h*.13))} // v273
   else if(sh==='shards')for(let i=0;i<15;i++){const x=540+rndAt(i)*4120,y=520+rndAt(i+55)*2780;
    if(Math.hypot(x-c.x,y-c.y)<920)continue;const w2=320+rndAt(i+6)*380;
    if(i%2===0)spire(x+w2*.45,y-w2*.05,210+rndAt(i)*190)}
@@ -3677,6 +3681,45 @@ function propDry(id,x,y,r){ // base footprint (ellipse rx=r, ry=r*.45) all dry?
 // are placed on genuinely dry ground beside their god (see search in
 // spawnSupportMonsters), never standing in drawn water/trench/sea.
 function monsterDry(id,x,y,r){return propDry(id,x,y,r||45)}
+// ===== BUILD v273: CLEAR CROSSINGS (Harper playtest: "di depan
+// jembatan ada batu dan pohon kadang halangin jalan pas auto").
+// ONE corridor geometry for every crossing approach: magma bridges,
+// delta fords + south entrance lane, trench/rift fords, causeways,
+// plateau stairs, and every entrance gate (truncated before the
+// arena court, which is the destination, not an obstacle). No solid
+// prop/ornament/feature may be placed with its base footprint inside
+// a corridor — placement rejection in regionProps / ornamentSpots /
+// iso features / barrier pieces, mirrored in assetSolids so drawing
+// and collision never disagree (no invisible walls, no phantom props).
+const _crossCache={};
+function crossingCorridors(id){
+ if(_crossCache[id])return _crossCache[id];
+ const C=[];
+ if(id==='eldermere')for(const bx of EMBER_BRIDGES){const by=emberRiverY(bx);
+  C.push([bx,by-1050,bx,by+1050,200])} // deck +-430 + 620 approach each foot
+ if(id==='ondrelle')C.push([1150,1050,3250,1050,180],[950,2050,4350,2050,180],
+  [2600,2050,2600,H,200]); // ford bands + dry south entrance lane
+ if(id==='thalorune')C.push([1480,1080,2920,2520,190]); // trench ford axis
+ if(id==='aevaris')C.push([2150,1900,3550,1900,180]); // rift ford
+ if(id==='nocthelia')C.push([820,1980,2150,1540,180],[2600,1620,2600,3400,180]);
+ if(id==='caelivorn')C.push([3900,1900,W,1900,180]); // east-gate causeway
+ if(id==='vaelthorne')C.push([4050,980,4050,1720,205]); // plateau south stairs
+ const ar=REGIONS[id]&&REGIONS[id].arena;
+ for(const g of gatesOf(id)){
+  const ix=g.dx?-g.dx:0,iy=g.dy?-g.dy:0;let L=780;
+  if(ar&&Math.hypot(g.x+ix*L-ar[0],g.y+iy*L-ar[1])<760){
+   if(Math.hypot(g.x-ar[0],g.y-ar[1])<760)continue; // gate behind arena
+   let lo=0,hi=780;for(let i=0;i<24;i++){const m=(lo+hi)/2;
+    if(Math.hypot(g.x+ix*m-ar[0],g.y+iy*m-ar[1])>=760)lo=m;else hi=m}L=lo}
+  C.push([g.x,g.y,g.x+ix*L,g.y+iy*L,170])} // = GATE_HALF opening width
+ return _crossCache[id]=C}
+function crossingClear(id,x,y,r){ // base footprint wholly outside corridors?
+ for(const c of crossingCorridors(id)){
+  if(_segDist(x,y,c[0],c[1],c[2],c[3])<c[4])return false;
+  for(let i=0;i<16;i++){const a=i/16*6.283;
+   if(_segDist(x+Math.cos(a)*r,y+Math.sin(a)*r*.45,c[0],c[1],c[2],c[3])<c[4])
+    return false}}
+ return true}
 function hazardCollide(e,feetDy,prev){ // slide along the bank, never in
  if(!HAZARD_MAPS[area])return;
  const fx=e.x,fy=e.y+feetDy;
@@ -3693,9 +3736,113 @@ function hazardCollide(e,feetDy,prev){ // slide along the bank, never in
    e.x=nx;e.y=ny-feetDy;return}}}
 function _segCrossesHazard(id,x1,y1,x2,y2){for(let i=1;i<20;i++){const t=i/20;
  if(hazardField(id,x1+(x2-x1)*t,y1+(y2-y1)*t))return true}return false}
+// v273: coarse A* over the SAME hazard/solid geometry the bodies obey.
+// The old ford-band waypoint oscillated at the band edge (Ondrelle:
+// leave band -> waypoint sends you back in; Thalorune: ford-centre /
+// exit flip at fd=300), pinning AUTO + tap-move at crossings even with
+// props cleared. Path is cached per entity, recomputed only when the
+// target moves on; grid per map is built once (static geometry).
+const _navGrid={};
+function _navBlocked(id){if(_navGrid[id])return _navGrid[id];
+ const CS=130,COLS=Math.ceil(W/CS),ROWS=Math.ceil(H/CS),g=new Uint8Array(COLS*ROWS);
+ for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+  const x=c*CS+CS/2,y=Math.min(H-65,r*CS+CS/2);
+  // hazard margin: nodes stay off the bank edge, not just out of the
+  // deep core — a path grazing the ford-band edge pins the body
+  if(hazardField(id,x,y)||hazardField(id,x+42,y)||hazardField(id,x-42,y)||
+     hazardField(id,x,y+42)||hazardField(id,x,y-42)||tileBlocked(x,y,id)||
+     (id==='eldermere'&&emberfallLava(x,y))||
+     assetPenetration(x,y,24,15,id)<1)g[r*COLS+c]=1}
+ return _navGrid[id]={g,CS,COLS,ROWS}}
+function _navLos(id,ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),
+  n=Math.max(1,Math.ceil(d/30));
+ for(let i=1;i<n;i++){const t=i/n,x=ax+(bx-ax)*t,y=ay+(by-ay)*t;
+  if(hazardField(id,x,y)||tileBlocked(x,y,id)||
+     (id==='eldermere'&&emberfallLava(x,y))||
+     assetPenetration(x,y,17,11,id)<1)return false}
+ return true}
+function _navPath(id,sx,sy,tx,ty){ // feet space; smoothed node list or null
+ const{ g,CS,COLS,ROWS}=_navBlocked(id);
+ const cell=(x,y)=>[Math.max(0,Math.min(COLS-1,Math.floor(x/CS))),
+  Math.max(0,Math.min(ROWS-1,Math.floor(y/CS)))];
+ const free=(c,r)=>c>=0&&r>=0&&c<COLS&&r<ROWS&&!g[r*COLS+c];
+ const nearFree=(x,y)=>{let[c,r]=cell(x,y);if(free(c,r))return[c,r];
+  for(let rad=1;rad<=7;rad++)for(let dr=-rad;dr<=rad;dr++)
+   for(let dc=-rad;dc<=rad;dc++)
+    if(Math.max(Math.abs(dc),Math.abs(dr))===rad&&free(c+dc,r+dr))
+     return[c+dc,r+dr];
+  return null};
+ const S=nearFree(sx,sy),T=nearFree(tx,ty);if(!S||!T)return null;
+ const key=(c,r)=>r*COLS+c,open=[S],gs=new Map([[key(S[0],S[1]),0]]),
+  from=new Map(),seen=new Set();
+ const h=(c,r)=>{const dx=Math.abs(c-T[0]),dy=Math.abs(r-T[1]);
+  return Math.max(dx,dy)+.414*Math.min(dx,dy)};
+ let found=null,guard=0;
+ while(open.length&&guard++<4000){
+  let bi=0,bf=1e18;
+  for(let i=0;i<open.length;i++){const[c,r]=open[i],
+   f=(gs.get(key(c,r))||0)+h(c,r);if(f<bf){bf=f;bi=i}}
+  const[c,r]=open.splice(bi,1)[0],k=key(c,r);
+  if(seen.has(k))continue;seen.add(k);
+  if(c===T[0]&&r===T[1]){found=[c,r];break}
+  for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+   if(!dc&&!dr)continue;const nc=c+dc,nr=r+dr;
+   if(!free(nc,nr))continue;
+   if(dc&&dr&&(!free(c+dc,r)||!free(c,r+dr)))continue; // no corner cut
+   {const ex=(c+nc+1)*CS/2,ey=Math.min(H-65,(r+nr+1)*CS/2);
+    if(hazardField(id,ex,ey)||(id==='eldermere'&&emberfallLava(ex,ey))||
+       assetPenetration(ex,ey,17,11,id)<1)
+     continue} // thin walls (landmark band) between free cells
+   const nk=key(nc,nr),ng=(gs.get(k)||0)+(dc&&dr?1.414:1);
+   if(ng<(gs.get(nk)===undefined?1e18:gs.get(nk))){
+    gs.set(nk,ng);from.set(nk,[c,r]);open.push([nc,nr])}}}
+ if(!found)return null;
+ const cells=[];let cur=found;
+ while(cur){cells.push(cur);cur=from.get(key(cur[0],cur[1]))}
+ cells.reverse();
+ const pts=cells.map(([c,r])=>[c*CS+CS/2,Math.min(H-65,r*CS+CS/2)]);
+ pts.push([tx,ty]);
+ // smooth: furthest line-of-sight node (hazard + solids sampled)
+ const los=(ax,ay,bx,by)=>_navLos(id,ax,ay,bx,by);
+ const out=[];let ax=sx,ay=sy,i=0;
+ while(i<pts.length){let j=pts.length-1;
+  while(j>i&&!los(ax,ay,pts[j][0],pts[j][1]))j--;
+  out.push(pts[j]);ax=pts[j][0];ay=pts[j][1];i=j+1}
+ return out}
 function hazardWaypoint(m,tx,ty){ // route crossings via ford/causeway/shore
- const id=area;if(!HAZARD_MAPS[id])return null;
+ const id=area;
+ const godMap=REGIONS[id]&&REGIONS[id].gods&&REGIONS[id].gods.length;
+ if(!HAZARD_MAPS[id]&&!godMap)return null;
  const mx=m.x,my=m.y+30;
+ {let np=m._navPath;
+  if(np&&(np.id!==id||Math.hypot(tx-np.tx,ty-np.ty)>240||
+     time-np.t>900))np=m._navPath=null;
+  if(!np){
+   // clear straight line? (hazard for every body; solid scenery —
+   // landmark band, throne, prop cluster — for hero + guards, whose
+   // auto/tap routing must never pin on it: Nocthelia isle south exit
+   // is walled by the landmark band with no hazard in the segment)
+   const haz=HAZARD_MAPS[id]&&_segCrossesHazard(id,mx,my,tx,ty+30);
+   if(!haz&&!(m.heroNav||m.guardNav))return null;
+   if(!haz&&_navLos(id,mx,my,tx,ty+30))return null;
+   const nodes=_navPath(id,mx,my,tx,ty+30);
+   np=m._navPath=nodes?{id,tx,ty,t:time,nodes,i:0}:null}
+  if(np){
+   while(np.i<np.nodes.length&&
+    Math.hypot(mx-np.nodes[np.i][0],my-np.nodes[np.i][1])<56)np.i++;
+   if(np.i>=np.nodes.length){m._navPath=null;return null}
+   let nd=np.nodes[np.i];
+   if(Math.hypot(mx-nd[0],my-nd[1])>42&&time-np.t>50&&
+      !_navLos(id,mx,my,nd[0],nd[1])){
+    // knocked/corner-cut off the line: replan from here (throttled)
+    const nodes=_navPath(id,mx,my,tx,ty+30);np.t=time;
+    if(nodes){np.nodes=nodes;np.i=0;
+     while(np.i<np.nodes.length&&
+      Math.hypot(mx-np.nodes[np.i][0],my-np.nodes[np.i][1])<56)np.i++;
+     if(np.i>=np.nodes.length){m._navPath=null;return null}
+     nd=np.nodes[np.i]}}
+   return{x:nd[0],y:nd[1]-30}}}
+ // A* found no route (shouldn't happen): old ford logic below as fallback
  if(id==='ondrelle'){ // cross channels inside a ford band: enter the
   // band, traverse it to the target's x, only then leave it
   if(!_segCrossesHazard(id,mx,my,tx,ty+30))return null;
@@ -3742,9 +3889,12 @@ function hazardWaypoint(m,tx,ty){ // route crossings via ford/causeway/shore
   if(Math.hypot(mx-ex,my-ey)>90)return{x:ex,y:ey-30};
   return null}
  return null} // caelivorn sea: shore slide is enough, nothing lives east
+const _heroNav={x:0,y:0,heroNav:1},_bossNav={x:0,y:0}; // persistent: A* path cache survives frames
 function hazardHeroWaypoint(tx,ty){
+ _heroNav.x=P.x;_heroNav.y=P.y+10;
  return emberHeroWaypoint(tx,ty)||
-  hazardWaypoint({x:P.x,y:P.y+10},tx,ty+10)}
+  plateauWaypoint(_heroNav,tx,ty+10)|| // v273 stairs routing for hero too
+  hazardWaypoint(_heroNav,tx,ty+10)}
 function drawEmberfallGround(){
  const gImg=IMG.ef228ground,aImg=IMG.ef228ash,lImg=IMG.ef228lava;
  const vx0=(window._camX||0)-260,vy0=(window._camY||0)-260;
@@ -3992,10 +4142,10 @@ function _isoMound(x,y,rx,ry,deep,base,acc,light,seed,id){ // v265 id: rim rocks
   const px=x+Math.cos(a)*rx*(.9+_isoHash(seed+i*3)*.16),
         py=y+Math.sin(a)*ry*(.9+_isoHash(seed+i*7)*.16);
   const sz=26+_isoHash(seed+i*5)*44;
-  if(id&&!propDry(id,px,py+sz*.42,Math.max(30,sz*.62)))continue; // v265 no rim rock in water/hazard
+  if(id&&(!propDry(id,px,py+sz*.42,Math.max(30,sz*.62))||!crossingClear(id,px,py+sz*.42,Math.max(30,sz*.62))))continue; // v265/v273 no rim rock in hazard/crossing
   _rk236(i%2?'rk236basalt':'rk236boulder',px,py+sz*.42,sz*1.55,null,i%3===0)}} // v236 real plain-rock sprite rim
 function _isoSpire(x,y,h,w,col,light,id){ // v236 real triple-spire sprite
- if(id&&!propDry(id,x,y+8,Math.max(42,h*.30)))return; // v265 no spire in hazard visual
+ if(id&&(!propDry(id,x,y+8,Math.max(42,h*.30))||!crossingClear(id,x,y+8,Math.max(42,h*.30))))return; // v265/v273 no spire in hazard/crossing
  _isoWob(x+14,y+10,w*1.5,w*.42,'rgba(0,0,0,.34)',1,x*.01+y*.013);
  _rk236('rk236spire',x,y+8,h,light,((x*7+y*13)|0)%2===0)}
 function isoPathPts(id){const c=ISO_WORLDS[id];if(!c)return[];
@@ -4137,7 +4287,7 @@ function drawIsoFeature(id,c,vx0,vy0,vx1,vy1){
   for(let i=0;i<38;i++){const x=460+rndAt(i)*4280,y=470+rndAt(i+21)*2920;
    if(Math.hypot(x-c.x,y-c.y)<820||!vis(x,y))continue;
    const h=64+rndAt(i+6)*52;
-   if(propDry(id,x,y+6,Math.max(40,h*1.85*.34)))_rk236('rk236tombstone',x,y+6,h*1.85,null,i%2===0)}} // v236 tombstone, v265 dry only
+   if(propDry(id,x,y+6,Math.max(40,h*1.85*.34))&&crossingClear(id,x,y+6,Math.max(40,h*1.85*.34)))_rk236('rk236tombstone',x,y+6,h*1.85,null,i%2===0)}} // v236 tombstone, v265/v273 dry+clear only
  else if(sh==='shards'){ // tilted dream islands: wavy tops, crystal spikes
   for(let i=0;i<15;i++){const x=540+rndAt(i)*4120,y=520+rndAt(i+55)*2780;
    if(Math.hypot(x-c.x,y-c.y)<920||!vis(x,y))continue;
@@ -4271,7 +4421,7 @@ function drawIsoWorldGround(id){
  const kinds=(REGIONS[id]&&REGIONS[id].propsKinds)||[];
  kinds.forEach((k,i)=>{const im=IMG[k];if(!im||!im.complete)return;
   const fx=px+(i-1)*640,fy=py+190;
-  if(!propDry(id,fx,fy,52))return; // v265 no flank tree in water/hazard
+  if(!propDry(id,fx,fy,52)||!crossingClear(id,fx,fy,52))return; // v265/v273 no flank tree in hazard/crossing
   _isoWob(fx+22,fy+18,165,42,'rgba(0,0,0,.36)',1,seed0+i*13);
   drawSprite(im,fx,fy-118,285,i%2===0,false)});
  drawFordStones(id); // v265 above water/terrain/mound, below props + hero feet on top
@@ -9857,7 +10007,7 @@ function collideTown(f){ // f = feet point; rect + fountain/lamp circle push-out
   else if(dd===0){const dl=Math.min(f.x-rx,rx+rw-f.x,f.y-ry,ry+rh-f.y);
    if(dl===f.y-ry)f.y=ry-R;else if(dl===ry+rh-f.y)f.y=ry+rh+R;
    else if(dl===f.x-rx)f.x=rx-R;else f.x=rx+rw+R}}
- const circles=[[2600,1960,205],[5050,1500,84],[5050,2320,84],[4112,1782,26],[4488,1782,26]].concat(TOWN_DECOR.map(d=>[d.x,d.y-8,d.r]),
+ const circles=[[2600,1960,205],[5050,1500,84],[5050,2320,84]].concat(TOWN_DECOR.map(d=>[d.x,d.y-8,d.r]), // v273 invisible arch circles deleted
   TOWN_POTS.map(l=>[l[0],l[1]+16,52])); // v248 benches deleted: no bench solid
  for(const[cx,cy,cr]of circles){
   const dx=f.x-cx,dy=f.y-cy,dd=Math.hypot(dx,dy),min=cr+R;
@@ -11015,7 +11165,7 @@ function updateMonsters(){
     else{c.idleTx=tx+(Math.random()*130-65);c.idleTy=ty+(Math.random()*70-35)}} // stroll a few steps
    if(c.idleTx!==undefined){tx=c.idleTx;ty=c.idleTy;
     if(Math.hypot(tx-c.x,ty-c.y)<14){c.idleTx=undefined;c.idleTy=undefined}}}
-  const _cwp=emberBridgeWaypoint(c,tx,ty)||plateauWaypoint(c,tx,ty)||hazardWaypoint(c,tx,ty);if(_cwp){tx=_cwp.x;ty=_cwp.y} // v230 bridges, v237 stairs, v254 fords
+  c.guardNav=1;const _cwp=emberBridgeWaypoint(c,tx,ty)||plateauWaypoint(c,tx,ty)||hazardWaypoint(c,tx,ty);if(_cwp){tx=_cwp.x;ty=_cwp.y} // v230 bridges, v237 stairs, v254 fords
   const dx=tx-c.x,dy=ty-c.y,d=Math.hypot(dx,dy),_cox=c.x,_coy=c.y;
   const dead=fighting?10:26; // don't jitter on the slot
   let dvx=0,dvy=0;
@@ -12868,6 +13018,26 @@ function trySkill(){if(screen!=='play'||!P||sealing)return;
  sfx('hero_'+hero.id); // v141 one flat 2D cue synced to sprite frames
  fireSkill(); // INSTANT: full effect lands now, no charge / loading wait
  skillCd=SKILL_CD/powerMul('skill')} // cooldown only after the skill has been used
+function navSteer(dx,dy,gx,gy){ // v273 slide around scenery instead of pinning:
+ // progress toward the goal is measured, not raw movement — sliding
+ // along a trunk/rock at a bridge foot used to move just enough that
+ // the old moved<.45 check never fired, and tap-move had no unstuck
+ // at all. Head-on pin => brief perpendicular detour, alternating side.
+ const d=Math.hypot(gx-P.x,gy-P.y);
+ if(Math.hypot(gx-_navGX,gy-_navGY)>320){_navStuck=0;_navLastD=d}
+ _navGX=gx;_navGY=gy;
+ if(_navDetour>0){_navDetour--;_navLastD=d;
+  const px=-dy*_navDir,py=dx*_navDir,l=Math.hypot(px+dx*.2,py+dy*.2)||1;
+  return{x:(px+dx*.2)/l,y:(py+dy*.2)/l}}
+ if(d>40&&P.dash<=0){ // incl. final-leg pins near the node
+  if(_navLastD-d<.35){if(++_navStuck>18){_navStuck=0;_navDetour=46;
+   // keep sliding the same way while it gains ground (long walls:
+   // landmark band); flip only when the last detour went nowhere
+   if(Math.hypot(P.x-_navDetX,P.y-_navDetY)<70)_navDir*=-1;
+   _navDetX=P.x;_navDetY=P.y}}
+  else _navStuck=Math.max(0,_navStuck-2)}
+ else _navStuck=0;
+ _navLastD=d;return{x:dx,y:dy}}
 function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAnimPump();npcWalkPump(); // BUILD v209: animation baking is time-sliced to a few ms per tick so entering a map no longer hitches; unfinished frames fall back to the base sprite (v120 pumps)
  if(skillMsgT>0)skillMsgT--;if(msgT>0)msgT--; // v225 restored: was swallowed into comment above
  if(screen==='loading'){loadT++;
@@ -12897,7 +13067,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
    gx=wp?wp.x:moveTarget.x,gy=wp?wp.y:moveTarget.y,
    tx=gx-P.x,ty=gy-P.y,td=Math.hypot(tx,ty);
   if(!wp&&Math.hypot(moveTarget.x-P.x,moveTarget.y-P.y)<14)moveTarget=null;
-  else if(td>4){dx=tx/td;dy=ty/td}} // v253 tap across magma goes via bridge
+  else if(td>4){const ns=navSteer(tx/td,ty/td,gx,gy);dx=ns.x;dy=ns.y}} // v253 bridge waypoint + v273 unstuck
  if(autoBattle&&!sealing&&!sealCapture){
   autoAim=null;autoDash=false;if(autoMsgT>0)autoMsgT--;
   const dodge=autoDodgeVec();
@@ -12916,14 +13086,9 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
     const tx=tgt.x-P.x,ty=tgt.y-P.y,td=tgt.d||1;
     autoAim={x:tx/td,y:ty/td};
     if(td>range){const wp=hazardHeroWaypoint(tgt.x,tgt.y); // v253/v254 auto crosses by bridge/ford
-     if(wp){const wx=wp.x-P.x,wy=wp.y-P.y,wl=Math.hypot(wx,wy)||1;dx=wx/wl;dy=wy/wl}
-     else{dx=tx/td;dy=ty/td}
-     // stuck on scenery? detour sideways for a moment, alternating side
-     const moved=Math.hypot(P.x-autoLastX,P.y-autoLastY);
-     if(moved<.45&&P.dash<=0){if(++autoStuck>26){autoStuck=0;autoDetour=34;autoDetourDir*=-1}}
-     else autoStuck=0;
-     if(autoDetour>0){autoDetour--;const px=-dy*autoDetourDir,py=dx*autoDetourDir;
-      dx=dx*.35+px;dy=dy*.35+py}}
+     const gx2=wp?wp.x:tgt.x,gy2=wp?wp.y:tgt.y;
+     const wx=gx2-P.x,wy=gy2-P.y,wl=Math.hypot(wx,wy)||1;
+     const ns=navSteer(wx/wl,wy/wl,gx2,gy2);dx=ns.x;dy=ns.y} // v273 progress unstuck
     else{dx=0;dy=0;setFacing(tx,ty);
      if(P.atk<=0&&P.cd<=0)atkQueue=16}
     // SKILL the moment it is ready and the target is in skill range
@@ -13439,9 +13604,10 @@ function updateGodBoss(d,a,rage){const cfg=GODS[boss.id]||{color:boss.color,ligh
    if(time%4===0)addPart({x:boss.x,y:boss.y+34,vx:-ux*2,vy:-uy*2,l:16,color:cfg.color,sz:15})}
   else if(boss.aiMode==='feint'){desX=ux*spd*2.1;desY=uy*spd*2.1;accel=.15}
   steer(desX,desY,accel);
+  _bossNav.x=boss.x;_bossNav.y=boss.y+58;
   const _wp=bossNavWaypoint()||(boss.id==='kaelithra'&&area==='eldermere'?
-   emberBridgeWaypoint({x:boss.x,y:boss.y+58},P.x,P.y+10):
-   hazardWaypoint({x:boss.x,y:boss.y+58},P.x,P.y+10)); // v253/v254 god crosses by bridge/ford, never pins on hazard
+   emberBridgeWaypoint(_bossNav,P.x,P.y+10):
+   hazardWaypoint(_bossNav,P.x,P.y+10)); // v253/v254 god crosses by bridge/ford, never pins on hazard
   if(_wp){const _wl=Math.hypot(_wp.x-boss.x,_wp.y-boss.y)||1;
    steer((_wp.x-boss.x)/_wl*spd*1.22,(_wp.y-boss.y)/_wl*spd*1.22,.14);
    bossSetFacing(_wp.x-boss.x,_wp.y-boss.y);boss.aiMode='approach';boss.aiT=Math.max(boss.aiT,40)}
@@ -15790,7 +15956,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v272 — STORY',480,592);
+ ctx.fillText('BUILD v273 — CLEAR CROSSINGS',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -15841,7 +16007,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v272 — STORY');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v273 — CLEAR CROSSINGS');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -16182,12 +16348,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v272 — STORY · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v273 — CLEAR CROSSINGS · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v272 — STORY · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v273 — CLEAR CROSSINGS · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';

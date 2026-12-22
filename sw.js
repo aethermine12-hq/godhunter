@@ -5,7 +5,7 @@
 // (assets-js chunks, icons, manifest) is cache-first with runtime fill,
 // so the game keeps working offline after the first load. Bump
 // CACHE_NAME every build; old caches are deleted on activate.
-const CACHE_NAME = 'godhunter-v272';
+const CACHE_NAME = 'godhunter-v273';
 const PRECACHE = [
   './',
   './index.html',
