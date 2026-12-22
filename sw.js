@@ -1,4 +1,4 @@
-// GODHUNTER service worker — BUILD v275 (PWA: installable + offline).
+// GODHUNTER service worker — BUILD v276 (PWA: installable + offline).
 // Relative URLs only so the GitHub Pages subpath (/godhunter/) works.
 // v275: shell cache (index/manifest/icon) bumps every build so a fresh
 // build always wins; asset chunks live in a STABLE cache that survives
@@ -6,7 +6,14 @@
 // chunk the player already fetched. Navigations/index are network-first
 // (cache is the offline fallback); chunks/icons are cache-first with
 // runtime fill, so the game keeps working offline after the first load.
-const CACHE_NAME = 'godhunter-v275';
+// v276: DARKBOUND lives under the same /godhunter/ scope
+// (/godhunter/darkbound/) but is a separate game with its own updates.
+// The stable cache-first rule froze its index.js + wasm/pck data, so a
+// DARKBOUND update (even ?v=8, ignoreSearch) would never reach a phone
+// that had played it. /darkbound/ requests now bypass this worker
+// entirely, and activate purges any /darkbound/ entries v275 already
+// stored in the stable cache. GODHUNTER chunks keep the stable cache.
+const CACHE_NAME = 'godhunter-v276';
 const ASSET_CACHE = 'godhunter-assets-v1';
 const PRECACHE = [
   './',
@@ -16,6 +23,12 @@ const ASSET_PRECACHE = [
   './manifest.webmanifest',
   './icon.svg'
 ];
+
+// True for the DARKBOUND subtree (any mount depth), e.g.
+// /godhunter/darkbound/, /godhunter/darkbound/index.js, /darkbound.
+function isDarkbound(url) {
+  return /(^|\/)darkbound(\/|$)/.test(url.pathname);
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -32,6 +45,12 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(
         keys.filter((k) => k !== CACHE_NAME && k !== ASSET_CACHE)
           .map((k) => caches.delete(k))))
+      // Purge DARKBOUND entries v275 may have frozen into the stable
+      // asset cache; GODHUNTER chunks in it are kept untouched.
+      .then(() => caches.open(ASSET_CACHE))
+      .then((cache) => cache.keys().then((reqs) => Promise.all(
+        reqs.filter((r) => isDarkbound(new URL(r.url)))
+          .map((r) => cache.delete(r)))))
       .then(() => self.clients.claim())
   );
 });
@@ -41,6 +60,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // DARKBOUND bypass: never serve from or store into GODHUNTER caches;
+  // the browser fetches it from the network as if no worker existed.
+  if (isDarkbound(url)) return;
 
   const isIndex = req.mode === 'navigate' ||
     url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
