@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v279</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v280</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -365,7 +365,7 @@ const SKILLS={varkos:{name:'SUNBREAKER QUAKE',desc:'instant spear slam — fissu
  morvain:{name:'VOID STARFALL',desc:'instant void star spears crash down + slow',icon:'skill-void',color:'#c084fc'}};
 // v140: pose long enough to read
 const SKILL_CD=4,SKILL_TIME=.78;let skillMsgT=0,skillDx=0,skillDy=1,skillDir='down',skillTx=0,skillTy=0,skillLock=false,flashT=0,flashColor='#fff',bolts=[],clones=[],vortexes=[],meteors=[],bossNova=null;
-let hitstop=0,combo=0,comboT=0,comboPop=0,swingStep=0,atkQueue=0,atkChain=0,atkChainT=0,rings=[],dusts=[],sparks=[],fxLayers=[]; // BUILD v135 layered FX
+let hitstop=0,combo=0,comboT=0,comboPop=0,swingStep=0,atkQueue=0,atkChain=0,atkChainT=0,rings=[],dusts=[],sparks=[],fxLayers=[],hitMarks=[]; // BUILD v135 layered FX; v280 hitMarks top layer
 let RPG={lv:1,xp:0,next:100,coins:0},P=null,boss=null,faceDir='down',area='eldermere',showMap=false,showGods=false,godSel=-1,godHover=-1,skillT=0,skillCd=0,skillKind='',bossStun=0,bossSlow=0,walkT=0,stepT=0,projs=[],parts=[],floats=[],wood=0,stone=0,altar=false,cell1=false,cell2=false,altarHp=300,sealing=null,win=false,varghuls=[];let ending=null,ngPlus=0,endingSeen=false,endingChoice=null,playTime=0; // BUILD v106 ending / NG+ state
 const W=5200,H=3800,keys={},trees=[],rocks=[],stones=[]; // BUILD v110: Lumivara-size fields (was 3600x2600 in v109)
 // BUILD v111 FAR CAMERA (Harper: "kamera jauh tapi mengikuti Hero"):
@@ -899,7 +899,7 @@ function streamChunks(){if(!P)return;
 function enterChunk(to,dx,dy){if(!REGIONS[to]||to===area||!P)return;
  if(boss){bossByArea[area]=boss;boss=null}
  sealing=null;meteors=[];bossNova=null;tornadoes=[];projs=[];pendingSpawn=0;_guardBursts.length=0; // v275 no burst lands in the next map
- parts=[];sparks=[];floats=[];rings=[];dusts=[];clones=[];bolts=[];atkQueue=0;
+ parts=[];sparks=[];hitMarks.length=0;floats=[];rings=[];dusts=[];clones=[];bolts=[];atkQueue=0;
  const fromTown=area==='havenreach';
  area=to;townPanel=null;P.x-=dx*W;P.y-=dy*H; // BUILD v113
  if(fromTown&&to!=='havenreach')townReturn={map:to,x:P.x,y:P.y}; // BUILD v114
@@ -1841,7 +1841,7 @@ function doTravel(to,x,y,exact){prefetchArea(to);_navPrewarm(to); // v124 warm s
  if(to!=='templehome'&&_templeBase){_templeBase.canvas.width=0;_templeBase=null}
  huntPortal=null; // BUILD v100: a hunt portal never lingers/duplicates across maps
  sealing=null;meteors=[];bossNova=null;tornadoes=[];projs=[];pendingSpawn=0;_guardBursts.length=0; // v275 no burst lands in the next map
- parts=[];sparks=[];floats=[];rings=[];dusts=[];clones=[];bolts=[];atkQueue=0; // nothing from the old map shows
+ parts=[];sparks=[];hitMarks.length=0;floats=[];rings=[];dusts=[];clones=[];bolts=[];atkQueue=0; // nothing from the old map shows
  area=to;townPanel=null; // BUILD v113
  // BUILD v108: fast travel survives only as the TEMPLE icon shortcut;
  // the world itself is walked. templeReturn remembers where you were.
@@ -2336,7 +2336,7 @@ function updateEcho(){if(echoCd>0&&!echoActive)echoCd=Math.max(0,echoCd-1/60);
   const dmg=compAtk(e.c)*1.9+hero.dmg*.9; // v269 nerf ~40% (was 3.2/1.5): one signature hit, not a quarter of an early god
   /* v268 name pop comes from fxMhSkill */
   fxMagicCircle(e.tx,e.ty+40,620,e.color,0);
-  fxSheet(fxSheetForColor(e.color),e.tx,e.ty-30,560,0);
+  fxSheet(fxSheetForColor(e.color),e.tx,e.ty-30,470,0,.7); // v280 peak trimmed, behind target
   fxNova(e.tx,e.ty,e.color,330);fxPillar(e.tx,e.ty+40,e.color,760,58,64);
   fxShards(e.tx,e.ty-40,e.color,26);burst(e.tx,e.ty-30,e.color,54,5);
   ring(e.tx,e.ty+30,'#ffffff',250,20,7);
@@ -11968,9 +11968,10 @@ function sfx219Load(kind){if(SFX219[kind])return SFX219[kind];
  const im=new Image();SFX219[kind]=im;
  const pre=kind==='magiccircle'?'sfx222-':kind==='chainseal'?'sfx221-':(kind==='tidalsurge'||kind==='leafstorm'||kind==='terrashatter')?'sfx220-':'sfx219-'; // v220+v221+v222
  loadAsset('assets/'+pre+kind+'.webp',url=>{if(url)im.src=url},1);return im}
-function fxSheet(kind,x,y,size,rot,alpha){sfx219Load(kind);
+function fxSheet(kind,x,y,size,rot,alpha,layer){sfx219Load(kind); // v280 layer: skill FX behind bodies, seal chains front
  if(sfx219Fx.length>14)sfx219Fx.shift();
- sfx219Fx.push({kind,x,y,size:size||340,rot:rot||0,t:0,life:26,alpha:alpha===undefined?1:alpha})}
+ sfx219Fx.push({kind,x,y,size:size||340,rot:rot||0,t:0,life:26,alpha:alpha===undefined?1:alpha,
+  layer:layer||(kind==='chainseal'?'front':'back')})}
 // BUILD v222: relic magic circle ground layer (under targets, tinted)
 const magicFx=[],_mcTint={};
 function fxMagicCircle(x,y,size,color,delay,alpha){sfx219Load('magiccircle');
@@ -12012,17 +12013,18 @@ function fxSheetForColor(color){const c=(color||'').toLowerCase(); // v220 eleme
   if(r>g&&g>b&&r-b>40&&g-b>15&&r<205)return'terrashatter';
   if(r>200&&g<175&&b<95)return'fireburst'}
  return'sealnova'}
-function drawSfx219(){if(!sfx219Fx.length)return;
+function drawSfx219(layer){if(!sfx219Fx.length)return; // v280 back=skill sheets under bodies, front=seal chains
  ctx.save();ctx.globalCompositeOperation='lighter';
- for(const f of sfx219Fx){const im=SFX219[f.kind];
+ for(const f of sfx219Fx){if((f.layer||'back')!==layer)continue;const im=SFX219[f.kind];
   if(!im||!im.complete||!im.naturalWidth)continue;
   if(!inView(f.x,f.y,f.size))continue;
   const fr=Math.min(11,Math.floor(f.t/f.life*12));
   const sx=(fr%4)*320,sy=Math.floor(fr/4)*320;
-  const grow=.72+.38*Math.min(1,f.t/7);
+  const grow=.66+.30*Math.min(1,f.t/7); // v280 peak size trimmed
   const w=f.size*grow;
+  const peak=(fr>=3&&fr<=7)?.68:1; // v280 bright frames dipped: no whiteout over the monster
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);
-  ctx.globalAlpha=(f.t>f.life-5?(f.life-f.t)/5:1)*.88*(f.alpha===undefined?1:f.alpha);
+  ctx.globalAlpha=(f.t>f.life-5?(f.life-f.t)/5:1)*(layer==='front'?.8:.6)*peak*(f.alpha===undefined?1:f.alpha);
   ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);ctx.restore()}
  ctx.restore();ctx.globalAlpha=1}
 function updateSfx219(){for(const f of sfx219Fx)f.t++;
@@ -12598,10 +12600,57 @@ function cloneTrail(x1,y1,x2,y2,key,flip,color,h,n){for(let i=0;i<(n||8);i++){co
 function dust(x,y,n){for(let i=0;i<(n||6);i++)fxPush(dusts,{x:x+(Math.random()*36-18),
  y:y+(Math.random()*8-4),vx:Math.random()*1.6-.8,vy:-.3-Math.random()*.7,
  r:5+Math.random()*8,l:26+Math.random()*18},FX_CAP.dusts)}
+// v280 impact marks: drawn ABOVE all skill FX, under damage numbers
+function addHitMark(x,y,color,crit){if(hitMarks.length>24)hitMarks.shift();
+ hitMarks.push({x,y,color,crit:!!crit,t:0,life:crit?16:13,rot:Math.random()*6.28})}
+function drawPartsPass(boomOnly){ctx.save();ctx.globalCompositeOperation='lighter';
+ for(const p of parts){if(!inView(p.x,p.y,260))continue;if((p.shape==='boom')!==boomOnly)continue; // v280
+  if(p.shape==='boom'){const bp=1-p.l/(p.max||16),bs=(p.sz||60)*(.35+bp*1.5); // v203 explosion core
+   ctx.globalAlpha=(1-bp)*.6;ctx.drawImage(glowSprite(p.color),p.x-bs,p.y-bs*.82,bs*2,bs*1.64); // v280 boom core dimmer
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(bp*.7);ctx.globalAlpha=(1-bp)*.55;
+   ctx.fillStyle=p.color;ctx.beginPath();
+   for(let i=0;i<16;i++){const a=i/16*6.283,rr=(i%2?bs*.42:bs*.92);
+    const px=Math.cos(a)*rr,py=Math.sin(a)*rr*.8;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+   ctx.closePath();ctx.fill();ctx.restore();continue}
+  const sz=(p.sz||14)*(0.55+Math.min(1,p.l/46)*0.75);
+  ctx.globalAlpha=Math.min(1,p.l/38)*.72; // v280 particles dimmer
+  ctx.drawImage(glowSprite(p.color),p.x-sz,p.y-sz,sz*2,sz*2);
+  if(p.shape){p.rot=(p.rot||0)+(p.vr||0);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+   ctx.fillStyle=p.color;
+   if(p.shape==='feather'){ctx.beginPath();ctx.ellipse(0,0,sz*.32,sz*.78,0,0,6.29);ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.fillRect(-1,-sz*.7,2,sz*1.4)}
+   else if(p.shape==='star'){iconStar4(0,0,sz*.62,p.color)}
+   else{ctx.beginPath();ctx.moveTo(0,-sz*.85);ctx.lineTo(sz*.42,0);ctx.lineTo(0,sz*.85);
+    ctx.lineTo(-sz*.42,0);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(0,-sz*.5);ctx.lineTo(sz*.2,0);
+    ctx.lineTo(0,sz*.5);ctx.lineTo(-sz*.2,0);ctx.closePath();ctx.fill()}
+   ctx.restore()}}
+ ctx.restore();ctx.globalAlpha=1}
+function drawHitMarks(){for(const h of hitMarks){if(!inView(h.x,h.y,160))continue;
+  const u=h.t/h.life,pop=h.t<3?.55+h.t*.3:1.15-u*.25; // snap in, settle, fade
+  const R=(h.crit?64:46)*pop;
+  ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.rot+h.t*.05);
+  ctx.globalAlpha=Math.min(1,(1-u)*2.2);
+  const star=(r,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
+   for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,rr=i%2?r*.30:r;
+    const px=Math.cos(a)*rr,py=Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+   ctx.closePath();ctx.fill()};
+  star(R*1.42,'rgba(24,8,2,.92)'); // dark outline: readable on bright skill FX
+  star(R*1.12,h.color);star(R*.62,'#ffffff'); // white-hot core on top
+  ctx.strokeStyle='rgba(24,8,2,.75)';ctx.lineWidth=5;ctx.lineCap='round';
+  for(let i=0;i<4;i++){const a=i*Math.PI/2+.5;
+   ctx.beginPath();ctx.moveTo(Math.cos(a)*R*.9,Math.sin(a)*R*.9);
+   ctx.lineTo(Math.cos(a)*R*1.55,Math.sin(a)*R*1.55);ctx.stroke()}
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=2.6;
+  for(let i=0;i<4;i++){const a=i*Math.PI/2+.5;
+   ctx.beginPath();ctx.moveTo(Math.cos(a)*R*.9,Math.sin(a)*R*.9);
+   ctx.lineTo(Math.cos(a)*R*1.55,Math.sin(a)*R*1.55);ctx.stroke()}
+  ctx.restore()}ctx.globalAlpha=1}
 function impactFX(x,y,color,crit){ // v203 damage explosion
- fxSheet(fxSheetForColor(color),x,y,crit?390:235,Math.random()*.6-.3); // v219: white-hot core, starburst shards, embers, ground glow
- addPart({x,y,vx:0,vy:0,l:crit?20:15,max:crit?20:15,color,sz:crit?86:58,shape:'boom'});
- addPart({x,y,vx:0,vy:0,l:12,max:12,color:'#ffffff',sz:crit?44:30,shape:'boom'});
+ addHitMark(x,y,color,crit); // v280 the touch itself, top layer
+ fxSheet(fxSheetForColor(color),x,y,crit?300:185,Math.random()*.6-.3,.55); // v280 smaller+dimmer, behind the body
+ addPart({x,y,vx:0,vy:0,l:crit?20:15,max:crit?20:15,color,sz:crit?64:44,shape:'boom'});
+ addPart({x,y,vx:0,vy:0,l:12,max:12,color:'#ffffff',sz:crit?34:24,shape:'boom'});
  burst(x,y,color,crit?26:16,crit?6.4:4.4);
  burstDir(x,y,crit?'#fde68a':'#ffffff',crit?16:10,0,-1,1.15,crit?7.5:5.4);
  for(let i=0;i<(crit?20:12);i++){const a=Math.random()*6.28,s=3.4+Math.random()*(crit?7.5:4.6);
@@ -12835,7 +12884,7 @@ grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
  showMap=showGods=showParty=false;godDetail=false;autoBattle=false;autoAim=null;townPanel=null;
  moveTarget=null;joy=null;btns={};skillT=0;skillCd=0;skillKind='';
  combo=0;comboT=0;shake=0;hitstop=0;flashT=0;atkQueue=0;atkChain=0;
- tornadoes=[];projs=[];parts=[];floats=[];rings=[];dusts=[];sparks=[];bolts=[];
+ tornadoes=[];projs=[];parts=[];floats=[];rings=[];dusts=[];sparks=[];hitMarks.length=0;bolts=[];
  clones=[];vortexes=[];meteors=[];bossNova=null;
  window._camX=undefined;window._camY=undefined;window._hintT=360;
  preloadHero(hero.id,2);initNPC();spawnMonsters();spawnShards();prefetchArea(area); // v173 hero first
@@ -12865,7 +12914,7 @@ grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
 function startGame(h){hero=h;P={x:2600,y:2420,hp:h.hp,maxhp:h.hp,face:1,atk:0,atkDur:0,atkStep:0,atkMul:1,atkDx:0,atkDy:1,atkDir:'down',cd:0,dash:0,dcd:0,stam:100,energy:0,inv:0,vx:0,vy:0,phase:0};atkQueue=0;atkChain=0;atkChainT=0;swingStep=0;faceDir='down';skillT=0;skillCd=0;skillKind='';moveTarget=null;window._moving=false;sealing=null;sealCapture=null;sealBanner=null;showMap=false;relicCd=0;envoyBannerT=0;tideWaves=[];storyScene=null;storyQueue=[]; // v274 no stale seal state into a new game
  stage=1;wood=0;stone=0;mats={};altar=cell1=cell2=false;area='havenreach';sealed={};bossByArea={};townReturn=null;townTpCd=0;boss=null; // BUILD v114 town first
  RPG={lv:1,xp:0,next:80,coins:0};quest=null;templeLv=0;potions={hp:2,elixir:0};autoPotion=true;autoPotionCd=0;autoPotionWarnCd=0;autoRelic=true;summonT=0;summonCd=0;summonWarned=false;echoCd=0;echoActive=null;storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;absorbLv={};sealEscapeAt=0;sealPanel=null;sealWeak=null;buildSlots=[null,null,null,null];buildPanel=null;gear={weapon:0,armor:0,boots:0,charm:0};dungeonClears=0;_gearHpApplied=0;dungeon=null;chronicleClaimed=Array(9).fill(false);envoyWins=0;coachSeen={};window._coach=null;try{localStorage.setItem('godhunter-coach','{}')}catch(e){}/*v264+v275 fresh coach*/showBag=false;templeGuards=[];fxLayers=[];townPanel=null;/*v264 un-swallow v261*/ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
- HEROES.forEach(hh=>{const b={varkos:[160,16],nyraelle:[105,12],morvain:[120,14]}[hh.id];hh.hp=b[0];hh.dmg=b[1]});tornadoes=[];pendingSpawn=0;initNPC();altarHp=300;win=false;ngPlus=0;endingSeen=false;endingChoice=null;playTime=0;ending=null;projs=[];parts=[];varghuls=[];floats=[];rings=[];dusts=[];sparks=[];bolts=[];clones=[];vortexes=[];meteors=[];bossNova=null;flashT=0;skillLock=false;hitstop=0;combo=0;comboT=0;shake=0;
+ HEROES.forEach(hh=>{const b={varkos:[160,16],nyraelle:[105,12],morvain:[120,14]}[hh.id];hh.hp=b[0];hh.dmg=b[1]});tornadoes=[];pendingSpawn=0;initNPC();altarHp=300;win=false;ngPlus=0;endingSeen=false;endingChoice=null;playTime=0;ending=null;projs=[];parts=[];varghuls=[];floats=[];rings=[];dusts=[];sparks=[];hitMarks.length=0;bolts=[];clones=[];vortexes=[];meteors=[];bossNova=null;flashT=0;skillLock=false;hitstop=0;combo=0;comboT=0;shake=0;
  captured=[];shardsGot={};workT=0;sealCapture=null;sealBanner=null;huntPortal=null;autoBattle=false;autoAim=null;window._camX=undefined;window._camY=undefined;spawnMonsters();spawnShards();preloadHero(hero.id,2);prefetchArea(area);preloadHero(hero.id,2);window._hintT=540;screen='play';bannerT=190; // v277 diag frames preloaded
  storyReset();storyQueueScene('prologue'); // v271 prologue cutscene
  say('Welcome to Havenreach! EAST gate → Temple → Eldermere.',420); // BUILD v114
@@ -13423,7 +13472,7 @@ function trySkill(){if(screen!=='play'||!P||sealing)return;
  const reach={varkos:340,nyraelle:320,morvain:320}[hero.id];
  skillTx=skillLock?boss.x:P.x+skillDx*reach;skillTy=skillLock?boss.y:P.y+skillDy*reach;
  P.atkDx=skillDx;P.atkDy=skillDy;P.atkDir=skillDir;
- float(P.x,P.y-118,sk.name+'!',sk.color,27);
+ // v280 one skill-name pop only (mhfx), no stacked duplicate
  sfx('hero_'+hero.id); // v141 one flat 2D cue synced to sprite frames
  fireSkill(); // INSTANT: full effect lands now, no charge / loading wait
  skillCd=SKILL_CD/powerMul('skill')} // cooldown only after the skill has been used
@@ -13735,6 +13784,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
  if(P.dash>0)dust(P.x,P.y+48,2);
  for(const p of parts){p.x+=p.vx;p.y+=p.vy;if(p.g)p.vy+=p.g;if(p.drag){p.vx*=p.drag;p.vy*=p.drag}p.l--}parts=parts.filter(p=>p.l>0);updateSfx219();
  for(const s of sparks){s.x+=s.vx;s.y+=s.vy;s.vx*=.88;s.vy=s.vy*.88+.12;s.l--}sparks=sparks.filter(s=>s.l>0);
+ for(const h of hitMarks)h.t++;for(let i=hitMarks.length-1;i>=0;i--)if(hitMarks[i].t>=hitMarks[i].life)hitMarks.splice(i,1); // v280
  for(const r of rings){r.r+=(r.max-r.r)*.2;r.l--}rings=rings.filter(r=>r.l>0);updateFxLayers(); // v134
  for(const b of bolts)b.l--;bolts=bolts.filter(b=>b.l>0);
  for(const c of clones)c.l--;clones=clones.filter(c=>c.l>0);
@@ -13804,7 +13854,7 @@ function fireSkill(){const sk=SKILLS[skillKind]||SKILLS[hero.id];
    lx=ex;ly=ey+30}
   burstDir(P.x,P.y-20,'#fbbf24',24,skillDx,skillDy,.55,8);
   if(bossInSkill(440)){boss.vx=skillDx*12;boss.vy=skillDy*12;bossStun=80;
-   damageBoss(26);float(boss.x,boss.y-150,'QUAKE STUN!','#fbbf24',26)}
+   damageBoss(26);0/*v280 no stacked hit label*/}
   skillHitMonsters(440,22)}
   else if(skillKind==='nyraelle'){ // MOONFANG BARRAGE: nine chain blades at once
   fxHeroSkill('nyraelle');sfx('swing2'); // v140 chained crescent blades
@@ -13817,7 +13867,7 @@ function fireSkill(){const sk=SKILLS[skillKind]||SKILLS[hero.id];
   cloneTrail(P.x+px*86,P.y+py*86,P.x+skillDx*150,P.y+skillDy*150,'nyraelleatk2',skillDx<0&&skillDir!=='down'&&skillDir!=='up','#22d3ee',118,4);
   const cx2=P.x+skillDx*96,cy2=P.y-18+skillDy*96;
   burst(cx2,cy2,'#67e8f9',24,6);burstDir(P.x,P.y-20,'#a5f3fc',20,skillDx,skillDy,.7,7);
-  if(bossInSkill(200)){damageBoss(12);float(boss.x,boss.y-150,'MOONFANG!','#67e8f9',26)}}
+  if(bossInSkill(200)){damageBoss(12);0/*v280 no stacked hit label*/}}
   else if(skillKind==='morvain'){ // VOID STARFALL: star spears crash down now
   fxHeroSkill('morvain'); // v140 rift + falling star spears, no flash
   const offs=[-78,54,-34,0,34,-54,78];
@@ -13828,7 +13878,7 @@ function fireSkill(){const sk=SKILLS[skillKind]||SKILLS[hero.id];
    burstDir(ex,ey-12,'#e9d5ff',10,0,-1,.85,6);dust(ex,ey+36,4)}
   burstDir(P.x,P.y-24,'#c084fc',22,skillDx,skillDy,.6,7.4);
   if(bossInSkill(470)){bossSlow=200;damageBoss(28);
-   float(boss.x,boss.y-150,'STARFALL!','#c084fc',26)}
+   0/*v280 no stacked hit label*/}
   skillHitMonsters(470,20)}}
 function gainXP(n){n=Math.round(n*powerMul('xp'));RPG.xp+=n;float(P.x,P.y-70,'+'+n+' XP','#4ade80');
  compGainXP(Math.round(n*.6)); // BUILD v101 companions level beside you
@@ -14780,7 +14830,7 @@ function drawRelicFx(f,p){
 // Varkos slams a sun spear that splits the ground in a fissure, Nyraelle
 // throws nine chained crescent blades under a moon. Damage stays instant.
 function fxHeroSkill(kind){
- fxSheet(hero.id==='varkos'?'fireburst':hero.id==='nyraelle'?'chainseal':'voidstar',P.x+skillDx*90,P.y-20+skillDy*90,470,0); // v219+v221
+ fxSheet(hero.id==='varkos'?'fireburst':hero.id==='nyraelle'?'chainseal':'voidstar',P.x+skillDx*90,P.y-20+skillDy*90,400,0,.75,'back'); // v219+v221+v280 behind bodies
  const sk=SKILLS[kind],life=kind==='morvain'?96:84;
  fxPushLayer({kind:'herofx',style:kind,x:P.x,y:P.y,dx:skillDx,dy:skillDy,
   ang:Math.atan2(skillDy,skillDx),color:sk.color,life,max:life,
@@ -14995,7 +15045,7 @@ function tryRelicSkill(auto){if(screen!=='play'||paused||sealing||sealCapture)re
  flashT=Math.max(flashT,3);flashColor=r.color;shake=Math.max(shake,13); // v139 no light-flash skill
  hitstop=Math.max(hitstop,3);
  sfx('relic_'+r.id);
- float(P.x,P.y-158,r.skill+'!',r.color,30);
+ // v280 relic name from mhfx pop only
  const range=430+lv*36;let hit=0;
  const targets=wildMons.filter(m=>!m.support&&!m.descendT&&Math.hypot(m.x-P.x,m.y-P.y)<range);
  const bossHit=!!(boss&&Math.hypot(boss.x-P.x,boss.y-P.y)<range+140);
@@ -15040,7 +15090,7 @@ function fxFeathers(x,y,n=16,color='#fff7d6'){n=Math.max(4,Math.round(n*Q.fxMul)
 function fxMhSkill(x,y,tx,ty,ang,color,name,scale){
  fxPushLayer({kind:'mhfx',x,y,tx,ty,ang,color,name:name||'',
   scale:scale||1,life:84,max:84,seed:Math.random()*97+3})}
-function drawMhFx(f,p){
+function drawMhFx(f,p,noName){ // v280 name drawn in front pass
  const C=f.color,sc=f.scale,base=ctx.globalAlpha,t=time;
  const rnd=i=>{const v=Math.sin(i*127.1+f.seed*311.7)*43758.5453;return v-Math.floor(v)};
  const A=m=>{ctx.globalAlpha=Math.max(0,base*m)};
@@ -15150,7 +15200,7 @@ function drawMhFx(f,p){
     i%3?C:'#ffffff')}
   ctx.restore()}
  // ---- skill-name pop above the caster ----
- if(f.name&&p<.62){const np=clamp01(p/.14),pop=1+Math.sin(np*Math.PI)*.34;
+ if(f.name&&p<.62&&!noName){const np=clamp01(p/.14),pop=1+Math.sin(np*Math.PI)*.34;
   const rise=easeOut(clamp01(p/.62))*46;
   ctx.save();ctx.translate(f.x,f.y-168*sc-rise);ctx.scale(pop,pop);
   ctx.font='bold 34px Georgia';ctx.textAlign='center';
@@ -15161,12 +15211,22 @@ function drawMhFx(f,p){
   ctx.restore()}
  ctx.restore();
 }
+function drawSkillNames(){for(const f of fxLayers){if(f.kind!=='mhfx'||!f.name)continue; // v280
+  const p=1-f.life/f.max;if(p>=.62||!inView(f.x,f.y,500))continue;
+  const sc=f.scale,np=Math.min(1,p/.14),pop=1+Math.sin(np*Math.PI)*.34;
+  const rise=(1-Math.pow(1-Math.min(1,p/.62),3))*46;
+  ctx.save();ctx.translate(f.x,f.y-168*sc-rise);ctx.scale(pop,pop);
+  ctx.font='bold 34px Georgia';ctx.textAlign='center';
+  ctx.globalAlpha=Math.min(1,(0.62-p)*5);ctx.lineWidth=8;ctx.strokeStyle='rgba(10,6,20,.92)';
+  ctx.strokeText(f.name+'!',0,0);ctx.fillStyle='#ffffff';ctx.fillText(f.name+'!',0,0);
+  ctx.fillStyle=f.color;ctx.globalAlpha*=.55;ctx.fillText(f.name+'!',0,-2);
+  ctx.restore()}ctx.globalAlpha=1}
 function updateFxLayers(){for(const f of fxLayers)f.life--;fxLayers=fxLayers.filter(f=>f.life>0);
  if(envoyBannerT>0)envoyBannerT--;if(relicCd>0)relicCd=Math.max(0,relicCd-1/60)}
 function drawFxLayers(){for(const f of fxLayers){if(!inView(f.x,f.y,760))continue;
   const p=1-f.life/f.max,a=Math.min(1,p*6,f.life/14);
   ctx.save();ctx.globalAlpha=Math.max(0,a);
-  if(f.kind==='mhfx')drawMhFx(f,p); // v143
+  if(f.kind==='mhfx')drawMhFx(f,p,true); // v143+v280 name in front pass
   if(f.kind==='relicfx')drawRelicFx(f,p);
    else if(f.kind==='herofx')drawHeroSkillFx(f,p); // v140
   else if(f.kind==='pillar'){const w=f.w*(1.25-p*.45),top=f.y-f.h;
@@ -16233,7 +16293,9 @@ function drawSprite(img,x,y,h,flip,flash,noShadow,idlePhase){
   const br=idleBreath(idlePhase);
   ctx.translate(x,y+h/2);ctx.scale(1-br*.009,1+br*.017);ctx.translate(-x,-(y+h/2))}
  ctx.translate(x,y);if(flip)ctx.scale(-1,1);
- ctx.drawImage(flash?tintSprite(img,'#ffffff'):img,-w/2,-h/2,w,h);ctx.restore()}
+ ctx.drawImage(img,-w/2,-h/2,w,h);
+ if(flash){ctx.globalAlpha=.45;ctx.drawImage(tintSprite(img,'#ffffff'),-w/2,-h/2,w,h);ctx.globalAlpha=1} // v280 flash overlay, silhouette/identity stays readable
+ ctx.restore()}
 
 // ===== BUILD v270: LIVING LOGO =====
 // Harper: "Logo gamenya kurang hidup". The baked logo art (gold letters,
@@ -16466,7 +16528,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v279 — BATTLE FEEL',480,592);
+ ctx.fillText('BUILD v280 — CLEAR IMPACT',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -16517,7 +16579,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v279 — BATTLE FEEL');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v280 — CLEAR IMPACT');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -16603,7 +16665,7 @@ function startNGPlus(){ngPlus++;ending=null;endingSeen=false;win=false;
  sealCapture=null;sealBanner=null;sealing=null;altarHp=altarMaxHp();
  echoActive=null;echoCd=0;summonT=0;summonCd=0;for(const c of captured)c.summoned=false; // v274 no echo/summon leak into NG+
  P.x=2600;P.y=2314;P.hp=P.maxhp;P.vx=0;P.vy=0;faceDir='down';
- tornadoes=[];projs=[];parts=[];floats=[];rings=[];dusts=[];sparks=[];bolts=[];
+ tornadoes=[];projs=[];parts=[];floats=[];rings=[];dusts=[];sparks=[];hitMarks.length=0;bolts=[];
  clones=[];vortexes=[];meteors=[];bossNova=null;
  autoBattle=false;autoAim=null;moveTarget=null;joy=null;btns={};skillT=0;skillCd=0;
  window._camX=undefined;window._camY=undefined;window._hintT=540;
@@ -16859,12 +16921,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v279 — BATTLE FEEL · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v280 — CLEAR IMPACT · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v279 — BATTLE FEEL · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v280 — CLEAR IMPACT · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -17023,6 +17085,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.globalAlpha=1}
   ctx.restore()}
  drawMagicCircles(); // v222 relic ground circles, under every target
+ drawSfx219('back');drawFxLayers();drawPartsPass(true); // v280 skill FX + boom cores behind silhouettes
  if(boss){
   if(boss.id!=='seraphine'&&boss.atkState==='godskill'){
    const gr=120+(48-boss.atkT)*3.4;
@@ -17070,7 +17133,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.ellipse(boss.x,boss.y+88,shW,shW*.32,0,0,6.29);ctx.fill();
    ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();
    ctx.ellipse(boss.x,boss.y+88,shW*.68,shW*.22,0,0,6.29);ctx.fill();
-   if(boss.atkState==='godskill')drawGlow(boss.x,boss.y-10,190,boss.color,.55);
+   if(boss.atkState==='godskill')drawGlow(boss.x,boss.y-10,190,boss.color,.38); // v280 god silhouette readable
    // BUILD v127: Durnok's back crystals / Goldric's sun halo glow alive
    if(boss.id==='durnok')drawGlow(boss.x,boss.y-46,168+Math.sin(time/9)*20,'#f59e0b',.30+.11*Math.sin(time/7));
    if(boss.id==='goldric')drawGlow(boss.x,boss.y-58,176+Math.sin(time/10)*18,'#eab308',.30+.11*Math.sin(time/8));
@@ -17141,9 +17204,9 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   if(skillT>0){const sk=SKILLS[skillKind]||SKILLS[hero.id],cp=1-skillT/SKILL_TIME;
    // instant shockwave glow bursting outward from the hero
    ctx.save();ctx.translate(P.x,P.y+44);ctx.scale(1,.62);
-   ctx.globalAlpha=Math.max(0,1-cp)*.8;const sr=36+cp*220;
+   ctx.globalAlpha=Math.max(0,1-cp)*.45;const sr=36+cp*220; // v280 hero skill shockwave dimmer
    ctx.drawImage(glowSprite(sk.color),-sr,-sr,sr*2,sr*2);
-   ctx.globalAlpha=Math.max(0,1-cp)*.9;const sr2=20+cp*130;
+   ctx.globalAlpha=Math.max(0,1-cp)*.5;const sr2=20+cp*130;
    ctx.drawImage(glowSprite('#ffffff'),-sr2,-sr2,sr2*2,sr2*2);
    ctx.restore();ctx.globalAlpha=1;
    for(let i=-2;i<=2;i++){const ox=-skillDy*i*26,oy=skillDx*i*26;
@@ -17230,36 +17293,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.closePath();ctx.fill();ctx.restore()}}
  for(const d2 of dusts){if(!inView(d2.x,d2.y,90))continue;ctx.globalAlpha=Math.min(.4,d2.l/60);ctx.fillStyle='#d6c9a8';
   ctx.beginPath();ctx.ellipse(d2.x,d2.y,d2.r,d2.r*.55,0,0,6.29);ctx.fill()}ctx.globalAlpha=1;
- ctx.save();ctx.globalCompositeOperation='lighter';
- for(const p of parts){if(!inView(p.x,p.y,260))continue;
-  if(p.shape==='boom'){const bp=1-p.l/(p.max||16),bs=(p.sz||60)*(.35+bp*1.5); // v203 explosion core
-   ctx.globalAlpha=(1-bp)*.95;ctx.drawImage(glowSprite(p.color),p.x-bs,p.y-bs*.82,bs*2,bs*1.64);
-   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(bp*.7);ctx.globalAlpha=(1-bp)*.85;
-   ctx.fillStyle=p.color;ctx.beginPath();
-   for(let i=0;i<16;i++){const a=i/16*6.283,rr=(i%2?bs*.42:bs*.92);
-    const px=Math.cos(a)*rr,py=Math.sin(a)*rr*.8;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
-   ctx.closePath();ctx.fill();ctx.restore();continue}
-  const sz=(p.sz||14)*(0.55+Math.min(1,p.l/46)*0.75);
-  ctx.globalAlpha=Math.min(1,p.l/38)*.92;
-  ctx.drawImage(glowSprite(p.color),p.x-sz,p.y-sz,sz*2,sz*2);
-  if(p.shape){p.rot=(p.rot||0)+(p.vr||0);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
-   ctx.fillStyle=p.color;
-   if(p.shape==='feather'){ctx.beginPath();ctx.ellipse(0,0,sz*.32,sz*.78,0,0,6.29);ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.fillRect(-1,-sz*.7,2,sz*1.4)}
-   else if(p.shape==='star'){iconStar4(0,0,sz*.62,p.color)}
-   else{ctx.beginPath();ctx.moveTo(0,-sz*.85);ctx.lineTo(sz*.42,0);ctx.lineTo(0,sz*.85);
-    ctx.lineTo(-sz*.42,0);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(0,-sz*.5);ctx.lineTo(sz*.2,0);
-    ctx.lineTo(0,sz*.5);ctx.lineTo(-sz*.2,0);ctx.closePath();ctx.fill()}
-   ctx.restore()}}
- ctx.restore();ctx.globalAlpha=1;
- for(const s of sparks){if(!inView(s.x,s.y,70))continue;ctx.globalAlpha=Math.min(1,s.l/10)*.9;const sz=9+Math.min(10,s.l);
-  ctx.drawImage(glowSprite(s.color),s.x-sz,s.y-sz,sz*2,sz*2)}ctx.globalAlpha=1;
+ drawPartsPass(false); // v280 non-boom particles front, boom cores behind bodies
  for(const r of rings){if(!inView(r.x,r.y,r.r+60))continue;ctx.save();ctx.translate(r.x,r.y);ctx.scale(1,.72);
-  ctx.globalAlpha=Math.min(1,r.l/14)*.5;
+  ctx.globalAlpha=Math.min(1,r.l/14)*.36; // v280 rings dimmer
   ctx.drawImage(glowSprite(r.color),-r.r,-r.r,r.r*2,r.r*2);ctx.restore()}ctx.globalAlpha=1;
- drawFxLayers(); // v134 layered FX
- drawSfx219(); // v219 video-frame SFX sheets
+ drawSfx219('front'); // v280 seal chains only, wrapping the god
+ drawSkillNames(); // v280 skill-name pop stays readable on top
  for(const c of clones){if(!inView(c.x,c.y,180))continue;ctx.save();ctx.globalAlpha=Math.min(.62,c.l/c.max*.75);
   drawSprite(tintSprite(IMG[c.key],c.color),c.x,c.y+8,c.h,c.flip,false);ctx.restore()}
  for(const v of vortexes){if(!inView(v.x,v.y,v.r+80))continue;const vp=v.l/v.max;ctx.save();ctx.translate(v.x,v.y);
@@ -17277,6 +17316,9 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
     ctx.globalAlpha=.75*bp;
     ctx.drawImage(glowSprite(b.color),p0[0]+(p1[0]-p0[0])*t-sz,p0[1]+(p1[1]-p0[1])*t-sz,sz*2,sz*2)}}
   ctx.restore()}ctx.globalAlpha=1;
+ for(const s of sparks){if(!inView(s.x,s.y,70))continue;ctx.globalAlpha=Math.min(1,s.l/10)*.95;const sz=9+Math.min(10,s.l); // v280 hit sparks above skill FX
+  ctx.drawImage(glowSprite(s.color),s.x-sz,s.y-sz,sz*2,sz*2)}ctx.globalAlpha=1;
+ drawHitMarks(); // v280 impact marks above skill FX, below damage numbers
  ctx.textAlign='center';
  for(const f of floats){if(!inView(f.x,f.y,200))continue;const age=(f.max||46)-f.l;
   // v203 elastic pop: overshoot -> settle, like the reference battle numbers
@@ -17285,23 +17327,23 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot||0);
   ctx.globalAlpha=Math.min(1,f.l/13);
   if(f.crit||(f.dmg&&age<9)){ // starburst flash behind the number
-   const br=fs*(f.crit?1.55:1.05)*(1-age*.035);
-   ctx.save();ctx.rotate(age*.06);ctx.globalAlpha*=(f.crit?.95:.7);
+   const br=fs*(f.crit?1.15:.62)*(1-age*.035); // v280 starburst no longer covers the monster
+   ctx.save();ctx.rotate(age*.06);ctx.globalAlpha*=(f.crit?.8:.42);
    ctx.fillStyle=f.crit?'#f59e0b':'#fde68a';ctx.beginPath();
    for(let i=0;i<16;i++){const a=i/16*6.283,rr=i%2?br*.52:br;
     const px=Math.cos(a)*rr,py=Math.sin(a)*rr*.82;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
    ctx.closePath();ctx.fill();ctx.restore();ctx.globalAlpha=Math.min(1,f.l/13)}
   ctx.font='900 '+fs+'px Georgia,serif';ctx.textAlign='center';ctx.lineJoin='round';
-  ctx.lineWidth=Math.max(4,fs*.30);ctx.strokeStyle='rgba(26,10,4,.92)';
+  ctx.lineWidth=Math.max(5,fs*.36);ctx.strokeStyle='rgba(20,6,2,.96)'; // v280 numbers topmost, hard outline
   ctx.strokeText(f.t,0,0);
   const grd=ctx.createLinearGradient(0,-fs,0,fs*.25);
   grd.addColorStop(0,'#ffffff');grd.addColorStop(.45,f.color);grd.addColorStop(1,f.color);
   ctx.fillStyle=grd;ctx.fillText(f.t,0,0);
   ctx.restore()}ctx.globalAlpha=1;
  ctx.restore();
- if(flashT>0){ctx.save();ctx.globalAlpha=Math.min(.42,flashT/10*.42);
+ if(flashT>0){ctx.save();ctx.globalAlpha=Math.min(.24,flashT/10*.24); // v280 flash no longer washes the hit
   ctx.fillStyle=flashColor;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
-  ctx.globalAlpha=Math.min(.3,flashT/10*.3);ctx.fillStyle='#ffffff';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
+  ctx.globalAlpha=Math.min(.16,flashT/10*.16);ctx.fillStyle='#ffffff';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   ctx.restore();flashT--}
  {drawDayNight(camX,camY); // v175 automatic day-night cycle, HUD unaffected
   drawWeather(); // BUILD v98: per-god lighting tint + weather overlay
@@ -17623,7 +17665,7 @@ function loop(ts){requestAnimationFrame(loop);
   // BUILD v107 watchdog: a repeating per-frame error must not soft-lock
   // the game frozen — clear transient FX/state and keep playing.
   if(++_errStreak>90){_errStreak=0;warp=null;sealing=null;hitstop=0;shake=0;
-   parts=[];projs=[];floats=[];rings=[];sparks=[];dusts=[];bolts=[];clones=[];
+   parts=[];projs=[];floats=[];rings=[];sparks=[];hitMarks.length=0;dusts=[];bolts=[];clones=[];
    vortexes=[];meteors=[];tornadoes=[];bossNova=null}}}
 requestAnimationFrame(loop);
 </script></body></html>
