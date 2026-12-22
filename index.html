@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v284</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v285</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -1450,7 +1450,7 @@ let sealCapture=null,sealBanner=null,sealPulse=0;
 let autoBattle=false,autoAim=null,autoDash=false,autoMsgT=0,autoStuck=0,autoDetour=0,autoDetourDir=1,autoLastX=0,autoLastY=0;
 let _navStuck=0,_navDetour=0,_navDir=1,_navLastD=1e9,_navGX=0,_navGY=0,_navDetX=-1e9,_navDetY=-1e9; // v273 progress-based unstuck (auto + tap-move)
 const TIPS=['Tip: [B] teleports to Havenreach Town (20 coins, 45s cooldown) — [B] again returns to your last field!','Tip: SKILL [K] strikes instantly where you face — no charging, just press!','Tip: Watch the god glow and the ! — dash [SHIFT] away before the strike lands.','Tip: Weaken a god to 20% HP, then press [E] and stop the chain ring in the gold zone.','Tip: Every territory is ringed by a barrier — cross only through its labelled ENTRANCE GATES. The quest pill names your next god; the map [M] shows the gate route.','Tip: Field order: Havenreach Town → Your Temple → Eldermere → each god field in turn, ending at Vorathiel in the far north-west.','Tip: Seal 17 gods... then Vorathiel waits in the far north-west Rift.','Tip: Weaken a support monster, then [E] MINOR SEAL - guards wait at your temple, SUMMON [X] calls them for 30s!','Tip: Cyan Aevharis Shards hide at field corners. Explore the wide world!','Tip: AUTO BATTLE [F] hunts, attacks, skills and dodges for you — sealing stays manual.','Tip: The SEALBOUND DEPTHS dungeon opens at the south arch of Your Temple — Depth Essence crafts gear in BOOK > GEAR!','Tip: BOOK [I] > QUESTS holds the SEALBOUND CHRONICLE — 9 milestones, claim their rewards!','Tip: Summon guards arrive with an INTRO burst and leave with an OUTRO burst — time SUMMON [X] near a pack!','Tip: Dash through a strike for PERFECT DODGE slow-motion; tap ATK on the gold flash to PARRY and stagger.','Tip: SET ECHO in GUARDS, then ECHO [Y] calls that monster for one huge signature skill (20s cooldown).','Tip: Sealed gods project ECHO TRIAL holograms in the SEAL HALLS — harder rematches, Echo Core rewards, AUTO off!',
- 'Tip: Music follows your hunt — town, temple, fields, boss, depths. Toggle [U] or in PAUSE.']; // v261+v264
+ 'Tip: Music follows your hunt — town, temple, fields, boss, depths. Set volume in PAUSE.']; // v261+v264
 function sealedCount(){return MAP_DEFS.filter(d=>sealed[d[1]]).length} // BUILD v104: only the 18 map gods
 function initNPC(){const R=REGIONS[area];npcState=null;initTownNPCs(); // BUILD v113
  if(false&&R&&R.npc){ // BUILD v135 Harper: no NPCs in god worlds — town/temple only (v225 restored swallowed const below)
@@ -1505,20 +1505,22 @@ function setPaused(on,reason){
  if(on===paused)return;paused=on;pauseReason=reason||'manual';_pauseDrawn=0;
  if(on){joy=null;btns={};for(const k in keys)keys[k]=false;
   pauseSaved=!!autosave('pause');
+  try{_musSetDucked(true)}catch(e){} // v285 audit: duck ambience too
   try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}}
- else{lastInputAt=Date.now();try{auInit()}catch(e){}}}
+ else{lastInputAt=Date.now();try{_musSetDucked(false);auInit()}catch(e){}}}
 function pauseBtnRects(){return{resume:{x:330,y:282,w:300,h:46},
  music:{x:330,y:330,w:300,h:42}, // v264
  sound:{x:330,y:378,w:300,h:42}, // v275
  weather:{x:330,y:426,w:300,h:42}, // v283
  title:{x:330,y:474,w:300,h:44}}}
 function pauseToTitle(){autosave('exit');paused=false;ending=null;screen='title';
+ try{_musSetDucked(false);auInit()}catch(e){} // v285 audit: title ambience back
  newGameConfirm=false;showMap=showGods=showParty=false;godDetail=false;
  const s2=readSave();if(s2)saveMeta=s2;lastInputAt=Date.now()}
 function pauseTap(p){const b=pauseBtnRects();
  const inB=r=>p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h;
- if(inB(b.music)){toggleMusic();return} // v264
- if(inB(b.sound)){toggleSound();return} // v275
+ if(inB(b.music)){cycleMusicVol();return} // v285 volume cycle
+ if(inB(b.sound)){cycleSoundVol();return} // v285 volume cycle
  if(inB(b.weather)){toggleWeather();return} // v283
  if(inB(b.title)){pauseToTitle();return}
  setPaused(false)} // RESUME button or tap anywhere else
@@ -1820,8 +1822,8 @@ function drawPauseOverlay(){
  if(pauseSaved){ctx.fillStyle='#86efac';ctx.font='14px Georgia';
   ctx.fillText('✓ Progress autosaved',480,240)}
  const b=pauseBtnRects();
-  for(const[r,label,c1,icn]of[[b.resume,'RESUME','#7c3aed','play'],[b.music,'MUSIC: '+(musicOn?'ON':'OFF')+'  [U]','#5b21b6','auto'], // v264
-[b.sound,'SOUND: '+(soundOn?'ON':'OFF')+'  [N]','#0e7490','skill'], // v275
+  for(const[r,label,c1,icn]of[[b.resume,'RESUME','#7c3aed','play'],[b.music,'MUSIC: '+Math.round(musicVol*100)+'%  [U]','#5b21b6','auto'], // v264
+[b.sound,'SOUND: '+Math.round(soundVol*100)+'%  [N]','#0e7490','skill'], // v275
 [b.weather,'WEATHER: '+(weatherOn?'ON':'OFF'),'#0369a1','auto'], // v283
 [b.title,'SAVE & TITLE','#334155','return']]){
   const bg2=ctx.createLinearGradient(r.x,r.y,r.x,r.y+r.h);bg2.addColorStop(0,c1);bg2.addColorStop(1,'#160b38');
@@ -2576,7 +2578,7 @@ function spawnEnvoyWave(){if(!quest||quest.type!=='envoy'||area!=='templehome')r
    flash:0,phase:Math.random()*6,amp:0,size:leader?224:192}); // v137 bigger angels
   fxPillar(x,y+42,'#fbbf24',620,150+i*10,54);fxFeathers(x,y-260,16,'#fff7d6')}
  say('⚠ ENVOY WAR — WAVE '+quest.wave+'/'+quest.waves+'! Heaven descends on your temple to free its gods!',460);
- sfx('roar');sfx('portal');shake=Math.max(shake,13);flashT=Math.max(flashT,9);flashColor='#fde68a'}
+ sfx('roar');sfx('portal');musicStinger('envoy');shake=Math.max(shake,13);flashT=Math.max(flashT,9);flashColor='#fde68a'} // v285 envoy stinger
 function questProgress(type,amt){if(!quest||quest.done)return;
  if(quest.type==='script1'){if(stage<3)return}
  else if(quest.type==='script2'){if(stage<6)return}
@@ -3483,49 +3485,89 @@ function drawWeather(){const deco=MAP_DECO[area];if(!deco||!weatherOn)return;
   const cyc=(time+Math.floor(rnd2(Math.floor(time/420))*160))%420;
   if(cyc<5){ctx.fillStyle='rgba(240,248,255,'+((.26-cyc*.045)*inten)+')';
    ctx.fillRect(OX,0,viewW,H2)}}ctx.restore()}
-// ===== BUILD v264: SITUATIONAL MUSIC (procedural WebAudio, no files) =====
-// Themes follow context: town warm, temple solemn, god fields tinted by
-// each map's MAP_DECO root/scale, boss/envoy tense, Depths dark, Seal
-// Halls ethereal bells. Each theme plays through its own gain node so a
-// switch crossfades (old gain ramps down, then disconnects — no leaked
-// oscillators; polyphony capped). Starts only after a user gesture has
-// created/resumed the AudioContext (auInit on tap/key). Toggle: pause
-// menu row or [U]; persisted in localStorage + autosave, default ON.
-let musicOn=true;
-try{const _mv=localStorage.getItem('godhunter-music');
- if(_mv!==null)musicOn=_mv==='1'}catch(e){}
-let soundOn=true; // v275 SFX on/off, persisted like music
-try{const _sv=localStorage.getItem('godhunter-sound');
- if(_sv!==null)soundOn=_sv==='1'}catch(e){}
-function setSoundOn(on,quiet){soundOn=!!on;
- try{localStorage.setItem('godhunter-sound',soundOn?'1':'0')}catch(e){}
- try{if(typeof SG!=='undefined'&&SG&&AC)SG.gain.setTargetAtTime(soundOn?1:0,AC.currentTime,.02)}catch(e){}
- if(!quiet)say('Sound '+(soundOn?'ON':'OFF')+' — toggle in PAUSE menu',200);
- if(typeof screen!=='undefined'&&screen==='play')autosave('sound')}
-function toggleSound(){setSoundOn(!soundOn)}
+// ===== BUILD v285: LIVING MUSIC (procedural WebAudio, no audio files) =====
+// Harper: "Music dan backsoundnya kurang enak". Audit of v264-v284 music:
+// bass always played the theme root under every chord (harmony clashed),
+// melody was a deterministic random walk, raw unfiltered oscillators with
+// no reverb/delay, music ~10x quieter than SFX, title/story silent, normal
+// combat had no layer, no ambience beds, on/off only.
+// v285: real chord progressions with chord-following bass, authored motifs
+// per region family, warm filtered instruments (pad/pluck/bass/bell/strings
+// /drums), generated-impulse reverb + dotted delay, dynamic battle layer
+// over field themes, bar-aligned crossfades, title/story/ending themes,
+// per-biome ambience beds (rain/water/wind/forest/rumble/drips + birds by
+// day, crickets by night), seal/envoy/victory stingers with ducking, and
+// persisted MUSIC/SOUND volume levels in PAUSE (tap cycles 0/35/70/100%).
+let musicVol=.7,soundVol=.8;
+try{const _mv=localStorage.getItem('godhunter-music-vol');
+ if(_mv!==null)musicVol=Math.max(0,Math.min(1,parseFloat(_mv)||0));
+ else if(localStorage.getItem('godhunter-music')==='0')musicVol=0;
+ const _sv=localStorage.getItem('godhunter-sound-vol');
+ if(_sv!==null)soundVol=Math.max(0,Math.min(1,parseFloat(_sv)||0));
+ else if(localStorage.getItem('godhunter-sound')==='0')soundVol=0}catch(e){}
+let musicOn=musicVol>0,soundOn=soundVol>0;
 let weatherOn=true; // v283 living weather on/off, persisted like sound
 try{const _wv=localStorage.getItem('godhunter-weather');
  if(_wv!==null)weatherOn=_wv==='1'}catch(e){}
 function toggleWeather(){weatherOn=!weatherOn;
  try{localStorage.setItem('godhunter-weather',weatherOn?'1':'0')}catch(e){}
  say('Weather '+(weatherOn?'ON':'OFF')+' — toggle in PAUSE menu',200)}
-let _musTheme='',_musGain=null,_musNext=0,_musStep=0,_musMel=2,_musVoices=0,_musBossLatch=false;
-function setMusicOn(on,quiet){musicOn=!!on;
- try{localStorage.setItem('godhunter-music',musicOn?'1':'0')}catch(e){}
- if(!musicOn)musicStop(.35);else{try{auInit()}catch(e){}_musNext=0}
- if(!quiet)say('Music '+(musicOn?'ON':'OFF')+' — toggle [U] or PAUSE menu',220);
+let _musTheme='',_musGain=null,_musNextT=0,_musStep=0,_musVoices=0;
+let _musBossLatch=false,_musIntensity=0,_musBus=null,_musDuck=null;
+let _musVerb=null,_musDelay=null,_ambGain=null,_ambKind='',_ambNodes=null;
+let _ambDucked=false; // v285 audit: ambience silent while paused/hidden
+let _musVolPrev=.7,_sndVolPrev=.8;
+const _musLog=[]; // capped note log for harness/sample rendering
+function _musApplyVol(){musicOn=musicVol>0;soundOn=soundVol>0;
+ try{if(_musBus&&AC)_musBus.gain.setTargetAtTime(musicVol*1.0,AC.currentTime,.05)}catch(e){}
+ try{if(typeof SG!=='undefined'&&SG&&AC)SG.gain.setTargetAtTime(soundVol*.85,AC.currentTime,.03)}catch(e){}
+ try{if(_ambGain&&AC)_ambGain.gain.setTargetAtTime(_ambDucked?0:musicVol,AC.currentTime,.1)}catch(e){}}
+function _musSetDucked(on){_ambDucked=!!on; // v285 audit
+ try{if(_ambGain&&AC)_ambGain.gain.setTargetAtTime(_ambDucked?0:musicVol,AC.currentTime,on?.03:.25)}catch(e){}}
+function setMusicVol(v,quiet){musicVol=Math.max(0,Math.min(1,v));
+ if(musicVol>0)_musVolPrev=musicVol;
+ try{localStorage.setItem('godhunter-music-vol',String(musicVol));
+  localStorage.setItem('godhunter-music',musicVol>0?'1':'0')}catch(e){}
+ if(musicVol<=0)musicStop(.4);else{try{auInit()}catch(e){}_musNextT=0}
+ _musApplyVol();
+ if(!quiet)say('Music '+Math.round(musicVol*100)+'% — tap MUSIC in PAUSE to change',220);
  if(typeof screen!=='undefined'&&screen==='play')autosave('music')}
+function setSoundVol(v,quiet){soundVol=Math.max(0,Math.min(1,v));
+ if(soundVol>0)_sndVolPrev=soundVol;
+ try{localStorage.setItem('godhunter-sound-vol',String(soundVol));
+  localStorage.setItem('godhunter-sound',soundVol>0?'1':'0')}catch(e){}
+ _musApplyVol();
+ if(!quiet)say('Sound '+Math.round(soundVol*100)+'% — tap SOUND in PAUSE to change',200);
+ if(typeof screen!=='undefined'&&screen==='play')autosave('sound')}
+const _volLevels=[0,.35,.7,1];
+function _nextVol(v){for(const l of _volLevels)if(l>v+.01)return l;return 0}
+function cycleMusicVol(){setMusicVol(_nextVol(musicVol))}
+function cycleSoundVol(){setSoundVol(_nextVol(soundVol))}
+function setMusicOn(on,quiet){setMusicVol(on?(_musVolPrev||.7):0,quiet)}
+function setSoundOn(on,quiet){setSoundVol(on?(_sndVolPrev||.8):0,quiet)}
 function toggleMusic(){setMusicOn(!musicOn)}
+function toggleSound(){setSoundOn(!soundOn)}
 function musicStop(fade){if(_musGain&&AC){const g=_musGain;
   try{g.gain.cancelScheduledValues(AC.currentTime);
    g.gain.setValueAtTime(g.gain.value,AC.currentTime);
    g.gain.linearRampToValueAtTime(0,AC.currentTime+(fade||.8));
-   setTimeout(()=>{try{g.disconnect()}catch(e){}},((fade||.8)*1000)+120)}catch(e){}}
- _musGain=null;_musTheme='';_musNext=0}
+   setTimeout(()=>{try{g.disconnect()}catch(e){}},((fade||.8)*1000)+150)}catch(e){}}
+ _musGain=null;_musTheme='';_musNextT=0;ambStop(fade)}
+const MUS_FAMILY={eldermere:'fire',ignivar:'fire',ondrelle:'water',
+ marivelle:'water',thalorune:'water',vaelthorne:'forest',sylvarune:'forest',
+ goldric:'forest',aeralis:'sky',caelivorn:'sky',kazerath:'sky',
+ vharos:'dark',vexmora:'dark',nocthelia:'dark',vorathiel:'dark',
+ aurelith:'holy',aevaris:'holy',durnok:'holy'};
 function musicThemeName(){
+ if(typeof screen!=='undefined'){
+  if(screen==='loading'||screen==='title'||screen==='select')return 'title';
+  if(screen==='ending')return 'ending';
+  if(screen==='end')return 'story'}
+ if(typeof storyScene!=='undefined'&&storyScene)return 'story';
  if(typeof area==='undefined')return 'temple';
  const envoy=(typeof wildMons!=='undefined')&&wildMons.some(m=>m.envoy&&m.hp>0);
  if(envoy)return 'boss';
+ if(typeof trial!=='undefined'&&trial)return 'boss';
  if(typeof boss!=='undefined'&&boss&&boss.hp>0&&typeof P!=='undefined'&&P){
   const d=Math.hypot(P.x-boss.x,P.y-boss.y);
   if(_musBossLatch){if(d>1180)_musBossLatch=false}
@@ -3535,60 +3577,278 @@ function musicThemeName(){
  if(area==='templehome')return 'temple';
  if(area==='sealdepths')return 'dungeon';
  if(area==='sealhalls')return 'sealhalls';
- return 'field'}
+ return MUS_FAMILY[area]||'forest'}
+const MUS_CH={maj:[0,4,7],maj7:[0,4,7,11],min:[0,3,7],min7:[0,3,7,10],
+ dom:[0,4,7,10],sus:[0,5,7]};
+const _N=null;
 function musicThemeDef(name){
- if(name==='town')return{root:174.6,scale:[0,2,4,7,9,12],wave:'triangle',step:34,vol:.030,bell:.010};
- if(name==='temple')return{root:98,scale:[0,2,3,7,9,12],wave:'sine',step:52,vol:.034,bell:.006};
- if(name==='boss')return{root:82.4,scale:[0,1,5,7,8,12],wave:'sawtooth',step:17,vol:.020,bell:0,pulse:true};
- if(name==='dungeon')return{root:65.4,scale:[0,3,5,6,10,12],wave:'triangle',step:58,vol:.032,bell:.004};
- if(name==='sealhalls')return{root:220,scale:[0,2,4,7,11,12],wave:'sine',step:46,vol:.016,bell:.016};
- const deco=(typeof MAP_DECO!=='undefined'&&MAP_DECO[area])||null;
- return{root:deco?deco[3]:110,scale:deco?deco[4].concat([12]):[0,2,3,7,9,12],
-  wave:deco?deco[5]:'triangle',step:30,vol:.026,bell:.007}}
-function musTone(f,d,type,vol,delay,attack){
- if(!AC||!_musGain||_musVoices>=12)return;
- const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
- o.type=type;o.frequency.setValueAtTime(Math.max(24,f),t);
+ const D={
+ title:{root:50,bpm:66,scale:[0,2,3,5,7,8,10],prog:[[0,'min'],[8,'maj7'],[3,'maj7'],[7,'dom']],
+  motif:[0,_N,2,3,4,_N,3,2,1,_N,2,_N,0,_N,_N,_N,0,_N,2,3,5,_N,4,3,2,_N,1,_N,4,_N,_N,_N],
+  pad:.040,mel:.105,bass:'sparse',arp:.028,bell:.030,drums:0,amb:'windsoft'},
+ town:{root:53,bpm:78,scale:[0,2,4,5,7,9,11],prog:[[0,'maj7'],[7,'maj'],[9,'min7'],[5,'maj7']],
+  motif:[4,_N,3,2,4,_N,5,4,3,_N,2,1,2,_N,_N,_N,4,_N,3,2,5,_N,4,3,2,1,2,_N,0,_N,_N,_N],
+  pad:.034,mel:.10,bass:'folk',arp:.022,bell:.018,drums:.25,amb:'town'},
+ temple:{root:50,bpm:60,scale:[0,2,3,5,7,9,10],prog:[[0,'min7'],[8,'maj7'],[3,'maj7'],[10,'maj']],
+  motif:[0,_N,_N,2,3,_N,2,_N,1,_N,_N,0,_N,_N,_N,_N,0,_N,_N,2,4,_N,3,2,1,_N,0,_N,_N,_N,_N,_N],
+  pad:.042,mel:.085,bass:'sparse',arp:0,bell:.040,drums:0,amb:'windsoft'},
+ story:{root:50,bpm:58,scale:[0,2,3,5,7,9,10],prog:[[0,'min7'],[8,'maj7'],[3,'maj7'],[10,'maj']],
+  motif:[4,_N,3,_N,2,_N,1,_N,2,_N,3,_N,2,_N,_N,_N,4,_N,3,_N,5,_N,4,3,2,_N,1,_N,0,_N,_N,_N],
+  pad:.030,mel:.09,bass:'sparse',arp:.02,bell:.022,drums:0,amb:'windsoft'},
+ ending:{root:53,bpm:70,scale:[0,2,4,5,7,9,11],prog:[[0,'maj7'],[9,'min7'],[5,'maj7'],[7,'maj']],
+  motif:[4,_N,5,4,3,_N,2,_N,1,_N,2,3,4,_N,_N,_N,4,_N,5,6,5,_N,4,3,2,_N,1,_N,0,_N,_N,_N],
+  pad:.040,mel:.10,bass:'folk',arp:.026,bell:.034,drums:.15,amb:'town'},
+ sealhalls:{root:57,bpm:54,scale:[0,2,4,6,7,9,11],prog:[[0,'maj7'],[2,'min7'],[7,'maj7'],[9,'min7']],
+  motif:[4,_N,_N,5,6,_N,5,_N,4,_N,_N,2,3,_N,_N,_N,4,_N,_N,5,7,_N,6,5,4,_N,2,_N,0,_N,_N,_N],
+  pad:.030,mel:.07,bass:'sparse',arp:.034,bell:.05,drums:0,amb:'air'},
+ dungeon:{root:49,bpm:64,scale:[0,1,3,5,7,8,10],prog:[[0,'min'],[1,'maj'],[0,'min'],[10,'maj']],
+  motif:[0,_N,_N,_N,1,_N,0,_N,_N,_N,3,_N,2,_N,_N,_N,0,_N,_N,_N,1,_N,3,2,1,_N,0,_N,_N,_N,_N,_N],
+  pad:.036,mel:.07,bass:'pulse',arp:0,bell:.02,drums:.3,amb:'drip'},
+ boss:{root:50,bpm:136,scale:[0,2,3,5,7,8,11],prog:[[0,'min'],[0,'min'],[8,'maj'],[7,'dom']],
+  motif:[7,_N,7,_N,10,_N,8,_N,7,_N,7,_N,5,_N,3,_N,7,_N,7,_N,10,_N,11,_N,10,_N,8,_N,7,_N,_N,_N],
+  pad:.034,mel:.09,bass:'drive',arp:0,bell:0,drums:1,amb:'windsoft',ostinato:1},
+ fire:{root:50,bpm:74,scale:[0,1,4,5,7,8,10],prog:[[0,'maj'],[1,'maj'],[10,'min'],[0,'maj']],
+  motif:[0,_N,1,0,3,_N,2,1,0,_N,_N,_N,4,_N,3,2,0,_N,1,0,3,_N,5,4,3,_N,2,1,0,_N,_N,_N],
+  pad:.034,mel:.09,bass:'folk',arp:0,bell:0,drums:.35,amb:'rumble'},
+ water:{root:50,bpm:72,scale:[0,2,4,5,7,9,11],prog:[[0,'maj7'],[9,'min7'],[5,'maj7'],[7,'maj']],
+  motif:[4,3,2,3,4,_N,5,4,3,2,1,2,3,_N,_N,_N,4,3,2,3,5,_N,4,3,2,1,2,_N,0,_N,_N,_N],
+  pad:.032,mel:.085,bass:'folk',arp:.036,bell:.02,drums:.2,amb:'water'},
+ forest:{root:55,bpm:76,scale:[0,2,4,5,7,9,11],prog:[[0,'maj'],[7,'maj'],[9,'min'],[5,'maj']],
+  motif:[2,_N,4,3,2,_N,1,2,3,_N,2,1,0,_N,_N,_N,2,_N,4,3,5,_N,4,3,2,1,2,_N,0,_N,_N,_N],
+  pad:.032,mel:.095,bass:'folk',arp:.02,bell:.014,drums:.25,amb:'forest'},
+ sky:{root:53,bpm:80,scale:[0,2,4,6,7,9,11],prog:[[0,'maj7'],[2,'maj'],[7,'maj7'],[9,'min7']],
+  motif:[4,_N,5,4,2,_N,3,_N,4,_N,6,5,4,_N,_N,_N,4,_N,5,4,7,_N,6,5,4,_N,2,_N,0,_N,_N,_N],
+  pad:.030,mel:.09,bass:'folk',arp:.034,bell:.024,drums:.25,amb:'wind'},
+ dark:{root:48,bpm:66,scale:[0,2,3,5,7,8,11],prog:[[0,'min'],[8,'maj'],[10,'maj'],[7,'dom']],
+  motif:[0,_N,_N,1,0,_N,6,_N,5,_N,_N,3,2,_N,_N,_N,0,_N,_N,1,3,_N,2,1,6,_N,7,_N,0,_N,_N,_N],
+  pad:.038,mel:.08,bass:'sparse',arp:0,bell:.026,drums:.3,amb:'windsoft'},
+ holy:{root:53,bpm:70,scale:[0,2,4,5,7,9,11],prog:[[0,'maj7'],[5,'maj7'],[9,'min7'],[7,'maj']],
+  motif:[4,_N,3,4,5,_N,4,_N,3,_N,2,3,4,_N,_N,_N,4,_N,3,4,6,_N,5,4,3,_N,2,_N,0,_N,_N,_N],
+  pad:.036,mel:.09,bass:'folk',arp:.024,bell:.036,drums:.2,amb:'windsoft'}};
+ const def=D[name]||D.forest;
+ if(name==='water'&&typeof area!=='undefined'&&area==='ondrelle')def.amb='rain';
+ if(name==='holy'&&typeof area!=='undefined'&&area==='durnok')def.amb='wind';
+ return def}
+function _midiF(m){return 440*Math.pow(2,(m-69)/12)}
+function _degSemi(scale,deg){const n=scale.length;
+ const oct=Math.floor(deg/n);return scale[((deg%n)+n)%n]+12*oct}
+function _musDest(){return _musGain||_musDuck||MG}
+function _musOsc(t,f,type,vol,dur,attack,filterFreq,verbSend,delaySend,kind,midi){
+ if(!AC||_musVoices>=64)return;
+ const o=AC.createOscillator(),g=AC.createGain();
+ o.type=type;o.frequency.setValueAtTime(Math.max(20,f),t);
  g.gain.setValueAtTime(.0001,t);
- g.gain.linearRampToValueAtTime(vol,t+(attack||.04));
- g.gain.exponentialRampToValueAtTime(.0001,t+d);
- o.connect(g);g.connect(_musGain);
- _musVoices++;o.onended=()=>{_musVoices=Math.max(0,_musVoices-1);
+ g.gain.linearRampToValueAtTime(vol,t+attack);
+ g.gain.setTargetAtTime(.0001,t+attack,Math.max(.03,dur/3.2));
+ const extra=[]; // v285 audit: filter/send nodes freed with the voice
+ if(filterFreq){const fl=AC.createBiquadFilter();fl.type='lowpass';
+  fl.frequency.value=filterFreq;fl.Q.value=.4;o.connect(fl);fl.connect(g);extra.push(fl)}
+ else o.connect(g);
+ g.connect(_musDest());
+ if(verbSend&&_musVerb){const s=AC.createGain();s.gain.value=verbSend;
+  g.connect(s);s.connect(_musVerb);extra.push(s)}
+ if(delaySend&&_musDelay){const s=AC.createGain();s.gain.value=delaySend;
+  g.connect(s);s.connect(_musDelay);extra.push(s)}
+ _musVoices++;
+ o.onended=()=>{_musVoices=Math.max(0,_musVoices-1);
+  try{o.disconnect();g.disconnect();for(const x of extra)x.disconnect()}catch(e){}};
+ o.start(t);o.stop(t+dur+attack+.4);
+ if(_musLog.length<4000)_musLog.push({t,kind:kind||type,midi:midi||0,
+  f:Math.round(f*10)/10,dur:Math.round(dur*100)/100,vol:Math.round(vol*1000)/1000})}
+function musPad(t,midi,dur,vol,strings){
+ const f=_midiF(midi);
+ _musOsc(t,f,strings?'sawtooth':'triangle',vol,dur,strings?.35:.7,
+  strings?750:950,.5,0,'pad',midi);
+ _musOsc(t,f*1.003,'sine',vol*.7,dur,.8,1200,.5,0,'pad',midi)}
+function musPluck(t,midi,vol,dur){
+ const f=_midiF(midi);
+ _musOsc(t,f,'triangle',vol,dur||1.1,.008,2600,.45,.30,'mel',midi);
+ _musOsc(t,f*2,'sine',vol*.28,(dur||1.1)*.6,.006,3200,.4,.2,'mel',midi+12)}
+function musBell(t,midi,vol){
+ const f=_midiF(midi);
+ _musOsc(t,f,'sine',vol,2.8,.01,4000,.8,.25,'bell',midi);
+ _musOsc(t,f*2.76,'sine',vol*.35,1.6,.01,5000,.8,0,'bell',midi);
+ _musOsc(t,f*5.4,'sine',vol*.12,.8,.01,6000,.8,0,'bell',midi)}
+function musBass(t,midi,vol,dur){
+ const f=_midiF(midi);
+ _musOsc(t,f,'sine',vol,dur,.02,320,.08,0,'bass',midi);
+ _musOsc(t,f,'triangle',vol*.45,dur,.02,520,.05,0,'bass',midi)}
+function musDrum(t,kind,vol){
+ if(!AC||!NB||_musVoices>=64)return;
+ if(kind==='kick'){const o=AC.createOscillator(),g=AC.createGain();
+  o.type='sine';o.frequency.setValueAtTime(125,t);
+  o.frequency.exponentialRampToValueAtTime(44,t+.13);
+  g.gain.setValueAtTime(vol,t);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+  o.connect(g);g.connect(_musDest());_musVoices++;
+  o.onended=()=>{_musVoices=Math.max(0,_musVoices-1);
+   try{o.disconnect();g.disconnect()}catch(e){}};
+  o.start(t);o.stop(t+.2);
+  if(_musLog.length<4000)_musLog.push({t,kind:'kick',midi:36,f:60,dur:.16,vol});
+  return}
+ const s=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();
+ s.buffer=NB;s.loop=true;
+ fl.type=kind==='shaker'?'highpass':'bandpass';
+ fl.frequency.value=kind==='shaker'?6500:1800;fl.Q.value=.7;
+ const dur=kind==='shaker'?.05:.11;
+ g.gain.setValueAtTime(vol,t);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ s.connect(fl);fl.connect(g);g.connect(_musDest());_musVoices++;
+ s.onended=()=>{_musVoices=Math.max(0,_musVoices-1);
+  try{s.disconnect();fl.disconnect();g.disconnect()}catch(e){}}; // v285 audit
+ s.start(t);s.stop(t+dur+.05);
+ if(_musLog.length<4000)_musLog.push({t,kind,midi:0,f:fl.frequency.value,dur,vol})}
+function ambStop(fade){if(_ambNodes&&AC){const n=_ambNodes;
+  try{n.g.gain.cancelScheduledValues(AC.currentTime);
+   n.g.gain.setValueAtTime(n.g.gain.value,AC.currentTime);
+   n.g.gain.linearRampToValueAtTime(0,AC.currentTime+(fade||1.2));
+   setTimeout(()=>{try{n.src.stop()}catch(e){}try{n.lfo.stop()}catch(e){} // v285 audit: LFO/filter leaked per area
+    for(const x of[n.src,n.fl,n.g,n.lfo,n.lg])try{x&&x.disconnect()}catch(e){}},
+    ((fade||1.2)*1000)+150)}catch(e){}}
+ _ambNodes=null;_ambKind=''}
+function ambStart(kind){
+ if(!AC||!NB||!_ambGain||kind===_ambKind)return;
+ ambStop(1.4);_ambKind=kind;
+ const P={rain:['highpass',1400,.055],water:['lowpass',650,.05],
+  wind:['bandpass',480,.04],windsoft:['bandpass',380,.022],
+  forest:['lowpass',850,.02],town:['lowpass',950,.016],
+  rumble:['lowpass',170,.055],air:['highpass',3200,.009],
+  drip:['lowpass',420,.02]}[kind]||['bandpass',420,.02];
+ const src=AC.createBufferSource();src.buffer=NB;src.loop=true;
+ const fl=AC.createBiquadFilter();fl.type=P[0];fl.frequency.value=P[1];fl.Q.value=.6;
+ const g=AC.createGain();g.gain.setValueAtTime(0,AC.currentTime);
+ const lvl=P[2]*(weatherOn?1:.35);
+ g.gain.linearRampToValueAtTime(lvl,AC.currentTime+2.2);
+ const lfo=AC.createOscillator(),lg=AC.createGain();
+ lfo.type='sine';lfo.frequency.value=.07+Math.random()*.05;
+ lg.gain.value=P[1]*.35;lfo.connect(lg);lg.connect(fl.frequency);
+ src.connect(fl);fl.connect(g);g.connect(_ambGain);
+ src.start();lfo.start();
+ _ambNodes={src,fl,g,lfo,lg}} // v285 audit: keep every node for cleanup
+function ambChirp(t,night,drip){
+ if(!AC||_musVoices>=64)return;
+ if(drip){_musOsc(t,_midiF(88+Math.floor(Math.random()*5)),'sine',.035,.5,
+   .005,4000,.9,.4,'drip',90);return}
+ if(night){for(let i=0;i<3;i++)
+   _musOsc(t+i*.09,4200+Math.random()*300,'sine',.012,.05,.01,6000,.3,0,'cricket',0);
+  return}
+ const f0=2300+Math.random()*900;
+ const o=AC.createOscillator(),g=AC.createGain();
+ o.type='sine';o.frequency.setValueAtTime(f0,t);
+ o.frequency.exponentialRampToValueAtTime(f0*1.35,t+.07);
+ o.frequency.exponentialRampToValueAtTime(f0*.9,t+.14);
+ g.gain.setValueAtTime(.0001,t);
+ g.gain.linearRampToValueAtTime(.022,t+.03);
+ g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+ o.connect(g);g.connect(_ambGain||_musDest());_musVoices++;
+ o.onended=()=>{_musVoices=Math.max(0,_musVoices-1);
   try{o.disconnect();g.disconnect()}catch(e){}};
- o.start(t);o.stop(t+d+.05)}
+ o.start(t);o.stop(t+.2);
+ if(_musLog.length<4000)_musLog.push({t,kind:'bird',midi:0,f:f0,dur:.16,vol:.022})}
+function musicStinger(kind){
+ if(!AC||AC.state!=='running'||musicVol<=0)return;
+ const def=musicThemeDef(_musTheme||musicThemeName());
+ const t=AC.currentTime+.02,root=def.root;
+ if(_musDuck){try{_musDuck.gain.cancelScheduledValues(t);
+  _musDuck.gain.setValueAtTime(_musDuck.gain.value,t);
+  _musDuck.gain.linearRampToValueAtTime(.42,t+.08);
+  _musDuck.gain.linearRampToValueAtTime(1,t+1.5)}catch(e){}}
+ const arp=(notes,step,vol,bell)=>notes.forEach((m,i)=>{
+  if(bell)musBell(t+i*step,root+m,vol);else musPluck(t+i*step,root+m,vol,1.6)});
+ if(kind==='seal'){arp([12,19,24,28,31],.11,.11,true);
+  musPad(t,root+12,2.6,.05,false);musBass(t,root-12,.16,2.2)}
+ else if(kind==='envoy'){musPad(t,root,2.2,.07,true);
+  musPad(t,root+3,2.2,.06,true);musPad(t,root+7,2.2,.06,true);
+  musBass(t,root-12,.22,2);musDrum(t,'kick',.5);musBell(t+.05,root+24,.05)}
+ else if(kind==='victory'){arp([12,16,19,24,28,31],.13,.11,false);
+  musPad(t,root+12,3,.05,false)}
+ else if(kind==='weak'){arp([19,24],.16,.09,true)}
+ else if(kind==='levelup'){arp([12,16,19,24],.09,.09,false)}}
+function _musIntensityTarget(name){
+ if(name==='boss')return 1;
+ if(typeof screen==='undefined'||screen!=='play')return 0;
+ if(typeof sealing!=='undefined'&&sealing)return .55;
+ if(typeof P==='undefined'||!P||typeof wildMons==='undefined')return 0;
+ let near=0;
+ for(const m of wildMons){if(m.hp<=0)continue;
+  const d=Math.hypot(m.x-P.x,m.y-P.y);
+  if(d<460)near=Math.max(near,1-d/460)}
+ if(typeof autoBattle!=='undefined'&&autoBattle&&near>0)near=Math.max(near,.65);
+ return near}
+function musicScheduleStep(def,st,t){
+ const stepDur=60/def.bpm/2,bar=Math.floor(st/8)%4,beat=st%8;
+ const loop=Math.floor(st/32);
+ const[chOff,chKind]=def.prog[bar];
+ const chord=MUS_CH[chKind]||MUS_CH.maj;
+ const chordRoot=def.root+chOff;
+ const inten=_musIntensity;
+ if(beat===0){ // pad voicing follows the chord (root/3rd/5th/7th)
+  for(const iv of chord)musPad(t,chordRoot+12+iv,stepDur*8.6,def.pad,
+   _musTheme==='boss'||_musTheme==='title');
+  musBass(t,chordRoot-12,.15,stepDur*3.6)}
+ // bass pattern follows chord root/fifth/third — never a fixed pedal
+ const bassPat={folk:[0,_N,_N,7,0,_N,7,_N],sparse:[0,_N,_N,_N,_N,_N,7,_N],
+  pulse:[0,_N,0,_N,0,_N,7,_N],drive:[0,0,0,0,0,0,7,7]}[def.bass]||[];
+ if(beat>0&&bassPat[beat]!==_N&&bassPat[beat]!==undefined)
+  musBass(t,chordRoot-12+bassPat[beat],def.bass==='drive'?.16:.11,stepDur*1.8);
+ // authored motif; every 4th loop the melody rests a phrase (fatigue break),
+ // alternate loops answer an octave softer
+ const restPhrase=(loop%4===3&&st%32>=16);
+ const deg=def.motif[st%32];
+ if(deg!==_N&&deg!==undefined&&!restPhrase){
+  const oct=(loop%2===1)?0:12;
+  musPluck(t,def.root+oct+_degSemi(def.scale,deg),
+   def.mel*(loop%2===1?.8:1),stepDur*3.4)}
+ if(def.arp&&beat%2===0){const ai=[0,1,2,3,2,1,2,3][beat];
+  const iv=chord[ai%chord.length];
+  musPluck(t,chordRoot+24+iv,def.arp,stepDur*2.2)}
+ if(def.bell&&st%16===14)
+  musBell(t,def.root+24+_degSemi(def.scale,(bar*2+4)%def.scale.length),def.bell);
+ if(def.ostinato){ // boss strings: 16th chord-root drive
+  for(let s16=0;s16<2;s16++){
+   const accent=(beat*2+s16)%4===0;
+   _musOsc(t+s16*stepDur/2,_midiF(chordRoot+12),'sawtooth',
+    accent?.055:.034,stepDur*.55,.01,900,.25,0,'ostinato',chordRoot+12)}}
+ const drumLvl=def.drums*Math.max(inten,_musTheme==='boss'?1:0);
+ if(drumLvl>.12){
+  if(beat===0||beat===4)musDrum(t,'kick',.42*drumLvl);
+  if(_musTheme==='boss'&&(beat===2||beat===6))musDrum(t,'tom',.20*drumLvl);
+  if(beat%2===1)musDrum(t,'shaker',.075*drumLvl);
+  if(inten>.55&&beat%2===0&&beat>0)
+   musPluck(t,chordRoot+19,.045*inten,stepDur*1.4)}
+ // ambience life: birds by day, crickets by night, drips in the Depths
+ const dark=(typeof dayNightDark==='function')?dayNightDark():0;
+ const rnd=Math.abs(Math.sin(st*127.1+def.root*311.7))%1;
+ if(def.amb==='drip'&&rnd<.10)ambChirp(t,false,true);
+ else if((def.amb==='town'||def.amb==='forest')&&rnd<.16)
+  ambChirp(t,dark>.45,false)}
 function musicTick(){
- if(!musicOn||!AC||AC.state!=='running'||!MG)return;
+ if(musicVol<=0||!AC||AC.state!=='running'||!MG)return;
  if(typeof document!=='undefined'&&document.hidden)return;
+ if(paused)return;
  const name=musicThemeName();
- if(name!==_musTheme){ // crossfade to the new theme's gain node
+ _musIntensity+=(_musIntensityTarget(name)-_musIntensity)*.03;
+ if(name!==_musTheme){
+  const urgent=name==='boss'||name==='title'||!_musTheme;
+  if(!urgent&&_musStep%8!==0&&_musNextT>AC.currentTime)return; // bar-aligned
   const old=_musGain,ng=AC.createGain();
   ng.gain.setValueAtTime(0,AC.currentTime);
-  ng.gain.linearRampToValueAtTime(1,AC.currentTime+1.4);
-  ng.connect(MG);_musGain=ng;_musTheme=name;_musStep=0;_musNext=time+4;
+  ng.gain.linearRampToValueAtTime(1,AC.currentTime+2.2);
+  ng.connect(_musDuck||MG);_musGain=ng;_musTheme=name;_musStep=0;
+  _musNextT=AC.currentTime+.06;
   if(old){try{old.gain.cancelScheduledValues(AC.currentTime);
-    old.gain.setValueAtTime(old.gain.value,AC.currentTime);
-    old.gain.linearRampToValueAtTime(0,AC.currentTime+1.4);
-    setTimeout(()=>{try{old.disconnect()}catch(e){}},1650)}catch(e){}}
+   old.gain.setValueAtTime(old.gain.value,AC.currentTime);
+   old.gain.linearRampToValueAtTime(0,AC.currentTime+2.2);
+   setTimeout(()=>{try{old.disconnect()}catch(e){}},2400)}catch(e){}}
+  ambStart(musicThemeDef(name).amb);
   return}
- if(time<_musNext)return;
- const def=musicThemeDef(name),st=_musStep++;
- _musNext=time+def.step;
- const f=semi=>def.root*Math.pow(2,semi/12);
- const prog=[0,3,4,1],deg=prog[Math.floor(st/4)%4]%def.scale.length;
- if(st%4===0){ // pad chord + bass anchor
-  musTone(f(def.scale[deg]),def.step/60*4.6,def.wave,def.vol,0,.5);
-  musTone(f(def.scale[(deg+2)%def.scale.length]+12),def.step/60*4.4,'sine',def.vol*.62,0,.6);
-  musTone(f(0)/2,def.step/60*4.8,'sine',def.vol*.95,0,.25)}
- if(def.pulse){ // boss: driving low pulse + tense stab
-  musTone(f(0)/2,.34,'sawtooth',.030);
-  if(st%2===1)musTone(f(def.scale[1]+12),.5,'square',.010,.02)}
- else if(st%2===0){ // gentle melody random-walk on the scale
-  const moves=[-1,0,1,1,2,-2,0,1];
-  _musMel=Math.max(0,Math.min(def.scale.length-1,_musMel+moves[(st*7+3)%8]));
-  musTone(f(def.scale[_musMel]+12),def.step/30,def.wave==='sawtooth'?'triangle':def.wave,def.vol*.8,.02,.06)}
- if(def.bell&&st%8===6) // sparse high bell (town / halls / temple)
-  musTone(f(def.scale[(st+2)%def.scale.length]+24),2.6,'sine',def.bell,.05,.02)}
-
+ const def=musicThemeDef(name);
+ ambStart(def.amb);
+ if(_musNextT<AC.currentTime-.25)_musNextT=AC.currentTime+.05;
+ let guard=0;
+ while(_musNextT<AC.currentTime+.16&&guard++<8){
+  musicScheduleStep(def,_musStep,_musNextT);
+  _musStep++;_musNextT+=60/def.bpm/2}}
 
 // ===== BUILD v81: TILEMAP WORLD (Tiled approach) =====
 // Every region is a Tiled-style tilemap (65x48 tiles of 40px): ground /
@@ -9605,7 +9865,8 @@ function startTrial(id,tier){if(!trialUnlocked(id,tier)||area!=='sealhalls')retu
  say('ECHO TRIAL '+TRIAL_ROMAN[tier]+' — '+cfg.name+' hologram online. Shatter it! AUTO is off — parry the gold flash, dash through strikes.',560);
  return true}
 function endTrialFx(col){meteors=[];bossNova=null;tornadoes=[];projs=[];trial=null;boss=null}
-function trialWin(){if(!trial||!boss)return;const{id,tier}=trial,T=TRIAL_TIERS[tier],cfg=GODS[id];
+function trialWin(){if(!trial||!boss)return;musicStinger('victory'); // v285
+const{id,tier}=trial,T=TRIAL_TIERS[tier],cfg=GODS[id];
  const first=(trialBest[id]||0)<tier;
  if(first)trialBest[id]=tier;
  const cores=T.core+(first?1:0);echoCores+=cores;
@@ -12061,15 +12322,34 @@ let AC=null;function beep(f,d=.12,type='square',v=.05){try{auInit(); // v275 thr
 // impact burst + dust, combo counter, premium procedural WebAudio SFX.
 let MG=null,SG=null,NB=null,_sfxVoices=0; // v275 master -> compressor, SFX gain, voice cap
 function auInit(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
- if(AC.state==='suspended')AC.resume();
- if(!MG){MG=AC.createGain();MG.gain.value=.6;
+ if(AC.state==='suspended'&&!paused&&!(typeof document!=='undefined'&&document.hidden))AC.resume(); // v285 audit
+ if(!MG){MG=AC.createGain();MG.gain.value=.9; // v285 headroom for music+SFX
   const comp=AC.createDynamicsCompressor();
-  comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=8;
-  comp.attack.value=.004;comp.release.value=.18;
+  comp.threshold.value=-16;comp.knee.value=20;comp.ratio.value=6;
+  comp.attack.value=.004;comp.release.value=.22;
   MG.connect(comp);comp.connect(AC.destination);
-  SG=AC.createGain();SG.gain.value=soundOn?1:0;SG.connect(MG);
+  SG=AC.createGain();SG.gain.value=soundVol*.85;SG.connect(MG);
   NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);
-  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}}catch(e){}}
+  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  // v285 music bus: duck (stingers) -> volume -> master; generated-impulse
+  // reverb + filtered feedback delay sends; ambience bed gain.
+  _musBus=AC.createGain();_musBus.gain.value=musicVol*1.0;_musBus.connect(MG);
+  _musDuck=AC.createGain();_musDuck.gain.value=1;_musDuck.connect(_musBus);
+  const irLen=Math.floor(AC.sampleRate*2.4);
+  const ir=AC.createBuffer(2,irLen,AC.sampleRate);
+  for(let ch=0;ch<2;ch++){const cd=ir.getChannelData(ch);
+   for(let i=0;i<irLen;i++)cd[i]=(Math.random()*2-1)*Math.pow(1-i/irLen,2.6)}
+  const verb=AC.createConvolver();verb.buffer=ir;
+  _musVerb=AC.createGain();_musVerb.gain.value=.5;
+  _musVerb.connect(verb);verb.connect(_musDuck);
+  const dl=AC.createDelay(1);dl.delayTime.value=.34;
+  const fb=AC.createGain();fb.gain.value=.32;
+  const df=AC.createBiquadFilter();df.type='lowpass';df.frequency.value=1800;
+  _musDelay=AC.createGain();_musDelay.gain.value=.5;
+  _musDelay.connect(dl);dl.connect(df);df.connect(fb);fb.connect(dl);
+  const dw=AC.createGain();dw.gain.value=.35;df.connect(dw);dw.connect(_musDuck);
+  _ambGain=AC.createGain();_ambGain.gain.value=musicVol;_ambGain.connect(MG);
+  _musApplyVol()}}catch(e){}}
 function tone(f,d,type,vol,slide,delay){if(!AC||!SG||_sfxVoices>=24)return; // v275 voice cap
  const t=AC.currentTime+(delay||0);
  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
@@ -12089,7 +12369,11 @@ function noiseS(d,vol,fl,fh,type,delay){if(!AC||!SG||!NB||_sfxVoices>=24)return;
  _sfxVoices++;s.onended=()=>{_sfxVoices=Math.max(0,_sfxVoices-1);
   try{s.disconnect();f.disconnect();g.disconnect()}catch(e){}};
  s.start(t);s.stop(t+d+.05)}
-function sfx(n){auInit();if(!AC||AC.state!=='running'||!soundOn)return; // v275
+function sfx(n){auInit();if(!AC||AC.state!=='running')return; // v275
+ // v285 audit: stinger is music-channel - plays when MUSIC on even if
+ // SOUND 0%; tone layer below still needs SOUND; both 0% = silent.
+ if(n==='seal'||n==='weak'||n==='levelup'){musicStinger(n);if(!soundOn)return}
+ else if(!soundOn)return;
  // BUILD v141 helpers: flat sprite-game blips/ticks/hits (see hero/relic cases)
  const blips=(notes,step,type,v,d,ratio)=>notes.forEach((f,i)=>
   tone(f,d||.09,type||'square',v||.07,ratio?f*ratio:0,i*step));
@@ -13013,7 +13297,7 @@ function serializeSave(){const byArea={};
   buildSlots:buildSlots.map(b=>b?{...b}:null), // v242
   gear:{...gear},dungeonClears,dungeonState:dungeon?{...dungeon,door:[...dungeon.door]}:null, // v261+v274 dungeon progress survives continue
   echoActiveState:echoActive?{t:echoActive.t,struck:!!echoActive.struck}:null, // v274 mid-echo reload refunds unstruck CD
-  chronicleClaimed:[...chronicleClaimed],envoyWins,musicOn:!!musicOn,soundOn:!!soundOn,coachSeen:{...coachSeen}, // v264+v275
+  chronicleClaimed:[...chronicleClaimed],envoyWins,musicOn:!!musicOn,soundOn:!!soundOn,musicVol,soundVol,coachSeen:{...coachSeen}, // v285 audit un-swallow v264+v275
   story:{seen:{...storySeen},met:{...storyMet}}, // v271 story flags
   sealed:{...sealed},cellBuilt:{...cellBuilt},quest:quest?{...quest}:null,envoyWave,
   templeReturn:templeReturn?{...templeReturn}:null,
@@ -13036,7 +13320,11 @@ function autosave(reason){if((screen!=='play'&&screen!=='ending')||!hero||!P)ret
   saveMeta=s;saveFlashT=150;saveError=false;return true}
  catch(e){saveError=true;saveFlashT=240;return false}}
 addEventListener('pagehide',()=>autosave('exit'));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){autosave('exit');if(screen==='play'||screen==='ending')setPaused(true,'hidden')}}); // BUILD v107
+document.addEventListener('visibilitychange',()=>{ // BUILD v107 + v285 audit ambience duck
+ if(document.hidden){autosave('exit');
+  try{_musSetDucked(true);if(AC&&AC.state==='running')AC.suspend()}catch(e){}
+  if(screen==='play'||screen==='ending')setPaused(true,'hidden')}
+ else if(!paused){try{_musSetDucked(false);auInit()}catch(e){}}});
 function readSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return null;
   const s=JSON.parse(raw);if(!s||s.v!==1)return null;
   if(!HEROES.some(h=>h.id===s.heroId))return null;
@@ -13127,6 +13415,8 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
   try{localStorage.setItem('godhunter-music',musicOn?'1':'0')}catch(e){}}
  if(s.soundOn!==undefined){soundOn=s.soundOn!==false; // v275
   try{localStorage.setItem('godhunter-sound',soundOn?'1':'0')}catch(e){}}
+ if(s.musicVol!==undefined)setMusicVol(Math.max(0,Math.min(1,+s.musicVol||0)),true); // v285
+ if(s.soundVol!==undefined)setSoundVol(Math.max(0,Math.min(1,+s.soundVol||0)),true); // v285
  if(s.coachSeen&&typeof s.coachSeen==='object'){coachSeen={}; // v275
   for(const k of['town','combat','weak','capture'])if(s.coachSeen[k])coachSeen[k]=1;
   try{localStorage.setItem('godhunter-coach',JSON.stringify(coachSeen))}catch(e){}}
@@ -14083,7 +14373,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
  tideWaves=tideWaves.filter(tw=>tw.life>0&&tw.x>-420&&tw.x<W+420&&tw.y>-420&&tw.y<H+420);
  if(sealing||(boss&&boss.weak)){tornadoes=[];tideWaves=[]}
  {const amb=(REGION_STYLE[area]||{}).amb; // BUILD v85 ambient motes per region
-  if(amb&&time%15===0)addPart({x:(window._camX||0)+Math.random()*(viewW/CAM_ZOOM),y:(window._camY||0)+Math.random()*VIEW_H,vx:amb[1],vy:amb[2],l:52,color:amb[0]});musicTick()} // BUILD v111 far view
+  if(amb&&time%15===0)addPart({x:(window._camX||0)+Math.random()*(viewW/CAM_ZOOM),y:(window._camY||0)+Math.random()*VIEW_H,vx:amb[1],vy:amb[2],l:52,color:amb[0]})} // BUILD v111 far view
  updateVarghuls();
  // projectiles
  for(const p of projs){p.x+=p.vx;p.y+=p.vy;if(p.life!==undefined&&--p.life<=0)p.dead=true;
@@ -16590,7 +16880,7 @@ window.__gh={get P(){return P},get hero(){return hero},get boss(){return boss},g
  CHRONICLE,chronicleProgress,chronicleReady,chronicleNext,chronicleClaimable,claimChronicle,chroniclePillText,chronicleRows,
  get chronicleClaimed(){return chronicleClaimed},get envoyWins(){return envoyWins},
  musicThemeName,musicThemeDef,musicTick,toggleMusic,setMusicOn,get musicOn(){return musicOn},get musTheme(){return _musTheme},
- toggleSound,setSoundOn,get soundOn(){return soundOn},get coachSeen(){return coachSeen},chroniclePillText,_pillDir,_hitBtn,guardBurst,queueGuardBurst,updateGuardBursts,get guardBursts(){return _guardBursts},walkPhaseDiv,assetPenetration,collideAssetBody,_solidCandidates,_navPrewarm,get navGridKeys(){return Object.keys(_navGrid)},areaSpriteKeys,_srcForKey,loadAsset,get assetUrl(){return _assetUrl},get imgCache(){return _imgCache},prefetchArea,drawCoach,
+ toggleSound,setSoundOn,get soundOn(){return soundOn},cycleMusicVol,cycleSoundVol,setMusicVol,setSoundVol,musicStinger,get musicVol(){return musicVol},get soundVol(){return soundVol},get musIntensity(){return _musIntensity},get ambKind(){return _ambKind},ambStart,ambStop,setPaused,sfx,get ambDucked(){return _ambDucked},get ambGain(){return _ambGain?_ambGain.gain.value:null},get acState(){return AC?AC.state:null},get musLog(){return _musLog},get coachSeen(){return coachSeen},chroniclePillText,_pillDir,_hitBtn,guardBurst,queueGuardBurst,updateGuardBursts,get guardBursts(){return _guardBursts},walkPhaseDiv,assetPenetration,collideAssetBody,_solidCandidates,_navPrewarm,get navGridKeys(){return Object.keys(_navGrid)},areaSpriteKeys,_srcForKey,loadAsset,get assetUrl(){return _assetUrl},get imgCache(){return _imgCache},prefetchArea,drawCoach,
  get installReady(){return !!_installPrompt},installBtnRect,serializeSave,
  STORY_CHAPTERS,GOD_MEET,get storySeen(){return storySeen},get storyMet(){return storyMet},
  get storyScene(){return storyScene},get storyQueue(){return storyQueue},storyQueueScene,
@@ -16861,7 +17151,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v284 — ECHO TRIAL',480,592);
+ ctx.fillText('BUILD v285 — LIVING MUSIC',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -16912,7 +17202,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v284 — ECHO TRIAL');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v285 — LIVING MUSIC');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -17254,12 +17544,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v284 — ECHO TRIAL · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v285 — LIVING MUSIC · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v284 — ECHO TRIAL · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v285 — LIVING MUSIC · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -17995,6 +18285,7 @@ function loop(ts){requestAnimationFrame(loop);
  if(dt>1000)dt=16.667; // BUILD v107: returning from background never fast-forwards
  if(dt>0&&dt<1000){_frameMs=_frameMs*.92+Math.min(dt,100)*.08;_fps=Math.round(1000/Math.max(1,_frameMs))}
  adaptQuality(); // v124
+ if(!paused)musicTick(); // v285 title/story/play music scheduler
  const nowMs=Date.now();
  // BUILD v107: unattended for 150s in play/ending -> auto-pause (autosaved)
  if(!paused&&(screen==='play'||screen==='ending')&&nowMs-lastInputAt>150000)
