@@ -1,11 +1,11 @@
 # GODHUNTER — Godot Lite
 
-BUILD v264 SYNC (Godot 4.3)
+BUILD v285 SYNC (Godot 4.3)
 
-Zip: `godhunter-godot-lite.zip` — 24,757,278 bytes (23.61 MiB)
-SHA-256: `0a96c01b7d98d5471569144fd8a2b752cb0dc557b36f21b8728d70cfd6f60a20`
+Zip: `godhunter-godot-lite.zip` — 35,429,232 bytes (33.79 MiB)
+SHA-256: `1ba806324787d7952ee785d4d8cf00b561fd56c6de1c6693dc82a2e5d4764f78`
 
-The zip is stored as 10 base64 text parts because the upload
+The zip is stored as 14 base64 text parts because the upload
 connector only accepts UTF-8 text. Reassemble it with:
 
 ```sh
@@ -14,7 +14,8 @@ cat godhunter-godot-lite.zip.b64.part*.txt | base64 -d > godhunter-godot-lite.zi
 
 Then unzip and open `godot-lite/project.godot` in Godot 4.3.
 
-Synced in v264: Sealbound Chronicle quests, situational music,
-SUMMON GUARDS (30s / 60s cooldown), AUTO POTION, AUTO RELIC, far respawns.
+Synced in v285: story, Echo/parry/combo/Intro-Outro, living logo/loading,
+clear crossings, living ground/flora, 8-direction characters, battle feel,
+clear impact, weather, Echo Trial, living music.
 Not yet at full web parity: isometric worlds, dungeon, crafting/gear,
-guard evolution, passport BOOK UI and the clean HUD layout are web-first.
+guard evolution and passport BOOK UI are web-first.
