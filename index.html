@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v278</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v279</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -11358,6 +11358,10 @@ function damageMonster(m,d){if(m.dead||m.hp<=0||m.descendT>0)return;
  // skill blast or a finisher overshooting the 30% seal window cannot
  // delete one of the 3 altar companions before Harper captures it.
  if(m.support)m.hp=Math.max(1,m.hp-d);else m.hp-=d;m.flash=6;addCombo(); // v268 combo counter counts monster hits
+ {const _kl=Math.hypot(m.x-P.x,m.y-P.y)||1,_km=(m.envoy?1.6:m.elite||m.eliteHunt?2.6:m.support?3.6:5.6)*(crit?1.6:1); // v279 knockback scaled by size, gods resist (damageBoss)
+  m.kbx=(m.kbx||0)+(m.x-P.x)/_kl*_km;m.kby=(m.kby||0)+(m.y-P.y)/_kl*_km*.85;
+  m.flinchT=Math.max(m.flinchT||0,m.envoy?3:m.elite||m.eliteHunt?4:7);
+  if(!crit){hitstop=Math.max(hitstop,2);sfx('hit')}} // v279 every connect lands: hitstop + thock, was crit-only
  // v167 pack aggro: hitting one hunting monster rouses its neighbours
  if(m.hunt&&m.hp>0&&!godFightActive()){m.aggroT=900;for(const q of wildMons)if(q!==m&&q.hunt&&Math.hypot(q.x-m.x,q.y-m.y)<420)q.aggroT=Math.max(q.aggroT||0,720)} // v168 pack; v250 never into god fight; v263 neighbours only
  impactFX(m.x+(Math.random()*24-12),m.y-14,crit?'#f59e0b':'#fde68a',crit);
@@ -11463,7 +11467,9 @@ function updateMonsters(){
    if(d>14){vx=dx/d;vy=dy/d;spd=m.hunt?.92:.62;monSetDir(m,dx,dy)}} // v168 hunting patrols actively
   const _ox=m.x,_oy=m.y;
   if(mechSlowT>0&&!m.envoy)spd*=.62; // v262 world-mechanic slow field
-  m.x=Math.max(BARRIER+36,Math.min(W-BARRIER-36,m.x+vx*spd));m.y=Math.max(BARRIER+36,Math.min(H-BARRIER-36,m.y+vy*spd));
+  if(m.flinchT>0)m.flinchT--; // v279 flinch timer
+  m.x=Math.max(BARRIER+36,Math.min(W-BARRIER-36,m.x+vx*spd+(m.kbx||0)));m.y=Math.max(BARRIER+36,Math.min(H-BARRIER-36,m.y+vy*spd+(m.kby||0))); // v279 knockback rides movement, collision below still applies
+  if(m.kbx){m.kbx*=.76;m.kby*=.76;if(Math.abs(m.kbx)<.05){m.kbx=0;m.kby=0}}
   emberfallMonCollide(m,_ox,_oy);{const _r=monBodyR(m);collideAssetBody(m,30,_r[0],_r[1],{x:_ox,y:_oy})} // v237 no asset penetration
   // BUILD v128: step cycle is driven by distance actually travelled
   // (6-frame cycle, one frame per 24px like NPCs), amplitude eases in/out so
@@ -11487,6 +11493,9 @@ function updateMonsters(){
     if(areaGodSealed()&&!wildMons.some(m=>m.eliteHunt))spawnEliteMonster();else spawnOneMonster(true)}} // v134 respawn incl elite
  // companions: follow in formation, auto-attack god / wild monsters
  activeCompanions().forEach((c,i)=>{if(c.atkCd>0)c.atkCd--;if(c.atkT>0)c.atkT--; // v163 attack frames
+  if(c.pendHit&&--c.pendHit.t<=0){const _t=c.pendHit.target;c.pendHit=null; // v279 strike frame connect
+   if(_t===boss&&boss&&!boss.weak){damageBoss(compAtk(c),'guard');fxCrescent(_t.x,_t.y-20,Math.atan2(_t.y-c.y,_t.x-c.x),evoOf(c)?'#fbbf24':'#67e8f9',74+evoOf(c)*22)}
+   else if(_t&&!_t.dead&&_t.hp>0&&wildMons.includes(_t)){damageMonster(_t,(compAtk(c)+2)*(_t.envoy?1.35:1));fxCrescent(_t.x,_t.y-20,Math.atan2(_t.y-c.y,_t.x-c.x),evoOf(c)?'#fbbf24':'#67e8f9',74+evoOf(c)*22)}}
     const target=(boss&&!boss.weak&&Math.hypot(boss.x-P.x,boss.y-P.y)<430?boss:null)||wildMons.filter(m=>(m.hunt||m.envoy)&&!m.descendT).sort((a,b)=>Math.hypot(c.x-a.x,c.y-a.y)-Math.hypot(c.x-b.x,c.y-b.y))[0]||null; // v259 weak/distant god: stand down, fight near hero (envoy war) // v123 never the 3 support; v130 friendly: enemies only, never the hero
   // v256 living follow (Harper: ngikut kayak robot, gak kelihatan
   // hidup): personal slot behind/beside hero with slow wander drift,
@@ -11533,15 +11542,16 @@ function updateMonsters(){
   if(target&&c.atkCd<=0&&Math.hypot(target.x-c.x,target.y-c.y)<128){
    c.atkCd=Math.max(40,78-(c.lv||1)*2-evoOf(c)*7);c.atkT=28;monSetDir(c,target.x-c.x,target.y-c.y); // v256 full attack row (was 18, truncated)
    {const _ad=Math.hypot(target.x-c.x,target.y-c.y)||1;c.lungeT=9;c.lungeVx=(target.x-c.x)/_ad*2.6;c.lungeVy=(target.y-c.y)/_ad*2.6}
-   burst(target.x,target.y-16,'#67e8f9',12,3);ring(c.x,c.y+20,'#67e8f9',54,10,4);sfx('hit');
-   if(target===boss)damageBoss(compAtk(c),'guard');else damageMonster(target,(compAtk(c)+2)*(target.envoy?1.35:1));fxCrescent(target.x,target.y-20,Math.atan2(target.y-c.y,target.x-c.x),evoOf(c)?'#fbbf24':'#67e8f9',74+evoOf(c)*22)}}); // v262
+   c.pendHit={t:11,target}; // v279 damage lands on the strike frame, not at windup start
+   ring(c.x,c.y+20,'#67e8f9',54,10,4)}}); // v262
  // BUILD v101 workers visibly wander/work in the temple home
  if(area==='templehome')templeResidents().forEach((c,i)=>{ // v258 roster waits at temple
   const foe=wildMons.find(m=>m.envoy&&!m.descendT); // v134 workers defend the temple too
   if(foe){if(c.atkCd>0)c.atkCd--;if(c.atkT>0)c.atkT--;const dx=foe.x-c.x,dy=foe.y-c.y,d=Math.hypot(dx,dy)||1; // v163
    if(d>92){c.x+=dx/d*2.5;c.y+=dy/d*2.5;c.phase=(c.phase||0)+2.5/walkPhaseDiv(2.5);c.amp=Math.min(1,(c.amp||0)+.16);monSetDir(c,dx,dy)}
-   else if(c.atkCd<=0){c.atkCd=62;c.atkT=28;monSetDir(c,dx,dy);damageMonster(foe,compAtk(c)*1.25); // v256 full attack row
-    fxCrescent(foe.x,foe.y-18,Math.atan2(dy,dx),'#fbbf24',80);sfx('hit')}return}
+   else if(c.atkCd<=0){c.atkCd=62;c.atkT=28;monSetDir(c,dx,dy);c.pendHit={t:11,target:foe,mul:1.25}} // v279 strike-frame damage
+   if(c.pendHit&&--c.pendHit.t<=0){const _t=c.pendHit.target;c.pendHit=null;
+    if(_t&&!_t.dead&&_t.hp>0&&wildMons.includes(_t)){damageMonster(_t,compAtk(c)*1.25);fxCrescent(_t.x,_t.y-18,Math.atan2(_t.y-c.y,_t.x-c.x),'#fbbf24',80)}}return}
   if(c.x<260||c.x>W-260||c.y<650||c.y>H-260){c.x=1800+i*220;c.y=2400+(i%3)*90}
   c.t=(c.t||0)-1;
   if(c.t<=0){c.t=200+Math.random()*260;
@@ -11569,8 +11579,9 @@ function updateMonsters(){
   if(foe){const dx=foe.x-g.x,dy=foe.y-g.y,d=Math.hypot(dx,dy)||1;
    if(d>96){g.x+=dx/d*2.9;g.y+=dy/d*2.9;g.phase=(g.phase||0)+2.9/walkPhaseDiv(2.9);g.amp=Math.min(1,(g.amp||0)+.18);monSetDir(g,dx,dy)}
    else{g.amp=Math.max(0,(g.amp||0)-.12);
-    if(g.atkCd<=0){g.atkCd=54;g.atkT=28;monSetDir(g,dx,dy);damageMonster(foe,g.atk); // v256 guards play attack row
-     fxCrescent(foe.x,foe.y-22,Math.atan2(dy,dx),'#f59e0b',96);fxShards(foe.x,foe.y-20,'#fde68a',8);sfx('hit')}}}
+    if(g.atkCd<=0){g.atkCd=54;g.atkT=28;monSetDir(g,dx,dy);g.pendHit={t:11,target:foe}} // v279 strike-frame damage
+    if(g.pendHit&&--g.pendHit.t<=0){const _t=g.pendHit.target;g.pendHit=null;
+     if(_t&&!_t.dead&&_t.hp>0&&wildMons.includes(_t)){damageMonster(_t,g.atk);fxCrescent(_t.x,_t.y-22,Math.atan2(_t.y-g.y,_t.x-g.x),'#f59e0b',96);fxShards(_t.x,_t.y-20,'#fde68a',8)}}}}
   else{const dx=g.hx-g.x,dy=g.hy-g.y,d=Math.hypot(dx,dy);
    if(d>18){g.x+=dx/d*1.6;g.y+=dy/d*1.6;g.phase=(g.phase||0)+1.6/walkPhaseDiv(1.6);g.amp=Math.min(1,(g.amp||0)+.14);monSetDir(g,dx,dy)}
    else g.amp=Math.max(0,(g.amp||0)-.1)}}
@@ -11684,7 +11695,8 @@ function drawMonsters(front){const all=wildMons.concat(echoActive?[{...echoActiv
     ctx.beginPath();ctx.ellipse(m.x,feetY,42,14,0,0,6.29);ctx.stroke()} // v123 gold ring = capturable support
    if(m.hunt&&!m.companion)drawFierceAura(m.x,m.y-8,h); // v134 hunting monsters look menacing
    if(m.envoy)drawEnvoy(m);
-   else{drawSprite(elderFr||(fr?fr.img:IMG[key]),m.x+sway,m.y-(elderFr?10:6)+bob,elderFr?h*1.143:h*(fr?fr.hs:1), // v163 cell body 168/192 of cell height, feet on shadow
+   else{const _fl=m.flinchT>0?m.flinchT/7:0; // v279 flinch recoil: body rocks back, settles
+    drawSprite(elderFr||(fr?fr.img:IMG[key]),m.x+sway+(m.kbx||0)*_fl*1.6,m.y-(elderFr?10:6)+bob+(m.kby||0)*_fl*1.6,elderFr?h*1.143:h*(fr?fr.hs:1)*(1-_fl*.07), // v163 cell body 168/192 of cell height, feet on shadow
     (m.dir==='side'||m.dir==='diagdown'||m.dir==='diagup')&&m.face<0,m.flash>0,true, // v278 mirror left diagonals
     (amp<=.25&&!(m.atkT>0))?((m.seed||0)*1.7+(m.hx||m.x)*.013+(m.hy||m.y)*.007):null); // v256 living idle, feet planted
     if(m.templeGuard||(m.companion&&area==='templehome'&&wildMons.some(q=>q.envoy)))
@@ -12914,13 +12926,15 @@ function toggleAuto(force,why){if(screen!=='play')return;
   say('AUTO BATTLE ON — farming monsters for drops + EXP; god sealing stays manual [E].',240)}
  else say(why==='manual'?'AUTO BATTLE OFF — manual control.':'AUTO BATTLE OFF.',170);
  sfx('ui')}
+let _autoTgt=null; // v279 sticky target: no flip-flop between packs
 function autoPickTarget(){let best=null,bd=1e9;
- if(boss&&!boss.weak){best={x:boss.x,y:boss.y,god:true,ref:boss};bd=dist(P,boss)}
+ if(boss&&!boss.weak){best={x:boss.x,y:boss.y,god:true,ref:boss};bd=dist(P,boss);_autoTgt=boss}
   for(const m of wildMons){ // v123 AUTO FARM hunts hunting monsters only, never the 3 support
    if(!m.hunt)continue;
-   const d=Math.hypot(m.x-P.x,m.y-P.y);
+   const d=Math.hypot(m.x-P.x,m.y-P.y)*(m===_autoTgt?.55:1); // v279 current target counts closer
   if(d<bd){bd=d;best={x:m.x,y:m.y,god:false,ref:m}}}
- return best?{...best,d:bd}:null}
+ if(best)_autoTgt=best.ref;else _autoTgt=null;
+ return best?{...best,d:Math.hypot(best.x-P.x,best.y-P.y)}:null}
 function autoDodgeVec(){let ex=0,ey=0,urgent=false,found=false;
  const push=(hx,hy,r,urg)=>{const dx=P.x-hx,dy=P.y-hy,d=Math.hypot(dx,dy)||1;
   if(d<r){const w=(1-d/r)*2.2+.6;ex+=dx/d*w;ey+=dy/d*w;found=true;
@@ -13495,7 +13509,9 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
      const gx2=wp?wp.x:tgt.x,gy2=wp?wp.y:tgt.y;
      const wx=gx2-P.x,wy=gy2-P.y,wl=Math.hypot(wx,wy)||1;
      const ns=navSteer(wx/wl,wy/wl,gx2,gy2);dx=ns.x;dy=ns.y} // v273 progress unstuck
-    else{dx=0;dy=0;setFacing(tx,ty);
+    else{setFacing(tx,ty); // v279 auto keeps feet moving: slow orbit around target, no stop-start statue
+     const _orb=(Math.floor(time/150)%2?1:-1)*.55,_in=td<range*.72?-.35:td>range*.95?.3:0;
+     dx=(-ty/td)*_orb+(tx/td)*_in;dy=(tx/td)*_orb+(ty/td)*_in;
      if(P.atk<=0&&P.cd<=0)atkQueue=16}
     // SKILL the moment it is ready and the target is in skill range
     const skillRange={varkos:430,nyraelle:520,morvain:460}[hero.id];
@@ -13505,8 +13521,9 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
    if(dodge.urgent&&P.dcd<=0&&P.stam>25)autoDash=true}}
  if(townPanel||sealPanel||buildPanel!==null){dx=0;dy=0} // panel open = hero stands still
  const m=Math.hypot(dx,dy);if(m>0){dx/=Math.max(1,m);dy/=Math.max(1,m)}
- if((keys['shift']||btns.dash||autoDash)&&P.dcd<=0&&P.stam>25){if(m===0){const fv=faceVec();dx=fv.x;dy=fv.y}P.dash=10;P.dcd=45;P.stam-=25;autoDash=false;sfx('dash');dust(P.x,P.y+48,8)}
- const atkT0=atkPhase(),atkSlow=P.atk>0&&P.dash<=0?(atkT0<.28?.3:atkT0<.72?.12:.55):1;
+ if((keys['shift']||btns.dash||autoDash)&&P.dcd<=0&&P.stam>25){if(m===0){const fv=faceVec();dx=fv.x;dy=fv.y}P.dash=10;P.dcd=45;P.stam-=25;autoDash=false;if(P.atk>0&&atkPhase()>=.42){P.atk=0;P.stepIn=0} // v279 dash cancels recovery
+  sfx('dash');dust(P.x,P.y+48,8)}
+ const atkT0=atkPhase(),atkSlow=P.atk>0&&P.dash<=0?(atkT0<.22?.5:atkT0<.66?.22:.75):1; // v279 not rooted
  const sp=hero.spd*powerMul('spd')*(P.dash>0?3.2:atkSlow)*(skillT>0?.45:1);
  // gerak alami: akselerasi/pengereman eksponensial, fase animasi dari jarak tempuh
  if(P.vx===undefined){P.vx=0;P.vy=0;P.phase=0}
@@ -13517,6 +13534,9 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
  if(!sealing){const px0=P.x,py0=P.y;P.x+=P.vx;
   if(tileBlocked(P.x,P.y+34))P.x=px0;
   P.y+=P.vy;if(tileBlocked(P.x,P.y+34))P.y=py0}
+ if(P.stepIn>0&&P.atk>0&&atkPhase()>=.16&&!sealing){const _s=Math.min(P.stepIn,P.stepIn*.5+1.4); // v279 step-in ease-out
+   const _nx=P.x+P.atkDx*_s,_ny=P.y+P.atkDy*_s*.85;
+   if(!tileBlocked(_nx,_ny+34)){P.x=_nx;P.y=_ny}P.stepIn-=_s}
  const stepDist=Math.hypot(P.x-ox,P.y-oy);
  window._moving=stepDist*60>8;
  // BUILD v72: walk phase is distance-driven (~8 fps at full speed for
@@ -13591,9 +13611,9 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
  // BUILD v73 attack: buffered input chains swings (mash ATK); a queued
  // press cancels the recover frame, every 3rd chained swing is a finisher.
  const atkHeld=keys['j']||keys['z']||btns.atk;
- if(!sealing&&(atkQueue>0||atkHeld)&&((P.atk<=0&&P.cd<=0)||(atkQueue>0&&P.atk>0&&atkPhase()>=.68)))startAttack(autoAim?autoAim.x:dx,autoAim?autoAim.y:dy);
+ if(!sealing&&(atkQueue>0||atkHeld)&&((P.atk<=0&&P.cd<=0)||(atkQueue>0&&P.atk>0&&atkPhase()>=.60)))startAttack(autoAim?autoAim.x:dx,autoAim?autoAim.y:dy); // v279 chain cancel .60
  // damage lands on the strike frame (phase >= .5), synced with the animation
- if(P.atk>0&&!P.atkHit&&atkPhase()>=.5){P.atkHit=true;
+ if(P.atk>0&&!P.atkHit&&atkPhase()>=.42){P.atkHit=true; // v279 damage on impact frame
   const range=hero.id==='morvain'?190:112;const fin=P.atkStep===2;if(fin)float(P.x,P.y-104,'3-HIT COMBO!','#fbbf24',19); // v268
   const baseA=Math.atan2(P.atkDy,P.atkDx);
   burst(P.x+P.atkDx*74,P.y-8+P.atkDy*74,{varkos:'#e9d5ff',nyraelle:'#67e8f9',morvain:'#c084fc'}[hero.id],fin?18:11,fin?4.2:3.2);
@@ -13831,7 +13851,7 @@ function damageBoss(d,src){if(!boss||boss.weak)return;
  const crit=Math.random()<.12;d*=1+Math.min(combo,12)*.02;if(crit)d*=1.8;boss.hp-=d;boss.flash=7;
  P.energy=Math.min(100,P.energy+9);addCombo();
  hitstop=Math.max(hitstop,crit?4:2);shake=Math.max(shake,crit?10:5);
- boss.vx+=(P.atkDx||P.face)*(crit?3.4:1.8);boss.vy+=(P.atkDy||0)*(crit?2.6:1.4);
+ boss.vx+=(P.atkDx||P.face)*(crit?2.2:1.1);boss.vy+=(P.atkDy||0)*(crit?1.7:.9);boss.flinchT=crit?6:4; // v279 gods resist knockback, still react
  impactFX(boss.x+(Math.random()*30-15),boss.y-10,boss.color,crit);sfx(crit?'crit':'hit');
  if(crit)float(boss.x,boss.y-175,'CRIT!','#fbbf24',26);
  float(boss.x+(Math.random()*44-22),boss.y-95,'-'+Math.round(d),crit?'#fbbf24':'#fde68a',crit?30:21);
@@ -13840,10 +13860,10 @@ function damageBoss(d,src){if(!boss||boss.weak)return;
 // BUILD v73: true 4-frame attack sets ({hero}atk0-3 = windup / strike /
  // impact / recover, RO style matching the walk sprites, side view facing
  // right, flipped when attacking left). Damage lands on the impact frame.
-const ATK_DUR={varkos:24,nyraelle:16,morvain:22};
+const ATK_DUR={varkos:26,nyraelle:17,morvain:24}; // v279 slightly longer cycle, strike lands sooner (DPS ~same)
 function atkPhase(){if(!P||P.atk<=0)return -1;const d=P.atkDur||ATK_DUR[hero.id];return (d-P.atk)/d}
-function atkFrame(){const t=atkPhase();return t<0?-1:t<.28?0:t<.48?1:t<.72?2:3}
-function startAttack(dx,dy){const d=ATK_DUR[hero.id];P.atkDur=d;P.atk=d;P.cd=d+2;P.atkHit=false;atkQueue=0;
+function atkFrame(){const t=atkPhase();return t<0?-1:t<.22?0:t<.42?1:t<.66?2:3} // v279 anticipation/strike/impact/recovery
+function startAttack(dx,dy){const d=ATK_DUR[hero.id];P.atkDur=d;P.atk=d;P.cd=d+1;P.atkHit=false;atkQueue=0;
  tryParry(); // v268 timed ATK parries a flashing enemy strike
  P.atkStep=atkChain%3;atkChain++;atkChainT=55;swingStep=P.atkStep%2;P.atkMul=[1,1.15,1.5][P.atkStep]; // v268 3-hit combo
  // BUILD v74: attack follows facing. Auto-face the god when it is close
@@ -13854,12 +13874,13 @@ function startAttack(dx,dy){const d=ATK_DUR[hero.id];P.atkDur=d;P.atk=d;P.cd=d+2
  else{const fv=faceVec();vx=fv.x;vy=fv.y}
  const vl=Math.hypot(vx,vy)||1;P.atkDx=vx/vl;P.atkDy=vy/vl;
  setFacing(P.atkDx,P.atkDy);P.atkDir=faceDir;
+ P.stepIn=hero.id==='morvain'?10:(P.atkStep===2?24:17); // v279 real step-in, body moves into the strike
  sfx(hero.id==='morvain'?'skillswing':swingStep?'swing2':'swing');dust(P.x,P.y+48,P.atkStep===2?7:3)}
 function atkLungeVec(){const t=atkPhase();if(t<0)return{x:0,y:0};
- const base={varkos:37,nyraelle:33,morvain:27}[hero.id]*(P.atkStep===2?1.18:1);
- let m;if(t<.28)m=-base*.32*(t/.28);
- else if(t<.52){const u=(t-.28)/.24;m=-base*.32+base*1.32*(1-Math.pow(1-u,3))}
- else m=base*Math.pow(1-(t-.52)/.48,1.35);
+ const base={varkos:25,nyraelle:22,morvain:18}[hero.id]*(P.atkStep===2?1.2:1); // v279 body step-in carries the rest
+ let m;if(t<.22)m=-base*.38*(t/.22); // anticipation pull-back
+ else if(t<.46){const u=(t-.22)/.24;m=-base*.38+base*1.38*(1-Math.pow(1-u,3))} // strike snap
+ else m=base*Math.pow(1-(t-.46)/.54,1.35); // recovery settle
  return{x:m*(P.atkDx||P.face),y:m*(P.atkDy||0)*.85}}
 function atkLunge(){return atkLungeVec().x}
 // BUILD v75: Kaelithra attacks in 4 directions like the heroes. She faces
@@ -16445,7 +16466,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v278 — 8-DIRECTION MONSTERS + GUARDS',480,592);
+ ctx.fillText('BUILD v279 — BATTLE FEEL',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -16496,7 +16517,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v278 — 8-DIRECTION MONSTERS + GUARDS');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v279 — BATTLE FEEL');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -16838,12 +16859,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v278 — 8-DIRECTION MONSTERS + GUARDS · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v279 — BATTLE FEEL · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v278 — 8-DIRECTION MONSTERS + GUARDS · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v279 — BATTLE FEEL · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';

@@ -13,7 +13,7 @@
 // that had played it. /darkbound/ requests now bypass this worker
 // entirely, and activate purges any /darkbound/ entries v275 already
 // stored in the stable cache. GODHUNTER chunks keep the stable cache.
-const CACHE_NAME = 'godhunter-v278';
+const CACHE_NAME = 'godhunter-v279';
 const ASSET_CACHE = 'godhunter-assets-v1';
 const PRECACHE = [
   './',
