@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v280</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v281</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -365,7 +365,7 @@ const SKILLS={varkos:{name:'SUNBREAKER QUAKE',desc:'instant spear slam — fissu
  morvain:{name:'VOID STARFALL',desc:'instant void star spears crash down + slow',icon:'skill-void',color:'#c084fc'}};
 // v140: pose long enough to read
 const SKILL_CD=4,SKILL_TIME=.78;let skillMsgT=0,skillDx=0,skillDy=1,skillDir='down',skillTx=0,skillTy=0,skillLock=false,flashT=0,flashColor='#fff',bolts=[],clones=[],vortexes=[],meteors=[],bossNova=null;
-let hitstop=0,combo=0,comboT=0,comboPop=0,swingStep=0,atkQueue=0,atkChain=0,atkChainT=0,rings=[],dusts=[],sparks=[],fxLayers=[],hitMarks=[]; // BUILD v135 layered FX; v280 hitMarks top layer
+let hitstop=0,_hsCd=0,combo=0,comboT=0,comboPop=0,swingStep=0,atkQueue=0,atkChain=0,atkChainT=0,rings=[],dusts=[],sparks=[],fxLayers=[],hitMarks=[]; // BUILD v135 layered FX; v280 hitMarks top layer
 let RPG={lv:1,xp:0,next:100,coins:0},P=null,boss=null,faceDir='down',area='eldermere',showMap=false,showGods=false,godSel=-1,godHover=-1,skillT=0,skillCd=0,skillKind='',bossStun=0,bossSlow=0,walkT=0,stepT=0,projs=[],parts=[],floats=[],wood=0,stone=0,altar=false,cell1=false,cell2=false,altarHp=300,sealing=null,win=false,varghuls=[];let ending=null,ngPlus=0,endingSeen=false,endingChoice=null,playTime=0; // BUILD v106 ending / NG+ state
 const W=5200,H=3800,keys={},trees=[],rocks=[],stones=[]; // BUILD v110: Lumivara-size fields (was 3600x2600 in v109)
 // BUILD v111 FAR CAMERA (Harper: "kamera jauh tapi mengikuti Hero"):
@@ -2027,7 +2027,7 @@ function dungeonBossDown(m){if(!dungeon||dungeon.rewarded)return;
  const coins=Math.round((220+40*sealedCount())*powerMul('coins'));
  const ess=10+Math.floor(sealedCount()/2);
  RPG.coins+=coins;mats.sealdepths=(mats.sealdepths||0)+ess;
- potions.hp+=1;gainXP(260+40*sealedCount());lootDrop(m.x,m.y);
+ potions.hp+=1;gainXP(260+40*sealedCount());lootDrop(m.x-74,m.y-30); // v281 clear of kill loot column
  fxNova(DG.chest[0],DG.chest[1],'#fbbf24',560);
  burst(DG.chest[0],DG.chest[1]-40,'#fde68a',70,5.4);
  ring(DG.chest[0],DG.chest[1]+30,'#fbbf24',190);sfx('levelup');sfx('seal');
@@ -2550,7 +2550,7 @@ function preloadEnvoySprites(){for(const k of['seraphine','seraphineS','seraphin
 function spawnEnvoyWave(){if(!quest||quest.type!=='envoy'||area!=='templehome')return;preloadEnvoySprites();
  if(wildMons.some(m=>m.envoy))return;
  quest.wave++;const n=sealedCount(),count=3+Math.floor(n/3)+(quest.wave>1?1:0);
- quest.need=count;quest.have=0;envoyWave=quest.wave;envoyBannerT=340;
+ quest.need=count;quest.have=0;envoyWave=quest.wave;envoyBannerT=240; // v281 banner clears the fight sooner
  if(!templeGuards.length||quest.wave===1)spawnTempleGuards();
  altarHp=Math.max(altarHp,altarMaxHp());
  const kinds=[['vornath','VORNATH — Spear of Heaven'],['arbiter','THE ARBITER — Judge of Heaven']];
@@ -11333,6 +11333,8 @@ function monSetDir(m,vx,vy){
 // field can be farmed as long as you like.
 function killMonster(m){
  m.dead=true;wildMons=wildMons.filter(q=>q!==m);
+ fxPush(clones,{x:m.x,y:m.y,key:monSpriteKey(m),flip:m.face<0,color:'#fef3c7', // v281 death ghost: silhouette fades, not instant vanish
+  h:m.eliteHunt?172:m.hunt?(m.rare?126:112):m.size||110,l:16,max:16},FX_CAP.clones);
  const gate=monGateLv();
   const xp=Math.round((m.elite?115+gate*6:m.rare?64+gate*5:34+gate*4)*(m.xpMul||1)); // v167 stronger = better loot
  const coins=Math.round((8+Math.random()*14+gate)*(m.rare?2.2:1)*(m.elite?3:1)*powerMul('coins'));
@@ -11340,13 +11342,13 @@ function killMonster(m){
  impactFX(m.x,m.y-18,m.elite?'#f59e0b':m.rare?'#22d3ee':'#84cc16',!!m.elite);
  burst(m.x,m.y-20,m.elite?'#fbbf24':m.rare?'#67e8f9':'#a3e635',38,5.2);
  ring(m.x,m.y+16,'#fbbf24',118,16,5);shake=Math.max(shake,m.elite?9:4);sfx(m.elite?'boom':'hit');
-  float(m.x,m.y-104,'+'+coins+' coins','#fde68a',15);
+  float(m.x+62,m.y-124,'+'+coins+' coins','#fde68a',15); // v281 loot column, clear of damage number
  const mat=MATS[area]||'Void Fragment';
   const dropN=area==='sealdepths'?(m.dungeonBoss?6:m.elite?4:2):m.hunt?(m.huntType===2?2:1):m.elite?3:2; // v261 essence-rich dungeon
  if(dropN){mats[area]=(mats[area]||0)+dropN;
-   float(m.x,m.y-84,'+'+dropN+' '+mat,'#67e8f9',16);questProgress('gather',dropN)}
- if(Math.random()<.35){if(Math.random()<.5){wood++;float(m.x,m.y-64,'+1 wood','#a3e635',14)}
-  else{stone++;float(m.x,m.y-64,'+1 stone','#d6d3d1',14)}questProgress('gather',1)}
+   float(m.x+62,m.y-100,'+'+dropN+' '+mat,'#67e8f9',16);questProgress('gather',dropN)}
+ if(Math.random()<.35){if(Math.random()<.5){wood++;float(m.x+62,m.y-76,'+1 wood','#a3e635',14)}
+  else{stone++;float(m.x+62,m.y-76,'+1 stone','#d6d3d1',14)}questProgress('gather',1)}
   gainXP(xp);townQuestProgress('hunt',area);if(m.hunt)questProgress('surge',1); // v134 surge quest
  if(m.hunt)monRespawn=Math.min(monRespawn||huntRespawnDelay(),huntRespawnDelay());
  if(m.dungeonBoss)dungeonBossDown(m)} // v261 warden chest reward
@@ -11361,18 +11363,18 @@ function damageMonster(m,d){if(m.dead||m.hp<=0||m.descendT>0)return;
  {const _kl=Math.hypot(m.x-P.x,m.y-P.y)||1,_km=(m.envoy?1.6:m.elite||m.eliteHunt?2.6:m.support?3.6:5.6)*(crit?1.6:1); // v279 knockback scaled by size, gods resist (damageBoss)
   m.kbx=(m.kbx||0)+(m.x-P.x)/_kl*_km;m.kby=(m.kby||0)+(m.y-P.y)/_kl*_km*.85;
   m.flinchT=Math.max(m.flinchT||0,m.envoy?3:m.elite||m.eliteHunt?4:7);
-  if(!crit){hitstop=Math.max(hitstop,2);sfx('hit')}} // v279 every connect lands: hitstop + thock, was crit-only
+  if(!crit){hitStop(2);sfx('hit')}} // v279+v281 every connect lands: hitstop + thock, was crit-only
  // v167 pack aggro: hitting one hunting monster rouses its neighbours
  if(m.hunt&&m.hp>0&&!godFightActive()){m.aggroT=900;for(const q of wildMons)if(q!==m&&q.hunt&&Math.hypot(q.x-m.x,q.y-m.y)<420)q.aggroT=Math.max(q.aggroT||0,720)} // v168 pack; v250 never into god fight; v263 neighbours only
  impactFX(m.x+(Math.random()*24-12),m.y-14,crit?'#f59e0b':'#fde68a',crit);
- if(crit){float(m.x,m.y-118,'CRIT!','#fbbf24',27);hitstop=Math.max(hitstop,3);shake=Math.max(shake,6);sfx('crit')}
+ if(crit){float(m.x-14,m.y-142,'CRIT!','#fbbf24',27);hitStop(3);shake=Math.max(shake,6);sfx('crit')}
  float(m.x+(Math.random()*36-18),m.y-72,'-'+Math.round(d),crit?'#fbbf24':'#ffffff',crit?30:21);
  if(m.hp<=m.maxhp*.3&&!m.counted){m.counted=true; // exhausted once
   if(m.envoy){wildMons=wildMons.filter(q=>q!==m);m.dead=true;
    fxPillar(m.x,m.y+40,'#fde68a',760,90,70);fxFeathers(m.x,m.y-40,30,'#fff7d6');fxNova(m.x,m.y,'#fbbf24',300);
    burst(m.x,m.y,'#ffe9a3',46,4.6);ring(m.x,m.y,'#fbbf24',130);sfx('boom');
-   float(m.x,m.y-120,m.name.split(' —')[0]+' BANISHED TO HEAVEN!','#fde68a',20);
-   gainXP(70+14*sealedCount());lootDrop(m.x,m.y);questProgress('envoy',1);return}
+   float(m.x,m.y-150,m.name.split(' —')[0]+' BANISHED TO HEAVEN!','#fde68a',20); // v281 clear of loot/damage
+   gainXP(70+14*sealedCount());lootDrop(m.x+66,m.y-14);questProgress('envoy',1);return}
   if(m.elite){gainXP(60+12*sealedCount());lootDrop(m.x,m.y);
    float(m.x,m.y-96,'ELITE BROKEN!','#fbbf24',20)}
    questProgress('exhaust',1);
@@ -11396,11 +11398,12 @@ function tryMinorSeal(){ // v123: ONLY the 3 support monsters can be sealed
   if(h){say(h.name+' is a hunting monster — it cannot be sealed. Finish it for '+(MATS[area]||'material')+' + EXP!',240);return true}
   return false}
  wildMons=wildMons.filter(q=>q!==m);
+ fxPush(clones,{x:m.x,y:m.y,key:monSpriteKey(m),flip:m.face<0,color:'#a5f3fc',h:m.rare?126:104,l:18,max:18},FX_CAP.clones); // v281 captured body fades into the seal, not vanish
  const party=summonGuards().length<3; // v258 roster slot
  captured.push({friendly:true,id:m.id,name:m.name.replace(/^ELITE /,''),species:m.name.replace(/^ELITE /,''), // v130 friendly forever
   role:m.role,job:m.job,x:P.x,y:P.y,dir:'down',face:1,atkCd:0,phase:0,
   lv:m.elite?1+Math.floor(sealedCount()/3):1,xp:0,active:party,summoned:false,rare:!!m.rare,elite:!!m.elite,seed:Math.random()*40}); // v256 idle seed, v259 not in live summon
- burst(m.x,m.y,'#67e8f9',50,4);ring(m.x,m.y,'#67e8f9',150);sfx('seal');fxSheet('chainseal',m.x,m.y-24,430,0); // v221
+ burst(m.x,m.y,'#67e8f9',50,4);ring(m.x,m.y,'#67e8f9',150);sfx('seal');fxSheet('chainseal',m.x,m.y-24,360,0,.55,'front'); // v221+v281 minor seal
  gainXP(m.elite?110:m.rare?90:55);questProgress('capture',1);
   say(m.name+' SEALED with the Minor Seal! '+(party?(summonT>0?'It joins your SUMMON GUARDS for the next summon.':'It joins your SUMMON GUARDS - tap the paw button or [X] to call it for '+SUMMON_DUR+'s.'):'Your guard roster is full, so it will work at your temple ('+m.job+').')+' Manage guards with the GUARDS icon. ('+captured.length+' captured)',420);
  autosave('capture');return true} // v123 support does not respawn this visit
@@ -12024,7 +12027,7 @@ function drawSfx219(layer){if(!sfx219Fx.length)return; // v280 back=skill sheets
   const w=f.size*grow;
   const peak=(fr>=3&&fr<=7)?.68:1; // v280 bright frames dipped: no whiteout over the monster
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);
-  ctx.globalAlpha=(f.t>f.life-5?(f.life-f.t)/5:1)*(layer==='front'?.8:.6)*peak*(f.alpha===undefined?1:f.alpha);
+  ctx.globalAlpha=(f.t>f.life-5?(f.life-f.t)/5:1)*(layer==='front'?.62:.6)*peak*(f.alpha===undefined?1:f.alpha);
   ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);ctx.restore()}
  ctx.restore();ctx.globalAlpha=1}
 function updateSfx219(){for(const f of sfx219Fx)f.t++;
@@ -12601,8 +12604,10 @@ function dust(x,y,n){for(let i=0;i<(n||6);i++)fxPush(dusts,{x:x+(Math.random()*3
  y:y+(Math.random()*8-4),vx:Math.random()*1.6-.8,vy:-.3-Math.random()*.7,
  r:5+Math.random()*8,l:26+Math.random()*18},FX_CAP.dusts)}
 // v280 impact marks: drawn ABOVE all skill FX, under damage numbers
-function addHitMark(x,y,color,crit){if(hitMarks.length>24)hitMarks.shift();
- hitMarks.push({x,y,color,crit:!!crit,t:0,life:crit?16:13,rot:Math.random()*6.28})}
+function addHitMark(x,y,color,crit){ // v281 merge marks landing on the same body
+ for(const h of hitMarks)if(Math.hypot(h.x-x,h.y-y)<54){h.t=0;h.crit=h.crit||!!crit;h.color=color;return}
+ if(hitMarks.length>14)hitMarks.shift();
+ hitMarks.push({x,y,color,crit:!!crit,t:0,life:crit?13:10,rot:Math.random()*6.28})}
 function drawPartsPass(boomOnly){ctx.save();ctx.globalCompositeOperation='lighter';
  for(const p of parts){if(!inView(p.x,p.y,260))continue;if((p.shape==='boom')!==boomOnly)continue; // v280
   if(p.shape==='boom'){const bp=1-p.l/(p.max||16),bs=(p.sz||60)*(.35+bp*1.5); // v203 explosion core
@@ -12628,7 +12633,7 @@ function drawPartsPass(boomOnly){ctx.save();ctx.globalCompositeOperation='lighte
  ctx.restore();ctx.globalAlpha=1}
 function drawHitMarks(){for(const h of hitMarks){if(!inView(h.x,h.y,160))continue;
   const u=h.t/h.life,pop=h.t<3?.55+h.t*.3:1.15-u*.25; // snap in, settle, fade
-  const R=(h.crit?64:46)*pop;
+  const R=(h.crit?50:36)*pop; // v281 body stays visible around the mark
   ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.rot+h.t*.05);
   ctx.globalAlpha=Math.min(1,(1-u)*2.2);
   const star=(r,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
@@ -12640,11 +12645,11 @@ function drawHitMarks(){for(const h of hitMarks){if(!inView(h.x,h.y,160))continu
   ctx.strokeStyle='rgba(24,8,2,.75)';ctx.lineWidth=5;ctx.lineCap='round';
   for(let i=0;i<4;i++){const a=i*Math.PI/2+.5;
    ctx.beginPath();ctx.moveTo(Math.cos(a)*R*.9,Math.sin(a)*R*.9);
-   ctx.lineTo(Math.cos(a)*R*1.55,Math.sin(a)*R*1.55);ctx.stroke()}
+   ctx.lineTo(Math.cos(a)*R*1.38,Math.sin(a)*R*1.38);ctx.stroke()}
   ctx.strokeStyle='#ffffff';ctx.lineWidth=2.6;
   for(let i=0;i<4;i++){const a=i*Math.PI/2+.5;
    ctx.beginPath();ctx.moveTo(Math.cos(a)*R*.9,Math.sin(a)*R*.9);
-   ctx.lineTo(Math.cos(a)*R*1.55,Math.sin(a)*R*1.55);ctx.stroke()}
+   ctx.lineTo(Math.cos(a)*R*1.38,Math.sin(a)*R*1.38);ctx.stroke()}
   ctx.restore()}ctx.globalAlpha=1}
 function impactFX(x,y,color,crit){ // v203 damage explosion
  addHitMark(x,y,color,crit); // v280 the touch itself, top layer
@@ -13118,7 +13123,7 @@ function burst(x,y,color,n=16,sp=3){n=Math.max(2,Math.round(n*Q.fxMul));for(let 
 function float(x,y,t,color='#fff',sz=16){ // v203 chunky popping damage numbers (arc + gravity + tilt)
  const dmg=/^-\d/.test(String(t)),crit=sz>=28||String(t).indexOf('CRIT')===0;
  const life=dmg?54:46;
- fxPush(floats,{x,y,t:String(t),color,sz:dmg?Math.max(sz,crit?48:34):(crit?Math.max(sz,42):sz),l:life,max:life,dmg,crit,
+ fxPush(floats,{x,y,t:String(t),color,sz:dmg?Math.max(sz,crit?42:30):(crit?Math.max(sz,38):sz),l:life,max:life,dmg,crit,
   vx:dmg?(Math.random()*2.6-1.3):(Math.random()*.8-.4),vy:dmg?-3.6-Math.random()*.9:-1.5,
   rot:dmg?(Math.random()*.22-.11):0,vr:dmg?(Math.random()*.012-.006):0},FX_CAP.floats)}
 // BUILD v92 EASY SEAL: the golden zone is twice as wide (r 24-80, was
@@ -13173,12 +13178,11 @@ function trySealOrBuild(){
   if(area==='templehome'&&(dist(P,templePoint())<300||P.y<700)){buildTempleCell();return}
 }
 function trySealHit(){if(!sealing||sealing.hold>0)return;const r=sealing.r;
- if(sealInGold(r)){sealing.n++;sfx('seal');fxSheet('chainseal',boss.x,boss.y-40,640,0); // v221 chain slam
+ if(sealInGold(r)){sealing.n++;sfx('seal');fxSheet('chainseal',boss.x,boss.y-40,520,0,.5,'front'); // v221+v281 god readable inside chains
   bolt(P.x,P.y-30,boss.x,boss.y-30,'#c084fc',7,20);bolt(P.x,P.y-30,boss.x,boss.y-30,'#fbbf24',3,20);
-  fxNova(boss.x,boss.y,'#a855f7',360);flashT=Math.max(flashT,7);flashColor='#c084fc';
+  fxNova(boss.x,boss.y,'#a855f7',300);flashT=Math.max(flashT,6);flashColor='#c084fc';
   shake=Math.max(shake,10);hitstop=Math.max(hitstop,4);sealPulse=22;
-  float(boss.x,boss.y-175,'CHAIN '+sealing.n+' / '+sealing.need+'!','#e9d5ff',28);
-  burst(boss.x,boss.y-20,'#fbbf24',26,5);
+    burst(boss.x,boss.y-20,'#fbbf24',26,5);
   if(sealing.n>=sealing.need)finishSeal();else{sealing.r=SEAL_R0;sealing.hold=18}}
  else sealSlip(false)}
 // BUILD v90 SPECTACULAR SEALING: every chain success wraps another
@@ -13191,17 +13195,17 @@ function finishSeal(){const id=boss.id,cfg=GODS[id]||{color:'#c084fc',name:id.to
  boss.weak=true;boss.atkState='idle';boss.vx=0;boss.vy=0;
  meteors=[];bossNova=null;tornadoes=[];
  bolt(P.x,P.y-30,boss.x,boss.y-40,'#e9d5ff',9,30);bolt(P.x,P.y-30,boss.x,boss.y-40,'#fbbf24',4,30);
- fxNova(boss.x,boss.y,'#a855f7',640);fxPillar(boss.x,boss.y+50,'#c084fc',860,80,72);
- fxSheet('chainseal',boss.x,boss.y-40,840,0); // v221 chains close
- flashT=Math.max(flashT,12);flashColor='#e9d5ff';
+ fxNova(boss.x,boss.y,'#a855f7',480);fxPillar(boss.x,boss.y+50,'#c084fc',860,80,58);
+ fxSheet('chainseal',boss.x,boss.y-40,650,0,.5,'front'); // v221+v281
+ flashT=Math.max(flashT,8);flashColor='#e9d5ff';
  guncang(12);sfx('seal');sfx('roar');sfx('boom');
  say('THE CHAINS CLOSE — '+cfg.name+' IS BEING SEALED INTO THE VOID ORB!',240)}
 function completeSeal(){const id=sealCapture.id,cfg=sealCapture.cfg,wasEscape=!!sealCapture.escape;
  sealCapture=null;
- fxSheet('chainseal',boss.x,boss.y-40,900,0); // v221+v223 seal emblem slam
+ fxSheet('chainseal',boss.x,boss.y-40,720,0,.55,'front'); // v221+v223+v281
  burst(boss.x,boss.y-40,cfg.color,80,5.4);burst(boss.x,boss.y-40,'#c084fc',50,4);
  burst(boss.x,boss.y-40,'#ffffff',30,6);
- guncang(16);hitstop=8;flashT=Math.max(flashT,16);flashColor='#e9d5ff'; // v154 shake tepat sebelum segel tersimpan
+ guncang(16);hitstop=8;flashT=Math.max(flashT,10);flashColor='#e9d5ff'; // v154 shake tepat sebelum segel tersimpan
  sfx('seal');sfx('boom');ring(boss.x,boss.y,'#c084fc',230);
  ring(boss.x,boss.y,cfg.color,160,20,7);dust(boss.x,boss.y+70,16);
  fxPillar(boss.x,boss.y+50,cfg.color,900,90,80);fxNova(boss.x,boss.y,cfg.color,620);fxShards(boss.x,boss.y-40,cfg.color,36);fxFeathers(boss.x,boss.y-160,20,cfg.light||'#fff');
@@ -13406,14 +13410,14 @@ function tryParry(){if(!P||sealing)return false;
   P.inv=Math.max(P.inv,40);P.energy=Math.min(100,(P.energy||0)+22);parryFlashT=26;
   float(P.x,P.y-122,'PARRY!','#fbbf24',30);
   float(boss.x,boss.y-150,'STAGGERED','#fde68a',19);
-  fxSheet('chainseal',boss.x,boss.y-40,520,0);
+  fxSheet('chainseal',boss.x,boss.y-40,440,0,.5,'front'); // v281 parry chains, god readable
   fxCrescent(P.x,P.y-24,Math.atan2(boss.y-P.y,boss.x-P.x),'#fbbf24',150);
   ring(P.x,P.y+30,'#fbbf24',140,18,7);burst(boss.x,boss.y-40,'#fde68a',44,4.8);
   hitstop=Math.max(hitstop,7);shake=Math.max(shake,10);sfx('crit');sfx('seal');
   return true}
  return false}
 function hurtP(d,src){if(P.dash>0)perfectDodge(src||boss||P); // v274 god slash/projectile/meteor/nova/envoy strikes count too, not only monster lunge
- if(P.inv>0||P.dash>0)return;if(boss&&boss.dmgMul)d*=boss.dmgMul;P.hp-=d;P.inv=35;shake=Math.max(shake,10);hitstop=Math.max(hitstop,5);combo=0;comboT=0;sfx('hurt');impactFX(P.x,P.y-10,'#f87171',false);{const kb=src||boss;if(kb){const l=Math.hypot(P.x-kb.x,P.y-kb.y)||1;P.x+=(P.x-kb.x)/l*34;P.y+=(P.y-kb.y)/l*34}} // v167 monster hits shove the hero
+ if(P.inv>0||P.dash>0)return;if(boss&&boss.dmgMul)d*=boss.dmgMul;P.hp-=d;P.inv=35;shake=Math.max(shake,10);hitStop(3);combo=0;comboT=0;sfx('hurt');impactFX(P.x,P.y-10,'#f87171',false);{const kb=src||boss;if(kb){const l=Math.hypot(P.x-kb.x,P.y-kb.y)||1;P.x+=(P.x-kb.x)/l*34;P.y+=(P.y-kb.y)/l*34}} // v167 monster hits shove the hero
  try{navigator.vibrate&&navigator.vibrate(35)}catch(e){} // v225 restored: was swallowed into comment above
  float(P.x,P.y-80,'-'+Math.round(d),'#f87171',20);
  if(P.hp<=0){P.hp=P.maxhp*.6;
@@ -13670,7 +13674,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
   if(hero.id==='morvain')projs.push({x:P.x+P.atkDx*46,y:P.y-14+P.atkDy*46,vx:P.atkDx*10,vy:P.atkDy*10,friendly:true,vis:true,color:'#c084fc',dmg:0,r:11});
   const vg=area==='eldermere'?nearestVarghul(range+34):null;
   for(const m of wildMons)if(inCone(m.x,m.y,range+40))damageMonster(m,hero.dmg*P.atkMul);
-   if(boss&&inCone(boss.x,boss.y,range+55)){damageBoss(hero.dmg*P.atkMul);if(fin){hitstop=Math.max(hitstop,7);shake=Math.max(shake,11);ring(boss.x,boss.y,'#fbbf24',130)}}
+   if(boss&&inCone(boss.x,boss.y,range+55)){damageBoss(hero.dmg*P.atkMul);if(fin){hitStop(7,true);shake=Math.max(shake,11);ring(boss.x,boss.y,'#fbbf24',130)}}
   else if(vg&&inCone(vg.x,vg.y,range+34)){damageVarghul(vg,hero.dmg*P.atkMul)}
   else if(area==='eldermere'){let hit=false;for(const t of trees)if(inCone(t.x,t.y,96)){wood++;questProgress('gather',1);float(t.x,t.y-30,'+1 wood','#a3e635');impactFX(t.x,t.y,'#65a30d',false);sfx('hit');hitstop=Math.max(hitstop,2);addCombo();hit=true;break}
    if(!hit)for(const r of rocks)if(inCone(r.x,r.y,96)){stone++;questProgress('gather',1);float(r.x,r.y-30,'+1 stone','#d6d3d1');impactFX(r.x,r.y,'#a8a29e',false);sfx('hit');hitstop=Math.max(hitstop,2);addCombo();break}}
@@ -13880,7 +13884,8 @@ function fireSkill(){const sk=SKILLS[skillKind]||SKILLS[hero.id];
   if(bossInSkill(470)){bossSlow=200;damageBoss(28);
    0/*v280 no stacked hit label*/}
   skillHitMonsters(470,20)}}
-function gainXP(n){n=Math.round(n*powerMul('xp'));RPG.xp+=n;float(P.x,P.y-70,'+'+n+' XP','#4ade80');
+function gainXP(n){n=Math.round(n*powerMul('xp'));RPG.xp+=n;
+ float(P.x,P.y-70-floats.filter(f=>/ XP$/.test(f.t)).length*25,'+'+n+' XP','#4ade80'); // v281 stacked XP gains never overlap
  compGainXP(Math.round(n*.6)); // BUILD v101 companions level beside you
  let leveled=false;
  while(RPG.xp>=RPG.next){RPG.xp-=RPG.next;RPG.lv++;RPG.next=Math.round(80*Math.pow(RPG.lv,1.35));leveled=true;
@@ -13900,7 +13905,7 @@ function damageBoss(d,src){if(!boss||boss.weak)return;
  d*=powerMul('dmg');if(boss.ward)d*=.65; // BUILD v101 god powers + level ward
  const crit=Math.random()<.12;d*=1+Math.min(combo,12)*.02;if(crit)d*=1.8;boss.hp-=d;boss.flash=7;
  P.energy=Math.min(100,P.energy+9);addCombo();
- hitstop=Math.max(hitstop,crit?4:2);shake=Math.max(shake,crit?10:5);
+ hitStop(crit?4:2);shake=Math.max(shake,crit?10:5); // v281
  boss.vx+=(P.atkDx||P.face)*(crit?2.2:1.1);boss.vy+=(P.atkDy||0)*(crit?1.7:.9);boss.flinchT=crit?6:4; // v279 gods resist knockback, still react
  impactFX(boss.x+(Math.random()*30-15),boss.y-10,boss.color,crit);sfx(crit?'crit':'hit');
  if(crit)float(boss.x,boss.y-175,'CRIT!','#fbbf24',26);
@@ -15221,7 +15226,8 @@ function drawSkillNames(){for(const f of fxLayers){if(f.kind!=='mhfx'||!f.name)c
   ctx.strokeText(f.name+'!',0,0);ctx.fillStyle='#ffffff';ctx.fillText(f.name+'!',0,0);
   ctx.fillStyle=f.color;ctx.globalAlpha*=.55;ctx.fillText(f.name+'!',0,-2);
   ctx.restore()}ctx.globalAlpha=1}
-function updateFxLayers(){for(const f of fxLayers)f.life--;fxLayers=fxLayers.filter(f=>f.life>0);
+function hitStop(n,force){if(force||_hsCd<=0){hitstop=Math.max(hitstop,n);_hsCd=20}} // v281 coalesce: pack hits do not re-freeze every frame
+function updateFxLayers(){if(_hsCd>0)_hsCd--;for(const f of fxLayers)f.life--;fxLayers=fxLayers.filter(f=>f.life>0);
  if(envoyBannerT>0)envoyBannerT--;if(relicCd>0)relicCd=Math.max(0,relicCd-1/60)}
 function drawFxLayers(){for(const f of fxLayers){if(!inView(f.x,f.y,760))continue;
   const p=1-f.life/f.max,a=Math.min(1,p*6,f.life/14);
@@ -15856,13 +15862,13 @@ function bagTap(p){const g=bookGeom();
   if(inB({x:R.x+146,y:R.y+440,w:118,h:26})){upgradeRelic(r.id);return}
   if(inB({x:R.x+274,y:R.y+440,w:76,h:26})){showBag=false;_bookWas=false;tryRelicSkill();return}}}
 function drawEnvoyBanner(){if(envoyBannerT<=0||screen!=='play')return;
- const a=Math.min(1,envoyBannerT/40,(340-envoyBannerT)/24+ .2);
- ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.translate(480,150);
- ctx.fillStyle='rgba(40,6,6,.88)';ctx.beginPath();ctx.roundRect(-340,-46,680,92,14);ctx.fill();
+ const a=Math.min(1,envoyBannerT/36); // v281 fade out only
+ ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.translate(480,134);
+ ctx.fillStyle='rgba(40,6,6,.88)';ctx.beginPath();ctx.roundRect(-330,-38,660,76,14);ctx.fill();
  ctx.strokeStyle='#fbbf24';ctx.lineWidth=3;ctx.stroke();
  ctx.strokeStyle='rgba(252,165,165,.8)';ctx.lineWidth=1.4;
- ctx.beginPath();ctx.roundRect(-330,-37,660,74,10);ctx.stroke();
- ctx.textAlign='center';ctx.fillStyle='#fde68a';ctx.font='bold 30px Georgia';
+ ctx.beginPath();ctx.roundRect(-320,-30,640,60,10);ctx.stroke();
+ ctx.textAlign='center';ctx.fillStyle='#fde68a';ctx.font='bold 26px Georgia';
  ctx.fillText('⚠ HEAVENLY ENVOY ATTACK ⚠',0,-6);
  ctx.font='bold 16px Georgia';ctx.fillStyle='#fff7ed';
  ctx.fillText(area==='templehome'?'Defend the altar — temple guards fight beside you, SUMMON [X] calls yours!':
@@ -16528,7 +16534,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v280 — CLEAR IMPACT',480,592);
+ ctx.fillText('BUILD v281 — CLEAR BATTLE',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -16579,7 +16585,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v280 — CLEAR IMPACT');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v281 — CLEAR BATTLE');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -16921,12 +16927,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v280 — CLEAR IMPACT · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v281 — CLEAR BATTLE · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v280 — CLEAR IMPACT · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v281 — CLEAR BATTLE · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -17175,8 +17181,8 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    if(ondWater)drawOndrelleWater(drawX,drawY,capScale,ondInten,true); // BUILD v122 front layer
    ctx.restore();ctx.globalAlpha=1;
    if(sealCapture){const orbR=26+capP*104;
-    drawGlow(boss.x,boss.y-6-capP*76,orbR,'#c084fc',.85);
-    drawGlow(boss.x,boss.y-6-capP*76,orbR*.55,'#ffffff',.8)}}
+    drawGlow(boss.x,boss.y-6-capP*76,orbR,'#c084fc',.5); // v281 shrinking god visible in orb
+    drawGlow(boss.x,boss.y-6-capP*76,orbR*.55,'#ffffff',.42)}}
   if(sealing||sealCapture)drawSealChains();
   if(boss.id!=='seraphine'&&boss.atkState==='strike'){const sw=(22-boss.atkT)/22;
    if(sw<.9){const base=Math.atan2(boss.atkDy,boss.atkDx);
@@ -17215,13 +17221,14 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
      ctx.drawImage(glowSprite(i?sk.color:'#ffffff'),
       P.x+ox+skillDx*td-sz,P.y-16+oy+skillDy*td-sz,sz*2,sz*2)}}
    ctx.globalAlpha=1}
-  if(!(P.inv>0&&Math.floor(time/4)%2===0)){ctx.save();
+  {ctx.save(); // v281 hero stays visible while hurt (translucent blink, not vanish)
    {const lv=atkLungeVec(),cl=skillT>0?(skillT/SKILL_TIME)*30:0;ctx.translate(P.x+lv.x+skillDx*cl,P.y+60+lv.y+skillDy*cl*.85-(skillT>0?16:0))};
    ctx.scale((P.dash>0?1.16:1)*(skillT>0?1.13:1),sq*(P.dash>0?.9:1)*(skillT>0?1.13:1));ctx.translate(-P.x,-(P.y+60));
    if(skillT>0)drawGlow(P.x,P.y-6,105,SKILLS[skillKind]?SKILLS[skillKind].color:'#a855f7',.6);
    {const sprKey=heroSpriteKey(),spr=IMG[sprKey];
    const sprH=sprKey.indexOf('atk')>=0?{varkos:124,nyraelle:118,morvain:126}[hero.id]:104;
-   drawSprite(spr,P.x,P.y+8,sprH,P.face<0&&faceDir!=='down'&&faceDir!=='up',false,true,moving||P.atk>0?null:0);ctx.restore();drawHeroSkillAura(); // v277 diag mirror // v140/v203 idle breath
+   ctx.globalAlpha=(P.inv>0&&Math.floor(time/4)%2===0)?.75:1; // v281
+   drawSprite(spr,P.x,P.y+8,sprH,P.face<0&&faceDir!=='down'&&faceDir!=='up',P.inv>31,true,moving||P.atk>0?null:0);ctx.globalAlpha=1;ctx.restore();drawHeroSkillAura(); // v277 diag mirror // v140/v203 idle breath
    if(!moving&&P.atk<=0&&skillT<=0)for(let i=0;i<4;i++){const ma=time/46+i*1.57,ms=6+2*Math.sin(time/11+i*2);
     ctx.globalAlpha=.35+.3*Math.sin(time/13+i*1.7);
     ctx.drawImage(glowSprite(SKILLS[hero.id].color),P.x+Math.cos(ma)*44-ms,P.y-18+Math.sin(ma)*30-ms,ms*2,ms*2)}ctx.globalAlpha=1;
@@ -17322,7 +17329,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  ctx.textAlign='center';
  for(const f of floats){if(!inView(f.x,f.y,200))continue;const age=(f.max||46)-f.l;
   // v203 elastic pop: overshoot -> settle, like the reference battle numbers
-  const pop=age<5?1.75-age*.17:age<10?.9+(age-5)*.02:1;
+  const pop=age<5?1.38-age*.08:age<10?.98+(age-5)*.004:1; // v281 readable, not body-sized
   const fs=Math.round((f.sz||16)*pop);
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot||0);
   ctx.globalAlpha=Math.min(1,f.l/13);
