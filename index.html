@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v276</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v278</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -166,7 +166,12 @@ function _pqPump(){
   delete _pqSet[k];if(_imgCache[k])_startImg(k)}
  while(!_pq[2].length&&!_pq[1].length&&!_hiInflight&&_inflight<3&&_pq[0].length){
   const k=_pq[0].shift();delete _pqSet[k];if(_imgCache[k])_startImg(k)}}
-function _srcForKey(k){return SRC[k]||((k.indexOf('g276-')===0||k.indexOf('f276-')===0)?'assets/'+k+'.webp':(k.indexOf('hunt_')===0?'assets/hunt-'+k.slice(5)+'.webp':k.indexOf('mon_')===0?'assets/spr-'+k+'.webp':k.indexOf('prop_')===0?'assets/prop-'+k.slice(5)+'.webp':null))}
+function _srcForKey(k){if(SRC[k])return SRC[k];
+ // BUILD v277 diagonal chunks: god SheetDD/SheetDU + hero walkDD/DU atkDD/DU/D/U
+ let m=k.match(/^([a-z]+)SheetD([DU])$/);if(m)return 'assets/god-v277-'+m[1]+'-sheet-diag'+(m[2]==='D'?'down':'up')+'.webp';
+ m=k.match(/^((?:hunt|mon)_[a-z0-9]+)SheetD([DU])$/);if(m)return 'assets/mon278-'+m[1]+'-diag'+(m[2]==='D'?'down':'up')+'.webp'; // v278 monster/guard diagonal sheets
+ m=k.match(/^(varkos|nyraelle|morvain)(walkD[DU]|atk(DD|DU|D|U))\d$/);if(m)return 'assets/spr-'+k+'.webp';
+ return (k.indexOf('g276-')===0||k.indexOf('f276-')===0)?'assets/'+k+'.webp':(k.indexOf('hunt_')===0?'assets/hunt-'+k.slice(5)+'.webp':k.indexOf('mon_')===0?'assets/spr-'+k+'.webp':k.indexOf('prop_')===0?'assets/prop-'+k.slice(5)+'.webp':null)}
 function _startImg(k){const im=_imgCache[k];if(!im||im._started)return;im._started=1;
  const pri=_imgPri[k]===undefined?1:_imgPri[k];
  const src=_srcForKey(k); // v142 new support sprites
@@ -202,12 +207,12 @@ function prefetchKeys(keys,pri){if(pri===undefined)pri=1;
   _imgCache[k]=im;_imgPri[k]=pri;_pq[pri].push(k);_pqSet[k]=pri}
  _pqPump()}
 function preloadHero(id,pri){const ks=[id];
- for(const d of['D','S','U'])for(let i=0;i<4;i++)ks.push(id+'walk'+d+i);
- for(let i=0;i<4;i++)ks.push(id+'atk'+i);
+ for(const d of['D','DD','S','DU','U'])for(let i=0;i<4;i++)ks.push(id+'walk'+d+i); // v277 8-dir walk
+ for(const t of['','DD','DU','D','U'])for(let i=0;i<4;i++)ks.push(id+'atk'+t+i); // v277 8-dir attack
  prefetchKeys(ks,pri===undefined?2:pri)} // v173 hero frames first, never queued behind a map
 function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undefined')?REGIONS[id]:null; // BUILD v138: relic icons prefetched in every area (BAG/RELIC button anywhere)
  if(!R)return keys;
- const god=R.god;if(god)keys.push(god,god+'SheetD',god+'S',god+'U',god+'SheetS',god+'SheetU'); // v173 front + down sheet before side/up
+ const god=R.god;if(god)keys.push(god,god+'SheetD',god+'S',god+'U',god+'SheetS',god+'SheetU',god+'SheetDD',god+'SheetDU'); // v173 front first; v277 diagonal sheets lazy
  const _sup=(typeof MONSTERS!=='undefined'&&MONSTERS[id])||[];
  for(const sp of _sup)keys.push('mon_'+sp[0]); // v173 all fronts first
  if(typeof HUNT_TYPES!=='undefined'&&HUNT_TYPES[id])
@@ -230,47 +235,47 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
  if(id==='templehome')keys.push('seal205floor','seal205lower','seal205backwall','seal205stairs','seal205pillar','seal205lamp','seal210obelisk','seal210cluster','seal210torch','seal210statue','seal210pillar','seal210broken','seal210brazier','seal210portal','seal210carpet','seal210cliff','seal210slot','tmp161barrier','tmp161pillar','tree','pine','rotree','alt148pillar','alt148broken','alt148brazier','alt148statue','rk236spire','rk236boulder','rk236basalt','fac242forge','fac242barracks','fac242garden','fac242tower'); // v242 build facilities
  if(id==='sealhalls')keys.push('seal242floor','seal242cell','seal242pillar','seal242master'); // v242 real Seal Halls assets
  if(id==='sealdepths'){for(const f of['vharos','vexmora','vorathiel','ignivar'])
-  for(let i=0;i<6;i++)keys.push('hunt_'+f+i);
+  for(let i=0;i<6;i++)keys.push('hunt_'+f+i,'hunt_'+f+i+'SheetDD','hunt_'+f+i+'SheetDU'); // v278 dungeon diag
   keys.push('seal242pillar','seal210brazier','seal210cluster','rk236basalt','rk236spire')} // v261 dungeon set
  if(id==='templehome')keys.push('seal242pillar'); // v261 dungeon gate arch
  if(id==='sealhalls'&&typeof GODS!=='undefined')for(const gid in GODS)if(gid!=='seraphine')keys.push(gid,gid+'SheetD'); // v152 every prisoner visible
  if(id==='eldermere')keys.push('efireoak','efirepine','efirewillow','ef228throne','ef228tree','ef228rock','ef228ground','ef228ash','ef228lava'); // v228 Emberfall iso set, centre fire altar deleted
- if(id==='vaelthorne'){const B=['mon_sylkin','mon_varghul','mon_lumivane'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v257 down sheets first
+ if(id==='vaelthorne'){const B=['hunt_vaelthorne0','hunt_vaelthorne1','hunt_vaelthorne2','hunt_vaelthorne3','hunt_vaelthorne4','hunt_vaelthorne5','mon_sylkin','mon_varghul','mon_lumivane'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v257 down sheets first
  if(id==='vaelthorne')keys.push('vaeloak','vaelpine','vaelwillow','tw227tree','tw227pitcher','tw227flower','tw227rock','tw227grass','tw227bramble','tw227ground','tw227path','tw229plateau'); // v227 Thornwild iso flora + diamond ground
  if(id==='aeralis')keys.push('aeroak','aerpine','aerwillow','wind171floor','wind171pillar','wind171lamp','wind171pedestal','wind171stairs','wind171backwall'); // v171 wind trees + altar
  if(id==='goldric')keys.push('goldoak','goldpine','goldwillow','harvest175floor','harvest175pillar','harvest175lamp','harvest175pedestal','harvest175stairs','harvest175backwall'); // v175 harvest trees + altar
- if(id==='goldric'){const B=['hunt_goldric0','hunt_goldric1','hunt_goldric2','hunt_goldric3','hunt_goldric4','hunt_goldric5','mon_goldkin','mon_dawnling','mon_harvesthorn'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v175 down sheets first
+ if(id==='goldric'){const B=['hunt_goldric0','hunt_goldric1','hunt_goldric2','hunt_goldric3','hunt_goldric4','hunt_goldric5','mon_goldkin','mon_dawnling','mon_harvesthorn'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v175 down sheets first
  if(id==='aurelith')keys.push('dawnoak','dawnpine','dawnwillow','dawn176floor','dawn176pillar','dawn176lamp','dawn176pedestal','dawn176stairs','dawn176backwall'); // v176 dawn trees + altar
- if(id==='aurelith'){const B=['hunt_aurelith0','hunt_aurelith1','hunt_aurelith2','hunt_aurelith3','hunt_aurelith4','hunt_aurelith5','mon_sunmantle','mon_dawnherald','mon_aurorawing'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v176 down sheets first
+ if(id==='aurelith'){const B=['hunt_aurelith0','hunt_aurelith1','hunt_aurelith2','hunt_aurelith3','hunt_aurelith4','hunt_aurelith5','mon_sunmantle','mon_dawnherald','mon_aurorawing'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v176 down sheets first
  if(id==='durnok')keys.push('mountoak','mountpine','mountwillow','mount177floor','mount177pillar','mount177lamp','mount177pedestal','mount177stairs','mount177backwall'); // v177 snow trees + altar
- if(id==='durnok'){const B=['hunt_durnok0','hunt_durnok1','hunt_durnok2','hunt_durnok3','hunt_durnok4','hunt_durnok5','mon_durnkin','mon_shardling','mon_basaltjaw'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v177 down sheets first
+ if(id==='durnok'){const B=['hunt_durnok0','hunt_durnok1','hunt_durnok2','hunt_durnok3','hunt_durnok4','hunt_durnok5','mon_durnkin','mon_shardling','mon_basaltjaw'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v177 down sheets first
  if(id==='kazerath')keys.push('boltoak','boltpine','boltwillow','bolt178floor','bolt178pillar','bolt178lamp','bolt178pedestal','bolt178stairs','bolt178backwall'); // v178 storm trees + altar
- if(id==='kazerath'){const B=['hunt_kazerath0','hunt_kazerath1','hunt_kazerath2','hunt_kazerath3','hunt_kazerath4','hunt_kazerath5','mon_volthorn','mon_thundermaw','mon_stormherald'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v178 down sheets first
- if(id==='aeralis'){const B=['hunt_aeralis0','hunt_aeralis1','hunt_aeralis2','hunt_aeralis3','hunt_aeralis4','hunt_aeralis5','mon_zephyrin','mon_galewing','mon_cloudkin'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v173 down sheets first
- if(id==='eldermere'){const B=['hunt_eldermere0','hunt_eldermere1','hunt_eldermere2','hunt_eldermere3','hunt_eldermere4','hunt_eldermere5','mon_emberkin','mon_ashwraith','mon_magmavor'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v173 down sheets first
+ if(id==='kazerath'){const B=['hunt_kazerath0','hunt_kazerath1','hunt_kazerath2','hunt_kazerath3','hunt_kazerath4','hunt_kazerath5','mon_volthorn','mon_thundermaw','mon_stormherald'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v178 down sheets first
+ if(id==='aeralis'){const B=['hunt_aeralis0','hunt_aeralis1','hunt_aeralis2','hunt_aeralis3','hunt_aeralis4','hunt_aeralis5','mon_zephyrin','mon_galewing','mon_cloudkin'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v173 down sheets first
+ if(id==='eldermere'){const B=['hunt_eldermere0','hunt_eldermere1','hunt_eldermere2','hunt_eldermere3','hunt_eldermere4','hunt_eldermere5','mon_emberkin','mon_ashwraith','mon_magmavor'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v173 down sheets first
  if(['marivelle','nocthelia','caelivorn','thalorune','aevaris','vaelthorne'].includes(id))keys.push('river265'); // v275 living water reuse
  if(id==='ondrelle')keys.push('river265','riveroak','riverpine','riverwillow','river179floor','river179pillar','river179lamp','river179pedestal','river179stairs','river179backwall'); // v179 river trees + altar
- if(id==='ondrelle'){const B=['hunt_ondrelle0','hunt_ondrelle1','hunt_ondrelle2','hunt_ondrelle3','hunt_ondrelle4','hunt_ondrelle5','mon_ondrin','mon_reedwarden','mon_virellune'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v179 down sheets first
+ if(id==='ondrelle'){const B=['hunt_ondrelle0','hunt_ondrelle1','hunt_ondrelle2','hunt_ondrelle3','hunt_ondrelle4','hunt_ondrelle5','mon_ondrin','mon_reedwarden','mon_virellune'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v179 down sheets first
  if(id==='marivelle')keys.push('shallowoak','shallowpine','shallowwillow','shallow180floor','shallow180pillar','shallow180lamp','shallow180pedestal','shallow180stairs','shallow180backwall'); // v180 coral trees + altar
- if(id==='marivelle'){const B=['hunt_marivelle0','hunt_marivelle1','hunt_marivelle2','hunt_marivelle3','hunt_marivelle4','hunt_marivelle5','mon_coralkin','mon_tideclaw','mon_shellwarden'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v180 down sheets first
+ if(id==='marivelle'){const B=['hunt_marivelle0','hunt_marivelle1','hunt_marivelle2','hunt_marivelle3','hunt_marivelle4','hunt_marivelle5','mon_coralkin','mon_tideclaw','mon_shellwarden'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v180 down sheets first
  if(id==='thalorune')keys.push('abyss181oak','abyss181pine','abyss181willow','abyss181floor','abyss181pillar','abyss181lamp','abyss181pedestal','abyss181stairs','abyss181backwall'); // v181 abyss trees + altar
- if(id==='thalorune'){const B=['hunt_thalorune0','hunt_thalorune1','hunt_thalorune2','hunt_thalorune3','hunt_thalorune4','hunt_thalorune5','mon_abyssjaw','mon_abyssalume','mon_drownwarden'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v181 down sheets first
+ if(id==='thalorune'){const B=['hunt_thalorune0','hunt_thalorune1','hunt_thalorune2','hunt_thalorune3','hunt_thalorune4','hunt_thalorune5','mon_abyssjaw','mon_abyssalume','mon_drownwarden'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v181 down sheets first
  if(id==='ignivar')keys.push('volcano182oak','volcano182pine','volcano182willow','volcano182floor','volcano182pillar','volcano182lamp','volcano182pedestal','volcano182stairs','volcano182backwall'); // v182 volcano trees + altar
- if(id==='ignivar'){const B=['hunt_ignivar0','hunt_ignivar1','hunt_ignivar2','hunt_ignivar3','hunt_ignivar4','hunt_ignivar5','mon_cinderjaw','mon_pyregolem','mon_lavahorn'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v182 down sheets first
+ if(id==='ignivar'){const B=['hunt_ignivar0','hunt_ignivar1','hunt_ignivar2','hunt_ignivar3','hunt_ignivar4','hunt_ignivar5','mon_cinderjaw','mon_pyregolem','mon_lavahorn'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v182 down sheets first
  if(id==='vharos')keys.push('death183oak','death183pine','death183willow','death183floor','death183pillar','death183lamp','death183pedestal','death183stairs','death183backwall'); // v183 death trees + altar
- if(id==='vharos'){const B=['hunt_vharos0', 'hunt_vharos1', 'hunt_vharos2', 'hunt_vharos3', 'hunt_vharos4', 'hunt_vharos5', 'mon_bonekin', 'mon_graveshade', 'mon_mirrormaw'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v183 down sheets first
+ if(id==='vharos'){const B=['hunt_vharos0', 'hunt_vharos1', 'hunt_vharos2', 'hunt_vharos3', 'hunt_vharos4', 'hunt_vharos5', 'mon_bonekin', 'mon_graveshade', 'mon_mirrormaw'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v183 down sheets first
  if(id==='vexmora')keys.push('nightmare184oak','nightmare184pine','nightmare184willow','nightmare184floor','nightmare184pillar','nightmare184lamp','nightmare184pedestal','nightmare184stairs','nightmare184backwall'); // v184 nightmare trees + altar
- if(id==='vexmora'){const B=['hunt_vexmora0', 'hunt_vexmora1', 'hunt_vexmora2', 'hunt_vexmora3', 'hunt_vexmora4', 'hunt_vexmora5', 'mon_dreadmaw', 'mon_nighthorn', 'mon_dreamreaver'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v184 down sheets first
+ if(id==='vexmora'){const B=['hunt_vexmora0', 'hunt_vexmora1', 'hunt_vexmora2', 'hunt_vexmora3', 'hunt_vexmora4', 'hunt_vexmora5', 'mon_dreadmaw', 'mon_nighthorn', 'mon_dreamreaver'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v184 down sheets first
  if(id==='aevaris')keys.push('time185oak','time185pine','time185willow','time185floor','time185pillar','time185lamp','time185pedestal','time185stairs','time185backwall'); // v185 time trees + altar
- if(id==='aevaris'){const B=['hunt_aevaris0', 'hunt_aevaris1', 'hunt_aevaris2', 'hunt_aevaris3', 'hunt_aevaris4', 'hunt_aevaris5', 'mon_tickling', 'mon_glasswing', 'mon_chronovane'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v185 down sheets first
+ if(id==='aevaris'){const B=['hunt_aevaris0', 'hunt_aevaris1', 'hunt_aevaris2', 'hunt_aevaris3', 'hunt_aevaris4', 'hunt_aevaris5', 'mon_tickling', 'mon_glasswing', 'mon_chronovane'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v185 down sheets first
  if(id==='nocthelia')keys.push('moon186oak','moon186pine','moon186willow','moon186floor','moon186pillar','moon186lamp','moon186pedestal','moon186stairs','moon186backwall'); // v186 moon trees + altar
- if(id==='nocthelia'){const B=['hunt_nocthelia0', 'hunt_nocthelia1', 'hunt_nocthelia2', 'hunt_nocthelia3', 'hunt_nocthelia4', 'hunt_nocthelia5', 'mon_moonhorn', 'mon_moonscourge', 'mon_starmaw'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v186 down sheets first
+ if(id==='nocthelia'){const B=['hunt_nocthelia0', 'hunt_nocthelia1', 'hunt_nocthelia2', 'hunt_nocthelia3', 'hunt_nocthelia4', 'hunt_nocthelia5', 'mon_moonhorn', 'mon_moonscourge', 'mon_starmaw'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v186 down sheets first
  if(id==='sylvarune')keys.push('ancient187oak','ancient187pine','ancient187willow','ancient187floor','ancient187pillar','ancient187lamp','ancient187pedestal','ancient187stairs','ancient187backwall'); // v187 ancient trees + altar
- if(id==='sylvarune'){const B=['hunt_sylvarune0', 'hunt_sylvarune1', 'hunt_sylvarune2', 'hunt_sylvarune3', 'hunt_sylvarune4', 'hunt_sylvarune5', 'mon_thornhorn', 'mon_rootwarden', 'mon_eldermaw'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v187 down sheets first
+ if(id==='sylvarune'){const B=['hunt_sylvarune0', 'hunt_sylvarune1', 'hunt_sylvarune2', 'hunt_sylvarune3', 'hunt_sylvarune4', 'hunt_sylvarune5', 'mon_thornhorn', 'mon_rootwarden', 'mon_eldermaw'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v187 down sheets first
  if(id==='caelivorn')keys.push('storm188oak','storm188pine','storm188willow','storm188floor','storm188pillar','storm188lamp','storm188pedestal','storm188stairs','storm188backwall'); // v188 storm trees + altar
- if(id==='caelivorn'){const B=['hunt_caelivorn0', 'hunt_caelivorn1', 'hunt_caelivorn2', 'hunt_caelivorn3', 'hunt_caelivorn4', 'hunt_caelivorn5', 'mon_skyhorn', 'mon_cloudreaver', 'mon_caelivane'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v188 down sheets first
+ if(id==='caelivorn'){const B=['hunt_caelivorn0', 'hunt_caelivorn1', 'hunt_caelivorn2', 'hunt_caelivorn3', 'hunt_caelivorn4', 'hunt_caelivorn5', 'mon_skyhorn', 'mon_cloudreaver', 'mon_caelivane'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v188 down sheets first
  if(id==='vorathiel')keys.push('void189oak','void189pine','void189willow','void189floor','void189pillar','void189lamp','void189pedestal','void189stairs','void189backwall'); // v189 void trees + altar
- if(id==='vorathiel'){const B=['hunt_vorathiel0', 'hunt_vorathiel1', 'hunt_vorathiel2', 'hunt_vorathiel3', 'hunt_vorathiel4', 'hunt_vorathiel5', 'mon_voidjaw', 'mon_riftreaver', 'mon_godmaw'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU')} // v189 down sheets first
+ if(id==='vorathiel'){const B=['hunt_vorathiel0', 'hunt_vorathiel1', 'hunt_vorathiel2', 'hunt_vorathiel3', 'hunt_vorathiel4', 'hunt_vorathiel5', 'mon_voidjaw', 'mon_riftreaver', 'mon_godmaw'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v189 down sheets first
  if(id==='templehome'){keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU'); // BUILD v138 envoy war
 } // v155: no prison cells behind the temple — gods live in the Seal Halls
  if(typeof G276!=='undefined'&&G276[id]){keys.push(G276[id][0]);
@@ -287,12 +292,12 @@ function prefetchArea(id){const keep={};
    if(!ok)delete _pqSet[k];return ok})}
  prefetchKeys(areaSpriteKeys(id),2);
  try{for(const c of captured)prefetchKeys(['mon_'+c.id,'mon_'+c.id+'S','mon_'+c.id+'U',
-  'mon_'+c.id+'SheetD','mon_'+c.id+'SheetS','mon_'+c.id+'SheetU'],2)}catch(_){}
+  'mon_'+c.id+'SheetD','mon_'+c.id+'SheetS','mon_'+c.id+'SheetU','mon_'+c.id+'SheetDD','mon_'+c.id+'SheetDU'],2)}catch(_){}
  for(const a of ids.slice(1))prefetchKeys(areaSpriteKeys(a),0);
  if(id==='templehome'||id==='sealhalls')for(const k of areaSpriteKeys(id))ensureImg(k,2); // v152 Seal Halls sprites eager
  // evict far maps' god/monster sprites (browser file cache keeps the
  // bytes; only the decoded bitmap is freed). Companions stay.
- const comp={};try{for(const c of captured){comp['mon_'+c.id]=1;comp['mon_'+c.id+'S']=1;comp['mon_'+c.id+'U']=1;comp['mon_'+c.id+'SheetD']=1;comp['mon_'+c.id+'SheetS']=1;comp['mon_'+c.id+'SheetU']=1}}catch(_){} // v128
+ const comp={};try{for(const c of captured){comp['mon_'+c.id]=1;comp['mon_'+c.id+'S']=1;comp['mon_'+c.id+'U']=1;comp['mon_'+c.id+'SheetD']=1;comp['mon_'+c.id+'SheetS']=1;comp['mon_'+c.id+'SheetU']=1;comp['mon_'+c.id+'SheetDD']=1;comp['mon_'+c.id+'SheetDU']=1}}catch(_){} // v128
  {const _srcUse={};for(const k2 in _imgCache){const u=_imgCache[k2]&&_imgCache[k2].src;
    if(u)_srcUse[u]=(_srcUse[u]||0)+1}
   for(const k in _imgCache){if(keep[k]||comp[k]||_coreSet[k])continue;
@@ -2317,7 +2322,7 @@ function tryEcho(){if(screen!=='play'||warp||!P)return;
  const ex=Math.max(BARRIER+50,Math.min(W-BARRIER-50,P.x+dx/dl*118-dy/dl*84));
  const ey=Math.max(BARRIER+50,Math.min(H-BARRIER-50,P.y+dy/dl*118+dx/dl*84));
  echoActive={c,x:ex,y:ey,tx:tgt.x,ty:tgt.y,t:ECHO_DUR*60,struck:false,
-  dir:Math.abs(dy)>Math.abs(dx)*1.15?(dy>0?'down':'up'):'side',face:dx>=0?1:-1,
+  dir:dir8(dx,dy,'down',1).dir,face:dir8(dx,dy,'down',1).face, // v278 echo 8-dir
   atkT:0,phase:0,amp:0,seed:c.seed||7,size:126,color:col,skill};
  echoCd=ECHO_CD;
  fxMagicCircle(ex,ey+34,360,col,0);ring(ex,ey+30,col,120,18,6);
@@ -2529,7 +2534,7 @@ function maybeStartEnvoy(){ // BUILD v135: envoy war happens AT YOUR TEMPLE
   say('⚠ HEAVENLY ENVOYS ARE COMING — return to YOUR TEMPLE and defend the imprisoned gods!',460);return}
  if(!wildMons.some(m=>m.envoy))spawnEnvoyWave()}
 function spawnTempleGuards(){const n=sealedCount();
- for(const b of['mon_lumivane','mon_varghul','mon_dawnling','mon_goldkin','mon_emberkin','mon_cloudkin'])for(const d of['SheetD','SheetS','SheetU'])ensureImg(b+d); // v257 guard sheets ready before war
+ for(const b of['mon_lumivane','mon_varghul','mon_dawnling','mon_goldkin','mon_emberkin','mon_cloudkin'])for(const d of['SheetD','SheetS','SheetU','SheetDD','SheetDU'])ensureImg(b+d); // v257 guard sheets ready before war, v278 diag
  const species=[['dawnling','DAWN GUARD'],['goldkin','GOLD GUARD'],['emberkin','EMBER GUARD'],['cloudkin','SKY GUARD'],['lumivane','RUNE GUARD'],['varghul','WARDEN BEAST']];
  const count=Math.min(6,4+Math.floor(n/6));
  templeGuards=[];
@@ -11313,12 +11318,15 @@ function spawnShards(){shards=[];if(area==='havenreach'||area==='sealhalls'||are
  let s=0;for(const c of area)s=s*31+c.charCodeAt(0);
  for(let i=0;i<3-(shardsGot[area]||0);i++){const q=spots[(s+i*2)%spots.length];
   shards.push({x:q[0]+((s>>i)%120)-60,y:q[1]+((s>>(i+3))%120)-60})}}
-function monSetDir(m,vx,vy){const ax=Math.abs(vx),ay=Math.abs(vy);
- // BUILD v128: hysteresis — a monster keeps its facing on diagonals
- // until the other axis clearly wins, so 4-direction walk never flickers.
- const cur=m.dir||'down',vert=cur!=='side';
- if(vert?ay>ax*.62:ay>ax*1.55)m.dir=vy>0?'down':'up';
- else{m.dir='side';if(ax>.01)m.face=vx>=0?1:-1}}
+function monSetDir(m,vx,vy){
+ // BUILD v278: monsters/guards true 8-direction (dir8 sectors + hysteresis,
+ // diagonal pose sets diagdown/diagup, left mirrored). Envoys stay 4-dir.
+ if(m.envoy){const ax=Math.abs(vx),ay=Math.abs(vy);
+  const cur=m.dir||'down',vert=cur!=='side';
+  if(vert?ay>ax*.62:ay>ax*1.55)m.dir=vy>0?'down':'up';
+  else{m.dir='side';if(ax>.01)m.face=vx>=0?1:-1}
+  return}
+ const r=dir8(vx,vy,m.dir||'down',m.face||1);m.dir=r.dir;m.face=r.face}
 // BUILD v110 hunting: weaken a monster to 30% and it is exhausted —
 // [E] MINOR SEAL captures it, but keep hitting and it DIES, dropping
 // the map's material, coins and farming EXP. Monsters respawn, so a
@@ -11496,7 +11504,7 @@ function updateMonsters(){
   else if(heroD<230){ // settled near hero: idle life
    c.lookT=(c.lookT||0)-1;
    if(c.lookT<=0){c.lookT=150+Math.random()*220;
-    if(Math.random()<.55){const dirs=['down','side','up','side'];c.dir=dirs[(Math.random()*4)|0];if(c.dir==='side')c.face=Math.random()<.5?-1:1} // look around
+    if(Math.random()<.55){const dirs=['down','diagdown','side','diagup','up','side'];c.dir=dirs[(Math.random()*6)|0];if(c.dir!=='down'&&c.dir!=='up')c.face=Math.random()<.5?-1:1} // v278 look around 8-dir
     else{c.idleTx=tx+(Math.random()*130-65);c.idleTy=ty+(Math.random()*70-35)}} // stroll a few steps
    if(c.idleTx!==undefined){tx=c.idleTx;ty=c.idleTy;
     if(Math.hypot(tx-c.x,ty-c.y)<14){c.idleTx=undefined;c.idleTy=undefined}}}
@@ -11515,7 +11523,7 @@ function updateMonsters(){
   c.x+=c.vx;c.y+=c.vy;
   const csp=Math.hypot(c.vx,c.vy);
   if(csp>.35){c.phase=(c.phase||0)+csp/walkPhaseDiv(csp);c.amp=Math.min(1,(c.amp||0)+.14);
-   if(!(c.atkT>0))monSetDir(c,c.vx,c.vy)} // face travel, 4 directions
+   if(!(c.atkT>0))monSetDir(c,c.vx,c.vy)} // face travel, 8 directions v278
   else c.amp=Math.max(0,(c.amp||0)-.07)
   {const hd=Math.hypot(c.x-P.x,c.y-(P.y+26)); // v130 friendly spacing: step aside, never shove/lunge at the hero
    if(hd>0&&hd<58){c.x+=(c.x-P.x)/hd*(58-hd)*.6;c.y+=(c.y-(P.y+26))/hd*(58-hd)*.6}}
@@ -11583,7 +11591,7 @@ function updateMonsters(){
 // identity reference, same colors/markings/scale/baseline). The step
 // cycle is distance-driven with eased amplitude; idle monsters rest.
 function monSpriteKey(m){const base=m.hunt?m.id:'mon_'+m.id; // hunt keys load via ensureImg fallback: hunt_fire0S -> assets/hunt-fire0S.webp
- return base+(m.dir==='up'?'U':m.dir==='side'?'S':'')}
+ return base+((m.dir==='up'||m.dir==='diagup')?'U':(m.dir==='side'||m.dir==='diagdown')?'S':'')} // v278 diag pose fallback
 // BUILD v257 (Harper: companion/guard harus idle/walk/attack alami 4 arah):
 // sylkin/varghul/lumivane (trio Vaelthorne, lumivane+varghul juga temple
 // guard) kini punya true-frame sheet vael-v257-* sama seperti 17 map lain —
@@ -11596,7 +11604,8 @@ function monSpriteKey(m){const base=m.hunt?m.id:'mon_'+m.id; // hunt keys load v
 // left) and up views, same identity/colors/scale/feet baseline in every
 // frame, grounded (no warp, no bob/sway/float). Walk frame is driven by
 // distance travelled; attack plays over the lunge; idle breathes.
-const ELDER163={mon_sylkin:1,mon_varghul:1,mon_lumivane:1, // v257 Vaelthorne trio true-frame sheets
+const ELDER163={hunt_vaelthorne0:1,hunt_vaelthorne1:1,hunt_vaelthorne2:1,hunt_vaelthorne3:1,hunt_vaelthorne4:1,hunt_vaelthorne5:1, // v278 diag sheets, cardinal pose fallback
+ mon_sylkin:1,mon_varghul:1,mon_lumivane:1, // v257 Vaelthorne trio true-frame sheets
  hunt_eldermere0:1,hunt_eldermere1:1,hunt_eldermere2:1,
  hunt_eldermere3:1,hunt_eldermere4:1,hunt_eldermere5:1,
  mon_emberkin:1,mon_ashwraith:1,mon_magmavor:1,
@@ -11635,7 +11644,7 @@ const ELDER163={mon_sylkin:1,mon_varghul:1,mon_lumivane:1, // v257 Vaelthorne tr
 const ELDER163_CACHE={};
 function elder163Frame(m){const base=m.hunt?m.id:'mon_'+m.id;
  if(!ELDER163[base])return null;
- const key=base+'Sheet'+(m.dir==='up'?'U':m.dir==='side'?'S':'D'),img=IMG[key];
+ const key=base+'Sheet'+(m.dir==='up'?'U':m.dir==='diagup'?'DU':m.dir==='side'?'S':m.dir==='diagdown'?'DD':'D'),img=IMG[key]; // v278
  if(!img||!img.complete||!img.naturalWidth)return null; // v162 pose until sheet loads
  if(img._started&&!img._decoded)return null; // v209: no sync decode in draw
  const row=m.atkT>0?2:(m.amp||0)>.25?1:0;
@@ -11658,7 +11667,7 @@ function drawMonsters(front){const all=wildMons.concat(echoActive?[{...echoActiv
     // v162 Eldermere: no bob/sway at all — feet stay planted
     grounded=/^(hunt_vaelthorne|hunt_eldermere|hunt_aeralis|hunt_goldric|hunt_aurelith|hunt_durnok|hunt_kazerath|hunt_ondrelle|hunt_marivelle|hunt_thalorune|hunt_ignivar|hunt_vharos|hunt_vexmora|hunt_aevaris|hunt_nocthelia|hunt_sylvarune|hunt_caelivorn|hunt_vorathiel|mon_(sylkin|varghul|lumivane|emberkin|ashwraith|magmavor|zephyrin|galewing|cloudkin|goldkin|dawnling|harvesthorn|sunmantle|dawnherald|aurorawing|durnkin|shardling|basaltjaw|volthorn|thundermaw|stormherald|ondrin|reedwarden|virellune|coralkin|tideclaw|shellwarden|abyssjaw|abyssalume|drownwarden|cinderjaw|pyregolem|lavahorn|bonekin|graveshade|mirrormaw|dreadmaw|nighthorn|dreamreaver|tickling|glasswing|chronovane|moonhorn|moonscourge|starmaw|thornhorn|rootwarden|eldermaw|skyhorn|cloudreaver|caelivane|voidjaw|riftreaver|godmaw))/.test(key), // v189 grounded, no bob/sway
     bob=grounded?0:-Math.abs(Math.sin((m.phase||0)*1.0472))*3.2*amp*(fr?.3:1),
-    sway=grounded?0:(m.dir==='side'?0:Math.sin((m.phase||0)*1.0472)*2*amp*(fr?.3:1)),
+    sway=grounded?0:((m.dir==='side'||m.dir==='diagdown'||m.dir==='diagup')?0:Math.sin((m.phase||0)*1.0472)*2*amp*(fr?.3:1)),
     feetY=m.y-6+h/2-3; // v162 shadow anchored at the sprite's feet
    ctx.fillStyle='rgba(5,10,16,.40)';ctx.beginPath();ctx.ellipse(m.x+h*.13,feetY+5,h*.30,h*.085,.53,0,6.29);ctx.fill(); // v146 tail 1.7:1, core at feet
    ctx.fillStyle='rgba(5,10,16,.32)';ctx.beginPath();ctx.ellipse(m.x,feetY,h*.25,h*.075,0,0,6.29);ctx.fill();
@@ -11676,7 +11685,7 @@ function drawMonsters(front){const all=wildMons.concat(echoActive?[{...echoActiv
    if(m.hunt&&!m.companion)drawFierceAura(m.x,m.y-8,h); // v134 hunting monsters look menacing
    if(m.envoy)drawEnvoy(m);
    else{drawSprite(elderFr||(fr?fr.img:IMG[key]),m.x+sway,m.y-(elderFr?10:6)+bob,elderFr?h*1.143:h*(fr?fr.hs:1), // v163 cell body 168/192 of cell height, feet on shadow
-    m.dir==='side'&&m.face<0,m.flash>0,true,
+    (m.dir==='side'||m.dir==='diagdown'||m.dir==='diagup')&&m.face<0,m.flash>0,true, // v278 mirror left diagonals
     (amp<=.25&&!(m.atkT>0))?((m.seed||0)*1.7+(m.hx||m.x)*.013+(m.hy||m.y)*.007):null); // v256 living idle, feet planted
     if(m.templeGuard||(m.companion&&area==='templehome'&&wildMons.some(q=>q.envoy)))
      drawGuardArmor(m.x,m.y-6+bob,h,m.face)} // v134 fierce armored defending form
@@ -12706,7 +12715,7 @@ function sanitizeCaptured(list){if(!Array.isArray(list))return[];
    lv:_clamp(Math.round(_num(c.lv,1)),1,99),xp:Math.max(0,Math.round(_num(c.xp,0))),evo:_clamp(Math.round(_num(c.evo,0)),0,2), // v262
    active,summoned:!!c.summoned,rare:!!c.rare,elite:!!c.elite,echo:!!c.echo, // v267
    x:_clamp(_num(c.x,2600),40,W-40),y:_clamp(_num(c.y,2388),40,H-40),
-   dir:['down','up','side'].includes(c.dir)?c.dir:'down',face:c.face<0?-1:1,atkCd:0,phase:0,seed:(c.id.charCodeAt(0)*7+c.id.length*13)%40})}
+   dir:['down','up','side','diagdown','diagup'].includes(c.dir)?c.dir:'down',face:c.face<0?-1:1,atkCd:0,phase:0,seed:(c.id.charCodeAt(0)*7+c.id.length*13)%40})}
  return out}
 function sanitizeHuntPortal(hp){return null} // BUILD v108: old saves' hunt portals are ignored
 function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
@@ -12718,7 +12727,7 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  setCamMode(s.camMode===undefined?2:s.camMode,true); // BUILD v130 camera mode from autosave
  stage=_clamp(Math.round(_num(s.stage,1)),1,6);
  area=REGIONS[s.area]?s.area:'eldermere';
- faceDir=['down','up','side'].includes(s.faceDir)?s.faceDir:'down';
+ faceDir=['down','diagdown','side','diagup','up'].includes(s.faceDir)?s.faceDir:'down'; // v277
  RPG={lv:_clamp(Math.round(_num(s.rpg&&s.rpg.lv,1)),1,99),
   xp:Math.max(0,_num(s.rpg&&s.rpg.xp,0)),next:Math.max(1,_num(s.rpg&&s.rpg.next,80)),
   coins:Math.max(0,Math.round(_num(s.rpg&&s.rpg.coins,0)))};
@@ -12845,7 +12854,7 @@ function startGame(h){hero=h;P={x:2600,y:2420,hp:h.hp,maxhp:h.hp,face:1,atk:0,at
  stage=1;wood=0;stone=0;mats={};altar=cell1=cell2=false;area='havenreach';sealed={};bossByArea={};townReturn=null;townTpCd=0;boss=null; // BUILD v114 town first
  RPG={lv:1,xp:0,next:80,coins:0};quest=null;templeLv=0;potions={hp:2,elixir:0};autoPotion=true;autoPotionCd=0;autoPotionWarnCd=0;autoRelic=true;summonT=0;summonCd=0;summonWarned=false;echoCd=0;echoActive=null;storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;absorbLv={};sealEscapeAt=0;sealPanel=null;sealWeak=null;buildSlots=[null,null,null,null];buildPanel=null;gear={weapon:0,armor:0,boots:0,charm:0};dungeonClears=0;_gearHpApplied=0;dungeon=null;chronicleClaimed=Array(9).fill(false);envoyWins=0;coachSeen={};window._coach=null;try{localStorage.setItem('godhunter-coach','{}')}catch(e){}/*v264+v275 fresh coach*/showBag=false;templeGuards=[];fxLayers=[];townPanel=null;/*v264 un-swallow v261*/ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
  HEROES.forEach(hh=>{const b={varkos:[160,16],nyraelle:[105,12],morvain:[120,14]}[hh.id];hh.hp=b[0];hh.dmg=b[1]});tornadoes=[];pendingSpawn=0;initNPC();altarHp=300;win=false;ngPlus=0;endingSeen=false;endingChoice=null;playTime=0;ending=null;projs=[];parts=[];varghuls=[];floats=[];rings=[];dusts=[];sparks=[];bolts=[];clones=[];vortexes=[];meteors=[];bossNova=null;flashT=0;skillLock=false;hitstop=0;combo=0;comboT=0;shake=0;
- captured=[];shardsGot={};workT=0;sealCapture=null;sealBanner=null;huntPortal=null;autoBattle=false;autoAim=null;window._camX=undefined;window._camY=undefined;spawnMonsters();spawnShards();preloadHero(hero.id,2);prefetchArea(area);prefetchKeys([hero.id+'walkD0',hero.id+'walkD1',hero.id+'walkD2',hero.id+'walkD3',hero.id+'walkS0',hero.id+'walkS1',hero.id+'walkS2',hero.id+'walkS3',hero.id+'walkU0',hero.id+'walkU1',hero.id+'walkU2',hero.id+'walkU3',hero.id+'atk0',hero.id+'atk1',hero.id+'atk2',hero.id+'atk3']);window._hintT=540;screen='play';bannerT=190;
+ captured=[];shardsGot={};workT=0;sealCapture=null;sealBanner=null;huntPortal=null;autoBattle=false;autoAim=null;window._camX=undefined;window._camY=undefined;spawnMonsters();spawnShards();preloadHero(hero.id,2);prefetchArea(area);preloadHero(hero.id,2);window._hintT=540;screen='play';bannerT=190; // v277 diag frames preloaded
  storyReset();storyQueueScene('prologue'); // v271 prologue cutscene
  say('Welcome to Havenreach! EAST gate → Temple → Eldermere.',420); // BUILD v114
  newGameConfirm=false;autosave('new')}
@@ -13356,9 +13365,27 @@ function hurtP(d,src){if(P.dash>0)perfectDodge(src||boss||P); // v274 god slash/
   autosave('respawn')}}
 // BUILD v74 facing: one direction vector drives sprite row, lunge, arc
 // and hit cone, so attacks land where the hero actually faces.
-function faceVec(){return faceDir==='up'?{x:0,y:-1}:faceDir==='down'?{x:0,y:1}:{x:P.face,y:0}}
-function setFacing(vx,vy){const ax=Math.abs(vx),ay=Math.abs(vy);
- if(ay>ax*1.15)faceDir=vy>0?'down':'up';else{faceDir='side';P.face=vx>=0?1:-1}}
+// BUILD v277: true 8-direction facing for heroes + 18 gods. Pose sets:
+// down / diagdown / side / diagup / up, left side mirrored via face=-1.
+// 8 sectors of 45deg with ~7deg hysteresis so diagonal movement does not
+// flicker at sector boundaries. v278: monsters/guards too; NPC/envoys 4-dir.
+const DIR8_ANG={side:0,diagdown:45,down:90,diagup:-45,up:-90};
+function dir8(vx,vy,cur,curFace){
+ if(!vx&&!vy)return{dir:cur||'down',face:curFace||1};
+ let a=Math.atan2(vy,vx)*180/Math.PI; // 0=E 45=SE 90=S -45=NE -90=N
+ if(cur&&DIR8_ANG[cur]!==undefined){
+  let ca=DIR8_ANG[cur];if(curFace<0&&cur!=='down'&&cur!=='up')ca=180-ca;
+  let d=a-ca;while(d>180)d-=360;while(d<-180)d+=360;
+  if(Math.abs(d)<=29.5)return{dir:cur,face:curFace||1}} // hysteresis band
+ const sec=Math.round(a/45); // -4..4
+ const map={0:['side',1],1:['diagdown',1],2:['down',1],3:['diagdown',-1],
+  4:['side',-1],'-1':['diagup',1],'-2':['up',1],'-3':['diagup',-1],'-4':['side',-1]};
+ const r=map[sec]||['down',1];return{dir:r[0],face:r[1]}}
+function faceVec(){const d=.7071;
+ return faceDir==='up'?{x:0,y:-1}:faceDir==='down'?{x:0,y:1}:
+  faceDir==='diagdown'?{x:P.face*d,y:d}:faceDir==='diagup'?{x:P.face*d,y:-d}:{x:P.face,y:0}}
+function setFacing(vx,vy){const r=dir8(vx,vy,faceDir,P?P.face:1);
+ faceDir=r.dir;if(P)P.face=r.face}
 function inCone(tx,ty,range){const dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);
  if(d>range)return false;if(d<72)return true; // point blank always connects
  return (dx*P.atkDx+dy*P.atkDy)/d>.22} // ~77 degree half-cone
@@ -13497,9 +13524,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
  // smooth; footstep sfx + dust land on the contact frames (0 and 2).
  if(window._moving){const op=P.phase;P.phase+=Math.min(stepDist,hero.spd*1.7)/(hero.spd*7.5);
   if(Math.floor(P.phase)!==Math.floor(op)&&Math.floor(P.phase)%2===0&&P.dash<=0){sfx('step');dust(P.x,P.y+50,2)}}
- if(window._moving&&P.atk<=0&&skillT<=0){const ax=Math.abs(P.vx),ay=Math.abs(P.vy);
-  if(ay>ax*1.25)faceDir=P.vy>0?'down':'up';
-  else if(ax>ay*.75){faceDir='side';P.face=P.vx>0?1:-1}}
+ if(window._moving&&P.atk<=0&&skillT<=0)setFacing(P.vx,P.vy); // v277 8-dir + hysteresis
  // BUILD v173: approaching a border warms that neighbour's
  // characters at mid priority BEFORE crossing, so they are already
  // decoded when the gate transfers (background tier never blocks)
@@ -13611,7 +13636,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
    if(boss.id!=='seraphine')updateGodBoss(d,a,rage);
    else{
     bossSetFacing(P.x-boss.x,P.y-boss.y);
-    if(boss.turnT>0&&--boss.turnT<=0)boss.faceDir=boss.turnTo;
+    if(boss.turnT>0&&--boss.turnT<=0){boss.faceDir=boss.turnTo;if(boss.turnFace)boss.face=boss.turnFace}
     {const sm=bossSlow>0?.35:1;if(bossSlow>0)bossSlow--;
      const des=(d>150?1.95*rage*sm:0)*(boss.atkState==='godskill'?.22:1);
      boss.vx+=(Math.cos(a)*des-boss.vx)*.08;boss.vy+=(Math.sin(a)*des-boss.vy)*.08}
@@ -13768,8 +13793,8 @@ function fireSkill(){const sk=SKILLS[skillKind]||SKILLS[hero.id];
    projs.push({x:P.x+Math.cos(a)*44,y:P.y-24+Math.sin(a)*44,
     vx:Math.cos(a)*13.5,vy:Math.sin(a)*13.5,friendly:true,
     color:i?'#67e8f9':'#ffffff',dmg:5,r:10,life:36})}
-  cloneTrail(P.x-px*86,P.y-py*86,P.x+skillDx*150,P.y+skillDy*150,'nyraelleatk2',skillDx<0&&skillDir==='side','#22d3ee',118,4);
-  cloneTrail(P.x+px*86,P.y+py*86,P.x+skillDx*150,P.y+skillDy*150,'nyraelleatk2',skillDx<0&&skillDir==='side','#22d3ee',118,4);
+  cloneTrail(P.x-px*86,P.y-py*86,P.x+skillDx*150,P.y+skillDy*150,'nyraelleatk2',skillDx<0&&skillDir!=='down'&&skillDir!=='up','#22d3ee',118,4);
+  cloneTrail(P.x+px*86,P.y+py*86,P.x+skillDx*150,P.y+skillDy*150,'nyraelleatk2',skillDx<0&&skillDir!=='down'&&skillDir!=='up','#22d3ee',118,4);
   const cx2=P.x+skillDx*96,cy2=P.y-18+skillDy*96;
   burst(cx2,cy2,'#67e8f9',24,6);burstDir(P.x,P.y-20,'#a5f3fc',20,skillDx,skillDy,.7,7);
   if(bossInSkill(200)){damageBoss(12);float(boss.x,boss.y-150,'MOONFANG!','#67e8f9',26)}}
@@ -13841,15 +13866,20 @@ function atkLunge(){return atkLungeVec().x}
 // the hero (front / side-flip / back frames), telegraphs with a red sector
 // locked in her facing direction, then lunges into a fire slash whose arc,
 // cone hit and fire projectiles all travel that same direction.
-function bossSetFacing(vx,vy){const ax=Math.abs(vx),ay=Math.abs(vy);
- const want=ay>ax*1.15?(vy>0?'down':'up'):'side';
- if(want==='side')boss.face=vx>=0?1:-1;
- if(want===boss.faceDir){boss.turnT=0;return}
- const opposite=(boss.faceDir==='down'&&want==='up')||(boss.faceDir==='up'&&want==='down');
+const ENVOY_IDS={seraphine:1,vornath:1,arbiter:1}; // v277 envoys stay 4-dir
+function bossSetFacing(vx,vy){
+ let want,face=boss.face;
+ if(ENVOY_IDS[boss.id]){const ax=Math.abs(vx),ay=Math.abs(vy);
+  want=ay>ax*1.15?(vy>0?'down':'up'):'side';
+  if(want==='side')face=vx>=0?1:-1}
+ else{const r=dir8(vx,vy,boss.faceDir,boss.face);want=r.dir;face=r.face}
+ if(want===boss.faceDir&&face===boss.face){boss.turnT=0;return}
+ const opposite=(boss.faceDir==='down'&&want==='up')||(boss.faceDir==='up'&&want==='down')||
+  (boss.faceDir==='diagdown'&&want==='diagup')||(boss.faceDir==='diagup'&&want==='diagdown');
  if(opposite){ // turn through the side pose instead of snapping front<->back
   boss.faceDir='side';if(Math.abs(vx)>8)boss.face=vx>=0?1:-1;
-  boss.turnTo=want;boss.turnT=7}
- else{boss.faceDir=want;boss.turnT=0}}
+  boss.turnTo=want;boss.turnFace=face;boss.turnT=7}
+ else{boss.faceDir=want;boss.face=face;boss.turnT=0}}
 // BUILD v79: every god fights like Kaelithra — 4-direction facing, locked
 // telegraph sector, lunge slash in the facing direction, and a spectacular
 // signature skill (rain / nova / tornadoes / lightning) alternating with a nova.
@@ -13864,9 +13894,7 @@ function bossPickMode(d){const r=Math.random();
 function bossStartTele(rage,combo){const l=Math.hypot(P.x-boss.x,P.y-boss.y)||1;
  boss.atkState='tele';boss.atkT=Math.max(18,Math.round((30+Math.random()*14)/rage));
  boss.atkDx=(P.x-boss.x)/l;boss.atkDy=(P.y-boss.y)/l;
- bossSetFacing(boss.atkDx,boss.atkDy);boss.atkDir=boss.faceDir==='side'?'side':
-  (Math.abs(boss.atkDy)>Math.abs(boss.atkDx)*1.15?(boss.atkDy>0?'down':'up'):'side');
- if(boss.atkDir==='side')boss.face=boss.atkDx>=0?1:-1;
+ bossSetFacing(boss.atkDx,boss.atkDy);boss.atkDir=boss.faceDir; // v277 diagonal attack pose
  boss.comboLeft=combo||0;boss.teleTotal=boss.atkT;sfx('roar');
  burst(boss.x,boss.y-30,'#ef4444',14,3.4)}
 
@@ -13959,7 +13987,7 @@ function updateGodBoss(d,a,rage){const cfg=GODS[boss.id]||{color:boss.color,ligh
   boss.spdMag=Math.hypot(boss.x-ox0,boss.y-oy0);
   boss.phase=(boss.phase||0)+boss.spdMag/27;return}
  const sm=bossSlow>0?.35:1;if(bossSlow>0)bossSlow--;
- if(boss.turnT>0&&--boss.turnT<=0)boss.faceDir=boss.turnTo;
+ if(boss.turnT>0&&--boss.turnT<=0){boss.faceDir=boss.turnTo;if(boss.turnFace)boss.face=boss.turnFace}
  if(!boss.enraged&&boss.hp<boss.maxhp*.3&&boss.id!=='seraphine'){
   boss.enraged=true;float(boss.x,boss.y-185,'ENRAGED!','#f87171',30);
   say(boss.name.split(' ')[0]+' IS ENRAGED — faster, fiercer combos!',240);
@@ -14133,7 +14161,7 @@ function bossSpriteKey(){
  // and Goldric's harvest form were regenerated fiercer; their glow
  // is animated in the boss draw. Ondrelle's living water is still
  // drawn animated every frame (drawOndrelleWater).
- if(dir==='up')return boss.id+'U';
+ if(dir==='up'||dir==='diagup')return boss.id+'U'; // v277 fallback while diag sheet slices
  if(dir==='side')return boss.id+'S';
  return boss.id}
 // ===== BUILD v93: GOD ANIMATION SETS — idle / walk / attack / skill =====
@@ -14282,7 +14310,7 @@ function queueGodAnim(id){
  godAnimFor=id;godAnimPrep={};GOD_ANIM_Q.length=0;
  for(const k in GOD_ANIM)delete GOD_ANIM[k];
  sheetStep=0; // BUILD v127: all gods slice real frame sheets
- for(const k of[id+'SheetD',id+'SheetS',id+'SheetU'])ensureImg(k);
+ for(const k of[id+'SheetD',id+'SheetS',id+'SheetU',id+'SheetDD',id+'SheetDU'])ensureImg(k); // v277 diag sheets
  return
  const dirs=id==='seraphine'?['down']:['down','side','up'];
  const order=[];
@@ -14301,20 +14329,19 @@ function godAnimPump(){
   // until the tick budget is spent (at most one row), publishing each
   // frame as it lands; bossAnimFrame already falls back to the base
   // pose for any frame not baked yet. Idle/walk rows still come first.
-  if(sheetStep>=48)return;
-  const order=[['down','idle'],['side','idle'],['up','idle'],
-   ['down','walk'],['side','walk'],['up','walk'],
-   ['down','atk'],['side','atk'],['up','atk'],
-   ['down','skill'],['side','skill'],['up','skill']];
-  for(let n=0;n<4&&sheetStep<48;n++){
+  const _dirs=ENVOY_IDS[godAnimFor]?['down','side','up']:['down','diagdown','side','diagup','up']; // v277
+  const _max=_dirs.length*16;
+  if(sheetStep>=_max)return;
+  const order=[];for(const st of['idle','walk','atk','skill'])for(const d of _dirs)order.push([d,st]);
+  for(let n=0;n<4&&sheetStep<_max;n++){
    const[dir,st]=order[sheetStep>>2];
-   const img=IMG[godAnimFor+(dir==='down'?'SheetD':dir==='side'?'SheetS':'SheetU')];
+   const img=IMG[godAnimFor+(dir==='down'?'SheetD':dir==='side'?'SheetS':dir==='up'?'SheetU':dir==='diagdown'?'SheetDD':'SheetDU')];
    if(!img||!img.complete||!img.naturalWidth)return; // sheet still loading
    if(img._started&&!img._decoded)return; // v209: wait for async decode, base pose meanwhile
    const row=['idle','walk','atk','skill'].indexOf(st);
    const cw=img.naturalWidth/4,ch=img.naturalHeight/4;
    // side walk reads stride-passing-stride-passing in this order
-   const cols=(dir==='side'&&st==='walk')?[0,2,1,3]:[0,1,2,3];
+   const cols=(st==='walk'&&dir!=='down'&&dir!=='up')?[0,2,1,3]:[0,1,2,3]; // v277 diag walk stride order
    const idx=sheetStep&3,col=cols[idx];
    const c=document.createElement('canvas');
    c.width=cw;c.height=ch;
@@ -16159,17 +16186,14 @@ window.__gh={get P(){return P},get hero(){return hero},get boss(){return boss},g
 // 4-frame attack sets for every hero, same style and scale. SKILL reuses
 // the windup/strike/impact attack poses. Old broken frames are purged.
 function heroSpriteKey(){
- // skill strike pose wins over attack so the animation always shows
+ // BUILD v277: 8-direction hero — diagonal walk/attack pose sets, and
+ // real front/back attack frames (down/up no longer reuse walk frames).
+ const atkTag=d=>d==='diagdown'?'atkDD':d==='diagup'?'atkDU':d==='down'?'atkD':d==='up'?'atkU':'atk';
  if(skillT>0){const cf=Math.min(3,Math.floor((SKILL_TIME-skillT)/SKILL_TIME*4));
-  // v140 four readable cast frames; weapon aura drawn over the sprite
-  if(skillDir==='down')return hero.id+'walkD'+[0,2,3,1][cf];
-  if(skillDir==='up')return hero.id+'walkU'+[0,2,3,1][cf];
-  return hero.id+'atk'+cf}
+  return hero.id+atkTag(skillDir)+cf}
  const af=atkFrame();
- if(af>=0){if(P.atkDir==='down')return hero.id+'walkD'+[1,2,3,1][af];
-  if(P.atkDir==='up')return hero.id+'walkU'+[1,2,3,1][af];
-  return hero.id+'atk'+af}
- const dir=faceDir==='up'?'U':faceDir==='side'?'S':'D';
+ if(af>=0)return hero.id+atkTag(P.atkDir)+af;
+ const dir=faceDir==='up'?'U':faceDir==='diagup'?'DU':faceDir==='side'?'S':faceDir==='diagdown'?'DD':'D';
  return hero.id+'walk'+dir+(window._moving?Math.floor(P.phase||0)%4:1)}
 const _tintCache=new Map();
 function tintSprite(img,color){const iw=img&&(img.naturalWidth||img.width),ih=img&&(img.naturalHeight||img.height);
@@ -16421,7 +16445,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v276 — LIVING GROUND',480,592);
+ ctx.fillText('BUILD v278 — 8-DIRECTION MONSTERS + GUARDS',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -16472,7 +16496,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v276 — LIVING GROUND');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v278 — 8-DIRECTION MONSTERS + GUARDS');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -16814,12 +16838,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v276 — LIVING GROUND · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v278 — 8-DIRECTION MONSTERS + GUARDS · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v276 — LIVING GROUND · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v278 — 8-DIRECTION MONSTERS + GUARDS · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -17008,7 +17032,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    let bh=cfg.tier>=3?272:cfg.tier===2?248:218;
    if(anim)bh*=anim.hs;
    else bh*=1.26; // BUILD v127 single-pose fallback matches sheet scale
-   const flip=bossDir()==='side'&&((boss.atkState==='tele'||boss.atkState==='strike'||boss.atkState==='godskill')?boss.atkDx<0:boss.face<0); // BUILD v127
+   const flip=bossDir()!=='down'&&bossDir()!=='up'&&((boss.atkState==='tele'||boss.atkState==='strike'||boss.atkState==='godskill')?boss.atkDx<0:boss.face<0); // v127+v277 diag mirror
    const lunge=boss.atkState==='strike'?Math.sin((22-boss.atkT)/22*Math.PI)*28:0;
    const spdMag=boss.spdMag||0;
    // walk bob/stepping is baked into the frames now — no extra lift
@@ -17113,7 +17137,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    if(skillT>0)drawGlow(P.x,P.y-6,105,SKILLS[skillKind]?SKILLS[skillKind].color:'#a855f7',.6);
    {const sprKey=heroSpriteKey(),spr=IMG[sprKey];
    const sprH=sprKey.indexOf('atk')>=0?{varkos:124,nyraelle:118,morvain:126}[hero.id]:104;
-   drawSprite(spr,P.x,P.y+8,sprH,P.face<0&&faceDir==='side',false,true,moving||P.atk>0?null:0);ctx.restore();drawHeroSkillAura(); // v140/v203 idle breath
+   drawSprite(spr,P.x,P.y+8,sprH,P.face<0&&faceDir!=='down'&&faceDir!=='up',false,true,moving||P.atk>0?null:0);ctx.restore();drawHeroSkillAura(); // v277 diag mirror // v140/v203 idle breath
    if(!moving&&P.atk<=0&&skillT<=0)for(let i=0;i<4;i++){const ma=time/46+i*1.57,ms=6+2*Math.sin(time/11+i*2);
     ctx.globalAlpha=.35+.3*Math.sin(time/13+i*1.7);
     ctx.drawImage(glowSprite(SKILLS[hero.id].color),P.x+Math.cos(ma)*44-ms,P.y-18+Math.sin(ma)*30-ms,ms*2,ms*2)}ctx.globalAlpha=1;
