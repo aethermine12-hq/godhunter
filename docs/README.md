@@ -1,9 +1,9 @@
 # GODHUNTER — Panduan Lengkap
 
-BUILD v285 — 36 halaman, Bahasa Indonesia.
+BUILD v319 — 39 halaman, Bahasa Indonesia.
 
-PDF: `godhunter-panduan-lengkap.pdf` — 3,350,107 bytes (3.20 MiB)
-SHA-256: `a70f881d83362f13c7a473eb9cd20c1e1343f649b206ede015875565c7f5977d`
+PDF: `godhunter-panduan-lengkap.pdf` — 4,312,489 bytes (4.11 MiB)
+SHA-256: `5dab6a1d823453333b3d2df8b3468110c5b572f1a041ddca1e47ec2e0be025d8`
 
 The PDF is stored as 2 base64 text part(s) because the upload
 connector only accepts UTF-8 text. Reassemble it with:
