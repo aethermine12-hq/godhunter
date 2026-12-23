@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v298</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v303</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -784,6 +784,71 @@ function _mirrorTile289(im,tx,ty,tw,th,ix,iy){ // scrolling water parity
  ctx.scale(((ix%2)+2)%2?-1:1,((iy%2)+2)%2?-1:1);
  ctx.drawImage(im,-tw/2,-th/2,tw,th);ctx.restore()}
 // textured ground fill for the visible slice; clipRect optional [x,y,w,h]
+
+// BUILD v301 LIVING WORLD (Harper on Night Camp ref: "dunianya
+// assetnya kok kelihatan real ya enak dilihatnya"): the reference reads
+// real from dense micro-detail (pebbles/tufts/cracks everywhere), props
+// in varied clusters, strong contact shadows and warm grading — not
+// from bigger assets. Zero-download: one baked detail tile per biome
+// family (irregular pebbles with NW highlight/SE shadow, blade tufts,
+// cracks), tiled at two scales under paths/props.
+const _detail301Pal={'g289-grass':['#1e3a22','#8fbc62','#4d7c3a','#8a9078'],
+ 'g289-harvest':['#6b5518','#e3c06a','#a8842f','#b09a68'],
+ 'g289-sand':['#8a7648','#f0e0ae','#b7a06a','#cbb98a'],
+ 'g289-snow':['#7d93ad','#ffffff','#c7d8ea','#9db4c8'],
+ 'g289-ember':['#180c08','#9a5632','#5a2e1a','#6e5548'],
+ 'g289-delta':['#14382e','#6fae86','#2f6e52','#7a8a72'],
+ 'g289-slate':['#1c2038','#7a82b8','#3c4468','#7c84a0'],
+ 'g289-moon':['#1c1430','#8a76c8','#463a72','#8a7cae'],
+ 'g289-necro':['#22281e','#8a9a68','#46523a','#7c8272'],
+ 'g289-dawn':['#5a3626','#eab086','#a86a44','#b08a72'],
+ 'g289-void':['#12081f','#7a5aae','#38245e','#6e5a8e'],
+ 'g289-temple':['#1a1230','#9a8ac8','#4a3a72','#7c6ea8']};
+const _detail301Cache={};
+function _detail301(key){
+ if(_detail301Cache[key])return _detail301Cache[key];
+ const pal=_detail301Pal[key]||_detail301Pal['g289-grass'];
+ const cv=document.createElement('canvas');cv.width=cv.height=768;
+ const g=cv.getContext('2d');let sd=301+key.length*131+key.charCodeAt(5)*17;
+ const rnd=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const draw=(fn,x,y)=>{for(const ox of[-768,0,768])for(const oy of[-768,0,768])
+  if(x+ox>-16&&x+ox<784&&y+oy>-16&&y+oy<784)fn(x+ox,y+oy)};
+ for(let i=0;i<3000;i++){const x=rnd()*768,y=rnd()*768,r=rnd();
+  if(r<.52){ // blade tuft: 3-5 strokes leaning SE, dark base light tip
+   const n=3+(rnd()*3|0),h=7+rnd()*11;
+   draw((px,py)=>{for(let b=0;b<n;b++){const lean=(b-(n-1)/2)*2.4+2;
+     g.strokeStyle=b%2?pal[2]:pal[0];g.globalAlpha=.5+rnd()*.4;g.lineWidth=1.6;
+     g.beginPath();g.moveTo(px+(b-(n-1)/2)*2,py);
+     g.quadraticCurveTo(px+lean*.4,py-h*.6,px+lean,py-h);g.stroke();
+     g.strokeStyle=pal[1];g.globalAlpha=.55;g.lineWidth=1.1;
+     g.beginPath();g.moveTo(px+lean*.7,py-h*.78);g.lineTo(px+lean,py-h);g.stroke()}},
+    x,y)}
+  else if(r<.80){ // pebble: irregular polygon, SE shadow, NW highlight
+   const w=2.4+rnd()*4.6,h=w*(.5+rnd()*.3),a=rnd()*6.28;
+   draw((px,py)=>{g.save();g.translate(px,py);g.rotate(a);
+     g.fillStyle='rgba(0,0,0,.17)';g.beginPath();
+     g.ellipse(w*.22,h*.4,w*.62,h*.5,0,0,6.29);g.fill();
+     g.fillStyle=pal[3];g.globalAlpha=.75+rnd()*.25;g.beginPath();
+     for(let k=0;k<6;k++){const aa=k/6*6.28,rr=.72+rnd()*.4;
+      const vx=Math.cos(aa)*w*rr,vy=Math.sin(aa)*h*rr;
+      k?g.lineTo(vx,vy):g.moveTo(vx,vy)}
+     g.closePath();g.fill();
+     g.fillStyle=pal[1];g.globalAlpha=.5;g.beginPath();
+     g.ellipse(-w*.28,-h*.3,w*.34,h*.26,-.5,0,6.29);g.fill();g.restore()},
+    x,y)}
+  else if(r<.92){ // crack: jagged dark polyline
+   const a=rnd()*6.28,len=14+rnd()*30;
+   draw((px,py)=>{g.strokeStyle=pal[0];g.globalAlpha=.4+rnd()*.3;g.lineWidth=1.3;
+     g.beginPath();g.moveTo(px,py);let cx=px,cy=py;
+     for(let k=0;k<4;k++){cx+=Math.cos(a+(rnd()-.5)*1.1)*len/4;
+      cy+=Math.sin(a+(rnd()-.5)*1.1)*len/4*.6;g.lineTo(cx,cy)}
+     g.stroke()},x,y)}
+  else{ // light fleck / dry speck
+   draw((px,py)=>{g.fillStyle=pal[1];g.globalAlpha=.35+rnd()*.4;
+     g.beginPath();g.ellipse(px,py,1.6+rnd()*2.6,1+rnd()*1.4,rnd()*3,0,6.29);
+     g.fill()},x,y)}}
+ g.globalAlpha=1;return _detail301Cache[key]=cv}
 function drawGround276(id,clipRect){
  const cfg=G276[id];if(!cfg)return;
  const[vx0,vy0,vx1,vy1]=_g276View();
@@ -796,8 +861,11 @@ function drawGround276(id,clipRect){
   ctx.save();ctx.beginPath();ctx.rect(x0,y0,x1-x0,y1-y0);ctx.clip();
   _tile289(im,x0,y0,x1,y1,880,720,0,0,Math.min(1,cfg[3]+.14));
   _tile289(im,x0,y0,x1,y1,541,443,317,211,.34);
+  const _dt=_detail301(cfg[0]); // v301 micro-detail, two scales
+  _tile289(_dt,x0,y0,x1,y1,613,501,149,97,.40);
+  _tile289(_dt,x0,y0,x1,y1,389,317,271,183,.26);
   ctx.restore()}
- ctx.save();ctx.globalAlpha=.38;ctx.fillStyle=cfg[2];ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.restore(); // biome tint wash
+ ctx.save();ctx.globalAlpha=.30;ctx.fillStyle=cfg[2];ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.restore(); // v301 lighter wash, detail stays readable
  // large soft worn patches break texture repetition (seeded, view-culled)
  const seed=id.length*7.3+id.charCodeAt(0);
  for(let gy=0;gy<9;gy++)for(let gx=0;gx<10;gx++){
@@ -829,29 +897,38 @@ function flora276Spots(id){
   if(id==='sealdepths'&&(Math.abs(x-2600)<340||x<700||x>4500||y<460||y>3440))return false;
   if(id==='sealhalls'&&Math.hypot((x-SH.cx)/SH.rx,(y-SH.cy)/SH.ry)>.92)return false;
   return true};
- const step=id==='havenreach'?300:id==='templehome'?400:320;
+ const step=id==='havenreach'?280:id==='templehome'?340:235; // v301 denser soft flora
  for(let y=300;y<H-240;y+=step)for(let x=300;x<W-240;x+=step){
-  const x2=Math.round(x+(rnd()-.5)*220),y2=Math.round(y+(rnd()-.5)*190);
-  if(rnd()<(id==='havenreach'?0.30:0.42))continue;
+  const x2=Math.round(x+(rnd()-.5)*200),y2=Math.round(y+(rnd()-.5)*175);
+  // v301 grove clustering: coarse-cell noise makes thickets + clearings
+  const _cl=_isoHash(Math.floor(x2/720)*3.7+Math.floor(y2/580)*9.1+id.length);
+  if(rnd()>(id==='havenreach'?0.72:0.22+0.78*_cl))continue;
   if(!clear(x2,y2))continue;
   const kind=kinds[Math.floor(rnd()*kinds.length)];
   const tall=/sapling|willow|snowpine/.test(kind);
   const h=Math.round((tall?220:122)*(0.8+rnd()*0.55));
-  spots.push([kind,x2,y2,h,rnd()<.5,Math.floor(rnd()*3)])}
+  spots.push([kind,x2,y2,h,rnd()<.5,Math.floor(rnd()*3)]);
+  // v301 companions: small flora hugging the main plant = cluster read
+  const _nc=rnd()<.42?1+(rnd()<.4?1:0):0;
+  for(let ci=0;ci<_nc;ci++){const cx2=Math.round(x2+(rnd()-.5)*190),
+    cy2=Math.round(y2+(rnd()-.5)*90);
+   if(clear(cx2,cy2))spots.push([kinds[Math.floor(rnd()*kinds.length)],
+    cx2,cy2,Math.round(46+rnd()*52),rnd()<.5,3])}}
  return _flora276Cache[id]=spots}
 // soft flora, Y-sorted vs hero; all=true for neighbour chunks
 function drawFlora276(id,front,all){
  const spots=flora276Spots(id);if(!spots.length)return;
  const tint=(REGION_STYLE[id]||{}).accent;
  for(const[kind,x,y,h,flip,variant]of spots){
+  if(variant===3&&typeof Q!=='undefined'&&Q.level>=2)continue; // v301 perf
   if(!all&&front?!P||y<=P.y+30:!all&&P&&y>P.y+30)continue;
   if(!inView(x,y,340))continue;
   const key='f276-'+kind;
   const im=variant===1&&tint?_rk236Img(key,tint):IMG[key];
   if(!im||!im.complete||!(im.naturalWidth||im.width))continue;
   const w=h*(im.width/im.height);
-  ctx.fillStyle='rgba(6,12,8,.30)';ctx.beginPath(); // SE contact shadow
-  ctx.ellipse(x+h*.10,y+5,w*.40,Math.max(6,h*.07),.12,0,6.29);ctx.fill();
+  ctx.fillStyle='rgba(6,12,8,.40)';ctx.beginPath(); // v301 stronger SE contact shadow
+  ctx.ellipse(x+h*.15,y+6,w*.44,Math.max(6,h*.075),.14,0,6.29);ctx.fill();
   ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);
   ctx.drawImage(im,-w/2,-h+4,w,h);ctx.restore()}}
 
@@ -1572,14 +1649,17 @@ function uiDiamond(x,y,r,col){ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4
  ctx.fillStyle=g;ctx.fillRect(-r,-r,r*2,r*2);ctx.fillStyle='rgba(76,29,149,.9)';ctx.fillRect(-r*.42,-r*.42,r*.84,r*.84);ctx.restore()}
 function uiPanel(x,y,w,h,accent){accent=accent||'#a855f7';
  ctx.save();
- ctx.fillStyle='rgba(2,0,10,.45)';ctx.beginPath();ctx.roundRect(x+6,y+10,w,h,22);ctx.fill();
+ ctx.fillStyle='rgba(2,0,10,.55)';ctx.beginPath();ctx.roundRect(x+8,y+14,w,h,22);ctx.fill(); // v301 floating shadow
  const g=ctx.createLinearGradient(x,y,x+w,y+h);
- g.addColorStop(0,'rgba(43,22,84,.97)');g.addColorStop(.45,'rgba(22,12,48,.97)');g.addColorStop(1,'rgba(10,6,28,.98)');
+ g.addColorStop(0,'rgba(43,22,84,.92)');g.addColorStop(.45,'rgba(22,12,48,.91)');g.addColorStop(1,'rgba(10,6,28,.94)'); // v301 translucent window
  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,w,h,22);ctx.fill();
  ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,22);ctx.clip();
  const sheen=ctx.createLinearGradient(x,y,x+w*.7,y+h);
  sheen.addColorStop(0,'rgba(255,255,255,.13)');sheen.addColorStop(.35,'rgba(255,255,255,.02)');sheen.addColorStop(.7,'rgba(168,85,247,.07)');sheen.addColorStop(1,'rgba(0,0,0,.18)');
  ctx.fillStyle=sheen;ctx.fillRect(x,y,w,h);
+ const _hb=ctx.createLinearGradient(x,y,x,y+66); // v301 header band
+ _hb.addColorStop(0,'rgba(124,58,237,.34)');_hb.addColorStop(1,'rgba(124,58,237,0)');
+ ctx.fillStyle=_hb;ctx.fillRect(x,y,w,66);
  ctx.globalAlpha=.5;ctx.drawImage(glowSprite(accent),x+w-260,y-190,380,380);ctx.globalAlpha=1;
  ctx.fillStyle='rgba(196,181,253,.10)';
  for(let dx=x+26;dx<x+w-16;dx+=34)for(let dy=y+24;dy<y+h-14;dy+=34){ctx.save();ctx.translate(dx,dy);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
@@ -1604,7 +1684,9 @@ function uiCard(x,y,w,h,accent,active){accent=accent||'#a855f7';
  ctx.strokeStyle=active?accent:'rgba(167,139,250,.42)';ctx.lineWidth=active?2.2:1.3;
  ctx.beginPath();ctx.roundRect(x,y,w,h,14);ctx.stroke();ctx.restore()}
 function uiBackdrop(){const g=ctx.createRadialGradient(480,270,60,480,300,720);
- g.addColorStop(0,'rgba(58,28,110,.55)');g.addColorStop(.55,'rgba(10,5,28,.82)');g.addColorStop(1,'rgba(3,1,12,.94)');
+ // v301 floating popup (Harper: menu popup over the live game): light
+ // dim only, world stays visible around the window like the reference
+ g.addColorStop(0,'rgba(58,28,110,.16)');g.addColorStop(.55,'rgba(10,5,28,.34)');g.addColorStop(1,'rgba(3,1,12,.55)');
  ctx.fillStyle=g;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
 
 // ===== BUILD v245: SPECTACULAR WORLD MAP (Harper: kurang keren), carried in v246 =====
@@ -2860,7 +2942,7 @@ function drawPropGround(p){const[kind,x,y,h]=p;if(kind==='rolamp')return; // v15
  const w=h*(im.width/im.height),rock=/rock|boulder|basalt|spire|tombstone/.test(kind);
  const rx=(rock?w*.34:w*.40),ry=Math.max(7,h*(rock?.075:.09));
  const g=ctx.createRadialGradient(x+h*.10,y+6,2,x+h*.10,y+6,rx);
- g.addColorStop(0,'rgba(5,10,5,.34)');g.addColorStop(.65,'rgba(5,10,5,.18)');g.addColorStop(1,'rgba(5,10,5,0)');
+ g.addColorStop(0,'rgba(5,10,5,.44)');g.addColorStop(.65,'rgba(5,10,5,.24)');g.addColorStop(1,'rgba(5,10,5,0)'); // v301 grounded props
  ctx.save();ctx.translate(x+h*.10,y+6);ctx.scale(1,ry/rx);ctx.translate(-(x+h*.10),-(y+6));
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x+h*.10,y+6,rx,0,6.29);ctx.fill();ctx.restore()}
 function drawPropSprite(p){const[kind,x,y,h,flip]=p;
@@ -3405,6 +3487,15 @@ function drawWeather(){const deco=MAP_DECO[area];if(!deco||!weatherOn)return;
  const inten=swell*heavy;
  ctx.save();ctx.translate(0,-(viewH-600)/2);
  ctx.fillStyle=deco[2];ctx.fillRect(-(viewW-960)/2,0,viewW,H2); // lighting tint
+ // v301 warm sunlight from NW + gentle edge vignette = atmospheric depth
+ if(dark<.75){const _sg=ctx.createLinearGradient(-(viewW-960)/2,0,-(viewW-960)/2+W2,H2);
+  _sg.addColorStop(0,'rgba(255,196,96,'+(.13*(1-dark))+')');
+  _sg.addColorStop(.55,'rgba(255,196,96,0)');
+  _sg.addColorStop(1,'rgba(24,14,52,'+(.10*(1-dark*.5))+')');
+  ctx.fillStyle=_sg;ctx.fillRect(-(viewW-960)/2,0,viewW,H2)}
+ const _vg=ctx.createRadialGradient(480,290,330,480,300,760);
+ _vg.addColorStop(0,'rgba(8,4,24,0)');_vg.addColorStop(1,'rgba(8,4,24,.20)');
+ ctx.fillStyle=_vg;ctx.fillRect(-(viewW-960)/2,0,viewW,H2)
  const rnd2=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)};
  const wrap=(v,m)=>((v%m)+m)%m;
  const OX=-(viewW-960)/2;
@@ -4397,9 +4488,9 @@ function _navBlocked(id){const key=_navGridKey(id);
  return _navGrid[key]={g,CS,COLS,ROWS}}
 function _navLos(id,ax,ay,bx,by){if(![ax,ay,bx,by].every(Number.isFinite))return false; // v295
  const d=Math.hypot(bx-ax,by-ay),
-  n=Math.max(1,Math.ceil(d/30));
+  n=Math.max(1,Math.ceil(d/18)); // v300 finer samples: a 30px step could hop a thin trunk
  for(let i=1;i<n;i++){const t=i/n,x=ax+(bx-ax)*t,y=ay+(by-ay)*t;
-  if(_navPointBlocked(id,x,y,17,11))return false}
+  if(_navPointBlocked(id,x,y,19,12.5))return false} // v300 inflated body, no corner grazing
  return true}
 function _navPath(id,sx,sy,tx,ty){ // feet space; smoothed node list or null
  if(![sx,sy,tx,ty].every(Number.isFinite))return null; // v295
@@ -4493,7 +4584,12 @@ function hazardWaypoint(m,tx,ty){ // route crossings via ford/causeway/shore
    np=m._navPath=nodes?{id:_navGridKey(id),tx,ty,t:time,nodes,i:0}:null}
   if(np){
    while(np.i<np.nodes.length&&
-    Math.hypot(mx-np.nodes[np.i][0],my-np.nodes[np.i][1])<56)np.i++;
+    (Math.hypot(mx-np.nodes[np.i][0],my-np.nodes[np.i][1])<56||
+     // v300 node itself sits by a rock/tree the body cannot centre on:
+     // skip it once the following node is already in clear sight
+     (np.i+1<np.nodes.length&&
+      Math.hypot(mx-np.nodes[np.i][0],my-np.nodes[np.i][1])<96&&
+      _navLos(id,mx,my,np.nodes[np.i+1][0],np.nodes[np.i+1][1]))))np.i++;
    if(np.i>=np.nodes.length){if(time-np.t<90)return null; // v274 exhausted path: brief keep, no instant replan churn
     m._navPath=null;return null}
    let nd=np.nodes[np.i];
@@ -10140,7 +10236,7 @@ function drawSealCell(c){ // ONE reusable cell, every ring/god/state
   const fr=Math.floor(time/13+c.slot*1.7)%4,ck=c.id+'|prisoner'+fr;
   if(!GOD_HD_CACHE[ck]){const cw2=sheet.naturalWidth/4,ch2=sheet.naturalHeight/4;
    const cc=document.createElement('canvas');cc.width=cw2/2;cc.height=ch2/2;
-   cc.getContext('2d').drawImage(sheet,fr*cw2,0,cw2,ch2,0,0,cw2/2,ch2/2);
+   cc.getContext('2d').drawImage(normSlice(sheet,fr,0,4,c.id,.85),0,0,cw2/2,ch2/2); // v299
    GOD_HD_CACHE[ck]=cc}
   drawSprite(GOD_HD_CACHE[ck],x,y+h*.16+bob,h*.66*1.26,false,false);
   if(c.id==='ondrelle')drawOndrelleWater(x,y+h*.16+bob,.9,1,true)}
@@ -12603,6 +12699,70 @@ const ELDER163={hunt_vaelthorne0:1,hunt_vaelthorne1:1,hunt_vaelthorne2:1,hunt_va
  hunt_vorathiel4:1,hunt_vorathiel5:1,mon_voidjaw:1,mon_riftreaver:1,mon_godmaw:1}; // v189 hero-style sheets
 const ELDER163_CACHE={};
 
+
+// BUILD v299 (Harper: "Sprite animasi gak konsisten kadang membesar
+// ukuran karakter dan monster"): generated direction sheets draw the
+// figure at different scales per direction/row/cell (measured: monster
+// idle body height varies up to 1.45x between directions of one species,
+// diagup sheets up to +30%, god skill rows +21%, and single-pose
+// fallbacks ~25% bigger than the sheet figure). Every sliced frame is
+// now measured (alpha body bbox on a 96px proxy) and rescaled to the
+// character's own idle reference height, feet baseline and body centre
+// locked to the cell. Intended size differences stay: draw height still
+// encodes boss tier / elite / evolution. Pose squash (crouch, hurt,
+// death, WEAK) is damped, not erased.
+const NORM299={ref:{},single:new WeakMap(),slice:{}};
+function _normMeasure(img,sx,sy,cw,ch){
+ const S=96,c=document.createElement('canvas');c.width=S;c.height=S;
+ const g=c.getContext('2d');g.drawImage(img,sx,sy,cw,ch,0,0,S,S);
+ let d;try{d=g.getImageData(0,0,S,S).data}catch(e){return null}
+ const rows=new Float32Array(S);let minX=S,maxX=-1,minY=S,maxY=-1;
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){if(d[(y*S+x)*4+3]>16){
+  rows[y]++;if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}}
+ if(maxY<0)return null;
+ let mx=0;for(let y=0;y<S;y++)if(rows[y]>mx)mx=rows[y];
+ let bTop=S,bBot=-1;const th=Math.max(2,mx*.12);
+ for(let y=0;y<S;y++)if(rows[y]>=th){if(y<bTop)bTop=y;if(y>bBot)bBot=y}
+ if(bBot<0){bTop=minY;bBot=maxY}
+ const bh=bBot-bTop+1;let cxS=0,cxN=0;
+ const y0=Math.floor(bTop+bh*.25),y1=Math.ceil(bTop+bh*.8);
+ for(let y=y0;y<=y1&&y<S;y++)for(let x=0;x<S;x++)
+  if(d[(y*S+x)*4+3]>16){cxS+=x;cxN++}
+ return{bodyH:bh/S,bot:(maxY+1)/S,w:(maxX-minX+1)/S,
+  cx:(cxN?cxS/cxN:(minX+maxX)/2)/S}}
+function _normMedian(v){v=v.slice().sort((a,b)=>a-b);
+ return v.length?v[Math.floor(v.length/2)]:0}
+function _normRef(key,img,rows){
+ if(NORM299.ref[key])return NORM299.ref[key];
+ const cw=img.naturalWidth/4,ch=img.naturalHeight/rows,hs=[],bots=[];
+ for(let col=0;col<4;col++){const m=_normMeasure(img,col*cw,0,cw,ch);
+  if(m){hs.push(m.bodyH);bots.push(m.bot)}}
+ if(!hs.length)return null;
+ return NORM299.ref[key]={bodyH:_normMedian(hs),bot:_normMedian(bots)}}
+function normSlice(img,col,row,rows,charKey,damp,ck){
+ if(ck&&NORM299.slice[ck])return NORM299.slice[ck];
+ const cw=img.naturalWidth/4,ch=img.naturalHeight/rows;
+ const c=document.createElement('canvas');c.width=cw;c.height=ch;
+ const g=c.getContext('2d');
+ const ref=_normRef(charKey,img,rows);
+ const m=ref?_normMeasure(img,col*cw,row*ch,cw,ch):null;
+ if(!m||!m.bodyH){g.drawImage(img,col*cw,row*ch,cw,ch,0,0,cw,ch)}
+ else{let sc=ref.bodyH/m.bodyH;
+  sc=1+(sc-1)*(damp===undefined?.8:damp);
+  sc=Math.max(.72,Math.min(1.35,sc));
+  if(m.w>0)sc=Math.min(sc,1.06/m.w); // never blow wings/weapon out of cell
+  g.drawImage(img,col*cw,row*ch,cw,ch,
+   cw/2-m.cx*cw*sc,ref.bot*ch-m.bot*ch*sc,cw*sc,ch*sc)}
+ if(ck)NORM299.slice[ck]=c;
+ return c}
+function normSingleFactor(img,refBodyFrac){ // single pose -> sheet figure size
+ if(!img||!img.naturalWidth)return 1;
+ let e=NORM299.single.get(img);
+ if(!e){const m=_normMeasure(img,0,0,img.naturalWidth,img.naturalHeight);
+  e={bodyH:m?m.bodyH:0};NORM299.single.set(img,e)}
+ if(!e.bodyH)return 1;
+ return Math.max(.6,Math.min(1.15,refBodyFrac/e.bodyH))}
+
 // BUILD v291 (Harper: "Buat frame hurt + death monster"): true hurt +
 // death frame rows for all 162 monster/guard species, 8 directions.
 // Generating 162x5 new sheets would risk wrong-species cells (the v278
@@ -12623,6 +12783,7 @@ function monBakedFrame(base,dir,kind,idx){
  const cw=img.naturalWidth/4,ch=img.naturalHeight/3;
  const c=document.createElement('canvas');c.width=cw;c.height=ch;
  const g=c.getContext('2d');
+ const srcC=normSlice(img,0,0,3,base,.85,key+'|normidle'); // v299 same scale as idle
  // facing unit (sheet poses face right for side/diag, mirrored at draw)
  const fx=dir==='down'||dir==='up'?0:.85, fy=dir==='down'?.55:dir==='up'?-.55:dir==='diagdown'?.4:dir==='diagup'?-.4:0;
  let sy,wid,leanX,leanY,diss=0;
@@ -12635,7 +12796,7 @@ function monBakedFrame(base,dir,kind,idx){
   const top=Math.pow(1-v,1.6); // head/shoulders move most, feet planted
   const dx=leanX*top, dy=(1-sy)*ch*v; // squash toward feet baseline
   const w2=cw*(1+(wid-1)*(1-v*.55));
-  g.drawImage(img,0,y,cw,band, cw/2-w2/2+dx, y*sy+(ch-ch*sy)+dy*.0, w2, band*sy+1)}
+  g.drawImage(srcC,0,y,cw,band, cw/2-w2/2+dx, y*sy+(ch-ch*sy)+dy*.0, w2, band*sy+1)}
  if(diss>0){g.globalCompositeOperation='destination-out';
   let seed=idx*7919+base.length*131; // deterministic speckle dissolve
   const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff};
@@ -12661,10 +12822,8 @@ function elder163Frame(m){const base=m.hunt?m.id:'mon_'+m.id;
   row===1?Math.floor(m.phase||0)%4:
   Math.floor(time/14+(m.seed||((m.hx||0)/53)))%4; // v256 seeded idle, no sync
  const ck=key+row+'_'+frame;
- if(!ELDER163_CACHE[ck]){const cw=img.naturalWidth/4,ch=img.naturalHeight/3;
-  const c=document.createElement('canvas');c.width=cw;c.height=ch;
-  c.getContext('2d').drawImage(img,frame*cw,row*ch,cw,ch,0,0,cw,ch);
-  ELDER163_CACHE[ck]=c}
+ if(!ELDER163_CACHE[ck])ELDER163_CACHE[ck]=
+  normSlice(img,frame,row,3,base,row===0?.85:row===1?.7:.8); // v299 consistent size
  return ELDER163_CACHE[ck]}
 function drawMonsters(front){const all=wildMons.concat(echoActive?[{...echoActive.c,x:echoActive.x,y:echoActive.y,dir:echoActive.dir,face:echoActive.face,atkT:echoActive.atkT,phase:0,amp:0,companion:true,echo:true,size:126}]:[]).concat(activeCompanions().map(c=>({...c,companion:true}))).concat(area==='templehome'?templeResidents().map(c=>({...c,companion:true,worker:!c.active,guard:!!c.active})).concat(templeGuards):[]); // v134 guards in war
  for(const m of all){if(front!==(m.y>P.y+20)||!inView(m.x,m.y,220))continue;
@@ -12694,7 +12853,10 @@ function drawMonsters(front){const all=wildMons.concat(echoActive?[{...echoActiv
    if(m.hunt&&!m.companion)drawFierceAura(m.x,m.y-8,h); // v134 hunting monsters look menacing
    if(m.envoy)drawEnvoy(m);
    else{const _fl=m.flinchT>0?m.flinchT/7:0; // v279 flinch recoil: body rocks back, settles
-    drawSprite(elderFr||(fr?fr.img:IMG[key]),m.x+sway+(m.kbx||0)*_fl*1.6,m.y-(elderFr?10:6)+bob+(m.kby||0)*_fl*1.6,elderFr?h*1.143:h*(fr?fr.hs:1)*(1-_fl*.07), // v163 cell body 168/192 of cell height, feet on shadow
+    const _base=m.hunt?m.id:'mon_'+m.id; // v299 single pose matches sheet figure size
+    const _dh=elderFr?h*1.143:fr?h*fr.hs*(1-_fl*.07):
+     h*(1-_fl*.07)*normSingleFactor(IMG[key],((NORM299.ref[_base]||{}).bodyH||.787)*1.143);
+    drawSprite(elderFr||(fr?fr.img:IMG[key]),m.x+sway+(m.kbx||0)*_fl*1.6,m.y-(elderFr?10:6)+bob+(m.kby||0)*_fl*1.6,_dh, // v163 cell body 168/192 of cell height, feet on shadow
     (m.dir==='side'||m.dir==='diagdown'||m.dir==='diagup')&&m.face<0,m.flash>0,true, // v278 mirror left diagonals
     (amp<=.25&&!(m.atkT>0))?((m.seed||0)*1.7+(m.hx||m.x)*.013+(m.hy||m.y)*.007):null); // v256 living idle, feet planted
     if(m.templeGuard||(m.companion&&area==='templehome'&&wildMons.some(q=>q.envoy)))
@@ -14054,7 +14216,14 @@ function autoPickTarget(){let best=null,bd=1e9;
  if(boss&&!boss.weak){best={x:boss.x,y:boss.y,god:true,ref:boss};bd=dist(P,boss);_autoTgt=boss}
   for(const m of wildMons){ // v123 AUTO FARM hunts hunting monsters only, never the 3 support
    if(!m.hunt)continue;
-   const d=Math.hypot(m.x-P.x,m.y-P.y)*(m===_autoTgt?.55:1); // v279 current target counts closer
+   let d=Math.hypot(m.x-P.x,m.y-P.y)*(m===_autoTgt?.55:1); // v279 current target counts closer
+   if(d<680){ // v300 a target hidden behind a rock/tree counts farther:
+    // AUTO farms the reachable pack instead of pinning on the trunk
+    if(!m._autoLos||time-m._autoLos.t>24||
+       Math.hypot(m.x-m._autoLos.x,m.y-m._autoLos.y)>60)
+     m._autoLos={t:time,x:m.x,y:m.y,
+      clear:_navLos(area,P.x,P.y+40,m.x,m.y+30)};
+    if(!m._autoLos.clear)d*=1.55}
   if(d<bd){bd=d;best={x:m.x,y:m.y,god:false,ref:m}}}
  if(best)_autoTgt=best.ref;else _autoTgt=null;
  return best?{...best,d:Math.hypot(best.x-P.x,best.y-P.y)}:null}
@@ -14800,17 +14969,50 @@ function fireUlt(){const ul=ULT[hero.id];
   if(boss&&!boss.weak&&Math.hypot(boss.x-cx,boss.y-cy)<=660){hit++;
    bossSlow=Math.max(bossSlow,260);damageBoss(hero.dmg*7,'ult',ul.color)}
   void hit}} // v288 name pop only (v280)
+let _navAnchor={x:0,y:0,t:-999},_navDetFlipT=-999;
+function _heroProbe(dx,dy,dist){ // v300 feet-space lookahead vs every solid
+ return !_navPointBlocked(area,P.x+dx*dist,P.y+40+dy*dist,19,12.5)}
 function navSteer(dx,dy,gx,gy){ // v273 slide around scenery instead of pinning:
  // progress toward the goal is measured, not raw movement — sliding
  // along a trunk/rock at a bridge foot used to move just enough that
  // the old moved<.45 check never fired, and tap-move had no unstuck
  // at all. Head-on pin => brief perpendicular detour, alternating side.
+ // v300 (Harper: AUTO stuck jittering in front of a rock/tree instead
+ // of going around): lookahead probes steer around the solid BEFORE
+ // the body presses into it, and a real displacement stall forces a
+ // fresh A* replan plus a sidestep to the clear side.
  const d=Math.hypot(gx-P.x,gy-P.y);
- if(Math.hypot(gx-_navGX,gy-_navGY)>320){_navStuck=0;_navLastD=d}
+ if(Math.hypot(gx-_navGX,gy-_navGY)>320){_navStuck=0;_navLastD=d;
+  _navAnchor={x:P.x,y:P.y,t:time}}
  _navGX=gx;_navGY=gy;
+ if(d>64&&P.dash<=0&&time-_navAnchor.t>=54){
+  if(Math.hypot(P.x-_navAnchor.x,P.y-_navAnchor.y)<16){
+   // pinned: drop the cached route (its waypoint may be the problem),
+   // sidestep perpendicular toward whichever side is actually clear
+   if(typeof _heroNav!=='undefined'){
+    _heroNav._navPath=null;_heroNav._losCache=null;_heroNav._navFail=null}
+   const px=-dy,py=dx;
+   _navDir=_heroProbe(px,py,72)?1:_heroProbe(-px,-py,72)?-1:-_navDir;
+   _navStuck=0;_navDetour=38;_navDetX=P.x;_navDetY=P.y}
+  _navAnchor={x:P.x,y:P.y,t:time}}
  if(_navDetour>0){_navDetour--;_navLastD=d;
-  const px=-dy*_navDir,py=dx*_navDir,l=Math.hypot(px+dx*.2,py+dy*.2)||1;
+  let px=-dy*_navDir,py=dx*_navDir;
+  if(!_heroProbe(px,py,46)&&time-_navDetFlipT>20){
+   _navDir*=-1;_navDetFlipT=time;px=-px;py=-py} // detour side blocked too
+  const l=Math.hypot(px+dx*.2,py+dy*.2)||1;
   return{x:(px+dx*.2)/l,y:(py+dy*.2)/l}}
+ if(d>36&&P.dash<=0&&(!_heroProbe(dx,dy,44)||!_heroProbe(dx,dy,68))){
+  // solid ahead: pick the clearest heading closest to the goal,
+  // preferring the side we last went around (no left-right jitter)
+  let best=null;
+  for(const deg of[28,-28,55,-55,85,-85,115,-115,150,-150]){
+   const a=deg*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),
+    hx=dx*ca-dy*sa,hy=dx*sa+dy*ca;
+   if(!_heroProbe(hx,hy,44)||!_heroProbe(hx,hy,72))continue;
+   const score=hx*dx+hy*dy+(Math.sign(deg)===_navDir?.09:0);
+   if(!best||score>best.score)best={x:hx,y:hy,score,deg}}
+  if(best){_navDir=Math.sign(best.deg)||_navDir;_navLastD=d;
+   _navStuck=0;return{x:best.x,y:best.y}}}
  if(d>40&&P.dash<=0){ // incl. final-leg pins near the node
   if(_navLastD-d<.35){if(++_navStuck>18){_navStuck=0;_navDetour=46;
    // keep sliding the same way while it gains ground (long walls:
@@ -14863,7 +15065,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
   const dodge=autoDodgeVec();
   if(boss&&boss.weak){ // stop at seal threshold: approach + prompt only
    const d=dist(P,boss);
-   if(d>168){const wp=hazardHeroWaypoint(boss.x,boss.y), // v274 weak god across ford/bridge: route, never pin at band edge
+   if(d>168||(d>60&&!_navLos(area,P.x,P.y+40,boss.x,boss.y+40))){const wp=hazardHeroWaypoint(boss.x,boss.y), // v274 weak god across ford/bridge: route, never pin at band edge; v300 also around a rock/tree inside stop range
      gx=wp?wp.x:boss.x,gy=wp?wp.y:boss.y,gl=Math.hypot(gx-P.x,gy-P.y)||1;
      const ns=navSteer((gx-P.x)/gl,(gy-P.y)/gl,gx,gy);dx=ns.x;dy=ns.y}
     else{dx=0;dy=0;setFacing(boss.x-P.x,boss.y-P.y)}
@@ -14878,13 +15080,23 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
     const range=hero.id==='morvain'?168:104;
     const tx=tgt.x-P.x,ty=tgt.y-P.y,td=tgt.d||1;
     autoAim={x:tx/td,y:ty/td};
-    if(td>range){const wp=hazardHeroWaypoint(tgt.x,tgt.y); // v253/v254 auto crosses by bridge/ford
+    // v300 target just behind a rock/tree inside attack range: the old
+    // orbit pressed the hero into the trunk, jittering. Route around
+    // until sight is clear, then orbit/attack as before.
+    const _losBlocked=td>54&&td<range+90&&
+     !_navLos(area,P.x,P.y+40,tgt.x,tgt.y+30);
+    if(td>range||_losBlocked){const wp=hazardHeroWaypoint(tgt.x,tgt.y); // v253/v254 auto crosses by bridge/ford
      const gx2=wp?wp.x:tgt.x,gy2=wp?wp.y:tgt.y;
      const wx=gx2-P.x,wy=gy2-P.y,wl=Math.hypot(wx,wy)||1;
      const ns=navSteer(wx/wl,wy/wl,gx2,gy2);dx=ns.x;dy=ns.y} // v273 progress unstuck
     else{setFacing(tx,ty); // v279 auto keeps feet moving: slow orbit around target, no stop-start statue
-     const _orb=(Math.floor(time/150)%2?1:-1)*.55,_in=td<range*.72?-.35:td>range*.95?.3:0;
+     let _orb=(Math.floor(time/150)%2?1:-1)*.55;const _in=td<range*.72?-.35:td>range*.95?.3:0;
      dx=(-ty/td)*_orb+(tx/td)*_in;dy=(tx/td)*_orb+(ty/td)*_in;
+     {const _ol=Math.hypot(dx,dy)||1; // v300 orbit into a rock/tree: go the other way round
+      if(!_heroProbe(dx/_ol,dy/_ol,46)){
+       _orb*=-1;dx=(-ty/td)*_orb+(tx/td)*_in;dy=(tx/td)*_orb+(ty/td)*_in;
+       const _ol2=Math.hypot(dx,dy)||1;
+       if(!_heroProbe(dx/_ol2,dy/_ol2,46)){dx=(tx/td)*Math.max(0,_in);dy=(ty/td)*Math.max(0,_in)}}}
      if(P.atk<=0&&P.cd<=0)atkQueue=16}
     // SKILL the moment it is ready and the target is in skill range
     const skillRange={varkos:430,nyraelle:520,morvain:460}[hero.id];
@@ -15787,9 +15999,8 @@ function godAnimPump(){
    // side walk reads stride-passing-stride-passing in this order
    const cols=(st==='walk'&&dir!=='down'&&dir!=='up')?[0,2,1,3]:[0,1,2,3]; // v277 diag walk stride order
    const idx=sheetStep&3,col=cols[idx];
-   const c=document.createElement('canvas');
-   c.width=cw;c.height=ch;
-   c.getContext('2d').drawImage(img,col*cw,row*ch,cw,ch,0,0,cw,ch);
+   const c=normSlice(img,col,row,4,godAnimFor,
+    st==='idle'?.85:st==='walk'?.7:.8); // v299 consistent god size
    const key=godAnimFor+'|'+dir+'|'+st;
    if(!GOD_ANIM[key])GOD_ANIM[key]={frames:[],hs:1.26};
    GOD_ANIM[key].frames[idx]={img:c,hs:1.26};
@@ -15826,6 +16037,7 @@ function godBakedFrame(id,dir,kind,idx){
  if(!img||!img.complete||!img.naturalWidth)return null;
  if(img._started&&!img._decoded)return null; // v209 no sync decode
  const cw=img.naturalWidth/4,ch=img.naturalHeight/4;
+ const srcC=normSlice(img,0,0,4,id,.85,key+'|normidle'); // v299 same scale as idle
  const c=document.createElement('canvas');c.width=Math.round(cw/2);c.height=Math.round(ch/2);
  const g=c.getContext('2d');g.scale(.5,.5);
  const fx=dir==='down'||dir==='up'?0:.85,fy=dir==='down'?.5:dir==='up'?-.5:dir==='diagdown'?.38:dir==='diagup'?-.38:0;
@@ -15840,7 +16052,7 @@ function godBakedFrame(id,dir,kind,idx){
  for(let y=0;y<ch;y+=band){const v=y/ch,top=Math.pow(1-v,1.5);
   const dx=leanX*top,dy=bow*ch*top; // head/shoulders move most, feet planted
   const w2=cw*(1+(wid-1)*(1-v*.5));
-  g.drawImage(img,(idx%4)*cw,y,cw,band,cw/2-w2/2+dx,y*sy+(ch-ch*sy)+dy,w2,band*sy+1)}
+  g.drawImage(srcC,0,y,cw,band,cw/2-w2/2+dx,y*sy+(ch-ch*sy)+dy,w2,band*sy+1)}
  return GOD_HD_CACHE[ck]=c}
 function bossAnimState(){
  if(!boss)return null;
@@ -16805,9 +17017,8 @@ function envoyFrame(m){const dir=m.dir==='up'?'U':m.dir==='side'?'S':m.dir==='di
   row===0?Math.floor(time/16)%4:
   Math.min(3,Math.floor((1-(row===3?m.skillT/34:m.atkT/22))*4));
  const ck=key+row+'_'+frame;
- if(!ENVOY_ANIM[ck]){const cw=img.naturalWidth/4,ch=img.naturalHeight/4;
-  const c=document.createElement('canvas');c.width=cw;c.height=ch;
-  c.getContext('2d').drawImage(img,frame*cw,row*ch,cw,ch,0,0,cw,ch);ENVOY_ANIM[ck]=c}
+ if(!ENVOY_ANIM[ck])ENVOY_ANIM[ck]=
+  normSlice(img,frame,row,4,m.id,row===0?.85:row===1?.7:.8); // v299 consistent envoy size
  return ENVOY_ANIM[ck]}
 function drawEnvoy(m){const fr=envoyFrame(m),h=m.size||192;
  const descend=m.descendT>0?Math.pow(m.descendT/(m.descendMax||70),1.35)*340:0; // v137 stay in camera
@@ -16816,7 +17027,7 @@ function drawEnvoy(m){const fr=envoyFrame(m),h=m.size||192;
  ctx.save();ctx.globalAlpha=.9;drawGlow(m.x,m.y-54-descend+hover,h*1.25,'#fde68a',.5);ctx.restore();
  const img=fr||IMG[m.id+(m.dir==='up'||m.dir==='diagup'?'U':m.dir==='side'?'S':'')]; // v282 diag fallback front/back pose
  const _efl=m.flinchT>0?m.flinchT/5:0; // v287 envoy flinch rock
- if(img&&(img.naturalWidth||img.width))drawSprite(img,m.x+(m.kbx||0)*_efl*1.4,m.y-8-descend+hover+(m.kby||0)*_efl*1.4,h*(1-_efl*.05),m.dir!=='down'&&m.dir!=='up'&&m.face<0,m.flash>0,true,(m.amp||0)<=.25&&!(m.atkT>0)?m.phase:null); // v203
+ if(img&&(img.naturalWidth||img.width))drawSprite(img,m.x+(m.kbx||0)*_efl*1.4,m.y-8-descend+hover+(m.kby||0)*_efl*1.4,h*(1-_efl*.05)*(fr?1:normSingleFactor(img,(NORM299.ref[m.id]||{}).bodyH||.74)),m.dir!=='down'&&m.dir!=='up'&&m.face<0,m.flash>0,true,(m.amp||0)<=.25&&!(m.atkT>0)?m.phase:null); // v299 fallback pose same size
  else{ // v137 never invisible: winged angel silhouette while sprite loads
   const y=m.y-8-descend+hover;ctx.save();ctx.translate(m.x,y);
   ctx.fillStyle='#fff7d6';for(const sd of[-1,1]){ctx.beginPath();ctx.moveTo(sd*14,-h*.28);
@@ -16965,7 +17176,7 @@ function drawBagPanel(){prefetchMaterialIcons();const g=bookGeom();
  if(!_bookWas){bookOpenT=0}_bookWas=true;
  if(bookOpenT<1)bookOpenT=Math.min(1,bookOpenT+.055);
  if(bookFlipT>0)bookFlipT=Math.max(0,bookFlipT-.07);
- ctx.fillStyle='rgba(5,2,14,.72)';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
+ ctx.fillStyle='rgba(5,2,14,.34)';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH); // v301 book floats over live game
  const open=1-Math.pow(1-bookOpenT,3); // cover-open ease
  ctx.save();ctx.translate(g.x+g.w/2,g.y+g.h/2);
  ctx.scale(.55+.45*open,.8+.2*open);ctx.translate(-(g.x+g.w/2),-(g.y+g.h/2));
@@ -16979,6 +17190,8 @@ function drawBagPanel(){prefetchMaterialIcons();const g=bookGeom();
   ctx.fillStyle='#fff7ed';ctx.font='bold 11px Georgia';ctx.textAlign='center';
   ctx.fillText(t[0],0,4);ctx.restore()});
  // leather cover
+ ctx.fillStyle='rgba(2,0,10,.55)';ctx.beginPath();
+ ctx.roundRect(g.x+10,g.y+16,g.w,g.h,18);ctx.fill(); // v301 floating shadow
  const cg=ctx.createLinearGradient(g.x,g.y,g.x,g.y+g.h);
  cg.addColorStop(0,'#3b1470');cg.addColorStop(.5,'#2a0e52');cg.addColorStop(1,'#1c0838');
  ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect(g.x,g.y,g.w,g.h,18);ctx.fill();
@@ -17061,6 +17274,8 @@ function _bookPassport(L,R){const n=sealedCount();
   ['EQUIPPED RELIC',equippedRelic?RELIC_BY_ID[equippedRelic].name:'—'],
   ['PLAY TIME',Math.floor(playTime/3600)+'h '+Math.floor(playTime%3600/60)+'m']];
  rows.forEach((r,i)=>{const y=R.y+96+i*30;
+  if(i%2===0){ctx.fillStyle='rgba(146,64,14,.08)';ctx.beginPath();
+   ctx.roundRect(R.x+14,y-17,R.w-28,26,6);ctx.fill()} // v301 stat row bands
   ctx.textAlign='left';ctx.fillStyle='#92400e';ctx.font='bold 11px Georgia';
   ctx.fillText(r[0],R.x+22,y);
   ctx.strokeStyle='rgba(146,64,14,.35)';ctx.setLineDash([2,4]);ctx.lineWidth=1;
@@ -18494,12 +18709,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v298 — GOD INTRO · HURT · WEAK · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v302 — REAL TREES · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v298 — GOD INTRO · HURT · WEAK · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v302 — REAL TREES · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -18689,7 +18904,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    const anim=bossAnimFrame();
    let bh=cfg.tier>=3?272:cfg.tier===2?248:218;
    if(anim)bh*=anim.hs;
-   else bh*=1.26; // BUILD v127 single-pose fallback matches sheet scale
+   else bh*=1.26*normSingleFactor(IMG[bk],(NORM299.ref[boss.id]||{}).bodyH||.76); // v299 fallback pose = sheet figure size (was ~25% bigger)
    const flip=bossDir()!=='down'&&bossDir()!=='up'&&((boss.atkState==='tele'||boss.atkState==='strike'||boss.atkState==='godskill')?boss.atkDx<0:boss.face<0); // v127+v277 diag mirror
    const lunge=boss.atkState==='strike'?Math.sin((22-boss.atkT)/22*Math.PI)*28:0;
    const spdMag=boss.spdMag||0;
@@ -18814,10 +19029,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.globalAlpha=1}
   {ctx.save(); // v281 hero stays visible while hurt (translucent blink, not vanish)
    {const lv=atkLungeVec(),cl=skillT>0?(skillT/SKILL_TIME)*30:0;ctx.translate(P.x+lv.x+skillDx*cl,P.y+60+lv.y+skillDy*cl*.85-(skillT>0?16:0))};
-   ctx.scale((P.dash>0?1.16:1)*(skillT>0?1.13:1),sq*(P.dash>0?.9:1)*(skillT>0?1.13:1));ctx.translate(-P.x,-(P.y+60));
+   ctx.scale((P.dash>0?1.08:1)*(skillT>0?1.06:1),sq*(P.dash>0?.95:1)*(skillT>0?1.06:1));ctx.translate(-P.x,-(P.y+60)); // v299 gentler skill/dash grow
    if(skillT>0)drawGlow(P.x,P.y-6,105,SKILLS[skillKind]?SKILLS[skillKind].color:'#a855f7',.6);
    {const sprKey=heroSpriteKey(),spr=IMG[sprKey];
-   const sprH=sprKey.indexOf('atk')>=0?{varkos:124,nyraelle:118,morvain:126}[hero.id]:104;
+   let sprH=sprKey.indexOf('atk')>=0?{varkos:124,nyraelle:118,morvain:126}[hero.id]:104;
+   if(sprKey.indexOf('atk')>=0)sprH*=Math.max(.92,Math.min(1.18,
+    Math.pow(normSingleFactor(spr,.78),.5))); // v299 attack frames keep body size
    ctx.globalAlpha=(P.inv>0&&Math.floor(time/4)%2===0)?.75:1; // v281
    drawSprite(spr,P.x,P.y+8,sprH,P.face<0&&faceDir!=='down'&&faceDir!=='up',P.inv>31,true,moving||P.atk>0?null:0);ctx.globalAlpha=1;ctx.restore();drawHeroSkillAura();drawShield288(); // v277 diag mirror // v140/v203 idle breath // v288 shield
    if(!moving&&P.atk<=0&&skillT<=0)for(let i=0;i<4;i++){const ma=time/46+i*1.57,ms=6+2*Math.sin(time/11+i*2);
