@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v295</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v298</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -1522,7 +1522,7 @@ function spawnNextGod(quiet){if(boss||!P)return;
 // loading card naming the destination region, swaps the map under
 // black (only the active region ever renders), then fades in with a
 // big region-name banner. Regions no longer feel adjacent.
-let warp=null,bannerT=0;
+let warp=null,bannerT=0,godBanner=null; // v298 first-confrontation name banner
 // ===== BUILD v107 ANTI-FREEZE PAUSE =====
 // Harper: "ditinggal bentar nge freeze dan game gak bisa ditutup" — left
 // alone a moment, the game froze and could not be closed. Causes: every
@@ -9888,7 +9888,7 @@ function startTrial(id,tier){if(!trialUnlocked(id,tier)||area!=='sealhalls')retu
  trial={id,tier,t:0,mechT:420,phase:0,heroHp0:P.hp};
  boss=makeBoss(id,cfg.name+' ECHO '+TRIAL_ROMAN[tier],
   trialHp(id,tier),SH.cx,SH.cy+620,cfg.color,false);
- boss.trial=tier;boss.ward=false;boss.dmgMul=Math.min(3.4,boss.dmgMul*T.dmg);boss.spdMul*=1+.07*tier; // cap: late gods already hit hard
+ boss.trial=tier;boss.introPending=false;boss.ward=false;boss.dmgMul=Math.min(3.4,boss.dmgMul*T.dmg);boss.spdMul*=1+.07*tier; // cap: late gods already hit hard
  boss.atk=70;queueGodAnim(id);boss._animPrev=null;boss._animState=null;
  P.x=SH.cx;P.y=SH.cy+1020;P.vx=0;P.vy=0;setFacing(0,-1);
  meteors=[];bossNova=null;tornadoes=[];projs=[];monSkillZones=[];_monSkillGate=0; // v290 audit: no field zone inside the hologram trial
@@ -10134,7 +10134,17 @@ function drawSealCell(c){ // ONE reusable cell, every ring/god/state
  if(got)_sealCellFx(c);
  // the prisoner, idle behind the barrier
  const img=IMG[c.id];
- if(got&&img&&img.complete&&img.naturalWidth){
+ const sheet=IMG[c.id+'SheetD']; // v298 prisoner lives: idle sheet frames
+ if(got&&sheet&&sheet.complete&&sheet.naturalWidth&&!(sheet._started&&!sheet._decoded)){
+  const bob=Math.sin(time/16+c.slot*1.7)*3;
+  const fr=Math.floor(time/13+c.slot*1.7)%4,ck=c.id+'|prisoner'+fr;
+  if(!GOD_HD_CACHE[ck]){const cw2=sheet.naturalWidth/4,ch2=sheet.naturalHeight/4;
+   const cc=document.createElement('canvas');cc.width=cw2/2;cc.height=ch2/2;
+   cc.getContext('2d').drawImage(sheet,fr*cw2,0,cw2,ch2,0,0,cw2/2,ch2/2);
+   GOD_HD_CACHE[ck]=cc}
+  drawSprite(GOD_HD_CACHE[ck],x,y+h*.16+bob,h*.66*1.26,false,false);
+  if(c.id==='ondrelle')drawOndrelleWater(x,y+h*.16+bob,.9,1,true)}
+ else if(got&&img&&img.complete&&img.naturalWidth){
   const bob=Math.sin(time/16+c.slot*1.7)*4;
   drawSprite(img,x,y+h*.16+bob,h*.66,false,false);
   if(c.id==='ondrelle')drawOndrelleWater(x,y+h*.16+bob,.9,1,true)}
@@ -13734,7 +13744,7 @@ function restoredBossHp(bs,maxhp){const hp=_num(bs&&bs.hp,maxhp);
  return _clamp(hp,1,maxhp)} // v249 keep damaged-god proportion
 function makeBoss(id,name,hp,x,y,color,weak){const cfg=GODS[id];
  const b={id,name,hp,maxhp:hp,x,y,vx:0,vy:0,color,skill:cfg?cfg.skill:'rain',home:area,t:0,atk:90,weak:!!weak,phase:0,flash:0,faceDir:'down',face:1,atkState:'idle',atkT:0,atkDx:0,atkDy:1,atkDir:'down',atkHitDone:false,godT:300,godAlt:0,
-  aiMode:'approach',aiT:110,strafeDir:Math.random()<.5?-1:1,comboLeft:0,feint:0,enraged:false,turnT:0,turnTo:'down',spdMag:0};
+  aiMode:'approach',aiT:110,strafeDir:Math.random()<.5?-1:1,comboLeft:0,feint:0,enraged:false,turnT:0,turnTo:'down',spdMag:0,hurtT:0,flinchT:0,introT:0,introMax:0,introPending:id!=='seraphine',introFirst:false}; // v298 hurt/intro state
  b.gate=id==='seraphine'?6:godGate(id);
  b.dmgMul=(id==='seraphine'?1.35:1+.06*sealedCount()+.02*b.gate)+.35*ngPlus; // BUILD v106 NG+
  b.spdMul=1+Math.min(.4,sealedCount()*.012+ngPlus*.05); // BUILD v106 NG+
@@ -13753,7 +13763,7 @@ function serializeSave(){const byArea={};
   gear:{...gear},dungeonClears,dungeonState:dungeon?{...dungeon,door:[...dungeon.door]}:null, // v261+v274 dungeon progress survives continue
   echoActiveState:echoActive?{t:echoActive.t,struck:!!echoActive.struck}:null, // v274 mid-echo reload refunds unstruck CD
   chronicleClaimed:[...chronicleClaimed],envoyWins,musicOn:!!musicOn,soundOn:!!soundOn,musicVol,soundVol,coachSeen:{...coachSeen}, // v285 audit un-swallow v264+v275
-  story:{seen:{...storySeen},met:{...storyMet}}, // v271 story flags
+  story:{seen:{...storySeen},met:{...storyMet},intro:{...godIntroSeen}}, // v271+v298 story flags
   sealed:{...sealed},cellBuilt:{...cellBuilt},quest:quest?{...quest}:null,envoyWave,
   templeReturn:templeReturn?{...templeReturn}:null,
   captured:captured.map(c=>({id:c.id,name:c.name,species:c.species||c.name,role:c.role,
@@ -14825,7 +14835,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
   return}
  if(storyScene){storyTick();return} // v271 dialogue freezes world
  if(storyTryStart())return; // v271 safe-moment story triggers
- playTime++;updateAutoPotion();updateAutoRelic();updateSummon();updateGuardBursts();updateEcho();updateWorldMech();if(bannerT>0)bannerT--; // v262
+ playTime++;updateAutoPotion();updateAutoRelic();updateSummon();updateGuardBursts();updateEcho();updateWorldMech();if(bannerT>0)bannerT--;if(godBanner&&--godBanner.t<=0)godBanner=null; // v262+v298
   if(townTpCd>0)townTpCd=Math.max(0,townTpCd-1/60); // BUILD v114 (v258 restored: was swallowed in comment)
  if(time%30===0&&!boss&&!sealCapture)spawnNextGod(true); // BUILD v108: god wakes near its shrine
  if(time%600===0&&!sealCapture)autosave('interval'); // BUILD v105: every 10s
@@ -15023,12 +15033,22 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
  // sealing ring
  if(sealing){if(sealing.hold>0)sealing.hold--;else{sealing.r-=hero.id==='morvain'?.72:1.05;if(sealing.r<10)sealSlip(true)}}
  // boss AI (Eldermere only — the god waits in the arena while you are in Thalor)
- if(boss){boss.t++;if(boss.flash>0)boss.flash--;
+ if(boss){boss.t++;if(boss.flash>0)boss.flash--;if(boss.hurtT>0)boss.hurtT--;if(boss.flinchT>0)boss.flinchT--; // v298
+  if(boss.introPending&&!boss.trial&&dist(boss,P)<980){boss.introPending=false; // v298 intro starts when hero can see it
+   boss.introFirst=!godIntroSeen[boss.id]&&!sealed[boss.id];godIntroSeen[boss.id]=true; // v298 separate from storyMet (dialogue marks met first)
+   boss.introMax=boss.introT=boss.introFirst?126:72;boss.atkState='idle';boss.vx=0;boss.vy=0;
+   sfx('roar');shake=Math.max(shake,boss.introFirst?12:7);
+   ring(boss.x,boss.y+40,boss.color,240,26,9);ring(boss.x,boss.y+40,'#ffffff',150,22,6);
+   burst(boss.x,boss.y-20,boss.color,46,5.6);dust(boss.x,boss.y+84,14);
+   if(boss.introFirst)godBanner={t:190,max:190,id:boss.id}}
+  if(boss.introT>0){boss.introT--;boss.vx*=.8;boss.vy*=.8;boss.atkState='idle';
+   if(boss.introT%16===0)burst(boss.x,boss.y-30,boss.color,10,3.6);
+   if(boss.introT===24){sfx('roar');shake=Math.max(shake,8);ring(boss.x,boss.y+40,boss.color,190,22,7);dust(boss.x,boss.y+84,10)}}
   const target=(boss.id==='seraphine'&&boss.t%600>420)?templePoint():P;
   const d=dist(boss,target),a=Math.atan2(target.y-boss.y,target.x-boss.x);
   const rage=(boss.hp<boss.maxhp*.5?1.35:1)*(boss.trial?TRIAL_TIERS[boss.trial].rage:1); // v284 hologram patterns faster
   if(bossStun>0){bossStun--;boss.vx*=.9;boss.vy*=.9;boss.x+=boss.vx;boss.y+=boss.vy}
-  else if(!boss.weak&&!sealing){
+  else if(!boss.weak&&!sealing&&!(boss.introT>0)&&!boss.introPending){ // v298 god waits at shrine, intro on approach
    if(boss.id!=='seraphine')updateGodBoss(d,a,rage);
    else{
     bossSetFacing(P.x-boss.x,P.y-boss.y);
@@ -15244,7 +15264,7 @@ function gainXP(n){n=Math.round(n*powerMul('xp'));RPG.xp+=n;
 function lootDrop(x,y){const r=Math.random();const tier=r<.6?'Common':r<.85?'Uncommon':r<.95?'Rare':r<.99?'Epic':'Legendary';
  const coins=Math.round({Common:5,Uncommon:12,Rare:30,Epic:80,Legendary:250}[tier]*powerMul('coins')*(1+sealedCount()*.12));RPG.coins+=coins;
  float(x,y-90,tier+' drop +'+coins+' tribute coins',tier==='Legendary'?'#f59e0b':tier==='Epic'?'#c084fc':'#e7e5e4')}
-function damageBoss(d,src,srcColor){if(!boss||boss.weak)return; /* v286 */
+function damageBoss(d,src,srcColor){if(!boss||boss.weak||boss.introT>0)return; /* v286+v298 intro: god not yet landed */
  // v275 Harper: guards were killing gods, hero barely worked (guard
  // 85-97% of DPS late, Intro+Echo+Outro burst most of a god's HP).
  // Guard-origin hits vs a GOD are capped relative to hero damage, so
@@ -15256,7 +15276,7 @@ function damageBoss(d,src,srcColor){if(!boss||boss.weak)return; /* v286 */
  const crit=Math.random()<.12;d*=1+Math.min(combo,12)*.02;if(crit)d*=1.8;const _bhp0=boss.hp;boss.hp-=d;boss.flash=7; // v289 tally
  P.energy=Math.min(100,P.energy+9);addCombo();
  hitStop(crit?4:2);shake=Math.max(shake,crit?10:5); // v281
- boss.vx+=(P.atkDx||P.face)*(crit?2.2:1.1);boss.vy+=(P.atkDy||0)*(crit?1.7:.9);boss.flinchT=crit?6:4; // v279 gods resist knockback, still react
+ boss.vx+=(P.atkDx||P.face)*(crit?2.2:1.1);boss.vy+=(P.atkDy||0)*(crit?1.7:.9);boss.flinchT=crit?6:4;boss.hurtT=Math.max(boss.hurtT||0,crit?10:7); // v279+v298 hurt recoil pose
  impactFX(boss.x+(Math.random()*30-15),boss.y-10,boss.color,crit);sfx(crit?'crit':'hit');
  dmgFloat(boss.x,boss.y-95,d,src||'hero',crit,srcColor||(src?null:'#fde68a'),Math.max(0,_bhp0-Math.max(boss.hp,boss.trial||boss.id==='seraphine'?0:boss.maxhp*.2))); /* v286+v289 tally = HP lost, WEAK clamp safe */
  gainUlt(!src?1.5:src==='skill'?5:src==='skill2'?7:src==='relic'?2:0); // v288 ult gauge (ult itself gains nothing)
@@ -15791,10 +15811,46 @@ function godAnimPump(){
   if(real&&real.complete&&real.naturalWidth){
    GOD_ANIM[key].frames[job.idx]={img:real,hs:1.05};return}}
  GOD_ANIM[key].frames[job.idx]={img:godWarpFrame(prep,job.p,job.dir),hs:prep.hs}}
+// BUILD v298 (Harper: "Buat hurt + WEAK + intro dewa"): hurt recoil,
+// WEAK kneel/slump and seal-struggle frames for all 18 gods (+Seraphine),
+// baked once from the god's OWN idle cell of the same direction sheet
+// (band warp, like v291 monsters) — identity/colors/scale are the god's
+// own pixels, zero new download, lazy per god+dir+kind. Intro rises on
+// the skill row (gather->rise->unleash) with a descend/settle transform.
+const GOD_HD_CACHE={};
+function godBakedFrame(id,dir,kind,idx){
+ const suf=dir==='up'?'U':dir==='diagup'?'DU':dir==='side'?'S':dir==='diagdown'?'DD':'D';
+ const key=id+'Sheet'+suf,ck=key+'|'+kind+idx;
+ if(GOD_HD_CACHE[ck])return GOD_HD_CACHE[ck];
+ const img=IMG[key];
+ if(!img||!img.complete||!img.naturalWidth)return null;
+ if(img._started&&!img._decoded)return null; // v209 no sync decode
+ const cw=img.naturalWidth/4,ch=img.naturalHeight/4;
+ const c=document.createElement('canvas');c.width=Math.round(cw/2);c.height=Math.round(ch/2);
+ const g=c.getContext('2d');g.scale(.5,.5);
+ const fx=dir==='down'||dir==='up'?0:.85,fy=dir==='down'?.5:dir==='up'?-.5:dir==='diagdown'?.38:dir==='diagup'?-.38:0;
+ let sy,wid,leanX,bow=0;
+ if(kind==='hurt'){const a=[1,.8,.48,.2][idx]||0; // recoil back, settles
+  sy=1-.17*a;wid=1+.10*a;leanX=-fx*a*cw*.11;bow=a*.05}
+ else if(kind==='weak'){const a=[.86,1,.94,1][idx]||1; // kneel/slump loop, head bowed
+  sy=1-.26*a;wid=1+.17*a;leanX=fx*cw*.02;bow=.13*a}
+ else{const a=[1,.72,1,.72][idx]||1,side=(idx%2?1:-1); // struggle: thrash against chains
+  sy=1-.20*a;wid=1+.13*a;leanX=side*cw*.045;bow=.07*a}
+ const band=4;
+ for(let y=0;y<ch;y+=band){const v=y/ch,top=Math.pow(1-v,1.5);
+  const dx=leanX*top,dy=bow*ch*top; // head/shoulders move most, feet planted
+  const w2=cw*(1+(wid-1)*(1-v*.5));
+  g.drawImage(img,(idx%4)*cw,y,cw,band,cw/2-w2/2+dx,y*sy+(ch-ch*sy)+dy,w2,band*sy+1)}
+ return GOD_HD_CACHE[ck]=c}
 function bossAnimState(){
  if(!boss)return null;
- if(sealCapture)return{state:'skill',idx:2};
- if(boss.weak||sealing)return{state:'idle',idx:Math.floor(time/9)%4,weak:true};
+ if(sealCapture)return{state:'struggle',idx:Math.floor(time/5)%4,weak:true}; // v298 thrash in chains
+ if(sealing)return{state:'struggle',idx:Math.floor(time/6)%4,weak:true}; // v298
+ if(boss.weak)return{state:'weak',idx:Math.floor(time/13)%4,weak:true}; // v298 kneel/slump
+ if(boss.introT>0){const pr=1-boss.introT/(boss.introMax||72); // v298 rise: gather->rise->roar
+  return{state:'skill',idx:pr<.3?0:pr<.62?1:pr<.88?2:3,intro:pr}}
+ if(boss.hurtT>0&&boss.atkState!=='tele'&&boss.atkState!=='strike'&&boss.atkState!=='godskill')
+  return{state:'hurt',idx:boss.hurtT>6?0:boss.hurtT>4?1:boss.hurtT>2?2:3}; // v298 recoil, telegraphs stay readable
  if(boss.atkState==='godskill'){const pr=1-boss.atkT/48;
   return{state:'skill',idx:pr<.26?0:pr<.5?1:pr<.82?2:3}}
  if(boss.atkState==='tele'){const pr=1-boss.atkT/(boss.teleTotal||30);
@@ -15811,10 +15867,13 @@ function bossAnimFrame(){
  if(godAnimFor!==boss.id)queueGodAnim(boss.id);
  const a=bossAnimState();if(!a)return null;
  const dir=bossDir(); // BUILD v127: Seraphine turns too
+ if(a.state==='hurt'||a.state==='weak'||a.state==='struggle'){ // v298 baked pose rows
+  const img=godBakedFrame(boss.id,dir,a.state,a.idx);
+  if(img)return{img,hs:1.26,state:a.state,idx:a.idx,weak:!!a.weak}}
  const set=GOD_ANIM[boss.id+'|'+dir+'|'+a.state];
  if(!set||!set.frames[a.idx])return null;
  return{img:set.frames[a.idx].img,hs:set.frames[a.idx].hs,
-  state:a.state,idx:a.idx,weak:!!a.weak}}
+  state:a.state,idx:a.idx,weak:!!a.weak,intro:a.intro}}
 // --- BUILD v70: small monsters removed entirely. Eldermere holds only
 // the hero, the god boss, and the altar. These stubs keep old call sites inert.
 function spawnVarghuls(){varghuls=[]}
@@ -17389,7 +17448,7 @@ function drawEnvoyBanner(){if(envoyBannerT<=0||screen!=='play')return;
 // damage mid-scene), is skippable, autosaves its flags, and old saves
 // get finished chapters marked retroactively with only the current
 // scene offered once. English in-game; original GODHUNTER identity.
-let storySeen={},storyMet={},storyQueue=[],storyScene=null;
+let storySeen={},storyMet={},storyQueue=[],storyScene=null,godIntroSeen={}; // v298
 const STORY_CHAPTERS=[
  {id:'prologue',title:'PROLOGUE — THE DYING FLAME',need:0,
   obj:'Story: Seal KAELITHRA, Goddess of Fire (0/18)',lines:[
@@ -17546,11 +17605,12 @@ function storyQueueMeet(godId){if(!GOD_MEET[godId]||storyMet[godId])return false
  storyQueue.push({meet:godId});return true}
 function storyOnSeal(n){for(const c of STORY_CHAPTERS)
   if(!c.final&&c.id!=='epilogue'&&c.need===n)storyQueueScene(c.id)}
-function storyReset(){storySeen={};storyMet={};storyQueue=[];storyScene=null}
+function storyReset(){storySeen={};storyMet={};storyQueue=[];storyScene=null;godIntroSeen={}}
 function storyLoad(saved){storyReset();
  if(saved&&typeof saved==='object'){
   if(saved.seen)for(const c of STORY_CHAPTERS)if(saved.seen[c.id])storySeen[c.id]=true;
-  if(saved.met)for(const id in GOD_MEET)if(saved.met[id])storyMet[id]=true}
+  if(saved.met)for(const id in GOD_MEET)if(saved.met[id])storyMet[id]=true;
+  if(saved.intro)for(const id in GODS)if(saved.intro[id])godIntroSeen[id]=true} // v298
  else{ // old save: finished chapters retroactive, offer only current
   const n=sealedCount();
   for(const c of STORY_CHAPTERS)if(c.need<n)storySeen[c.id]=true;
@@ -17762,7 +17822,7 @@ window.__gh={get P(){return P},get hero(){return hero},get boss(){return boss},g
  get skill2Cd(){return skill2Cd},get ultEnergy(){return ultEnergy},
  set ultEnergy(v){ultEnergy=Math.max(0,Math.min(100,v))},
  get autoUlt(){return autoUlt},set autoUlt(v){autoUlt=!!v},
- get shield(){return P?P.shield||0:0},startAttack,fxHeroSkill,drawHeroSkillFx,drawHeroSkillAura,get fxCounts(){return{rings:rings.length,dusts:dusts.length,sparks:sparks.length,parts:parts.length,bolts:bolts.length,clones:clones.length,vortexes:vortexes.length,meteors:meteors.length}},get fps(){return _fps},get frameMs(){return _frameMs},get fxCap(){return FX_CAP},sfx,damageBoss,get spriteKeys(){return Object.keys(SRC)},startGame,HEROES,atkFrame,atkPhase,damageVarghul,heroSpriteKey,get sealed(){return sealed},get sealedCount(){return sealedCount()},get tornadoes(){return tornadoes.length},get npc(){return npcState},REGIONS,GODS,travelTo,spawnNextGod,questText,get loaded(){return loaded},get loadFade(){return loadFade},get warp(){return warp},get bannerT(){return bannerT},get area(){return area},get sealing(){return sealing},get sealCapture(){return sealCapture},get sealBanner(){return sealBanner},get autoBattle(){return autoBattle},toggleAuto,get autoPotion(){return autoPotion},toggleAutoPotion,usePotion,updateAutoPotion,get autoRelic(){return autoRelic},toggleAutoRelic,updateAutoRelic,get relicCd(){return relicCd},get potions(){return potions},AUTO_POTION_HP,bossAnimState,bossAnimFrame,get godAnim(){const sets={};for(const k in GOD_ANIM)sets[k]=GOD_ANIM[k].frames.filter(Boolean).length;return{for:godAnimFor,queued:GOD_ANIM_Q.length,sets}},autoPickTarget,trySealOrBuild,trySealHit,spawnBoss,spawnGodGuards,GOD_SUPPORT,get wildMons2(){return wildMons},get mats(){return mats},get matTotal(){return matTotal()},get wildCount(){return wildCount()},spawnOneMonster,MON_CAP,areaGodSealed,huntCapTotal,huntRespawnDelay,godFightActive,floodSealedTerritory,HUNT_CAP_UNSEALED,get relics(){return relics},get equippedRelic(){return equippedRelic},get guardLv(){return guardLv},get templeGuards(){return templeGuards},get fxLayers(){return fxLayers},get showBag(){return showBag},tryRelicSkill,grantRelic,upgradeRelic,equipRelic,spawnEnvoyWave,maybeStartEnvoy,assignQuest,startEnvoyQuest,get envoyDoneAt(){return envoyDoneAt},get quest(){return quest},get absorbLv(){return absorbLv},guncang,get sealPanel(){return sealPanel},get sealWeak(){return sealWeak},sealCells,sealRingOpen,drawSealCell,get buildSlots(){return buildSlots},get buildPanel(){return buildPanel},set buildPanel(v){buildPanel=v},facilityLv,buildSlotAction,nearestBuildSlot,altarMaxHp,FACILITIES,trySummon,summonGuards,SUMMON_DUR,SUMMON_CD,get summonT(){return summonT},get summonCd(){return summonCd},
+ get shield(){return P?P.shield||0:0},startAttack,fxHeroSkill,drawHeroSkillFx,drawHeroSkillAura,get fxCounts(){return{rings:rings.length,dusts:dusts.length,sparks:sparks.length,parts:parts.length,bolts:bolts.length,clones:clones.length,vortexes:vortexes.length,meteors:meteors.length}},get fps(){return _fps},get frameMs(){return _frameMs},get fxCap(){return FX_CAP},sfx,damageBoss,get spriteKeys(){return Object.keys(SRC)},startGame,HEROES,atkFrame,atkPhase,damageVarghul,heroSpriteKey,get sealed(){return sealed},get sealedCount(){return sealedCount()},get tornadoes(){return tornadoes.length},get npc(){return npcState},REGIONS,GODS,travelTo,spawnNextGod,questText,get loaded(){return loaded},get loadFade(){return loadFade},get warp(){return warp},get bannerT(){return bannerT},get area(){return area},get sealing(){return sealing},get sealCapture(){return sealCapture},get sealBanner(){return sealBanner},get autoBattle(){return autoBattle},toggleAuto,get autoPotion(){return autoPotion},toggleAutoPotion,usePotion,updateAutoPotion,get autoRelic(){return autoRelic},toggleAutoRelic,updateAutoRelic,get relicCd(){return relicCd},get potions(){return potions},AUTO_POTION_HP,bossAnimState,bossAnimFrame,godBakedFrame,get godBanner(){return godBanner},get godAnim(){const sets={};for(const k in GOD_ANIM)sets[k]=GOD_ANIM[k].frames.filter(Boolean).length;return{for:godAnimFor,queued:GOD_ANIM_Q.length,sets}},autoPickTarget,trySealOrBuild,trySealHit,spawnBoss,spawnGodGuards,GOD_SUPPORT,get wildMons2(){return wildMons},get mats(){return mats},get matTotal(){return matTotal()},get wildCount(){return wildCount()},spawnOneMonster,MON_CAP,areaGodSealed,huntCapTotal,huntRespawnDelay,godFightActive,floodSealedTerritory,HUNT_CAP_UNSEALED,get relics(){return relics},get equippedRelic(){return equippedRelic},get guardLv(){return guardLv},get templeGuards(){return templeGuards},get fxLayers(){return fxLayers},get showBag(){return showBag},tryRelicSkill,grantRelic,upgradeRelic,equipRelic,spawnEnvoyWave,maybeStartEnvoy,assignQuest,startEnvoyQuest,get envoyDoneAt(){return envoyDoneAt},get quest(){return quest},get absorbLv(){return absorbLv},guncang,get sealPanel(){return sealPanel},get sealWeak(){return sealWeak},sealCells,sealRingOpen,drawSealCell,get buildSlots(){return buildSlots},get buildPanel(){return buildPanel},set buildPanel(v){buildPanel=v},facilityLv,buildSlotAction,nearestBuildSlot,altarMaxHp,FACILITIES,trySummon,summonGuards,SUMMON_DUR,SUMMON_CD,get summonT(){return summonT},get summonCd(){return summonCd},
  get gear(){return gear},craftGear,gearCost,gearAfford,GEAR_DEFS,
  get dungeon(){return dungeon},get dungeonClears(){return dungeonClears},
  startDungeon,dungeonAlive,dungeonInteract,powerMul,
@@ -18041,7 +18101,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v295 — CRASH HOTFIX',480,592);
+ ctx.fillText('BUILD v298 — GOD INTRO · HURT · WEAK',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -18092,7 +18152,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v295 — CRASH HOTFIX');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v298 — GOD INTRO · HURT · WEAK');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -18434,12 +18494,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v295 — CRASH HOTFIX · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v298 — GOD INTRO · HURT · WEAK · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v295 — CRASH HOTFIX · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v298 — GOD INTRO · HURT · WEAK · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -18640,13 +18700,17 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    const capP=sealCapture?Math.min(1,sealCapture.t/sealCapture.dur):0;
    const capScale=sealCapture?Math.max(.04,1-Math.pow(capP,1.45)):1;
    bh*=capScale;
-   const shW=(cfg.tier>=3?78:cfg.tier===2?70:62)*capScale*(1-stride*.012);
+   const introP0=boss.introT>0?1-boss.introT/(boss.introMax||72):1; // v298
+   const shW=(cfg.tier>=3?78:cfg.tier===2?70:62)*capScale*(1-stride*.012)*(boss.introT>0?.55+.45*introP0:1);
    ctx.fillStyle='rgba(0,0,0,.40)';ctx.beginPath(); // v130 long SE god shadow
    ctx.ellipse(boss.x+shW*.5,boss.y+88+shW*.29,shW*1.08,shW*.34,.53,0,6.29);ctx.fill();
    ctx.fillStyle='rgba(0,0,0,.46)';ctx.beginPath();
    ctx.ellipse(boss.x,boss.y+88,shW,shW*.32,0,0,6.29);ctx.fill();
    ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();
    ctx.ellipse(boss.x,boss.y+88,shW*.68,shW*.22,0,0,6.29);ctx.fill();
+   if(boss.introT>0){drawGlow(boss.x,boss.y-40,230,boss.color,.5); // v298 intro pillar of light
+    ctx.save();ctx.globalAlpha=.30*(1-introP0)+.12;
+    ctx.drawImage(glowSprite(boss.color),boss.x-70,boss.y-560,140,640);ctx.restore();ctx.globalAlpha=1}
    if(boss.atkState==='godskill')drawGlow(boss.x,boss.y-10,190,boss.color,.38); // v280 god silhouette readable
    // BUILD v127: Durnok's back crystals / Goldric's sun halo glow alive
    if(boss.id==='durnok')drawGlow(boss.x,boss.y-46,168+Math.sin(time/9)*20,'#f59e0b',.30+.11*Math.sin(time/7));
@@ -18657,10 +18721,13 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.rotate(Math.max(-.035,Math.min(.035,(boss.vx||0)*.011))*(sealCapture?capP*2.4:anim?.45:1));
    ctx.translate(-boss.x,-(boss.y+88));
    ctx.globalAlpha=sealCapture?1-capP*.3:1;
-   const tremble=anim&&anim.weak?Math.sin(time*1.7)*2.2:0;
+   const tremble=anim&&anim.weak?(anim.state==='struggle'?Math.sin(time*2.6)*4.5:Math.sin(time*1.7)*2.2):0; // v298 struggle thrash
    const flinch=boss.flash>4?-boss.face*3:0;
+   const introP=anim&&anim.intro!==undefined?anim.intro:(boss.introT>0?1-boss.introT/(boss.introMax||72):1);
+   const introLift=boss.introT>0?Math.pow(1-introP,2)*190:0; // v298 descend from above, settle
+   if(boss.introT>0)bh*=0.86+0.14*introP;
    const drawX=boss.x+(boss.atkDx||0)*lunge+tremble+flinch;
-   const drawY=boss.y+10+hover-stride+(boss.atkDy||0)*lunge*.8-capP*76;
+   const drawY=boss.y+10+hover-stride+(boss.atkDy||0)*lunge*.8-capP*76-introLift;
    // BUILD v122: living water wraps Ondrelle (back layer, then front
    // layer after the sprite) — faster/wider on tele/strike/god skill
    const ondWater=boss.id==='ondrelle';
@@ -19193,6 +19260,15 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.fillStyle='#fff';ctx.font='bold 36px Georgia';
   ctx.fillText(REGIONS[area]?REGIONS[area].name:area,480,162);
   ctx.fillStyle='#e7e5e4';ctx.font='italic 15px Georgia';ctx.fillText(st.flavor,480,188);
+  ctx.restore()}
+ if(godBanner&&boss&&!storyScene){const gb=godBanner,cfg=GODS[gb.id]||{}; // v298 god intro name banner
+  const a=Math.min(1,gb.t/36,(gb.max-gb.t)/16);
+  ctx.save();ctx.globalAlpha=Math.max(0,a);ctx.textAlign='center';
+  ctx.fillStyle='rgba(5,2,14,.62)';ctx.fillRect(240,344,480,96);
+  ctx.strokeStyle=cfg.color||'#fbbf24';ctx.lineWidth=2.5;ctx.strokeRect(240,344,480,96);
+  ctx.fillStyle=cfg.color||'#fbbf24';ctx.font='bold 15px Georgia';ctx.fillText('— A GOD AWAKENS —',480,370);
+  ctx.fillStyle='#fff';ctx.font='bold 40px Georgia';ctx.fillText(cfg.name||gb.id.toUpperCase(),480,408);
+  ctx.fillStyle='#e7e5e4';ctx.font='italic 16px Georgia';ctx.fillText(cfg.title||'',480,430);
   ctx.restore()}
  // BUILD v85 warp overlay: fade out -> destination card -> fade in.
  // Only the active region renders; the swap happens under full black.
