@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v303</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v305</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -863,7 +863,7 @@ function drawGround276(id,clipRect){
   _tile289(im,x0,y0,x1,y1,541,443,317,211,.34);
   const _dt=_detail301(cfg[0]); // v301 micro-detail, two scales
   _tile289(_dt,x0,y0,x1,y1,613,501,149,97,.40);
-  _tile289(_dt,x0,y0,x1,y1,389,317,271,183,.26);
+  if(!(typeof Q!=='undefined'&&Q.level>=1))_tile289(_dt,x0,y0,x1,y1,389,317,271,183,.26); // v305 adaptive quality actually sheds a fullscreen layer at level 1
   ctx.restore()}
  ctx.save();ctx.globalAlpha=.30;ctx.fillStyle=cfg[2];ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.restore(); // v301 lighter wash, detail stays readable
  // large soft worn patches break texture repetition (seeded, view-culled)
@@ -894,8 +894,9 @@ function flora276Spots(id){
   if(id==='havenreach'&&TOWN_BUILDINGS.some(b=>Math.abs(x-b.x)<b.w/2+110&&y>b.y-540&&y<b.y+80))return false;
   if(id==='templehome'&&((x>1316&&x<3884&&y>406&&y<3014)||
     (Math.abs(x-2600)<300&&y>560&&y<3160)||(Math.abs(y-1900)<300&&x<1560)))return false;
-  if(id==='sealdepths'&&(Math.abs(x-2600)<340||x<700||x>4500||y<460||y>3440))return false;
-  if(id==='sealhalls'&&Math.hypot((x-SH.cx)/SH.rx,(y-SH.cy)/SH.ry)>.92)return false;
+  if(id==='sealdepths'&&(Math.abs(x-2600)<340||x<700||x>4500||y<460||y>3440||Math.abs(y-1240)<150||Math.abs(y-2040)<150))return false; // v305 flora out of dungeon walls
+  if(id==='sealhalls'&&(Math.hypot((x-SH.cx)/SH.rx,(y-SH.cy)/SH.ry)>.92||sealCells().some(c=>Math.abs(x-c.x)<c.w/2+30&&Math.abs(y-c.y)<c.h/2+30)))return false; // v305 flora out of prison cells
+  if(regionProps(id).some(pr=>Math.hypot(x-pr[1],(y-pr[2])*1.6)<95))return false; // v305 flora not fused into prop
   return true};
  const step=id==='havenreach'?280:id==='templehome'?340:235; // v301 denser soft flora
  for(let y=300;y<H-240;y+=step)for(let x=300;x<W-240;x+=step){
@@ -930,6 +931,7 @@ function drawFlora276(id,front,all){
   ctx.fillStyle='rgba(6,12,8,.40)';ctx.beginPath(); // v301 stronger SE contact shadow
   ctx.ellipse(x+h*.15,y+6,w*.44,Math.max(6,h*.075),.14,0,6.29);ctx.fill();
   ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);
+  if(front&&h>=150)ctx.globalAlpha=_occlAlpha304(x,y,h,w); // v304 tall flora canopy fade
   ctx.drawImage(im,-w/2,-h+4,w,h);ctx.restore()}}
 
 function drawTownPaving(){ // v276 textured lawn + worn basalt roads, no seam/checker lines
@@ -1019,7 +1021,7 @@ function enterChunk(to,dx,dy){if(!REGIONS[to]||to===area||!P)return;
  if(moveTarget){moveTarget.x-=dx*W;moveTarget.y-=dy*H}
  activeCompanions().forEach((c,i)=>{c.x=Math.max(BARRIER+30,Math.min(W-BARRIER-30,P.x+(dx?0:(i-1)*86)));
   c.y=Math.max(BARRIER+30,Math.min(H-BARRIER-30,P.y+(dy?0:(i-1)*86)))}); // v109: regroup inside the gate
- initNPC();spawnMonsters();spawnShards();streamChunks();prefetchArea(to); // v124
+ initNPC();spawnMonsters();spawnShards();streamChunks();prefetchArea(to);setTimeout(()=>_navPrewarm(to),60); // v124+v305 nav grid warmed after gate crossing, not on first tap
  maybeStartEnvoy(); // BUILD v135
  bannerT=170;
  if(to==='havenreach')say('HAVENREACH TOWN — safe! [E] talk: Mira shop · Sera quests · Bram inn · Wren storage',460); // BUILD v113
@@ -2671,11 +2673,12 @@ function spawnTempleGuards(){const n=sealedCount();
  const species=[['dawnling','DAWN GUARD'],['goldkin','GOLD GUARD'],['emberkin','EMBER GUARD'],['cloudkin','SKY GUARD'],['lumivane','RUNE GUARD'],['varghul','WARDEN BEAST']];
  const count=Math.min(6,4+Math.floor(n/6));
  templeGuards=[];
- for(let i=0;i<count;i++){const a=i/count*6.283+.5;
+ for(let i=0;i<count;i++){let a=i/count*6.283+.5; // v305 let: clear-home search rotates a
   const hp=Math.round((300+n*62+templeLv*26+guardLv*95)*(1+facilityLv('barracks')*.15)); // v242 barracks
+  let gx=2600+Math.cos(a)*430,gy=2050+Math.sin(a)*300;
+  for(let r=60;r<=420&&assetPenetration(gx,gy+30,24,15)<1;r+=60){a+=.5;gx=2600+Math.cos(a)*430;gy=2050+Math.sin(a)*300} // v305 guard home clear of pillar
   templeGuards.push({id:species[i][0],name:species[i][1],guard:true,companion:true,templeGuard:true,
-   role:'fighter',job:'temple guard',x:2600+Math.cos(a)*430,y:2050+Math.sin(a)*300,
-   hx:2600+Math.cos(a)*430,hy:2050+Math.sin(a)*300,hp,maxhp:hp,
+   role:'fighter',job:'temple guard',x:gx,y:gy,hx:gx,hy:gy,hp,maxhp:hp,
    atk:Math.round((21+n*4.2+templeLv*1.6+guardLv*6)*(1+facilityLv('barracks')*.15)),dir:'down',face:1,atkCd:i*17,phase:Math.random()*6,amp:0,flash:0,lv:1+Math.floor(n/2)})}
  for(const c of captured){c.hp=compMaxHp(c);c.maxhp=compMaxHp(c)} // companions enter the war fresh + buffed
 }
@@ -2690,7 +2693,8 @@ function spawnEnvoyWave(){if(!quest||quest.type!=='envoy'||area!=='templehome')r
  for(let i=0;i<count;i++){const a=i/count*6.283+.4;
   const leader=quest.wave>=quest.waves&&i===0;
   const kind=leader?['seraphine','SERAPHINE — Angel of War']:kinds[i%2];
-  const cx=(2600+P.x)/2,cy=(1900+P.y)/2,x=cx+Math.cos(a)*(330+(i%3)*90),y=cy+Math.sin(a)*260; // v137 descend in view, not far ring
+  const cx=(2600+P.x)/2,cy=(1900+P.y)/2;let x=cx+Math.cos(a)*(330+(i%3)*90),y=cy+Math.sin(a)*260; // v137 descend in view
+  for(let r=70;r<=490&&assetPenetration(x,y+30,24,15)<1;r+=70){x=cx+Math.cos(a+r*.004)*(330+(i%3)*90+r*.4);y=cy+Math.sin(a+r*.004)*260} // v305 envoy clear of altar/pillar
   const hp=Math.round((leader?620:250)+n*(leader?72:46));
   wildMons.push({id:kind[0],name:kind[1],role:'fighter',job:'envoy',x,y,hx:x,hy:y,tx:x,ty:y,
    hp,maxhp:hp,rare:true,elite:true,envoy:true,leader,
@@ -2945,7 +2949,7 @@ function drawPropGround(p){const[kind,x,y,h]=p;if(kind==='rolamp')return; // v15
  g.addColorStop(0,'rgba(5,10,5,.44)');g.addColorStop(.65,'rgba(5,10,5,.24)');g.addColorStop(1,'rgba(5,10,5,0)'); // v301 grounded props
  ctx.save();ctx.translate(x+h*.10,y+6);ctx.scale(1,ry/rx);ctx.translate(-(x+h*.10),-(y+6));
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x+h*.10,y+6,rx,0,6.29);ctx.fill();ctx.restore()}
-function drawPropSprite(p){const[kind,x,y,h,flip]=p;
+function drawPropSprite(p,alpha304){const[kind,x,y,h,flip]=p;
  if(kind==='rolamp')return; // v156: stone furnaces removed (Harper: hapus semua tungku api)
  if(!IMG[kind]||!IMG[kind].complete)return;
  // v276 flora variants: seeded tint (accent / deep) + existing flip/scale
@@ -2955,10 +2959,14 @@ function drawPropSprite(p){const[kind,x,y,h,flip]=p;
  if(v<.34&&typeof REGION_STYLE!=='undefined'){
   const tint=v<.17?(REGION_STYLE[area]||{}).accent:'#1c2b1e';
   if(tint)im=_rk236Img(kind,tint)||im}
- drawSprite(im,x,y-h/2,h,flip,false,true)}
+ if(alpha304!==undefined&&alpha304<1){ctx.save();ctx.globalAlpha=alpha304; // v304 canopy fade
+   drawSprite(im,x,y-h/2,h,flip,false,true);ctx.restore()}
+  else drawSprite(im,x,y-h/2,h,flip,false,true)}
 function drawPropsGround(list){for(const p of list)if(inView(p[1],p[2],440))drawPropGround(p);
  for(const p of list)if((!P||p[2]<=P.y+34)&&inView(p[1],p[2],440))drawPropSprite(p)}
-function drawPropsFore(list){for(const p of list)if(P&&p[2]>P.y+34&&inView(p[1],p[2],440))drawPropSprite(p)}
+function drawPropsFore(list){for(const p of list)if(P&&p[2]>P.y+34&&inView(p[1],p[2],440)){
+  const im=IMG[p[0]],w=im&&im.naturalWidth?p[3]*im.width/im.height:p[3];
+  drawPropSprite(p,_occlAlpha304(p[1],p[2],p[3],w))}} // v304 fade canopy over hero/monster
 function currentProps(){return regionProps(area)} // v228 eldermere props = regionProps ember flora
 // ===== BUILD v98: MAP AUDIT + ELEMENT ORNAMENTS + ATMOSPHERE =====
 // Audit of all 18 god maps (houses / roads / rivers / plaza / dock):
@@ -3240,7 +3248,7 @@ function drawOrnaments(front){if(area==='havenreach')return; // v191 no wheat or
    if(img&&img.complete&&img.naturalWidth){
     ctx.fillStyle='rgba(8,12,8,.32)';ctx.beginPath();
     ctx.ellipse(x+18*s,y+8*s,62*s,15*s,.14,0,6.29);ctx.fill();
-    drawSprite(img,x,y-74*s,158*s,i%4===0,false);
+    ctx.save();if(front)ctx.globalAlpha=_occlAlpha304(x,y,158*s,158*s);drawSprite(img,x,y-74*s,158*s,i%4===0,false);ctx.restore(); // v305 ornament canopy fade
     if(area==='durnok'&&_pv===2)drawSnowFalls(x,y,s,i%4===0); // v256 living meltwater
     return}}
   if(typeof ISO_WORLDS!=='undefined'&&ISO_WORLDS[area]&& // v236 real rocks, no code stone/crystal
@@ -3274,6 +3282,13 @@ function _propSolid(p){
  if(kind==='tree')return[x,y-2,44,18]; // temple bush
  return[x,y-2,Math.max(25,h*.11),Math.max(13,h*.055)]; // tree trunk, canopy overhangs
 }
+function _floraSolids304(id,ell){ // v304 tall flora (sapling/willow/snowpine
+ // h>=150) owns a trunk footprint like a tree prop — bodies no longer pass
+ // through it, and the nav grid (built from assetSolids) routes AUTO around.
+ // Small companions / soft kinds stay walk-through.
+ for(const[kind,x,y,h]of flora276Spots(id))
+  if(h>=150&&/sapling|willow|snowpine/.test(kind))
+   ell(x,y-2,Math.max(20,h*.10),Math.max(11,h*.05))}
 function assetSolids(id){
  if(_assetSolidCache[id])return _assetSolidCache[id];
  const out=[]; // [cx,cy,rx,ry] ellipses; rects as ['r',x,y,w,h]
@@ -3284,18 +3299,18 @@ function assetSolids(id){
    ['r',520,1980,1860,120],['r',2820,1980,1860,120],
    ['r',520,1180,1860,120],['r',2820,1180,1860,120]);
   for(const[px,py]of DG.pillars)ell(px,py+6,52,26);
-  return _assetSolidCache[id]=out}
+  _floraSolids304(id,ell);return _assetSolidCache[id]=out}
  if(id==='sealhalls'){
   for(const c of sealCells())out.push(['r',c.x-c.w/2,c.y-c.h/2,c.w,c.h*.86]);
   ell(SH.cx,SH.cy+40,150,58);ell(SH.gateX-150,SH.gateY,34,20);ell(SH.gateX+150,SH.gateY,34,20);
-  return _assetSolidCache[id]=out}
+  _floraSolids304(id,ell);return _assetSolidCache[id]=out}
  if(id==='havenreach'){
   for(const r of townRects())out.push(['r',r[0],r[1],r[2],r[3]]);
   ell(2600,1960,205,82);ell(5050,1500,84,40);ell(5050,2320,84,40);
   // v273 invisible arch solids at 4112/4488,1782 deleted (no drawn asset, blocked east avenue)
   for(const d of TOWN_DECOR)ell(d.x,d.y-8,d.r,Math.max(16,d.r*.42));
   for(const l of TOWN_POTS)ell(l[0],l[1]+16,52,22);
-  return _assetSolidCache[id]=out}
+  _floraSolids304(id,ell);return _assetSolidCache[id]=out}
  // gate pillars flank every entrance corridor
  for(const g of gatesOf(id)){
   if(g.dx){const px=g.dx<0?56:W-56;
@@ -3310,7 +3325,7 @@ function assetSolids(id){
    [2280,1060,34],[2920,1060,34],[2280,1300,34],[2920,1300,34],[2994,1308,30],
    [2386,892,15],[2814,892,15]])ell(cx,cy,cr,Math.max(13,cr*.45));
   for(const sl of templeCrystalSlots(templeHomeGeom()))ell(sl.x,sl.y-4,10,8);
-  return _assetSolidCache[id]=out}
+  _floraSolids304(id,ell);return _assetSolidCache[id]=out}
  // element ornaments / generated prop sprites / real rock ornaments
  const deco=MAP_DECO[id];
  if(deco)ornamentSpots(id).forEach(([x,y,sc],i)=>{
@@ -3358,7 +3373,7 @@ function assetSolids(id){
    if(Math.hypot(x-c.x,y-c.y)<960)continue;const w2=300+rndAt(i+6)*370;
    if(i%3===0)spire(x-w2*.5,y,200+rndAt(i)*160)}
  }
- return _assetSolidCache[id]=out}
+ _floraSolids304(id,ell);return _assetSolidCache[id]=out}
 let _candToken=0;
 function _solidCandidates(id,x,y){ // v275 bucket candidates, original order
  if(!Number.isFinite(x)||!Number.isFinite(y))return[]; // v295 NaN coord = no candidates, never crash
@@ -3483,7 +3498,7 @@ function drawWeather(){const deco=MAP_DECO[area];if(!deco||!weatherOn)return;
  const gust=Math.max(0,Math.sin(time/700+seedA*2))*.9; // wind fronts
  // v283 clarity: weather thins out in heavy fights so impact/hit marks/
  // damage numbers (drawn just before this layer) stay readable.
- const heavy=(boss||sealing||sealCapture||parts.length>110||wildMons.some(m=>m.envoy&&m.hp>0))?0.45:1; // v284 audit: envoy war + WEAK/capture also thin
+ const heavy=(boss||sealing||sealCapture||parts.length>110||wildMons.some(m=>m.envoy&&m.hp>0)||wildMons.filter(m=>m.hp>0&&m.aggroT>0).length>=5)?0.45:1; // v305 pack fight thins weather // v284 audit: envoy war + WEAK/capture also thin
  const inten=swell*heavy;
  ctx.save();ctx.translate(0,-(viewH-600)/2);
  ctx.fillStyle=deco[2];ctx.fillRect(-(viewW-960)/2,0,viewW,H2); // lighting tint
@@ -10937,7 +10952,8 @@ function drawNPC(){if(!npcState)return;const n=npcState;
  const key='npc_'+n.id+(n.dir==='up'?'U':n.dir==='side'?'S':n.dir==='diagdown'?'DD':n.dir==='diagup'?'DU':'D'); // v282
  const fr=n.moving?npcWalkFrame(key,n.dir,n.phase):null; // BUILD v120 baked walk, no bob
  ctx.fillStyle='rgba(5,10,16,.38)';ctx.beginPath();ctx.ellipse(n.x+10,n.y+47,29,9.5,.14,0,6.29);ctx.fill();ctx.fillStyle='rgba(5,10,16,.30)';ctx.beginPath();ctx.ellipse(n.x,n.y+44,23,8,0,0,6.29);ctx.fill(); // v130
- drawSprite(fr?fr.img:IMG[key],n.x,n.y,96*(fr?fr.hs:1),n.dir!=='down'&&n.dir!=='up'&&n.face<0,false,false,n.moving?null:n.x*.01); // v203 NPC idle breath, v282 diagonal mirror
+ {const _nf=npcDirFactor304(key),_oh=96*(fr?fr.hs:1); // v304 same body size every direction, feet planted
+  drawSprite(fr?fr.img:IMG[key],n.x,n.y-(_oh*(_nf-1))/2,_oh*_nf,n.dir!=='down'&&n.dir!=='up'&&n.face<0,false,false,n.moving?null:n.x*.01)} // v203 NPC idle breath, v282 diagonal mirror
  if(P&&Math.hypot(P.x-n.x,P.y-n.y)<320){
  ctx.font='bold 12px Georgia';ctx.textAlign='center';
  const label=NPCS[n.id].name,w=ctx.measureText(label).width+16;
@@ -11580,24 +11596,26 @@ function drawTownNPC(n){if(!inView(n.x,n.y,280))return;
  const key='tnpc_'+n.sprite+dir;
  const h=106*(n.scale||1);
  const fr=n.moving?npcWalkFrame(key,n.dir,n.phase):null; // BUILD v120 baked walk frames, no bob/sway
- if(fr){const im=fr.img,w=h*fr.hs*im.width/im.height;
+ const _nf=npcDirFactor304(key); // v304 diagonal poses no longer shrink
+ if(fr){const im=fr.img,w=h*_nf*fr.hs*im.width/im.height;
   ctx.fillStyle='rgba(10,18,10,.34)';ctx.beginPath();
   ctx.ellipse(n.x+h*.04,n.y+45,29*(n.scale||1),Math.max(9,h*.055),0,0,6.29);ctx.fill();
   ctx.save();ctx.translate(n.x,n.y+48);
   if(!n.moving){const br=idleBreath(n.x*.01);ctx.scale(1-br*.009,1+br*.017)} // v203 town NPC breath, feet anchored
   if(n.dir!=='down'&&n.dir!=='up'&&n.face<0)ctx.scale(-1,1); // v282 diagonal mirror
   if(n.hue)ctx.filter='hue-rotate('+n.hue+'deg) saturate(1.06)';
-  ctx.drawImage(im,-w/2,-h*fr.hs+h*.12,w,h*fr.hs);ctx.restore()}
+  ctx.drawImage(im,-w/2,-h*_nf*fr.hs+h*.12,w,h*_nf*fr.hs);ctx.restore()} // v304 feet offset unscaled
  else if(townImg(key)){
-  drawTownSprite(key,n.x,n.y+48,h,
+  drawTownSprite(key,n.x,n.y+48,h*_nf,
    {flip:n.dir!=='down'&&n.dir!=='up'&&n.face<0,hue:n.hue||0,shadow:58*(n.scale||1),idle:n.moving?null:n.x*.01})}
  else if((dir==='DD'||dir==='DU')&&townImg('tnpc_'+n.sprite+(dir==='DD'?'D':'U'))){ // v284 audit: diagonal chunk still loading -> cardinal pose, never invisible/wrong person
-  drawTownSprite('tnpc_'+n.sprite+(dir==='DD'?'D':'U'),n.x,n.y+48,h,
+  drawTownSprite('tnpc_'+n.sprite+(dir==='DD'?'D':'U'),n.x,n.y+48,h*npcDirFactor304('tnpc_'+n.sprite+(dir==='DD'?'D':'U')), // v304
    {flip:false,hue:n.hue||0,shadow:58*(n.scale||1),idle:n.moving?null:n.x*.01})}
  else{const old='npc_'+({mira:'veyla',bram:'aldricus',sera:'seralune',wren:'corvane',pip:'veyla',odda:'veyla',lune:'seralune',garrick:'aldricus'}[n.sprite]||'veyla')+dir;
   const ofr=n.moving?npcWalkFrame(old,n.dir,n.phase):null;
   ctx.fillStyle='rgba(5,10,16,.38)';ctx.beginPath();ctx.ellipse(n.x+10,n.y+47,29,9.5,.14,0,6.29);ctx.fill();ctx.fillStyle='rgba(5,10,16,.30)';ctx.beginPath();ctx.ellipse(n.x,n.y+44,23,8,0,0,6.29);ctx.fill(); // v130
-  drawSprite(ofr?ofr.img:IMG[old],n.x,n.y,96*(ofr?ofr.hs:1),n.dir!=='down'&&n.dir!=='up'&&n.face<0,false,false,n.moving?null:n.x*.01)} // v203
+  {const _of=npcDirFactor304(old),_oh=96*(ofr?ofr.hs:1); // v304
+    drawSprite(ofr?ofr.img:IMG[old],n.x,n.y-(_oh*(_of-1))/2,_oh*_of,n.dir!=='down'&&n.dir!=='up'&&n.face<0,false,false,n.moving?null:n.x*.01)}} // v203
  // lively emote bubble now and then
  if(Math.sin(time/110+n.phase*3)>0.94){
   const em=n.role==='quest'?'!':n.role==='inn'?'♪':n.role==='shop'?'♥':'♪';
@@ -11622,7 +11640,8 @@ function drawTownNPCs(){if(area!=='havenreach')return;
 // BUILD v114 unified Y-sort: every building / prop / NPC draws behind
 // the hero while its base is north of the hero, in front while south.
 function drawTownDecor(d){if(!inView(d.x,d.y-d.h/2,620))return;
- drawTownSprite(d.key,d.x,d.y,d.h,{shadow:d.shadow});
+ const _ta=(P&&d.y>P.y+44&&/^t194/.test(d.key))?_occlAlpha304(d.x,d.y,d.h,d.h*.9):1; // v304
+ drawTownSprite(d.key,d.x,d.y,d.h,{shadow:d.shadow,alpha:_ta});
  if(d.key==='t194lamp')drawGlow(d.x,d.y-d.h+58,78,'#a78bfa',.4+.12*Math.sin(time/9+d.x+d.y))}
 function townEntities(){const list=[];
  for(const d of TOWN_DECOR)list.push({y:d.y,f:()=>drawTownDecor(d)}); // v191 Y-sorted grid decor
@@ -12025,7 +12044,13 @@ function spawnShards(){shards=[];if(area==='havenreach'||area==='sealhalls'||are
  const spots=[[330,330],[W-330,330],[330,H-330],[W-330,H-330],[W/2,320],[W/2,H-320]];
  let s=0;for(const c of area)s=s*31+c.charCodeAt(0);
  for(let i=0;i<3-(shardsGot[area]||0);i++){const q=spots[(s+i*2)%spots.length];
-  shards.push({x:q[0]+((s>>i)%120)-60,y:q[1]+((s>>(i+3))%120)-60})}}
+  let bx=q[0]+((s>>i)%120)-60,by=q[1]+((s>>(i+3))%120)-60;
+  const ok=(x,y)=>x>260&&x<W-260&&y>260&&y<H-260&&propDry(area,x,y,40)&&
+   !hazardField(area,x,y+30)&&assetPenetration(x,y+30,24,15)>=1&&!tileBlocked(x,y+30);
+  if(!ok(bx,by)){outer:for(let r=90;r<=1500;r+=90)for(let a=0;a<12;a++){
+    const x=Math.round(bx+Math.cos(a/12*6.283)*r),y=Math.round(by+Math.sin(a/12*6.283)*r*.8);
+    if(ok(x,y)){bx=x;by=y;break outer}}} // v305 shard never stranded in deep sea/trench/solid
+  shards.push({x:bx,y:by})}}
 function monSetDir(m,vx,vy){
  // BUILD v278: monsters/guards true 8-direction (dir8 sectors + hysteresis,
  // diagonal pose sets diagdown/diagup, left mirrored). v282: envoys too —
@@ -12061,7 +12086,7 @@ function killMonster(m){
   gainXP(xp);townQuestProgress('hunt',area);if(m.hunt)questProgress('surge',1); // v134 surge quest
  if(m.hunt)monRespawn=Math.min(monRespawn||huntRespawnDelay(),huntRespawnDelay());
  if(m.dungeonBoss)dungeonBossDown(m)} // v261 warden chest reward
-function damageMonster(m,d,src,srcColor,hitDx,hitDy){if(m.dead||m.hp<=0||m.descendT>0)return; /* v286 src colors the number; v287 hitDx/hitDy = blow direction */
+function damageMonster(m,d,src,srcColor,hitDx,hitDy){if(!Number.isFinite(d))return;if(m.dead||m.hp<=0||m.descendT>0)return; /* v286 src colors the number; v287 hitDx/hitDy = blow direction */
  if(area==='sealdepths'&&dungeon&&m.dwave>dungeon.wave)return; // v261 chain ward: no cheese through locked door
  d*=powerMul('dmg'); // v274 restored: was swallowed into the chain-ward comment; descending envoys already returned above
  const crit=Math.random()<.13;if(crit)d*=1.8; // v203 monster crits explode too
@@ -12392,7 +12417,7 @@ function updateMonsters(){
   const _keepOut=!!(m.hunt&&_R&&_R.god&&(!sealed[_R.god]||(boss&&boss.escape&&boss.id===_R.god))&&_arena&&
    (godFightActive()||Math.hypot(P.x-_arena[0],P.y-_arena[1])<1050||
     Math.hypot(m.x-_arena[0],m.y-_arena[1])<1050)); // v250 arena keep-out
-  if(_keepOut){m.aggroT=0;m.alerted=false;if(m.atkT>0)m.atkT=0;m.skillT=0} // v290 no casting into the god arena
+  if(_keepOut){m.aggroT=0;m.alerted=false;if(m.atkT>0)m.atkT=0;if(m.skillT>0){m.skillT=0;cancelMonSkillZones(m)}} // v305 pending zone dies at arena keep-out // v290 no casting into the god arena
   const aggro=!_keepOut&&!sealing&&!sealCapture&&leash&&(m.support?m.hp>m.maxhp*.3:true)&&(m.envoy?dP<900:
    (m.guard?!monDocile()&&dP<580:(dP<620||m.aggroT>0||(m.alerted&&dP<980))));
   if(aggro){if(dP<780)m.aggroT=Math.max(m.aggroT||0,260); // contact keeps the hunt alive
@@ -12430,7 +12455,7 @@ function updateMonsters(){
     // v230/v237/v254 crossings route only while FAR: at slot/lunge range
     // the monster is already on the hero's side, a bridge waypoint would
     // send the whole pack on a 1000px detour out of the fight (v287 fix)
-    const wp=(dP>200||(area==='eldermere'&&Math.sign(m.y+30-emberRiverY(m.x))!==Math.sign(P.y+30-emberRiverY(P.x)))||(HAZARD_MAPS[area]&&_segCrossesHazard(area,m.x,m.y+30,P.x,P.y+30)))?(emberBridgeWaypoint(m,P.x,P.y)||plateauWaypoint(m,P.x,P.y)||hazardWaypoint(m,P.x,P.y)):null; // v289 close pack across magma/deep water routes via crossing, never pins on bank
+    const wp=(dP>200||(dP>130&&!_navLos(area,m.x,m.y+30,P.x,P.y+30))||(area==='eldermere'&&Math.sign(m.y+30-emberRiverY(m.x))!==Math.sign(P.y+30-emberRiverY(P.x)))||(HAZARD_MAPS[area]&&_segCrossesHazard(area,m.x,m.y+30,P.x,P.y+30)))?(emberBridgeWaypoint(m,P.x,P.y)||plateauWaypoint(m,P.x,P.y)||hazardWaypoint(m,P.x,P.y)):null; // v289 close pack across magma/deep water routes via crossing, never pins on bank
     if(wp){const tx=wp.x-m.x,ty=wp.y-m.y,tl=Math.hypot(tx,ty)||1;
      vx=tx/tl;vy=ty/tl;monSetDir(m,tx,ty);spd=(enraged?3.4:3.0)*(m.spdMul||1)}
     else if(dP>250){const lead=Math.min(26,dP/18), // far: fast convergence intercept (ref ~1s contact)
@@ -12762,6 +12787,75 @@ function normSingleFactor(img,refBodyFrac){ // single pose -> sheet figure size
   e={bodyH:m?m.bodyH:0};NORM299.single.set(img,e)}
  if(!e.bodyH)return 1;
  return Math.max(.6,Math.min(1.15,refBodyFrac/e.bodyH))}
+// BUILD v305 (v303 audit): town/field NPCs are single poses per direction
+// and missed the v299 normalization — Sera's diagonal body measured 19%
+// shorter than her down pose, so she shrank turning diagonal. Scale each
+// direction pose (idle + baked walk from the same pose) to the NPC's own
+// down-pose body height; feet baseline stays put at the draw sites.
+const _npc304={};
+function npcDirFactor304(key){
+ if(_npc304[key]!==undefined)return _npc304[key];
+ const base=key.replace(/(DD|DU|D|S|U)$/,'');
+ const img=IMG[key],ref=IMG[base+'D'];
+ if(!img||!img.naturalWidth||!ref||!ref.naturalWidth)return 1; // not loaded yet
+ const m=_normMeasure(img,0,0,img.naturalWidth,img.naturalHeight);
+ const r=_normMeasure(ref,0,0,ref.naturalWidth,ref.naturalHeight);
+ if(!m||!r||!m.bodyH||!r.bodyH)return 1;
+ return _npc304[key]=Math.max(.82,Math.min(1.30,r.bodyH/m.bodyH))}
+// BUILD v305 (v303 audit): hero/back-monsters vanished behind big fore
+// trees (only the HP bar showed). A fore canopy that overlaps the hero, the
+// boss or a back-row monster fades toward translucent, strongest dead
+// centre, so bodies stay readable; occluded monster labels/HP redraw on
+// top after the fore pass (drawMonLabels304).
+function _occlAlpha304(x,y,h,w){
+ const cx=x,cy=y-h*.60,rx=w*.46+34,ry=h*.40+58;let best=1;
+ const test=(tx,ty)=>{const d=Math.hypot((tx-cx)/rx,(ty-10-cy)/ry);
+  if(d<1)best=Math.min(best,.30+.46*d);
+  // trunk zone: body dead behind the trunk fades hardest (dy70 audit case)
+  if(ty-60<y&&ty+50>y-h){const td=Math.abs(tx-x)/(w*.22);
+   if(td<1)best=Math.min(best,.36+.40*td)}};
+ if(P)test(P.x,P.y);
+ if(boss&&boss.hp>0)test(boss.x,boss.y);
+ for(const m of wildMons)if(m.hp>0&&(!P||m.y<=P.y+20))test(m.x,m.y);
+ for(const c of captured)if(c.summoned||c.active)test(c.x,c.y); // v305 guards fade canopy too
+ return best}
+function _occluded304(m){ // any fore prop / tall flora canopy over this body?
+ for(const p of currentProps()){if(!P||p[2]<=P.y+34)continue;
+  const im=IMG[p[0]];if(!im||!im.naturalWidth)continue;
+  const w=p[3]*im.width/im.height;
+  if(Math.hypot((m.x-p[1])/(w*.46+34),(m.y-10-(p[2]-p[3]*.60))/(p[3]*.40+58))<1||(Math.abs(m.x-p[1])<w*.22&&m.y-60<p[2]&&m.y+50>p[2]-p[3]))return true} // v305 trunk label
+ for(const[kind,x,y,h,flip,variant]of flora276Spots(area)){
+  if(!/sapling|willow|snowpine/.test(kind)||h<150||!P||y<=P.y+30)continue;
+  const im=IMG['f276-'+kind];if(!im||!im.naturalWidth)continue;
+  const w=h*im.width/im.height;
+  if(Math.hypot((m.x-x)/(w*.46+34),(m.y-10-(y-h*.60))/(h*.40+58))<1)return true}
+ return false}
+function drawMonLabels304(){ // v304 label + HP bar over fore canopies
+ if(!P)return;
+ for(const m of wildMons){
+  if(m.hp<=0||m.y>P.y+20||!inView(m.x,m.y,260))continue;
+  if(!(m.envoy||m.support||m.elite||m.rare||m.hp<m.maxhp||m===_autoTgt))continue; // v305 selective labels in redraw too
+  if(Math.hypot(P.x-m.x,P.y-m.y)>=(m.envoy?520:300)*(0.7/CAM_ZOOM))continue;
+  if(!_occluded304(m))continue;
+  const h=(m.eliteHunt?172:m.hunt?(m.rare?126:112):m.size||(m.rare?104:88));
+  const _lfs=Math.min(22,Math.max(11,9/CAM_ZOOM));
+  ctx.font='bold '+_lfs+'px Georgia';ctx.textAlign='center';
+  const label=m.name+(m.envoy?' \u00b7 HEAVENLY ENVOY':m.support?' \u00b7 SUPPORT':m.elite?' \u2605':m.rare?' \u2726':'');
+  const w=ctx.measureText(label).width+14;
+  ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(m.x-w/2,m.y+42,w,_lfs*1.5);
+  ctx.fillStyle=m.support?'#fde68a':m.rare?'#fdba74':'#fef3c7';
+  ctx.fillText(label,m.x,m.y+42+_lfs*1.16);
+  const bw=(m.envoy?116:m.eliteHunt?104:m.rare?88:76)*Math.sqrt(_lfs/11),
+   bh=(m.envoy?10:8)*Math.sqrt(_lfs/11),bx=m.x-bw/2,by=m.y-h/2-(m.envoy?34:26),
+   frac=Math.max(0,m.hp/m.maxhp),low=m.hp<=m.maxhp*.3;
+  ctx.fillStyle='rgba(0,0,0,.72)';ctx.fillRect(bx-2,by-2,bw+4,bh+4);
+  ctx.fillStyle='#450a0a';ctx.fillRect(bx,by,bw,bh);
+  ctx.fillStyle=m.support&&low?'#22d3ee':low?'#f97316':'#dc2626';
+  ctx.fillRect(bx,by,bw*frac,bh);
+  ctx.font='bold '+Math.min(20,Math.max(10,8.5/CAM_ZOOM))+'px Georgia';
+  ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.8)';ctx.lineWidth=3;
+  const hpTxt=Math.max(0,Math.ceil(m.hp))+'/'+m.maxhp;
+  ctx.strokeText(hpTxt,m.x,by-4);ctx.fillText(hpTxt,m.x,by-4)}}
 
 // BUILD v291 (Harper: "Buat frame hurt + death monster"): true hurt +
 // death frame rows for all 162 monster/guard species, 8 directions.
@@ -12869,7 +12963,7 @@ function drawMonsters(front){const all=wildMons.concat(echoActive?[{...echoActiv
    const w=ctx.measureText(label).width+14;
    ctx.fillStyle='#0009';ctx.fillRect(m.x-w/2,m.y-72-_lfs,w,_lfs*1.55);
    ctx.fillStyle='#a5f3fc';ctx.fillText(label,m.x,m.y-72-_lfs+_lfs*1.18)}
-  if(!m.companion&&P&&Math.hypot(P.x-m.x,P.y-m.y)<(m.envoy?520:300)*(0.7/CAM_ZOOM)){
+  if(!m.companion&&P&&(m.envoy||m.support||m.elite||m.rare||m.hp<m.maxhp||m===_autoTgt)&&Math.hypot(P.x-m.x,P.y-m.y)<(m.envoy?520:300)*(0.7/CAM_ZOOM)){ // v305 no black label box on every full-HP hunting monster
   ctx.font='bold '+_lfs+'px Georgia';ctx.textAlign='center'; // v275
    const label=m.name+(m.envoy?' · HEAVENLY ENVOY':m.support?' · SUPPORT':m.elite?' ★':m.rare?' ✦':'');
    const w=ctx.measureText(label).width+14;
@@ -13940,7 +14034,7 @@ function serializeSave(){const byArea={};
   townReturn:townReturn?{...townReturn}:null,townTpCd:Math.ceil(townTpCd), // BUILD v114
   relics:{...relics},equippedRelic,guardLv,envoyDoneAt,absorbLv:{...absorbLv},sealEscapeAt, // BUILD v135/v136 + v152
   trialBest:{...trialBest},echoCores, // v284 echo trial progress (active trial never saves)
-  ultEnergy:Math.round(ultEnergy),autoUlt:!!autoUlt, // v288 ultimate gauge + preference
+  ultEnergy:Math.round(ultEnergy),autoUlt:!!autoUlt,skillCd:Math.round(skillCd*10)/10,skill2Cd:Math.round(skill2Cd*10)/10,shield:Math.round(P.shield||0),shieldT:Math.round(P.shieldT||0), // v288+v305 cooldowns/shield survive continue
   huntPortal:null, // BUILD v108 open world: no hunt portal to save
   boss:trial?null:bossSave(boss),bossByArea:byArea,pendingSpawn,win:!!win}} // v284 hologram never persists
 function autosave(reason){if((screen!=='play'&&screen!=='ending')||!hero||!P)return false; // BUILD v106: ending choice saves too
@@ -14063,7 +14157,8 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  echoCd=_clamp(_num(s.echoCd,0),0,ECHO_CD);echoActive=null; // v267
  if(s.echoActiveState&&!s.echoActiveState.struck)echoCd=0; // v274 echo never struck before reload — CD refunded
  if(quest&&quest.type==='envoy'&&quest.wave>0&&quest.have<quest.need)quest.wave--; // v274 resume same envoy wave, not an extra one
- dungeon=(area==='sealdepths'&&s.dungeonState)?{wave:_clamp(Math.round(_num(s.dungeonState.wave,1)),1,3),door:[!!(s.dungeonState.door||[])[0],!!(s.dungeonState.door||[])[1]],cleared:!!s.dungeonState.cleared,rewarded:!!s.dungeonState.rewarded}:dungeon;
+ dungeon=(area==='sealdepths'&&s.dungeonState)?{wave:_clamp(Math.round(_num(s.dungeonState.wave,1)),1,3),door:[!!(s.dungeonState.door||[])[0],!!(s.dungeonState.door||[])[1]],cleared:!!s.dungeonState.cleared,rewarded:!!s.dungeonState.rewarded}:null; // v305 no stale dungeon from another session
+
  storage={wood:Math.max(0,Math.round(_num(s.storage&&s.storage.wood,0))),
   stone:Math.max(0,Math.round(_num(s.storage&&s.storage.stone,0))),
   potion:Math.max(0,Math.round(_num(s.storage&&s.storage.potion,0))),
@@ -14085,7 +14180,7 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  absorbLv={};if(s.absorbLv)for(const id in GODS)if(s.absorbLv[id])absorbLv[id]=_clamp(Math.round(_num(s.absorbLv[id],0)),0,3);
  sealEscapeAt=Math.max(0,Math.round(_num(s.sealEscapeAt,0)));sealPanel=null;sealWeak=null; // v152
  trial=null;trialBest={};echoCores=_clamp(Math.round(_num(s.echoCores,0)),0,99999); // v284
- ultEnergy=_clamp(_num(s.ultEnergy,0),0,100);skill2Cd=0; // v288 old saves start gauge 0
+ ultEnergy=_clamp(_num(s.ultEnergy,0),0,100);skillCd=_clamp(_num(s.skillCd,0),0,30);skill2Cd=_clamp(_num(s.skill2Cd,0),0,30);P.shield=_clamp(_num(s.shield,0),0,9999);P.shieldT=_clamp(Math.round(_num(s.shieldT,0)),0,600);if(!P.shieldT)P.shield=0; // v305 no free cooldown on reload
  if(s.autoUlt!==undefined){autoUlt=!!s.autoUlt;
   try{localStorage.setItem('godhunter-autoult',autoUlt?'1':'0')}catch(e){}}
  if(s.trialBest)for(const id in GODS)if(s.trialBest[id])trialBest[id]=_clamp(Math.round(_num(s.trialBest[id],0)),0,3);
@@ -14115,7 +14210,7 @@ grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
  pendingSpawn=Math.max(0,Math.round(_num(s.pendingSpawn,0)));win=sealedCount()>=18; // BUILD v106: was win=false — a finished hunt lost its ending
  boss=null;sealing=null;sealCapture=null;sealBanner=null;warp=null;
  showMap=showGods=showParty=false;godDetail=false;autoBattle=false;autoAim=null;townPanel=null;
- moveTarget=null;joy=null;btns={};skillT=0;skillCd=0;skillKind='';skill2Cd=0; // v288
+ moveTarget=null;joy=null;btns={};skillT=0;skillKind=''; // v305 keep restored cooldowns
  combo=0;comboT=0;shake=0;hitstop=0;flashT=0;atkQueue=0;atkChain=0;
  tornadoes=[];projs=[];parts=[];floats=[];rings=[];dusts=[];sparks=[];hitMarks.length=0;bolts=[];
  clones=[];vortexes=[];meteors=[];bossNova=null;
@@ -14213,7 +14308,7 @@ function toggleAuto(force,why){if(screen!=='play')return;
  sfx('ui')}
 let _autoTgt=null; // v279 sticky target: no flip-flop between packs
 function autoPickTarget(){let best=null,bd=1e9;
- if(boss&&!boss.weak){best={x:boss.x,y:boss.y,god:true,ref:boss};bd=dist(P,boss);_autoTgt=boss}
+ if(bossHittable305()){best={x:boss.x,y:boss.y,god:true,ref:boss};bd=dist(P,boss);_autoTgt=boss} // v305 AUTO waits out intro
   for(const m of wildMons){ // v123 AUTO FARM hunts hunting monsters only, never the 3 support
    if(!m.hunt)continue;
    let d=Math.hypot(m.x-P.x,m.y-P.y)*(m===_autoTgt?.55:1); // v279 current target counts closer
@@ -14389,6 +14484,7 @@ let dmgTally={sum:0,hits:0,t:0,pop:0};
 const DMG_KIND_COLOR={guard:'#67e8f9',echo:'#d8b4fe',burst:'#fdba74',relic:'#fde68a',skill:'#fef08a',skill2:'#fde68a',ult:'#fbbf24',hero:'#ffffff'}; // v288
 function fmtNum(n){return Math.round(n).toLocaleString('en-US')}
 function dmgFloat(x,y,amt,kind,crit,color,tallyAmt){ // v289 tallyAmt = HP actually lost (floor/clamp safe)
+ if(!Number.isFinite(amt))return; // v305
  amt=Math.max(1,Math.round(amt));
  dmgTally.sum+=tallyAmt===undefined?amt:Math.max(0,Math.round(tallyAmt));dmgTally.hits++;dmgTally.t=170;dmgTally.pop=10;
  if(!dmgNumOn)return;
@@ -14696,8 +14792,9 @@ function tryParry(){if(!P||sealing)return false;
   hitstop=Math.max(hitstop,7);shake=Math.max(shake,10);sfx('crit');sfx('seal');
   return true}
  return false}
-function hurtP(d,src){if(P.dash>0)perfectDodge(src||boss||P); // v274 god slash/projectile/meteor/nova/envoy strikes count too, not only monster lunge
- if(P.inv>0||P.dash>0)return;if(boss&&boss.dmgMul)d*=boss.dmgMul;
+function hurtP(d,src){if(!Number.isFinite(d)||d<=0)return; // v305 NaN guard
+if(P.dash>0)perfectDodge(src||boss||P); // v274 god slash/projectile/meteor/nova/envoy strikes count too, not only monster lunge
+ if(P.inv>0||P.dash>0)return;if(src===boss&&boss&&boss.dmgMul)d*=boss.dmgMul; // v305 god scaling only on god hits
  gainUlt(4,1); // v288 taking a hit feeds the ultimate
  if(P.shield>0){const _abs=Math.min(P.shield,d);P.shield-=_abs;d-=_abs; // v288 SUNCHAIN BULWARK shield
   float(P.x,P.y-104,'BLOCKED '+fmtNum(_abs),'#fde68a',19);
@@ -14753,10 +14850,11 @@ function inCone(tx,ty,range){const dx=tx-P.x,dy=ty-P.y,d=Math.hypot(dx,dy);
 // faces (front / side / back). Cooldown starts after the skill fires.
 function trySkill(){if(screen!=='play'||!P||sealing)return;
  const sk=SKILLS[hero.id];
+ if(skill288Blocked(sk.name))return; // v305 Skill 1 obeys panels/safe places like Skill 2/Ult
  if(skillCd>0){if(skillMsgT<=0){skillMsgT=45;float(P.x,P.y-95,sk.name+' ready in '+skillCd.toFixed(1)+'s','#fbbf24',17);sfx('ui')}return}
  skillKind=hero.id;skillT=SKILL_TIME;P.atk=0;atkQueue=0;
  const range={varkos:430,nyraelle:520,morvain:460}[hero.id];
- skillLock=!!(boss&&dist(P,boss)<=range);
+ skillLock=!!(bossHittable305()&&dist(P,boss)<=range); // v305
  let vx,vy;
  if(skillLock){vx=boss.x-P.x;vy=boss.y-P.y}
  else{const fv=faceVec();vx=fv.x;vy=fv.y}
@@ -14775,7 +14873,7 @@ function trySkill(){if(screen!=='play'||!P||sealing)return;
 // gauge spend only on a successful fire, auto-face a god in range,
 // allowed in Echo Trial, blocked while sealing / in safe places.
 function aim288(range,reach){
- skillLock=!!(boss&&!boss.weak&&dist(P,boss)<=range);
+ skillLock=!!(bossHittable305()&&dist(P,boss)<=range); // v305
  let vx,vy;
  if(skillLock){vx=boss.x-P.x;vy=boss.y-P.y}
  else if(boss&&boss.weak&&dist(P,boss)<=range){vx=boss.x-P.x;vy=boss.y-P.y}
@@ -14837,11 +14935,12 @@ function ultHit288(radius,multMon,multBoss,color){let hit=0;
  for(const m of[...wildMons]){if(m.dead||m.hp<=0||m.descendT>0)continue;
   if(Math.hypot(m.x-P.x,m.y-P.y)<=radius){hit++;
    damageMonster(m,hero.dmg*multMon,'ult',color,(m.x-P.x)||skillDx,(m.y-P.y)||skillDy)}}
- if(boss&&!boss.weak&&Math.hypot(boss.x-P.x,boss.y-P.y)<=radius+110){hit++;
+ if(bossHittable305()&&Math.hypot(boss.x-P.x,boss.y-P.y)<=radius+110){hit++;
   damageBoss(hero.dmg*multBoss,'ult',color)}
  return hit}
 function trySkill2(auto){const sk=SKILL2[hero.id];
  if(skill288Blocked(sk.name))return false;
+ if(auto&&boss&&(boss.introT>0||boss.introPending)&&dist(P,boss)<620&&!wildMons.some(m=>!m.dead&&m.hp>0&&Math.hypot(m.x-P.x,m.y-P.y)<480))return false; // v305 AUTO keeps Skill 2 during intro
  if(skill2Cd>0){if(!auto&&skillMsgT<=0){skillMsgT=45;
    float(P.x,P.y-95,sk.name+' ready in '+skill2Cd.toFixed(1)+'s','#fbbf24',17);sfx('ui')}return false}
  skillKind=hero.id;skillT=SKILL_TIME;P.atk=0;atkQueue=0;
@@ -14869,7 +14968,7 @@ function fireSkill2(){const sk=SKILL2[hero.id],px=-skillDy,py=skillDx;
    if(d<=480){damageMonster(m,hero.dmg*1.7,'skill2',sk.color,skillDx,skillDy);
     if(!(m.support&&m.hp<=m.maxhp*.3))m.stunT=Math.max(m.stunT||0,42); // taunt-stagger, seal window safe
     m.aggroT=Math.max(m.aggroT||0,720);m.alerted=true}}
-  if(boss&&!boss.weak&&bossInSkill(500)){boss.vx-=skillDx*3.2;boss.vy-=skillDy*3.2; // chains tug the god, never teleport it; v289 WEAK god untouched
+  if(bossHittable305()&&bossInSkill(500)){boss.vx-=skillDx*3.2;boss.vy-=skillDy*3.2; // chains tug the god, never teleport it; v289 WEAK god untouched
    bossSlow=Math.max(bossSlow,110);bossStun=Math.max(bossStun,32);
    damageBoss(hero.dmg*1.7,'skill2',sk.color)}}
  else if(hero.id==='nyraelle'){ // ECLIPSE DASH: shadow dash through, twin crescent slashes
@@ -14891,9 +14990,9 @@ function fireSkill2(){const sk=SKILL2[hero.id],px=-skillDy,py=skillDx;
   for(const m of[...wildMons]){if(m.dead||m.hp<=0||m.descendT>0)continue;
    if(segD(m.x,m.y)<=128){damageMonster(m,hero.dmg*1.05,'skill2',sk.color,skillDx,skillDy);
     if(m.hp>0&&!m.dead)damageMonster(m,hero.dmg*1.05,'skill2',sk.color,skillDx,skillDy)}}
-  if(boss&&!boss.weak&&segD(boss.x,boss.y)<=165){
+  if(bossHittable305()&&segD(boss.x,boss.y)<=165){
    damageBoss(hero.dmg*1.05,'skill2',sk.color);
-   if(boss&&!boss.weak)damageBoss(hero.dmg*1.05,'skill2',sk.color)}}
+   if(bossHittable305())damageBoss(hero.dmg*1.05,'skill2',sk.color)}}
  else{ // VOID MAW: a devouring circle — pull, slow, ticks, collapse burst
   const mx=skillTx,my=skillTy;
   vortexes.push({x:mx,y:my,r:196,l:192,max:192,color:'#a855f7',maw:true,tickDmg:hero.dmg*.27,burstDmg:hero.dmg*.8});
@@ -14903,11 +15002,12 @@ function fireSkill2(){const sk=SKILL2[hero.id],px=-skillDy,py=skillDx;
    color:sk.color,life:192,max:192,seed:Math.random()*97+3});
   ring(mx,my+30,'#c084fc',230,24,7);burst(mx,my-24,'#c084fc',24,5.2);
   shake=Math.max(shake,7);hitStop(2);
-  if(boss&&!boss.weak&&Math.hypot(boss.x-mx,boss.y-my)<=280)bossSlow=Math.max(bossSlow,150)}}
+  if(bossHittable305()&&Math.hypot(boss.x-mx,boss.y-my)<=280)bossSlow=Math.max(bossSlow,150)}}
 function tryUlt(auto){const ul=ULT[hero.id];
  if(skill288Blocked(ul.name))return false;
  if(boss&&boss.weak&&dist(P,boss)<900){if(!auto)say(boss.name.split(' ')[0]+ // v289 Morvain ult reaches ~870: gauge kept
    ' IS WEAK — seal it, do not waste the ultimate!',240);return false} // v288 gauge never wasted on a WEAK god
+ if(boss&&(boss.introT>0||boss.introPending)&&dist(P,boss)<900&&!wildMons.some(m=>!m.dead&&m.hp>0&&Math.hypot(m.x-P.x,m.y-P.y)<540)){if(!auto)say(boss.name.split(' ')[0]+' IS AWAKENING — hold the ultimate!',240);return false} // v305 gauge kept during intro
  if(ultEnergy<100){if(!auto&&skillMsgT<=0){skillMsgT=45;
    float(P.x,P.y-95,ul.name+' — gauge '+Math.floor(ultEnergy)+'%',ul.color,17);sfx('ui')}return false}
  ultEnergy=0; // spent only on a successful fire
@@ -14934,7 +15034,7 @@ function fireUlt(){const ul=ULT[hero.id];
   for(const m of wildMons)if(m.hp>0&&!(m.support&&m.hp<=m.maxhp*.3)&&
    !(area==='sealdepths'&&dungeon&&m.dwave>dungeon.wave)&&
    Math.hypot(m.x-P.x,m.y-P.y)<=540)m.stunT=Math.max(m.stunT||0,70); // v289
-  if(boss&&!boss.weak&&dist(P,boss)<=650)bossStun=Math.max(bossStun,58);
+  if(bossHittable305()&&dist(P,boss)<=650)bossStun=Math.max(bossStun,58);
   void hit} // v288 name pop only, no stacked duplicate (v280)
  else if(hero.id==='nyraelle'){ // MOONFALL REQUIEM
   fxSheet('chainseal',P.x,P.y-50,600,0,.5,'back');
@@ -14966,7 +15066,7 @@ function fireUlt(){const ul=ULT[hero.id];
    if(Math.hypot(m.x-cx,m.y-cy)<=550){hit++;
     damageMonster(m,hero.dmg*6,'ult',ul.color,(m.x-cx)||skillDx,(m.y-cy)||skillDy);
     if(m.hp>0)m.voidSlowT=Math.max(m.voidSlowT||0,170)}}
-  if(boss&&!boss.weak&&Math.hypot(boss.x-cx,boss.y-cy)<=660){hit++;
+  if(bossHittable305()&&Math.hypot(boss.x-cx,boss.y-cy)<=660){hit++;
    bossSlow=Math.max(bossSlow,260);damageBoss(hero.dmg*7,'ult',ul.color)}
   void hit}} // v288 name pop only (v280)
 let _navAnchor={x:0,y:0,t:-999},_navDetFlipT=-999;
@@ -15037,6 +15137,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
   return}
  if(storyScene){storyTick();return} // v271 dialogue freezes world
  if(storyTryStart())return; // v271 safe-moment story triggers
+ if(showBag||showParty||showGods||showMap||townPanel||sealPanel||buildPanel!==null)return; // v305 reading a menu never gets you killed; game stays visible behind popup
  playTime++;updateAutoPotion();updateAutoRelic();updateSummon();updateGuardBursts();updateEcho();updateWorldMech();if(bannerT>0)bannerT--;if(godBanner&&--godBanner.t<=0)godBanner=null; // v262+v298
   if(townTpCd>0)townTpCd=Math.max(0,townTpCd-1/60); // BUILD v114 (v258 restored: was swallowed in comment)
  if(time%30===0&&!boss&&!sealCapture)spawnNextGod(true); // BUILD v108: god wakes near its shrine
@@ -15104,7 +15205,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
     { // v288 AUTO uses Skill 2 smartly; ULTIMATE manual unless AUTO ULTIMATE on
      let near=0;for(const q of wildMons)if(!q.dead&&q.hp>0&&!q.descendT&&
       Math.hypot(q.x-P.x,q.y-P.y)<330)near++;
-     const godNear=!!(boss&&!boss.weak&&Math.hypot(boss.x-P.x,boss.y-P.y)<540);
+     const godNear=!!(bossHittable305()&&Math.hypot(boss.x-P.x,boss.y-P.y)<540); // v305
      if(autoUlt&&ultEnergy>=100&&(godNear||near>=6)){setFacing(tx,ty);tryUlt(true)}
      else if(skill2Cd<=0){
       const want=hero.id==='varkos'?(near>=3||godNear||(P.hp<P.maxhp*.55&&td<400))
@@ -15319,7 +15420,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
     vx:ux*2.4+(Math.random()*2-1),vy:uy*2.4-2.4-Math.random()*2,l:22,
     color:Math.random()<.5?'#e0f2fe':'#38bdf8',sz:12+Math.random()*10})}
   if(!tw.hit){const rx=P.x-tw.x,ry=P.y-tw.y,along=rx*ux+ry*uy,perp=rx*-uy+ry*ux;
-   if(Math.abs(along)<52&&Math.abs(perp)<tw.w/2){tw.hit=true;hurtP(20);
+   if(Math.abs(along)<52&&Math.abs(perp)<tw.w/2){tw.hit=true;hurtP(20,boss);
     P.x+=ux*58-uy*Math.sign(perp||1)*26;P.y+=uy*58+ux*Math.sign(perp||1)*26;
     shake=Math.max(shake,13);sfx('wave');
     burstDir(P.x,P.y-16,'#e0f2fe',24,ux,uy,1.1,6.2);
@@ -15341,7 +15442,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
   if(p.friendly){let hitV=false;if(!p.vis)for(const m of wildMons)if(!(p.guard&&!(m.hunt||m.envoy))&&Math.hypot(p.x-m.x,p.y-m.y)<46) /* v290 audit: guard spit never hits support */ {damageMonster(m,p.dmg,p.guard?'guard':'hero',null,p.vx,p.vy);hitV=true;break} /* v290 */ if(!p.vis&&area==='eldermere')for(const v of varghuls)if(v.state!=='dead'&&Math.hypot(p.x-v.x,p.y-v.y)<52){damageVarghul(v,p.dmg);hitV=true;break}if(hitV)p.dead=true;else if(boss&&Math.hypot(p.x-boss.x,p.y-boss.y)<60){if(!p.vis)damageBoss(p.dmg,p.guard?'guard':undefined,p.guard?'#67e8f9':undefined);p.dead=true} /* v290 guard projectile respects the god cap */ }
   else if(p.altar&&Math.hypot(p.x-templePoint().x,p.y-templePoint().y)<60){altarHp-=p.dmg;p.dead=true;shake=Math.max(shake,9);sfx('boom');impactFX(templePoint().x,templePoint().y,'#fbbf24',false);
    if(altarHp<=0){screen='end';win=false}}
-  else if(Math.hypot(p.x-P.x,p.y-P.y)<24){hurtP(p.dmg);p.dead=true}
+  else if(Math.hypot(p.x-P.x,p.y-P.y)<24){hurtP(p.dmg,p.altar?boss:null);p.dead=true}
   if(p.x<0||p.x>W||p.y<0||p.y>H)p.dead=true}
  projs=projs.filter(p=>!p.dead);
  if(P.dash>0)dust(P.x,P.y+48,2);
@@ -15392,7 +15493,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
    burst(mt.x,mt.y,mt.color||'#ff7a2a',mt.big?40:26,6.4);burst(mt.x,mt.y,mt.light||'#fbbf24',18,4.6);
    burstDir(mt.x,mt.y,mt.light||'#fdba74',18,0,-1,1.05,6);
    if(mt.kind==='bolt'){bolt(mt.x,mt.y-320,mt.x,mt.y,mt.color||'#facc15',9,16);bolt(mt.x,mt.y-320,mt.x,mt.y,'#ffffff',4,16);sfx('zap')}dust(mt.x,mt.y+26,mt.big?10:7);
-   if(Math.hypot(P.x-mt.x,P.y-mt.y)<mt.r)hurtP(mt.dmg)}}
+   if(Math.hypot(P.x-mt.x,P.y-mt.y)<mt.r)hurtP(mt.dmg,boss)}}
  meteors=meteors.filter(mt=>mt.t>0);
  if(bossNova){bossNova.t--;
   if(bossNova.t===0){const nv=bossNova;bossNova=null;
@@ -15402,7 +15503,7 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
    ring(nv.x,nv.y+30,'#ffffff',nv.r*.8,14,5);
    burst(nv.x,nv.y,nv.color||'#ff7a2a',48,7.5);burst(nv.x,nv.y,nv.light||'#fbbf24',28,5.5);
    burstDir(nv.x,nv.y,nv.light||'#fdba74',26,0,-1,1.2,7);dust(nv.x,nv.y+70,12);
-   if(Math.hypot(P.x-nv.x,P.y-nv.y)<nv.r)hurtP(22)}}
+   if(Math.hypot(P.x-nv.x,P.y-nv.y)<nv.r)hurtP(22,boss)}}
  for(const d2 of dusts){d2.x+=d2.vx;d2.y+=d2.vy;d2.r+=.35;d2.l--}dusts=dusts.filter(d2=>d2.l>0);
  for(const f of floats){if(f.delay>0){f.delay--;continue}f.x+=(f.vx||0);f.y+=(f.vy===undefined?-.7:f.vy);if(f.dmg){f.vy+=.15;f.vx*=.94;f.rot+=(f.vr||0)}else f.vy*=.96;f.l--}floats=floats.filter(f=>f.l>0); /* v286 staggered ticks */
  resolveAllAssetBodies(); // v237 last word before draw
@@ -15439,7 +15540,7 @@ function fireSkill(){const sk=SKILLS[skillKind]||SKILLS[hero.id];
    burstDir(ex,ey-10,'#fdba74',10,0,-1,.8,6.4);dust(ex,ey+40,5);
    lx=ex;ly=ey+30}
   burstDir(P.x,P.y-20,'#fbbf24',24,skillDx,skillDy,.55,8);
-  if(bossInSkill(440)){boss.vx=skillDx*12;boss.vy=skillDy*12;bossStun=80;
+  if(bossInSkill(440)){if(bossHittable305()){boss.vx=skillDx*12;boss.vy=skillDy*12;bossStun=80} // v305 WEAK/intro god not shoved
    damageBoss(26);0/*v280 no stacked hit label*/}
   skillHitMonsters(440,22)}
   else if(skillKind==='nyraelle'){ // MOONFANG BARRAGE: nine chain blades at once
@@ -15463,7 +15564,7 @@ function fireSkill(){const sk=SKILLS[skillKind]||SKILLS[hero.id];
    burst(ex,ey-14,'#c084fc',16,6);burst(ex,ey-14,'#ffffff',8,4.4);
    burstDir(ex,ey-12,'#e9d5ff',10,0,-1,.85,6);dust(ex,ey+36,4)}
   burstDir(P.x,P.y-24,'#c084fc',22,skillDx,skillDy,.6,7.4);
-  if(bossInSkill(470)){bossSlow=200;damageBoss(28);
+  if(bossInSkill(470)){if(bossHittable305())bossSlow=200;damageBoss(28);
    0/*v280 no stacked hit label*/}
   skillHitMonsters(470,20)}}
 function gainXP(n){n=Math.round(n*powerMul('xp'));RPG.xp+=n;
@@ -15476,7 +15577,8 @@ function gainXP(n){n=Math.round(n*powerMul('xp'));RPG.xp+=n;
 function lootDrop(x,y){const r=Math.random();const tier=r<.6?'Common':r<.85?'Uncommon':r<.95?'Rare':r<.99?'Epic':'Legendary';
  const coins=Math.round({Common:5,Uncommon:12,Rare:30,Epic:80,Legendary:250}[tier]*powerMul('coins')*(1+sealedCount()*.12));RPG.coins+=coins;
  float(x,y-90,tier+' drop +'+coins+' tribute coins',tier==='Legendary'?'#f59e0b':tier==='Epic'?'#c084fc':'#e7e5e4')}
-function damageBoss(d,src,srcColor){if(!boss||boss.weak||boss.introT>0)return; /* v286+v298 intro: god not yet landed */
+function bossHittable305(){return !!(boss&&!boss.weak&&!(boss.introT>0)&&!boss.introPending)} // v305 intro god untouchable
+function damageBoss(d,src,srcColor){if(!bossHittable305()||!Number.isFinite(d))return; /* v286+v298 intro: god not yet landed */
  // v275 Harper: guards were killing gods, hero barely worked (guard
  // 85-97% of DPS late, Intro+Echo+Outro burst most of a god's HP).
  // Guard-origin hits vs a GOD are capped relative to hero damage, so
@@ -15801,7 +15903,7 @@ function godSlash(){const cfg=GODS[boss.id]||{color:boss.color,light:'#fff'};
  ring(boss.x+boss.atkDx*62,boss.y+30+boss.atkDy*62,cfg.color,135);
  dust(boss.x+boss.atkDx*92,boss.y+72+boss.atkDy*62,8);
  const dx=P.x-boss.x,dy=P.y-boss.y,dd=Math.hypot(dx,dy);
- if(dd<195&&(dd<88||(dx*boss.atkDx+dy*boss.atkDy)/dd>.22)){hurtP(15+cfg.tier*3);shake=Math.max(shake,9)}}
+ if(dd<195&&(dd<88||(dx*boss.atkDx+dy*boss.atkDy)/dd>.22)){hurtP(15+cfg.tier*3,boss);shake=Math.max(shake,9)}}
 function bossDir(){const striking=boss.atkState==='strike'||boss.atkState==='tele'||boss.atkState==='godskill'||(boss.atkState==='recover'&&boss.atkT>14);
  return (striking?boss.atkDir:boss.faceDir)||'down'} // BUILD v127
 function bossSpriteKey(){
@@ -18316,7 +18418,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v303 — UPRIGHT TREES',480,592);
+ ctx.fillText('BUILD v305 — AUDIT FIXES',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -18367,7 +18469,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v303 — UPRIGHT TREES');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v305 — AUDIT FIXES');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -18709,12 +18811,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v303 — UPRIGHT TREES · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v305 — AUDIT FIXES · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v303 — UPRIGHT TREES · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v305 — AUDIT FIXES · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -19041,7 +19143,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
     ctx.globalAlpha=.35+.3*Math.sin(time/13+i*1.7);
     ctx.drawImage(glowSprite(SKILLS[hero.id].color),P.x+Math.cos(ma)*44-ms,P.y-18+Math.sin(ma)*30-ms,ms*2,ms*2)}ctx.globalAlpha=1;
    }}} // v92: no name plate over the hero
- drawPropsFore(currentProps());drawFlora276(area,true);drawOrnaments(true);drawMonsters(true);drawTownFront();drawWorldMech(); // BUILD v98 Y-sort; v262 light mechanics
+ drawPropsFore(currentProps());drawFlora276(area,true);drawOrnaments(true);drawMonsters(true);drawTownFront();drawMonLabels304();drawWorldMech(); // BUILD v98 Y-sort; v262 light mechanics; v304 occluded labels on top
  drawShrinesFront(); // BUILD v97: shrine front pieces + element orb
  if(area==='templehome')drawTempleHomeFront(); // BUILD v101 front pieces + black orb
  if(area==='sealhalls')drawSealHallsFront(); // v152 cells/pillar in front of hero (Y-sort)
@@ -19269,7 +19371,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
     ctx.fillText(q[1],HG.quest[0]+136,HG.quest[1]+32)}}
  if(combo>=2||dmgTally.t>0){ /* v286 combo counter + TOTAL tally, reference-style */
   const pop=1+Math.max(comboPop,dmgTally.pop)*.04;
-  ctx.save();ctx.translate(HG.R-170,HG.T+246) /* v286 below quest pill */;ctx.scale(pop,pop);ctx.textAlign='center';ctx.lineJoin='round';
+  ctx.save();ctx.translate(HG.R-300,HG.T+246);ctx.scale(pop,pop);ctx.textAlign='center'; // v305 clear of coach pillctx.lineJoin='round';
   ctx.globalAlpha=dmgTally.t>0?Math.min(1,dmgTally.t/26):Math.min(1,comboT/26);
   if(combo>=2){ctx.font='900 27px "Arial Black",Arial,sans-serif';ctx.lineWidth=6;ctx.strokeStyle='rgba(20,6,2,.92)';
    const ct='x'+combo+' HITS';ctx.strokeText(ct,0,0);
@@ -19302,7 +19404,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.fillText(saveError?'⚠ SAVE FAILED':'✓ SAVED '+(saveMeta?new Date(saveMeta.savedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''),HG.R-212,60);
   ctx.globalAlpha=1}
  if(boss){ctx.fillStyle='#fff';ctx.font='bold 15px Georgia';ctx.textAlign='center';
-  ctx.lineWidth=4;ctx.strokeStyle='#000a';ctx.strokeText(boss.name,435,HG.B-78);ctx.fillText(boss.name,435,HG.B-78);
+  ctx.lineWidth=4;ctx.strokeStyle='#000a';ctx.strokeText(boss.name,435,HG.B-78);ctx.fillText(boss.name,435,HG.B-78); // centred in clear space between joystick and skill cluster
   bar(270,HG.B-72,330,13,boss.hp,boss.maxhp,boss.trial?'#0891b2':boss.weak?'#c084fc':'#dc2626');
   if(!boss.trial){ctx.fillStyle='#fbbf24';ctx.fillRect(270+330*.2-2,HG.B-74,4,17)} // v284 no seal tick on a hologram
   ctx.font='bold 11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#000c';
