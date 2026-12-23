@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v308</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v311</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -3788,46 +3788,46 @@ const MUS_CH={maj:[0,4,7],maj7:[0,4,7,11],min:[0,3,7],min7:[0,3,7,10],
 const _N=null;
 function musicThemeDef(name){
  const D={
- title:{root:50,bpm:66,scale:[0,2,3,5,7,8,10],prog:[[0,'min'],[8,'maj7'],[3,'maj7'],[7,'dom']],
+ title:{root:50,bpm:54,scale:[0,2,3,5,7,8,10],prog:[[0,'min'],[8,'maj7'],[3,'maj7'],[7,'dom']],
   motif:[0,_N,2,3,4,_N,3,2,1,_N,2,_N,0,_N,_N,_N,0,_N,2,3,5,_N,4,3,2,_N,1,_N,4,_N,_N,_N],
   pad:.040,mel:.105,bass:'sparse',arp:.028,bell:.030,drums:0,amb:'windsoft'},
- town:{root:53,bpm:78,scale:[0,2,4,5,7,9,11],prog:[[0,'maj7'],[7,'maj'],[9,'min7'],[5,'maj7']],
+ town:{root:53,bpm:60,scale:[0,2,4,5,7,9,11],prog:[[0,'maj7'],[7,'maj'],[9,'min7'],[5,'maj7']],
   motif:[4,_N,3,2,4,_N,5,4,3,_N,2,1,2,_N,_N,_N,4,_N,3,2,5,_N,4,3,2,1,2,_N,0,_N,_N,_N],
   pad:.034,mel:.10,bass:'folk',arp:.022,bell:.018,drums:.25,amb:'town'},
- temple:{root:50,bpm:60,scale:[0,2,3,5,7,9,10],prog:[[0,'min7'],[8,'maj7'],[3,'maj7'],[10,'maj']],
+ temple:{root:50,bpm:54,scale:[0,2,3,5,7,9,10],prog:[[0,'min7'],[8,'maj7'],[3,'maj7'],[10,'maj']],
   motif:[0,_N,_N,2,3,_N,2,_N,1,_N,_N,0,_N,_N,_N,_N,0,_N,_N,2,4,_N,3,2,1,_N,0,_N,_N,_N,_N,_N],
   pad:.042,mel:.085,bass:'sparse',arp:0,bell:.040,drums:0,amb:'windsoft'},
- story:{root:50,bpm:58,scale:[0,2,3,5,7,9,10],prog:[[0,'min7'],[8,'maj7'],[3,'maj7'],[10,'maj']],
+ story:{root:50,bpm:52,scale:[0,2,3,5,7,9,10],prog:[[0,'min7'],[8,'maj7'],[3,'maj7'],[10,'maj']],
   motif:[4,_N,3,_N,2,_N,1,_N,2,_N,3,_N,2,_N,_N,_N,4,_N,3,_N,5,_N,4,3,2,_N,1,_N,0,_N,_N,_N],
   pad:.030,mel:.09,bass:'sparse',arp:.02,bell:.022,drums:0,amb:'windsoft'},
- ending:{root:53,bpm:70,scale:[0,2,4,5,7,9,11],prog:[[0,'maj7'],[9,'min7'],[5,'maj7'],[7,'maj']],
+ ending:{root:53,bpm:56,scale:[0,2,4,5,7,9,11],prog:[[0,'maj7'],[9,'min7'],[5,'maj7'],[7,'maj']],
   motif:[4,_N,5,4,3,_N,2,_N,1,_N,2,3,4,_N,_N,_N,4,_N,5,6,5,_N,4,3,2,_N,1,_N,0,_N,_N,_N],
   pad:.040,mel:.10,bass:'folk',arp:.026,bell:.034,drums:.15,amb:'town'},
- sealhalls:{root:57,bpm:54,scale:[0,2,4,6,7,9,11],prog:[[0,'maj7'],[2,'min7'],[7,'maj7'],[9,'min7']],
+ sealhalls:{root:57,bpm:50,scale:[0,2,4,6,7,9,11],prog:[[0,'maj7'],[2,'min7'],[7,'maj7'],[9,'min7']],
   motif:[4,_N,_N,5,6,_N,5,_N,4,_N,_N,2,3,_N,_N,_N,4,_N,_N,5,7,_N,6,5,4,_N,2,_N,0,_N,_N,_N],
   pad:.030,mel:.07,bass:'sparse',arp:.034,bell:.05,drums:0,amb:'air'},
- dungeon:{root:49,bpm:64,scale:[0,1,3,5,7,8,10],prog:[[0,'min'],[1,'maj'],[0,'min'],[10,'maj']],
+ dungeon:{root:49,bpm:52,scale:[0,1,3,5,7,8,10],prog:[[0,'min'],[1,'maj'],[0,'min'],[10,'maj']],
   motif:[0,_N,_N,_N,1,_N,0,_N,_N,_N,3,_N,2,_N,_N,_N,0,_N,_N,_N,1,_N,3,2,1,_N,0,_N,_N,_N,_N,_N],
   pad:.036,mel:.07,bass:'pulse',arp:0,bell:.02,drums:.3,amb:'drip'},
- boss:{root:50,bpm:136,scale:[0,2,3,5,7,8,11],prog:[[0,'min'],[0,'min'],[8,'maj'],[7,'dom']],
+ boss:{root:50,bpm:84,scale:[0,2,3,5,7,8,11],prog:[[0,'min'],[0,'min'],[8,'maj'],[7,'dom']],
   motif:[7,_N,7,_N,10,_N,8,_N,7,_N,7,_N,5,_N,3,_N,7,_N,7,_N,10,_N,11,_N,10,_N,8,_N,7,_N,_N,_N],
   pad:.034,mel:.09,bass:'drive',arp:0,bell:0,drums:1,amb:'windsoft',ostinato:1},
- fire:{root:50,bpm:74,scale:[0,1,4,5,7,8,10],prog:[[0,'maj'],[1,'maj'],[10,'min'],[0,'maj']],
+ fire:{root:50,bpm:58,scale:[0,1,4,5,7,8,10],prog:[[0,'maj'],[1,'maj'],[10,'min'],[0,'maj']],
   motif:[0,_N,1,0,3,_N,2,1,0,_N,_N,_N,4,_N,3,2,0,_N,1,0,3,_N,5,4,3,_N,2,1,0,_N,_N,_N],
   pad:.034,mel:.09,bass:'folk',arp:0,bell:0,drums:.35,amb:'rumble'},
- water:{root:50,bpm:72,scale:[0,2,4,5,7,9,11],prog:[[0,'maj7'],[9,'min7'],[5,'maj7'],[7,'maj']],
+ water:{root:50,bpm:56,scale:[0,2,4,5,7,9,11],prog:[[0,'maj7'],[9,'min7'],[5,'maj7'],[7,'maj']],
   motif:[4,3,2,3,4,_N,5,4,3,2,1,2,3,_N,_N,_N,4,3,2,3,5,_N,4,3,2,1,2,_N,0,_N,_N,_N],
   pad:.032,mel:.085,bass:'folk',arp:.036,bell:.02,drums:.2,amb:'water'},
- forest:{root:55,bpm:76,scale:[0,2,4,5,7,9,11],prog:[[0,'maj'],[7,'maj'],[9,'min'],[5,'maj']],
+ forest:{root:55,bpm:60,scale:[0,2,4,5,7,9,11],prog:[[0,'maj'],[7,'maj'],[9,'min'],[5,'maj']],
   motif:[2,_N,4,3,2,_N,1,2,3,_N,2,1,0,_N,_N,_N,2,_N,4,3,5,_N,4,3,2,1,2,_N,0,_N,_N,_N],
   pad:.032,mel:.095,bass:'folk',arp:.02,bell:.014,drums:.25,amb:'forest'},
- sky:{root:53,bpm:80,scale:[0,2,4,6,7,9,11],prog:[[0,'maj7'],[2,'maj'],[7,'maj7'],[9,'min7']],
+ sky:{root:53,bpm:62,scale:[0,2,4,6,7,9,11],prog:[[0,'maj7'],[2,'maj'],[7,'maj7'],[9,'min7']],
   motif:[4,_N,5,4,2,_N,3,_N,4,_N,6,5,4,_N,_N,_N,4,_N,5,4,7,_N,6,5,4,_N,2,_N,0,_N,_N,_N],
   pad:.030,mel:.09,bass:'folk',arp:.034,bell:.024,drums:.25,amb:'wind'},
- dark:{root:48,bpm:66,scale:[0,2,3,5,7,8,11],prog:[[0,'min'],[8,'maj'],[10,'maj'],[7,'dom']],
+ dark:{root:48,bpm:54,scale:[0,2,3,5,7,8,11],prog:[[0,'min'],[8,'maj'],[10,'maj'],[7,'dom']],
   motif:[0,_N,_N,1,0,_N,6,_N,5,_N,_N,3,2,_N,_N,_N,0,_N,_N,1,3,_N,2,1,6,_N,7,_N,0,_N,_N,_N],
   pad:.038,mel:.08,bass:'sparse',arp:0,bell:.026,drums:.3,amb:'windsoft'},
- holy:{root:53,bpm:70,scale:[0,2,4,5,7,9,11],prog:[[0,'maj7'],[5,'maj7'],[9,'min7'],[7,'maj']],
+ holy:{root:53,bpm:56,scale:[0,2,4,5,7,9,11],prog:[[0,'maj7'],[5,'maj7'],[9,'min7'],[7,'maj']],
   motif:[4,_N,3,4,5,_N,4,_N,3,_N,2,3,4,_N,_N,_N,4,_N,3,4,6,_N,5,4,3,_N,2,_N,0,_N,_N,_N],
   pad:.036,mel:.09,bass:'folk',arp:.024,bell:.036,drums:.2,amb:'windsoft'}};
  const def=D[name]||D.forest;
@@ -3838,18 +3838,26 @@ function _midiF(m){return 440*Math.pow(2,(m-69)/12)}
 function _degSemi(scale,deg){const n=scale.length;
  const oct=Math.floor(deg/n);return scale[((deg%n)+n)%n]+12*oct}
 function _musDest(){return _musGain||_musDuck||MG}
-function _musOsc(t,f,type,vol,dur,attack,filterFreq,verbSend,delaySend,kind,midi){
- if(!AC||_musVoices>=64)return;
+function _musOsc(t,f,type,vol,dur,attack,filterFreq,verbSend,delaySend,kind,midi,opts){
+ if(!AC||_musVoices>=28)return;
  const o=AC.createOscillator(),g=AC.createGain();
  o.type=type;o.frequency.setValueAtTime(Math.max(20,f),t);
+ const extra=[]; // v309 pan/vibrato nodes freed with the voice
+ if(opts&&opts.vib){const lfo=AC.createOscillator(),lg=AC.createGain();
+  lfo.frequency.value=opts.vib;lg.gain.setValueAtTime(0,t);
+  lg.gain.linearRampToValueAtTime(f*.004,t+Math.min(.7,dur*.6));
+  lfo.connect(lg);lg.connect(o.frequency);lfo.start(t);lfo.stop(t+dur+attack+.4);
+  extra.push(lfo,lg)}
  g.gain.setValueAtTime(.0001,t);
  g.gain.linearRampToValueAtTime(vol,t+attack);
  g.gain.setTargetAtTime(.0001,t+attack,Math.max(.03,dur/3.2));
- const extra=[]; // v285 audit: filter/send nodes freed with the voice
  if(filterFreq){const fl=AC.createBiquadFilter();fl.type='lowpass';
   fl.frequency.value=filterFreq;fl.Q.value=.4;o.connect(fl);fl.connect(g);extra.push(fl)}
  else o.connect(g);
- g.connect(_musDest());
+ if(opts&&opts.pan&&AC.createStereoPanner){const pn=AC.createStereoPanner();
+  pn.pan.value=Math.max(-.8,Math.min(.8,opts.pan));g.connect(pn);
+  pn.connect(_musDest());extra.push(pn)}
+ else g.connect(_musDest());
  if(verbSend&&_musVerb){const s=AC.createGain();s.gain.value=verbSend;
   g.connect(s);s.connect(_musVerb);extra.push(s)}
  if(delaySend&&_musDelay){const s=AC.createGain();s.gain.value=delaySend;
@@ -3862,46 +3870,60 @@ function _musOsc(t,f,type,vol,dur,attack,filterFreq,verbSend,delaySend,kind,midi
   f:Math.round(f*10)/10,dur:Math.round(dur*100)/100,vol:Math.round(vol*1000)/1000})}
 function musPad(t,midi,dur,vol,strings){
  const f=_midiF(midi);
- _musOsc(t,f,strings?'sawtooth':'triangle',vol,dur,strings?.35:.7,
-  strings?750:950,.5,0,'pad',midi);
- _musOsc(t,f*1.003,'sine',vol*.7,dur,.8,1200,.5,0,'pad',midi)}
-function musPluck(t,midi,vol,dur){
+ if(strings){ // v310 one string voice per pad note (was 3 detuned + octave)
+  _musOsc(t,f,'sawtooth',vol*.85,dur,.4,1200,.4,0,'strings',midi,{vib:5.1})}
+ else{ // v310 one soft pad voice
+  _musOsc(t,f,'triangle',vol,dur,.7,900,.4,0,'pad',midi)}}
+function musChoir(t,midi,dur,vol){
  const f=_midiF(midi);
- _musOsc(t,f,'triangle',vol,dur||1.1,.008,2600,.45,.30,'mel',midi);
- _musOsc(t,f*2,'sine',vol*.28,(dur||1.1)*.6,.006,3200,.4,.2,'mel',midi+12)}
+ _musOsc(t,f,'sawtooth',vol,dur,.6,1000,.6,0,'choir',midi,{vib:4.9})} // v310 single choir voice
+function musPluck(t,midi,vol,dur){
+ const f=_midiF(midi),d=dur||1.1;
+ _musOsc(t,f,'triangle',vol,d,.006,2600,.3,.12,'piano',midi);
+ _musOsc(t,f*2,'sine',vol*.22,d*.55,.005,3000,.25,0,'piano',midi+12)} // v310 two partials, no third
+function musLead(t,midi,vol,dur,horn){
+ const f=_midiF(midi);
+ if(horn) // v310 single lead voice either way
+  _musOsc(t,f,'sawtooth',vol*.55,dur,.25,950,.4,.08,'horn',midi,{vib:4.7});
+ else
+  _musOsc(t,f,'sine',vol*.92,dur,.12,2300,.4,.12,'flute',midi,{vib:5.2})}
+function musBrass(t,midi,vol,dur){
+ const f=_midiF(midi);
+ _musOsc(t,f,'sawtooth',vol,dur,.05,1700,.4,0,'brass',midi);
+ _musOsc(t,f*1.5,'sawtooth',vol*.45,dur,.05,1500,.35,0,'brass',midi+7)}
 function musBell(t,midi,vol){
  const f=_midiF(midi);
- _musOsc(t,f,'sine',vol,2.8,.01,4000,.8,.25,'bell',midi);
- _musOsc(t,f*2.76,'sine',vol*.35,1.6,.01,5000,.8,0,'bell',midi);
- _musOsc(t,f*5.4,'sine',vol*.12,.8,.01,6000,.8,0,'bell',midi)}
+ _musOsc(t,f,'sine',vol,2.6,.01,3000,.6,.12,'bell',midi);
+ _musOsc(t,f*2.76,'sine',vol*.22,1.3,.01,3200,.6,0,'bell',midi)} // v310 two partials
 function musBass(t,midi,vol,dur){
  const f=_midiF(midi);
- _musOsc(t,f,'sine',vol,dur,.02,320,.08,0,'bass',midi);
- _musOsc(t,f,'triangle',vol*.45,dur,.02,520,.05,0,'bass',midi)}
+ _musOsc(t,f,'triangle',vol*.95,dur,.05,620,.08,0,'cello',midi,{vib:4.8})} // v310 one bass voice
 function musDrum(t,kind,vol){
- if(!AC||!NB||_musVoices>=64)return;
- if(kind==='kick'){const o=AC.createOscillator(),g=AC.createGain();
-  o.type='sine';o.frequency.setValueAtTime(125,t);
-  o.frequency.exponentialRampToValueAtTime(44,t+.13);
+ if(!AC||!NB||_musVoices>=28)return;
+ if(kind==='kick'||kind==='tom'){
+  const deep=kind==='kick';
+  const o=AC.createOscillator(),g=AC.createGain();
+  o.type='sine';o.frequency.setValueAtTime(deep?118:196,t);
+  o.frequency.exponentialRampToValueAtTime(deep?46:118,t+(deep?.16:.09));
   g.gain.setValueAtTime(vol,t);
-  g.gain.exponentialRampToValueAtTime(.0001,t+.16);
-  o.connect(g);g.connect(_musDest());_musVoices++;
+  g.gain.exponentialRampToValueAtTime(.0001,t+(deep?.5:.26));
+  o.connect(g);g.connect(_musDest());_musVoices++; // v310 drum = body only, no skin noise layer
   o.onended=()=>{_musVoices=Math.max(0,_musVoices-1);
    try{o.disconnect();g.disconnect()}catch(e){}};
-  o.start(t);o.stop(t+.2);
-  if(_musLog.length<4000)_musLog.push({t,kind:'kick',midi:36,f:60,dur:.16,vol});
+  o.start(t);o.stop(t+(deep?.55:.3));
+  if(_musLog.length<4000)_musLog.push({t,kind:deep?'taiko':'framedrum',
+   midi:deep?36:43,f:deep?60:140,dur:deep?.5:.26,vol});
   return}
- const s=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();
- s.buffer=NB;s.loop=true;
- fl.type=kind==='shaker'?'highpass':'bandpass';
- fl.frequency.value=kind==='shaker'?6500:1800;fl.Q.value=.7;
- const dur=kind==='shaker'?.05:.11;
+ const s2=AC.createBufferSource(),g=AC.createGain(),fl=AC.createBiquadFilter();
+ s2.buffer=NB;s2.loop=true;
+ fl.type='highpass';fl.frequency.value=5200;fl.Q.value=.5;
+ const dur=.045;
  g.gain.setValueAtTime(vol,t);
  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- s.connect(fl);fl.connect(g);g.connect(_musDest());_musVoices++;
- s.onended=()=>{_musVoices=Math.max(0,_musVoices-1);
-  try{s.disconnect();fl.disconnect();g.disconnect()}catch(e){}}; // v285 audit
- s.start(t);s.stop(t+dur+.05);
+ s2.connect(fl);fl.connect(g);g.connect(_musDest());_musVoices++;
+ s2.onended=()=>{_musVoices=Math.max(0,_musVoices-1);
+  try{s2.disconnect();fl.disconnect();g.disconnect()}catch(e){}};
+ s2.start(t);s2.stop(t+dur+.05);
  if(_musLog.length<4000)_musLog.push({t,kind,midi:0,f:fl.frequency.value,dur,vol})}
 function ambStop(fade){if(_ambNodes&&AC){const n=_ambNodes;
   try{n.g.gain.cancelScheduledValues(AC.currentTime);
@@ -3922,7 +3944,7 @@ function ambStart(kind){
  const src=AC.createBufferSource();src.buffer=NB;src.loop=true;
  const fl=AC.createBiquadFilter();fl.type=P[0];fl.frequency.value=P[1];fl.Q.value=.6;
  const g=AC.createGain();g.gain.setValueAtTime(0,AC.currentTime);
- const lvl=P[2]*(weatherOn?1:.35);
+ const lvl=P[2]*.55*(weatherOn?1:.35); // v310 ambience bed under, not beside
  g.gain.linearRampToValueAtTime(lvl,AC.currentTime+2.2);
  const lfo=AC.createOscillator(),lg=AC.createGain();
  lfo.type='sine';lfo.frequency.value=.07+Math.random()*.05;
@@ -3931,11 +3953,11 @@ function ambStart(kind){
  src.start();lfo.start();
  _ambNodes={src,fl,g,lfo,lg}} // v285 audit: keep every node for cleanup
 function ambChirp(t,night,drip){
- if(!AC||_musVoices>=64)return;
+ if(!AC||_musVoices>=28)return;
  if(drip){_musOsc(t,_midiF(88+Math.floor(Math.random()*5)),'sine',.035,.5,
    .005,4000,.9,.4,'drip',90);return}
- if(night){for(let i=0;i<3;i++)
-   _musOsc(t+i*.09,4200+Math.random()*300,'sine',.012,.05,.01,6000,.3,0,'cricket',0);
+ if(night){ // v310 one cricket tick, not three
+   _musOsc(t,4200+Math.random()*300,'sine',.01,.05,.01,6000,.3,0,'cricket',0);
   return}
  const f0=2300+Math.random()*900;
  const o=AC.createOscillator(),g=AC.createGain();
@@ -3960,15 +3982,15 @@ function musicStinger(kind){
   _musDuck.gain.linearRampToValueAtTime(1,t+1.5)}catch(e){}}
  const arp=(notes,step,vol,bell)=>notes.forEach((m,i)=>{
   if(bell)musBell(t+i*step,root+m,vol);else musPluck(t+i*step,root+m,vol,1.6)});
- if(kind==='seal'){arp([12,19,24,28,31],.11,.11,true);
+ if(kind==='seal'){arp([12,24,31],.16,.11,true); // v310
   musPad(t,root+12,2.6,.05,false);musBass(t,root-12,.16,2.2)}
  else if(kind==='envoy'){musPad(t,root,2.2,.07,true);
-  musPad(t,root+3,2.2,.06,true);musPad(t,root+7,2.2,.06,true);
+  musPad(t,root+7,2.2,.06,true); // v310
   musBass(t,root-12,.22,2);musDrum(t,'kick',.5);musBell(t+.05,root+24,.05)}
- else if(kind==='victory'){arp([12,16,19,24,28,31],.13,.11,false);
+ else if(kind==='victory'){arp([12,19,24,31],.17,.11,false); // v310
   musPad(t,root+12,3,.05,false)}
  else if(kind==='weak'){arp([19,24],.16,.09,true)}
- else if(kind==='levelup'){arp([12,16,19,24],.09,.09,false)}}
+ else if(kind==='levelup'){arp([12,19,24],.13,.09,false)}} // v310
 function _musIntensityTarget(name){
  if(name==='boss')return 1;
  if(typeof screen==='undefined'||screen!=='play')return 0;
@@ -3987,45 +4009,44 @@ function musicScheduleStep(def,st,t){
  const chord=MUS_CH[chKind]||MUS_CH.maj;
  const chordRoot=def.root+chOff;
  const inten=_musIntensity;
- if(beat===0){ // pad voicing follows the chord (root/3rd/5th/7th)
-  for(const iv of chord)musPad(t,chordRoot+12+iv,stepDur*8.6,def.pad,
-   _musTheme==='boss'||_musTheme==='title');
+ if(beat===0){ // v310 pad = root+fifth only; choir = root only; no brass
+  const orch=_musTheme!=='dungeon'&&_musTheme!=='dark';
+  musPad(t,chordRoot+12+chord[0],stepDur*8.6,def.pad*1.25,orch);
+  musPad(t,chordRoot+12+(chord[2]!==undefined?chord[2]:7),stepDur*8.6,def.pad,orch);
+  if(['title','temple','sealhalls','ending','holy','story'].includes(_musTheme))
+   musChoir(t,chordRoot+24,stepDur*8.6,def.pad*.5);
   musBass(t,chordRoot-12,.15,stepDur*3.6)}
  // bass pattern follows chord root/fifth/third — never a fixed pedal
- const bassPat={folk:[0,_N,_N,7,0,_N,7,_N],sparse:[0,_N,_N,_N,_N,_N,7,_N],
-  pulse:[0,_N,0,_N,0,_N,7,_N],drive:[0,0,0,0,0,0,7,7]}[def.bass]||[];
+ const bassPat={folk:[0,_N,_N,_N,7,_N,_N,_N],sparse:[0,_N,_N,_N,_N,_N,_N,_N],
+  pulse:[0,_N,_N,_N,0,_N,_N,_N],drive:[0,_N,_N,_N,_N,_N,7,_N]}[def.bass]||[]; // v311 boss bass breathes too
  if(beat>0&&bassPat[beat]!==_N&&bassPat[beat]!==undefined)
   musBass(t,chordRoot-12+bassPat[beat],def.bass==='drive'?.16:.11,stepDur*1.8);
  // authored motif; every 4th loop the melody rests a phrase (fatigue break),
  // alternate loops answer an octave softer
- const restPhrase=(loop%4===3&&st%32>=16);
+ const restPhrase=(loop%4===3); // v310 whole rest loop every 4th
  const deg=def.motif[st%32];
- if(deg!==_N&&deg!==undefined&&!restPhrase){
+ if(deg!==_N&&deg!==undefined&&!restPhrase&&beat%2===0){ // v310 motif at half rate, longer notes
   const oct=(loop%2===1)?0:12;
-  musPluck(t,def.root+oct+_degSemi(def.scale,deg),
-   def.mel*(loop%2===1?.8:1),stepDur*3.4)}
- if(def.arp&&beat%2===0){const ai=[0,1,2,3,2,1,2,3][beat];
-  const iv=chord[ai%chord.length];
-  musPluck(t,chordRoot+24+iv,def.arp,stepDur*2.2)}
- if(def.bell&&st%16===14)
+  musLead(t,def.root+oct+_degSemi(def.scale,deg),
+   def.mel*(loop%2===1?.8:1),stepDur*5.2,
+   _musTheme==='boss')}
+ if(def.arp&&(st%32===4||st%32===20)) // v311 soft harp touches, slow fantasy
+  musPluck(t,chordRoot+24+chord[1%chord.length],def.arp*1.05,stepDur*3.4);
+ if(def.bell&&st%32===30)
   musBell(t,def.root+24+_degSemi(def.scale,(bar*2+4)%def.scale.length),def.bell);
- if(def.ostinato){ // boss strings: 16th chord-root drive
-  for(let s16=0;s16<2;s16++){
-   const accent=(beat*2+s16)%4===0;
-   _musOsc(t+s16*stepDur/2,_midiF(chordRoot+12),'sawtooth',
-    accent?.055:.034,stepDur*.55,.01,900,.25,0,'ostinato',chordRoot+12)}}
+ if((def.ostinato||inten>.55)&&beat===4) // v310 battle layer = one low pulse per bar
+  _musOsc(t,_midiF(chordRoot),'triangle',
+   .032*(def.ostinato?1:.6)*Math.max(.5,inten),stepDur*2.6,.05,700,.15,0,
+   'ostinato',chordRoot)
  const drumLvl=def.drums*Math.max(inten,_musTheme==='boss'?1:0);
- if(drumLvl>.12){
-  if(beat===0||beat===4)musDrum(t,'kick',.42*drumLvl);
-  if(_musTheme==='boss'&&(beat===2||beat===6))musDrum(t,'tom',.20*drumLvl);
-  if(beat%2===1)musDrum(t,'shaker',.075*drumLvl);
-  if(inten>.55&&beat%2===0&&beat>0)
-   musPluck(t,chordRoot+19,.045*inten,stepDur*1.4)}
+ if(drumLvl>.12){ // v310 one taiko per bar; boss adds one frame drum; no shaker
+  if(beat===0)musDrum(t,'kick',.17*drumLvl); // v311 soft taiko, never busy
+  if(_musTheme==='boss'&&beat===6)musDrum(t,'tom',.07*drumLvl)}
  // ambience life: birds by day, crickets by night, drips in the Depths
  const dark=(typeof dayNightDark==='function')?dayNightDark():0;
  const rnd=Math.abs(Math.sin(st*127.1+def.root*311.7))%1;
- if(def.amb==='drip'&&rnd<.10)ambChirp(t,false,true);
- else if((def.amb==='town'||def.amb==='forest')&&rnd<.16)
+ if(def.amb==='drip'&&rnd<.04)ambChirp(t,false,true);
+ else if((def.amb==='town'||def.amb==='forest')&&rnd<.05)
   ambChirp(t,dark>.45,false)}
 function musicTick(){
  if(musicVol<=0||!AC||AC.state!=='running'||!MG)return;
@@ -12209,13 +12230,13 @@ function damageMonster(m,d,src,srcColor,hitDx,hitDy){if(!Number.isFinite(d))retu
     if(m.envoy){m.skillT=0;m.skillCd=Math.max(m.skillCd||0,130)}
     m.kbx=(m.kbx||0)+_hx*2.6;m.kby=(m.kby||0)+_hy*2.2;m.flash=8;
     m.hurtT=Math.max(m.hurtT||0,20);float(m.x,m.y-104,'STAGGERED','#fde68a',17);ring(m.x,m.y+18,'#fde68a',86,14,4); // v291 stagger holds hurt pose
-    dust(m.x,m.y+34,7);sfx('crit')}}
+    dust(m.x,m.y+34,7);if(!src)sfx('crit')}} // v310 stagger sound hero-only
   m.kbx=Math.max(-8.5,Math.min(8.5,m.kbx||0));m.kby=Math.max(-8.5,Math.min(8.5,m.kby||0)); // v287 kb ceiling
-  if(!crit){hitStop(2);sfx('hit')}} // v279+v281 every connect lands: hitstop + thock, was crit-only
+  if(!crit){hitStop(2);if(!src)sfx('hit')}} // v310 only hero basic hit sounds; guard/echo/skill hits silent (skill cue already spoke)
  // v167 pack aggro: hitting one hunting monster rouses its neighbours
  if(m.hunt&&m.hp>0&&!godFightActive()){m.aggroT=900;for(const q of wildMons)if(q!==m&&q.hunt&&Math.hypot(q.x-m.x,q.y-m.y)<420)q.aggroT=Math.max(q.aggroT||0,720)} // v168 pack; v250 never into god fight; v263 neighbours only
  impactFX(m.x+(Math.random()*24-12),m.y-14,crit?'#f59e0b':'#fde68a',crit);
- if(crit){hitStop(3);shake=Math.max(shake,6);sfx('crit')}
+ if(crit){hitStop(3);shake=Math.max(shake,6);if(!src||src==='skill')sfx('crit')} // v310
  dmgFloat(m.x,m.y-72,d,src||'hero',crit,srcColor,Math.max(0,_hp0-Math.max(m.hp,m.support?1:0))); /* v286+v289 tally = HP lost */
  gainUlt(!src?1.5:src==='skill'?5:src==='skill2'?7:src==='relic'?2:0); // v288
  if(m.support&&m.hp<=m.maxhp*.3)m.stunT=0; // v287 seal window never blocked by stagger
@@ -13123,71 +13144,113 @@ function auInit(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioConte
   for(let ch=0;ch<2;ch++){const cd=ir.getChannelData(ch);
    for(let i=0;i<irLen;i++)cd[i]=(Math.random()*2-1)*Math.pow(1-i/irLen,2.6)}
   const verb=AC.createConvolver();verb.buffer=ir;
-  _musVerb=AC.createGain();_musVerb.gain.value=.5;
+  _musVerb=AC.createGain();_musVerb.gain.value=.34; // v310
   _musVerb.connect(verb);verb.connect(_musDuck);
   const dl=AC.createDelay(1);dl.delayTime.value=.34;
-  const fb=AC.createGain();fb.gain.value=.32;
+  const fb=AC.createGain();fb.gain.value=.16; // v310
   const df=AC.createBiquadFilter();df.type='lowpass';df.frequency.value=1800;
   _musDelay=AC.createGain();_musDelay.gain.value=.5;
   _musDelay.connect(dl);dl.connect(df);df.connect(fb);fb.connect(dl);
-  const dw=AC.createGain();dw.gain.value=.35;df.connect(dw);dw.connect(_musDuck);
+  const dw=AC.createGain();dw.gain.value=.2;df.connect(dw);dw.connect(_musDuck); // v310
   _ambGain=AC.createGain();_ambGain.gain.value=musicVol;_ambGain.connect(MG);
   _musApplyVol()}}catch(e){}}
-function tone(f,d,type,vol,slide,delay){if(!AC||!SG||_sfxVoices>=24)return; // v275 voice cap
+function tone(f,d,type,vol,slide,delay){
+ if(!AC||!SG||_sfxVoices>=10)return;
  const t=AC.currentTime+(delay||0);
- const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+ const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();
+ o.type=type;o.frequency.setValueAtTime(f,t);
  if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,slide),t+d);
- g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.01);
- g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(SG);
+ fl.type='lowpass';
+ fl.frequency.value=(type==='square'||type==='sawtooth')?2400:4200;
+ fl.Q.value=.4;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.008);
+ g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(fl);fl.connect(g);g.connect(SG);
  _sfxVoices++;o.onended=()=>{_sfxVoices=Math.max(0,_sfxVoices-1);
-  try{o.disconnect();g.disconnect()}catch(e){}};
+  try{o.disconnect();g.disconnect();fl.disconnect()}catch(e){}};
  o.start(t);o.stop(t+d+.05)}
-function noiseS(d,vol,fl,fh,type,delay){if(!AC||!SG||!NB||_sfxVoices>=24)return;
+function noiseS(d,vol,fl,fh,type,delay){if(!AC||!SG||!NB||_sfxVoices>=10)return;
  const t=AC.currentTime+(delay||0);
  const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=NB;
- f.type=type||'bandpass';f.frequency.setValueAtTime(fl,t);
- f.frequency.exponentialRampToValueAtTime(Math.max(30,fh||fl),t+d);f.Q.value=.8;
- g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+ f.type=type||'bandpass';
+ f.frequency.setValueAtTime(Math.min(3600,fl),t);
+ f.frequency.exponentialRampToValueAtTime(
+  Math.max(30,Math.min(3600,fh||fl)),t+d);f.Q.value=.55;
+ g.gain.setValueAtTime(vol*.8,t);
+ g.gain.exponentialRampToValueAtTime(.0001,t+d);
  s.connect(f);f.connect(g);g.connect(SG);
  _sfxVoices++;s.onended=()=>{_sfxVoices=Math.max(0,_sfxVoices-1);
   try{s.disconnect();f.disconnect();g.disconnect()}catch(e){}};
  s.start(t);s.stop(t+d+.05)}
+
+let _sfxLast={},_sfxRecent=[];
+// v310 QUIET: Harper 'terlalu ramai' again. Only hero hit/crit/skill/seal
+// speak clearly; monster/guard chatter is gated hard or silent (step).
+const _SFX_GAP={swing:520,swing2:950,skillswing:800,hit:470,crit:850,
+ hurt:650,dash:550,ui:140,fire:800,zap:800,wind:900,water:900,
+ shadow:900,void:900,meteor:900,charge:900,boom:1000,roar:1400,
+ portal:700,intro:900,outro:900,chainbreak:700,levelup:900,weak:1200};
+function _sfxGate(n){
+ if(n==='step')return false; // v310 footsteps silent
+ const now=performance.now();
+ _sfxRecent=_sfxRecent.filter(x=>now-x<500);
+ const prio=(n==='seal'||n.startsWith('ult_')||n.startsWith('hero_'))?2:
+  (n==='crit'||n==='hurt'||n==='boom'||n==='roar'||
+   n.startsWith('relic_')||n.startsWith('s2_')||n==='chainbreak'||
+   n==='charge'||n==='intro'||n==='outro')?1:0;
+ let gap=_SFX_GAP[n]||0;
+ if(n.startsWith('relic_')||n.startsWith('s2_')||n.startsWith('hero_'))gap=1000;
+ if(n.startsWith('ult_'))gap=1600;
+ if(gap&&now-(_sfxLast[n]||0)<gap)return false;
+ if(prio===0&&_sfxRecent.length>=2)return false; // v311 pack almost silent
+ if(prio===1&&_sfxRecent.length>=6)return false;
+ _sfxLast[n]=now;_sfxRecent.push(now);
+ if(prio===2&&_musDuck&&AC){
+  try{const t=AC.currentTime;
+   _musDuck.gain.cancelScheduledValues(t);
+   _musDuck.gain.setTargetAtTime(.8,t,.02);
+   _musDuck.gain.setTargetAtTime(1,t+.28,.22)}catch(e){}}
+ return true}
 function sfx(n){auInit();if(!AC||AC.state!=='running')return; // v275
  // v285 audit: stinger is music-channel - plays when MUSIC on even if
  // SOUND 0%; tone layer below still needs SOUND; both 0% = silent.
  if(n==='seal'||n==='weak'||n==='levelup'){musicStinger(n);if(!soundOn)return}
  else if(!soundOn)return;
+ if(!_sfxGate(n))return;
  // BUILD v141 helpers: flat sprite-game blips/ticks/hits (see hero/relic cases)
- const blips=(notes,step,type,v,d,ratio)=>notes.forEach((f,i)=>
-  tone(f,d||.09,type||'square',v||.07,ratio?f*ratio:0,i*step));
- const ticks=(times,fl,v)=>times.forEach((dl,i)=>
-  noiseS(.07,v||.16,(fl||3200)-i*180,900,'highpass',dl));
- const hits=(times,base)=>times.forEach((dl,i)=>{
-  noiseS(.09,.2,1200-i*80,350,'bandpass',dl);
-  tone((base||330)-i*16,.09,'triangle',.1,((base||330)-i*16)*.66,dl)});
+ const blips=(notes,step,type,v,d,ratio)=>notes.forEach((f,i)=>{ // v310 every other blip
+  if(i%2===1&&notes.length>3)return;
+  tone(f,d||.09,type||'triangle',(v||.07)*.72,ratio?f*ratio:0,i*step)});
+ const ticks=(times,fl,v)=>times.forEach((dl,i)=>{ // v310 one tick in three, softer
+  if(i%3!==0)return;
+  noiseS(.05,(v||.16)*.14,Math.min(1500,(fl||3200)-i*180),700,'bandpass',dl)});
+ const hits=(times,base)=>times.forEach((dl,i)=>{ // v310 alternate hits, one layer
+  if(i%2===1&&times.length>2)return;
+  noiseS(.06,.055,620-i*50,260,'bandpass',dl)});
  switch(n){
- case 'swing':noiseS(.14,.32,850,2600);break;
- case 'swing2':noiseS(.14,.32,2400,700);break;
- case 'skillswing':noiseS(.09,.18,1400,3200,'bandpass');tone(880,.07,'square',.055,1320);break; // v141 flat 2D
- case 'hit':noiseS(.12,.5,300,120);tone(140,.12,'square',.22,60);break;
- case 'crit':tone(1560,.16,'square',.16,2340);tone(2093,.22,'triangle',.18,1568,.02);
-  noiseS(.16,.5,600,180);tone(90,.22,'sawtooth',.3,40);break;
- case 'boom':noiseS(.42,.6,250,55,'lowpass');tone(72,.42,'sine',.5,34);break;
- case 'seal':[0,.07,.14,.21].forEach((dl,i)=>{tone(1760+i*440,.14,'triangle',.14,0,dl);
-  noiseS(.05,.12,5200,3800,'highpass',dl)});tone(196,.5,'sawtooth',.12,98,.05);break;
- case 'chainbreak':noiseS(.25,.4,3600,900,'highpass');tone(320,.3,'sawtooth',.2,70);break;
- case 'dash':noiseS(.2,.26,420,1900);break;
- case 'step':noiseS(.05,.07,620,300,'lowpass');break;
- case 'roar':tone(98,.55,'sawtooth',.34,52);noiseS(.5,.22,220,90,'lowpass');
-  tone(147,.5,'square',.12,73,.03);break;
- case 'ui':tone(740,.06,'triangle',.14,990);break;
- case 'levelup':[523,659,784,1047].forEach((f,i)=>tone(f,.32,'triangle',.24,0,i*.09));
-  tone(1568,.5,'sine',.14,2093,.38);break;
- case 'hurt':tone(220,.25,'sawtooth',.34,70);noiseS(.15,.36,600,150);break;
+ case 'swing':noiseS(.07,.042,480+Math.random()*120,820,'bandpass');break; // v311 hero swing barely a whisper
+ case 'swing2':noiseS(.06,.018,720+Math.random()*120,420,'bandpass');break; // v311 monster swing near-silent
+ case 'skillswing':noiseS(.08,.05,560,980,'bandpass');tone(520,.06,'sine',.018,660);break; // v311 soft
+ case 'hit':noiseS(.055,.085,330,150,'bandpass');break; // v311 hero hit = soft short thock
+ case 'crit':tone(880,.12,'sine',.05,1100);
+  noiseS(.08,.1,520,190,'bandpass');break; // v311 crit gentle, no harsh ping
+ case 'boom':noiseS(.34,.34,220,55,'lowpass');tone(70,.36,'sine',.32,36);break; // v310
+ case 'seal':[0,.14,.28].forEach((dl,i)=> // v310 seal stays prominent, cleaner
+   tone(1175+i*294,.18,'sine',.11,0,dl));
+  tone(196,.45,'triangle',.1,98,.05);break;
+ case 'chainbreak':noiseS(.16,.22,2600,800,'bandpass');tone(300,.22,'triangle',.14,84);break;
+ case 'dash':noiseS(.14,.09,420,1200,'bandpass');break; // v310
+ case 'step':noiseS(.045,.045,520,260,'lowpass');break;
+ case 'roar':tone(98,.5,'sawtooth',.2,54);break; // v310
+ case 'ui':tone(660,.05,'sine',.06,880);break; // v310
+ case 'levelup':[523,784,1047].forEach((f,i)=>tone(f,.32,'triangle',.2,0,i*.13));break; // v310
+ case 'hurt':tone(205,.2,'triangle',.22,82);break; // v310 hero hurt one layer
  case 'weak':tone(440,.4,'triangle',.2,880);tone(660,.4,'triangle',.16,1320,.12);break;
- case 'fire':noiseS(.16,.24,900,2600,'bandpass');tone(392,.12,'square',.08,196);noiseS(.08,.16,2600,900,'highpass',.1);break; // v141 flat 2D
- case 'skillburst':[660,880,1175].forEach((f,i)=>tone(f,.07,'square',.07,0,i*.045));noiseS(.12,.14,1800,4200,'bandpass');break; // v141 flat 2D
- case 'zap':[0,.045,.09].forEach((d,i)=>{noiseS(.07,.22,5200-i*900,1400,'highpass',d);tone(1568-i*260,.06,'square',.09,784,d)});break; // v141 flat 2D
+ case 'fire':noiseS(.15,.17,800,1900,'bandpass');tone(392,.11,'triangle',.06,220);break;
+ case 'skillburst':[660,880].forEach((f,i)=>tone(f,.08,'triangle',.06,0,i*.06));noiseS(.1,.1,1300,2400,'bandpass');break;
+ case 'zap':[0,.07].forEach((d,i)=>{
+   noiseS(.06,.13,3000-i*600,1200,'bandpass',d);
+   tone(1319-i*220,.06,'triangle',.06,784,d)});break;
  case 'shadow':noiseS(.18,.2,3200,700,'bandpass');[1175,880,659].forEach((f,i)=>tone(f,.09,'triangle',.09,0,i*.055));break; // v141 flat 2D
  case 'void':[1047,784,587,440].forEach((f,i)=>tone(f,.11,'square',.085,0,i*.07));noiseS(.3,.16,700,1800,'bandpass',.04);tone(220,.16,'triangle',.12,147,.3);break; // v141 flat 2D
  case 'wind':[0,.16,.32].forEach((d,i)=>noiseS(.15,.18,700+i*500,2200-i*350,'bandpass',d));tone(784,.22,'triangle',.06,1175,.05);break; // v141 flat 2D
@@ -13213,21 +13276,21 @@ function sfx(n){auInit();if(!AC||AC.state!=='running')return; // v275
   noiseS(.18,.34,1100,240,'bandpass',.48);tone(147,.2,'square',.2,98,.48);
   hits([.62,.76,.9,1.04],392);tone(1568,.14,'triangle',.08,2093,1.16);break;
  case 'hero_nyraelle': // nine chained blades out, chain jingles on sweep
-  for(let i=0;i<9;i++){noiseS(.07,.16,4600-i*260,1500,'highpass',i*.04);
-   tone(1760-i*95,.06,'square',.055,1175,i*.04)}
+  for(let i=0;i<3;i++){noiseS(.06,.09,3000-i*260,1200,'bandpass',i*.11); // v310
+   tone(1568-i*95,.06,'triangle',.04,1175,i*.07)}
   noiseS(.42,.16,2400,650,'bandpass',.1);
-  [.48,.66,.84,1.02].forEach((d,i)=>tone(2093-i*180,.09,'triangle',.08,1568,d));
+  [.48,.84].forEach((d,i)=>tone(2093-i*180,.09,'triangle',.07,1568,d)); // v310
   tone(1319,.2,'sine',.09,1760,1.14);break;
  case 'hero_morvain': // rift opens, star spears land in waves, maw snaps
   blips([1568,1175,880,659],.075);noiseS(.4,.16,800,2200,'bandpass',.05);
-  [.52,.66,.8,.94,1.08,1.2].forEach((d,i)=>{
+  [.52,.8,1.08].forEach((d,i)=>{ // v310
    tone(1760-i*150,.09,'square',.075,880,d);
    noiseS(.08,.18,3600-i*300,900,'highpass',d+.03);
    tone(262,.1,'triangle',.11,196,d+.04)});
-  [.34,.58,.82,1.06].forEach(d=>tone(2093,.05,'triangle',.05,1568,d));
+  [.58,1.06].forEach(d=>tone(2093,.05,'triangle',.04,1568,d)); // v310
   tone(440,.18,'square',.12,220,1.34);noiseS(.14,.2,1600,500,'bandpass',1.34);break;
  case 's2_varkos': // chains drag in, shield hums up
-  for(let i=0;i<7;i++){noiseS(.06,.15,3800-i*300,1200,'highpass',i*.045);
+  for(let i=0;i<3;i++){noiseS(.06,.12,3400-i*300,1200,'highpass',i*.09); // v310
    tone(1175-i*70,.06,'square',.05,784,i*.045)}
   noiseS(.2,.3,900,260,'bandpass',.3);tone(196,.24,'triangle',.16,147,.3);
   blips([659,880,1175],.07,'triangle',.09,.12);break; // v288
@@ -13244,12 +13307,12 @@ function sfx(n){auInit();if(!AC||AC.state!=='running')return; // v275
   noiseS(.5,.24,700,3400,'bandpass',.1);
   noiseS(.3,.5,1000,180,'bandpass',.55);tone(98,.4,'square',.3,49,.55);
   hits([.72,.88,1.04],330);
-  for(let i=0;i<8;i++)noiseS(.05,.13,4200-i*320,1400,'highpass',.6+i*.07);
+  for(let i=0;i<3;i++)noiseS(.05,.1,3800-i*320,1400,'highpass',.6+i*.14); // v310
   tone(1568,.3,'sine',.11,2093,1.2);break; // v288
  case 'ult_nyraelle': // requiem: moon chime, blade rain ticks
   blips([880,1175,1568,2093],.1,'sine',.11,.18);
-  for(let i=0;i<14;i++){noiseS(.06,.15,5000-i*240,1600,'highpass',.35+i*.06);
-   tone(2093-i*90,.07,'square',.055,1319,.35+i*.06)}
+  for(let i=0;i<5;i++){noiseS(.06,.12,4200-i*240,1600,'highpass',.35+i*.15); // v310
+   tone(2093-i*90,.07,'square',.045,1319,.35+i*.15)} // v310
   noiseS(.45,.2,2600,600,'bandpass',.4);
   tone(1319,.34,'sine',.1,1760,1.25);break; // v288
  case 'ult_morvain': // abyss crown: descending maw, devour snap
@@ -13264,7 +13327,7 @@ function sfx(n){auInit();if(!AC||AC.state!=='running')return; // v275
    noiseS(.1,.2,1500-i*120,500,'bandpass',d+.16);
    tone(330-i*18,.09,'triangle',.1,220,d+.16)});noiseS(.2,.12,900,350,'bandpass',1.02);tone(880,.12,'triangle',.05,1175,1.14);break;
  case 'relic_vaelthorne': // thorn fan darts out, woody hits
-  for(let i=0;i<11;i++)noiseS(.05,.13,4200-i*180,1600,'highpass',i*.035);
+  for(let i=0;i<5;i++)noiseS(.05,.1,3800-i*180,1600,'highpass',i*.08); // v310
   hits([.42,.54,.66,.78],740);ticks([.94,1.08],2600,.09);break;
  case 'relic_aeralis': // cyclone: segmented spin pulses + leaf ticks
   [0,.18,.36,.54,.72,.9].forEach((d,i)=>{
@@ -13316,10 +13379,10 @@ function sfx(n){auInit();if(!AC||AC.state!=='running')return; // v275
    noiseS(.05,.08,3600,2000,'highpass',d)});
   [.32,.75,1.16].forEach(d=>tone(1568,.1,'sine',.045,1175,d));break;
  case 'relic_vexmora': // nightmare blades spin, eyes blink open
-  for(let i=0;i<12;i++)noiseS(.06,.13,3800-(i%4)*500,1200,'highpass',i*.075);
+  for(let i=0;i<5;i++)noiseS(.06,.1,3400-(i%4)*500,1200,'highpass',i*.16); // v310
   [.18,.42,.66,.9].forEach((d,i)=>tone(1319-i*170,.12,'triangle',.07,659,d));break;
  case 'relic_aevaris': // clock: 12 flat ticks, reverse chime
-  for(let i=0;i<12;i++)tone(i%3?1568:2093,.045,'square',.06,0,i*.085);
+  for(let i=0;i<6;i++)tone(i%3?1568:2093,.045,'square',.05,0,i*.17); // v310
   [1319,1047,784,1047].forEach((f,i)=>tone(f,.11,'triangle',.08,0,1.02+i*.07));break;
  case 'relic_nocthelia': // moon shards fall: glassy ticks + hits
   [0,.14,.28,.42,.56,.7].forEach((d,i)=>{
@@ -15889,7 +15952,7 @@ function damageBoss(d,src,srcColor){if(!bossHittable305()||!Number.isFinite(d))r
  P.energy=Math.min(100,P.energy+9);addCombo();
  hitStop(crit?4:2);shake=Math.max(shake,crit?10:5); // v281
  boss.vx+=(P.atkDx||P.face)*(crit?2.2:1.1);boss.vy+=(P.atkDy||0)*(crit?1.7:.9);boss.flinchT=crit?6:4;boss.hurtT=Math.max(boss.hurtT||0,crit?10:7); // v279+v298 hurt recoil pose
- impactFX(boss.x+(Math.random()*30-15),boss.y-10,boss.color,crit);sfx(crit?'crit':'hit');
+ impactFX(boss.x+(Math.random()*30-15),boss.y-10,boss.color,crit);if(!src||src==='skill')sfx(crit?'crit':'hit'); // v310 guard-vs-god hits silent
  dmgFloat(boss.x,boss.y-95,d,src||'hero',crit,srcColor||(src?null:'#fde68a'),Math.max(0,_bhp0-Math.max(boss.hp,boss.trial||boss.id==='seraphine'?0:boss.maxhp*.2))); /* v286+v289 tally = HP lost, WEAK clamp safe */
  gainUlt(!src?1.5:src==='skill'?5:src==='skill2'?7:src==='relic'?2:0); // v288 ult gauge (ult itself gains nothing)
  if(boss.id==='seraphine'){if(boss.hp<=0){boss=null;stage=6;hitstop=12;shake=14;sfx('boom');ring(P.x,P.y,'#ffe9a3',200);burst(P.x,P.y,'#ffe9a3',90,5);gainXP(420);lootDrop(P.x,P.y);say('Seraphine driven off! Heaven Wrath rises — hunt every god of Aevharis!',380);questProgress('script2',1);pendingSpawn=260;autosave('boss')}return}
@@ -15913,7 +15976,7 @@ function startAttack(dx,dy){const d=ATK_DUR[hero.id];P.atkDur=d;P.atk=d;P.cd=d+1
  const vl=Math.hypot(vx,vy)||1;P.atkDx=vx/vl;P.atkDy=vy/vl;
  setFacing(P.atkDx,P.atkDy);P.atkDir=faceDir;
  P.stepIn=hero.id==='morvain'?10:(P.atkStep===2?24:17); // v279 real step-in, body moves into the strike
- sfx(hero.id==='morvain'?'skillswing':swingStep?'swing2':'swing');dust(P.x,P.y+48,P.atkStep===2?7:3)}
+ sfx(hero.id==='morvain'?'skillswing':'swing');dust(P.x,P.y+48,P.atkStep===2?7:3)}
 function atkLungeVec(){const t=atkPhase();if(t<0)return{x:0,y:0};
  const base={varkos:25,nyraelle:22,morvain:18}[hero.id]*(P.atkStep===2?1.2:1); // v279 body step-in carries the rest
  let m;if(t<.22)m=-base*.38*(t/.22); // anticipation pull-back
@@ -18735,7 +18798,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v308 — SAVE VAULT',480,592);
+ ctx.fillText('BUILD v311 — SLOW FANTASY',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -18786,7 +18849,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v308 — SAVE VAULT');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v311 — SLOW FANTASY');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -19128,12 +19191,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v308 — SAVE VAULT · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v311 — SLOW FANTASY · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v308 — SAVE VAULT · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v311 — SLOW FANTASY · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
