@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v315</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v317</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -3512,6 +3512,7 @@ function collideAssetBody(e,feetDy,brx,bry,prev){
  if(!Number.isFinite(e.x)||!Number.isFinite(e.y)){const _fx=prev&&Number.isFinite(prev.x)?prev.x:(Number.isFinite(e.hx)?e.hx:2600),_fy=prev&&Number.isFinite(prev.y)?prev.y:(Number.isFinite(e.hy)?e.hy:1900);e.x=_fx;e.y=_fy;e.kbx=0;e.kby=0;e.vx=0;e.vy=0} // v295 recover a NaN body instead of crashing nav buckets
  let px=prev?prev.x:(e._bodyX!==undefined?e._bodyX:e.x);
  let py=prev?prev.y:(e._bodyY!==undefined?e._bodyY:e.y);
+ const _mvPrev=prev?{x:prev.x,y:prev.y}:null; // v316 explicit movement prev
  if(Math.hypot(e.x-px,e.y-py)>320){px=e.x;py=e.y} // teleport/spawn: no cliff drag
  for(let pass=0;pass<6;pass++){
   let fx=e.x,fy=e.y+feetDy;const _fx0=fx,_fy0=fy; // v255 clean-pass exit
@@ -3550,7 +3551,7 @@ function collideAssetBody(e,feetDy,brx,bry,prev){
  else if(area==='sealhalls'){const f=collideSealHalls({x:e.x,y:e.y+feetDy},{x:px,y:py+feetDy});e.x=f.x;e.y=f.y-feetDy}
  else if(area==='sealdepths'){const f=collideDungeon({x:e.x,y:e.y+feetDy});e.x=f.x;e.y=f.y-feetDy} // v261 chain doors
  else if(area==='eldermere'){const f=emberfallCollide({x:e.x,y:e.y+feetDy},{x:px,y:py+feetDy});e.x=f.x;e.y=f.y-feetDy}
- else hazardCollide(e,feetDy,{x:px,y:py}); // v254 deep hazard solid for every body
+ else hazardCollide(e,feetDy,_mvPrev||{x:px,y:py}); // v316 explicit prev: a >320px dash/knockback leap still stops at the bank (teleport reset above must not erase it)
  // dense overlapping assets can form a pocket push-out cannot escape
  // (spawn/knockback into a cluster): settle on the nearest free spot.
  if(assetPenetration(e.x,e.y+feetDy,brx,bry)<0.995){
@@ -4414,31 +4415,41 @@ function _segDist(x,y,x1,y1,x2,y2){const dx=x2-x1,dy=y2-y1,
  t=Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/(dx*dx+dy*dy||1)));
  return Math.hypot(x-x1-dx*t,y-y1-dy*t)}
 const _ellQ=(x,y,cx,cy,rx,ry)=>Math.hypot((x-cx)/rx,(y-cy)/ry);
-function hazardField(id,x,y){ // feet space; true = deep hazard, solid
+// v316 (Harper: "di maps ondrelle heronya masih bisa lewat sungai"):
+// the solid now matches the DRAWN water, not a narrower deep core, and
+// exemptions are only the actual stepping-stone / causeway corridors
+// (drawFordStones geometry) — the old ford bands exempted the whole
+// map width at y1050/y2050, so the hero crossed the river anywhere
+// along those rows, and walked the drawn shallows everywhere else.
+const _FORD316=[[1841,1050],[2261,1050],[2594,1050],
+ [1615,2050],[3053,2050],[3721,2050]]; // = drawFordStones ondrelle
+function hazardField(id,x,y){ // feet space; true = drawn hazard, solid
  switch(id){
-  case 'vaelthorne':return _ellQ(x,y,1350,2820,560,385)<1; // pond
-  case 'ondrelle': // delta channels, ford bands + grotto court exempt
-   if(Math.hypot(x-2150,y-680)<430)return false; // v265 boss/support court dry
-   if(Math.abs(y-2050)<190||Math.abs(y-1050)<170)return false;
-   return _DELTA_CH.some((pts,i)=>_ptsDist(pts,x,y)<DELTA_CHANNELS[i].deep);
-  case 'marivelle':return _ellQ(x,y,2600,1900,1180,730)<1; // lagoon deep
-  case 'nocthelia': // mirror lake deep; isle + causeways exempt
+  case 'vaelthorne':return _ellQ(x,y,1350,2820,605,415)<1; // pond, drawn edge
+  case 'ondrelle': // delta channels solid to the bank; stones exempt
+   if(Math.hypot(x-2150,y-680)<380)return false; // grotto court dry
+   for(const[fx,fy]of _FORD316)
+    if(Math.abs(x-fx)<270&&Math.abs(y-fy)<110)return false; // ford stones
+   return _DELTA_CH.some((pts,i)=>_ptsDist(pts,x,y)<
+    DELTA_CHANNELS[i].w/2+30); // water ribbon + wet bank
+  case 'marivelle':return _ellQ(x,y,2600,1900,1400,855)<1; // lagoon drawn edge
+  case 'nocthelia': // mirror lake drawn edge; isle + stone causeways exempt
    if(_ellQ(x,y,2600,1320,620,340)<1)return false;
-   if(_segDist(x,y,1020,1930,2600,1420)<235)return false; // causeway to west shore
-   if(_segDist(x,y,2600,1420,2600,3080)<205)return false; // causeway to south shore
-   return _ellQ(x,y,2600,1900,1500,880)<1;
-  case 'caelivorn': // storm sea; v265 east-gate causeway exempt (gate from
-   // Sylvarune lands at x=5200,y=1900 — was inside the sea)
-   if(x>4250&&Math.abs(y-1900)<230)return false;
-   return x>4660;
-  case 'thalorune': // trench core; ford + arena court exempt
-   if(Math.hypot(x-2200,y-1800)<320||Math.hypot(x-4150,y-3150)<640||
-    _segDist(x,y,1820,1420,2580,2180)<175)return false; // ford capsule
-   return _ptsDist(_TRENCH_PTS,x,y)<230;
-  case 'aevaris': // time rift core; ford + arena exempt
-   if(Math.hypot(x-2850,y-1900)<300||Math.hypot(x-2600,y-720)<540||
-    _segDist(x,y,2470,1900,3230,1900)<155)return false; // v265 ford follows bent rift
-   return _ptsDist(_RIFT_PTS,x,y)<115;
+   if(_segDist(x,y,1350,1920,2600,1420)<100)return false; // west stones
+   if(_segDist(x,y,2600,1420,2600,2880)<100)return false; // south stones
+   return _ellQ(x,y,2600,1900,1610,940)<1;
+  case 'caelivorn': // storm sea drawn edge; east-gate stones + arena exempt
+   if(Math.hypot(x-4400,y-2150)<430)return false; // storm tower headland
+   if(x>4250&&Math.abs(y-1900)<95)return false; // gate stepping stones
+   return x>4430;
+  case 'thalorune': // trench drawn bands; stone ford + arena court exempt
+   if(Math.hypot(x-4150,y-3150)<640||
+    _segDist(x,y,1936,1974,2464,1626)<110)return false; // ford stone axis
+   return _ptsDist(_TRENCH_PTS,x,y)<340;
+  case 'aevaris': // time rift drawn edge; stone ford + arena exempt
+   if(Math.hypot(x-2600,y-720)<540||
+    _segDist(x,y,2598,1900,3102,1900)<100)return false; // ford stones
+   return _ptsDist(_RIFT_PTS,x,y)<140;
   default:return false}}
 const HAZARD_MAPS={vaelthorne:1,ondrelle:1,marivelle:1,nocthelia:1,
  caelivorn:1,thalorune:1,aevaris:1};
@@ -4518,7 +4529,19 @@ function crossingClear(id,x,y,r){ // base footprint wholly outside corridors?
 function hazardCollide(e,feetDy,prev){ // slide along the bank, never in
  if(!HAZARD_MAPS[area])return;
  const fx=e.x,fy=e.y+feetDy;
- if(!hazardField(area,fx,fy))return;
+ if(!hazardField(area,fx,fy)){
+  // v316 leap guard: a dash/knockback/lunge step that lands dry on the
+  // far bank still crossed the water — stop at the last dry sample on
+  // the segment (ford corridors are exempt in hazardField, so a legit
+  // stone crossing never trips this). Mirrors emberfallCollide's leap.
+  if(prev&&Number.isFinite(prev.x)&&Number.isFinite(prev.y)){
+   const px0=prev.x,py0=prev.y+feetDy,d=Math.hypot(fx-px0,fy-py0);
+   if(d>44&&!hazardField(area,px0,py0)){
+    const n=Math.ceil(d/18);let lx=px0,ly=py0;
+    for(let i=1;i<n;i++){const sx=px0+(fx-px0)*i/n,sy=py0+(fy-py0)*i/n;
+     if(hazardField(area,sx,sy)){e.x=lx;e.y=ly-feetDy;return}
+     lx=sx;ly=sy}}}
+  return}
  const px=prev?prev.x:e.x,py=(prev?prev.y:e.y)+feetDy;
  if(!hazardField(area,px,py)){ // came from dry land: slide or stay
   if(!hazardField(area,fx,py)){e.y=py-feetDy;return}
@@ -4741,16 +4764,20 @@ function hazardWaypoint(m,tx,ty){ // route crossings via ford/causeway/shore
      nd=np.nodes[np.i]}}
    return{x:nd[0],y:nd[1]-30}}}
  // A* found no route (shouldn't happen): old ford logic below as fallback
- if(id==='ondrelle'){ // cross channels inside a ford band: enter the
-  // band, traverse it to the target's x, only then leave it
+ if(id==='ondrelle'){ // v316 cross only at a ford: nearest stone row
+  // centre first, then traverse the row (each channel crossing stays
+  // inside its stone corridor), only then leave it
   if(!_segCrossesHazard(id,mx,my,tx,ty+30))return null;
   const fy=Math.abs(my-1050)<Math.abs(my-2050)?1050:2050;
-  if(Math.abs(my-fy)>=(fy===1050?170:190))return{x:mx,y:fy-30};
+  const row=_FORD316.filter(f=>f[1]===fy);
+  if(Math.abs(my-fy)>=110){
+   const f=row.reduce((a,b)=>Math.abs(b[0]-mx)<Math.abs(a[0]-mx)?b:a);
+   return{x:f[0],y:fy-30}}
   if(Math.abs(mx-tx)>130)return{x:tx,y:fy-30};
   return null}
  if(id==='marivelle'||id==='vaelthorne'){ // walk around the ellipse
   const cx=id==='marivelle'?2600:1350,cy=id==='marivelle'?1900:2820,
-   rx=id==='marivelle'?1330:700,ry=id==='marivelle'?850:500;
+   rx=id==='marivelle'?1480:700,ry=id==='marivelle'?925:500; // v316 outside drawn edge
   if(!_segCrossesHazard(id,mx,my,tx,ty+30))return null;
   const aM=Math.atan2((my-cy)/ry,(mx-cx)/rx),
    aT=Math.atan2((ty+30-cy)/ry,(tx-cx)/rx);
@@ -4760,8 +4787,8 @@ function hazardWaypoint(m,tx,ty){ // route crossings via ford/causeway/shore
  if(id==='nocthelia'){ // isle <-> shore via the stepping-stone causeway
   const mIsle=_ellQ(mx,my,2600,1320,700,400)<1,
    tIsle=_ellQ(tx,ty+30,2600,1320,700,400)<1;
-  const mLake=_ellQ(mx,my,2600,1900,1500,880)<1,
-   tLake=_ellQ(tx,ty+30,2600,1900,1500,880)<1;
+  const mLake=_ellQ(mx,my,2600,1900,1610,940)<1,
+   tLake=_ellQ(tx,ty+30,2600,1900,1610,940)<1; // v316 drawn edge
   if(mIsle===tIsle&&mLake===tLake)return null;
   if(!_segCrossesHazard(id,mx,my,tx,ty+30))return null;
   const mid=[1900,1700],west=[1350,1920],south=[2600,2880];
@@ -5317,6 +5344,129 @@ const ISO_LM_W={aeralis:1580,goldric:1520,aurelith:1460,durnok:1520,
  kazerath:1340,ondrelle:1500,marivelle:1540,thalorune:1720,ignivar:1700,
  vharos:1480,vexmora:1600,aevaris:1200,nocthelia:1560,sylvarune:1620,
  caelivorn:1260,vorathiel:1440};
+
+// v317 LIVING ALTARS (Harper: "altar ondrelle airnya gada animasi
+// kayak gambar tempelan"): the landmark sprite's baked element
+// (waterfall, lava, lightning, pearl, bubbles, candle flames, wind
+// swirls) gets a living animated layer in sprite-relative coords,
+// clipped to the baked shapes so it reads as the same water/element
+// moving, not a pasted overlay. Zero new download.
+function _lm317(id,x0,y0,w,h){
+ const P=(fx,fy)=>[x0+fx*w,y0+fy*h];
+ const poly=pts=>{ctx.beginPath();pts.forEach((q,i)=>{const[a,b]=P(q[0],q[1]);i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.closePath()};
+ const spark=(fx,fy,r,ph,col)=>{const[a,b]=P(fx,fy);
+  const tw=.5+.5*Math.sin(time/7+ph);if(tw<.25)return;
+  ctx.save();ctx.globalAlpha=(tw-.25)*1.1;ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(a-r*tw,b);ctx.lineTo(a+r*tw,b);
+  ctx.moveTo(a,b-r*tw);ctx.lineTo(a,b+r*tw);ctx.stroke();ctx.restore()};
+ if(id==='ondrelle'){
+  // two waterfall curtains + top pool: scrolling flow texture and
+  // falling foam streaks clipped inside the baked water shapes
+  const falls=[[[.295,.235],[.465,.225],[.455,.655],[.315,.665]],
+               [[.488,.24],[.545,.245],[.535,.615],[.492,.62]]];
+  const im=IMG.river265;
+  for(const f of falls){ctx.save();poly(f);ctx.clip();
+   if(im&&im.complete&&im.naturalWidth){ctx.globalAlpha=.38;
+    const off=(time*7)%460;
+    for(let ty=y0-460+off;ty<y0+h;ty+=460)
+     for(let tx=x0;tx<x0+w;tx+=460)
+      _mirrorTile289(im,tx,ty,460,460,Math.round(tx/460),Math.round((ty-off)/460));
+    ctx.globalAlpha=1}
+   ctx.lineCap='round';
+   for(let i=0;i<16;i++){const fx=f[0][0]+(f[1][0]-f[0][0])*(i+.5)/16;
+    const sp=2.6+(i%4)*.7,ph=((time*sp+i*37)%100)/100;
+    const[a,b]=P(fx+Math.sin(i*3.1)*.004,.235+ph*.42);
+    ctx.strokeStyle='rgba(240,253,255,'+(.55*(1-ph*.55)).toFixed(3)+')';
+    ctx.lineWidth=3.4+(i%3)*1.6;ctx.beginPath();
+    ctx.moveTo(a,b);ctx.lineTo(a+2,b+h*.055);ctx.stroke()}
+   ctx.restore()}
+  // top pool: drifting shimmer toward the falls lip
+  ctx.save();poly([[.285,.195],[.52,.19],[.545,.245],[.30,.26]]);ctx.clip();
+  for(let i=0;i<12;i++){const u=((i*.618+time*.0018)%1);
+   const[a,b]=P(.30+u*.22,.205+((i*37)%10)/10*.045);
+   ctx.fillStyle='rgba(224,242,254,.5)';ctx.beginPath();
+   ctx.ellipse(a,b,20+(i%4)*9,3.6,0,0,6.29);ctx.fill()}
+  ctx.restore();
+  // bottom pool: expanding ripples from both fall bases, drifting
+  // foam, rising mist where the falls land
+  ctx.save();poly([[.16,.66],[.84,.64],[.86,.86],[.62,.925],[.30,.915],[.155,.82]]);ctx.clip();
+  for(const[bfx,bfy]of[[.385,.665],[.515,.62]])
+   for(let i=0;i<3;i++){const ph=((time*1.15+i*33)%100)/100;
+    const[a,b]=P(bfx,bfy);
+    ctx.strokeStyle='rgba(224,242,254,'+(.5*(1-ph)).toFixed(3)+')';
+    ctx.lineWidth=3;ctx.beginPath();
+    ctx.ellipse(a,b,26+ph*w*.20,7+ph*h*.045,0,0,6.29);ctx.stroke()}
+  for(let i=0;i<18;i++){const u=((i*.618+time*.0012)%1);
+   const[a,b]=P(.20+u*.62,.68+((i*53)%10)/10*.20);
+   ctx.fillStyle='rgba(240,253,255,.42)';ctx.beginPath();
+   ctx.ellipse(a,b,16+(i%4)*8,3.4,0,0,6.29);ctx.fill()}
+  ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<10;i++){const ph=((time*.9+i*29)%100)/100;
+   const[a,b]=P(.36+((i*41)%10)/10*.20,.66-ph*.10);
+   ctx.globalAlpha=.16*(1-ph);
+   ctx.drawImage(glowSprite('#bae6fd'),a-70-ph*60,b-34-ph*30,140+ph*120,68+ph*60)}
+  ctx.restore();ctx.globalAlpha=1;
+  spark(.40,.30,15,1,'#e0f2fe');spark(.52,.44,12,4,'#e0f2fe');
+  spark(.30,.78,13,8,'#bae6fd');spark(.66,.80,11,13,'#bae6fd')}
+ else if(id==='marivelle'){ // pearl shimmer + twinkling sparkles
+  const[a,b]=P(.505,.475),pu=.5+.5*Math.sin(time/16);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.20+.16*pu;
+  ctx.drawImage(glowSprite('#fbcfe8'),a-w*.20,b-h*.20,w*.40,h*.40);ctx.restore();ctx.globalAlpha=1;
+  spark(.40,.36,15,2,'#fff1f2');spark(.62,.38,12,7,'#fbcfe8');
+  spark(.50,.30,10,11,'#fff1f2');spark(.70,.52,10,5,'#fbcfe8')}
+ else if(id==='thalorune'){ // rising bubbles + channel flow
+  for(let i=0;i<16;i++){const ph=((time*(.8+(i%4)*.22)+i*31)%100)/100;
+   const[a,b]=P(.36+((i*47)%10)/10*.30,.72-ph*.42);
+   ctx.strokeStyle='rgba(165,243,252,'+(.65*(1-ph)).toFixed(3)+')';ctx.lineWidth=2.2;
+   ctx.beginPath();ctx.arc(a+Math.sin(time/9+i*2.4)*7,b,3.5+(i%3)*2.4,0,6.29);ctx.stroke()}
+  spark(.40,.52,13,3,'#a5f3fc');spark(.66,.56,11,9,'#67e8f9')}
+ else if(id==='nocthelia'){ // candle flames flicker + star twinkle
+  for(const[fx,fy,ph]of[[.865,.455,1],[.845,.615,4],[.375,.655,8],[.225,.565,12]]){
+   const[a,b]=P(fx,fy),fl=.75+.25*Math.sin(time/3.4+ph)+.12*Math.sin(time/1.7+ph*2);
+   ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.34*fl;
+   ctx.drawImage(glowSprite('#93c5fd'),a-52*fl,b-64*fl,104*fl,128*fl);ctx.restore();ctx.globalAlpha=1}
+  spark(.42,.16,13,2,'#e0e7ff');spark(.60,.30,10,6,'#c7d2fe');spark(.30,.42,9,10,'#e0e7ff')}
+ else if(id==='caelivorn'||id==='kazerath'){ // baked lightning crackles
+  const bolts=id==='caelivorn'
+   ?[[[.40,.03],[.35,.16],[.42,.24],[.34,.40],[.40,.52]],
+     [[.58,.06],[.63,.20],[.56,.32],[.64,.46],[.58,.58]]]
+   :[[[.50,.10],[.44,.26],[.52,.38],[.42,.55],[.36,.72]],
+     [[.66,.30],[.72,.42],[.63,.52],[.70,.64]]];
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
+  bolts.forEach((pts,bi)=>{const fl=Math.max(0,Math.sin(time/2.6+bi*2.9))*
+     (.55+.45*Math.sin(time/1.3+bi*5.1));
+   if(fl<.18)return;
+   ctx.globalAlpha=fl*.75;ctx.strokeStyle=id==='caelivorn'?'#a5f3fc':'#fef9c3';
+   ctx.lineWidth=3.4;ctx.beginPath();
+   pts.forEach((q,i)=>{const[a,b]=P(q[0]+Math.sin(time/2+i*7+bi)*.004,q[1]);
+    i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.stroke()});
+  ctx.restore();ctx.globalAlpha=1}
+ else if(id==='ignivar'){ // lava streams flow down the baked channels
+  const streams=[[[.435,.27],[.40,.42],[.335,.58],[.26,.72]],
+                 [[.575,.26],[.60,.42],[.68,.60],[.78,.76]],
+                 [[.50,.30],[.47,.46],[.52,.58]]];
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.lineJoin='round';
+  for(const pts of streams){
+   ctx.setLineDash([46,74]);ctx.lineDashOffset=-time*5.2;
+   ctx.strokeStyle='rgba(255,176,66,.55)';ctx.lineWidth=6;ctx.beginPath();
+   pts.forEach((q,i)=>{const[a,b]=P(q[0],q[1]);i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.stroke();
+   ctx.setLineDash([20,100]);ctx.lineDashOffset=-time*8.4;
+   ctx.strokeStyle='rgba(255,236,170,.6)';ctx.lineWidth=3;ctx.beginPath();
+   pts.forEach((q,i)=>{const[a,b]=P(q[0],q[1]);i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.stroke()}
+  ctx.restore();ctx.setLineDash([]);ctx.globalAlpha=1;
+  const[a,b]=P(.50,.20),pu=.5+.5*Math.sin(time/13);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.14+.12*pu;
+  ctx.drawImage(glowSprite('#fb923c'),a-w*.24,b-h*.14,w*.48,h*.28);ctx.restore();ctx.globalAlpha=1}
+ else if(id==='aeralis'){ // wind swirls rotate around the standing stones
+  ctx.save();ctx.lineCap='round';
+  for(const[fx,fy,ph]of[[.37,.17,0],[.70,.15,2.6],[.53,.24,5.1]])
+   for(let i=0;i<3;i++){const[a,b]=P(fx,fy);
+    const a0=time/22+ph+i*2.09;
+    ctx.strokeStyle='rgba(153,246,228,'+(.34-i*.08).toFixed(3)+')';ctx.lineWidth=5-i;
+    ctx.beginPath();ctx.ellipse(a,b,w*.115,h*.045,-.18,a0,a0+2.2);ctx.stroke()}
+  ctx.restore()}
+}
 function drawIsoLandmarkSprite(id,c){
  const im=IMG['lm235'+id],x=c.x,y=c.y;
  drawGlow(x,y-260,520,c.pal[2],.30+.06*Math.sin(time/11));
@@ -5326,7 +5476,8 @@ function drawIsoLandmarkSprite(id,c){
  const baseY=y+150; // base seated on the mound court, behind the god
  ctx.fillStyle='rgba(0,0,0,.36)';ctx.beginPath();
  ctx.ellipse(x+38,baseY+16,w*.42,66,.02,0,6.29);ctx.fill(); // contact shadow
- ctx.drawImage(im,x-w/2,baseY-h*.84,w,h*.84)} // squash to iso plane
+ ctx.drawImage(im,x-w/2,baseY-h*.84,w,h*.84); // squash to iso plane
+ _lm317(id,x-w/2,baseY-h*.84,w,h*.84)} // v317 living element layer
 function drawIsoWorldGround(id){
  const c=ISO_WORLDS[id];if(!c)return;
  const[base,deep,acc,light,pathCol]=c.pal;
@@ -18373,7 +18524,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v315 — ROTATE PROMPT FIX',480,592);
+ ctx.fillText('BUILD v317 — LIVING ALTARS',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -18424,7 +18575,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v315 — ROTATE PROMPT FIX');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v317 — LIVING ALTARS');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -18768,14 +18919,14 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.demo.x,b.demo.y,b.demo.w,b.demo.h,'#f59e0b',false); // v314 demo boss
    ctx.fillStyle='#fde68a';ctx.font='bold 18px Georgia';ctx.fillText('▶ DEMO BOSS',b.demo.x+b.demo.w/2,b.demo.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v315 — ROTATE PROMPT FIX · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v317 — LIVING ALTARS · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,462);
   {const b=titleBtns();uiCard(b.demo.x-58,486,b.demo.w+116,44,'#f59e0b',false); // v314
    ctx.fillStyle='#fde68a';ctx.font='bold 19px Georgia';ctx.fillText('▶ DEMO BOSS — straight to the fight',480,515)}
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v315 — ROTATE PROMPT FIX · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v317 — LIVING ALTARS · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -19093,9 +19244,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.scale((P.dash>0?1.08:1)*(skillT>0?1.06:1),sq*(P.dash>0?.95:1)*(skillT>0?1.06:1));ctx.translate(-P.x,-(P.y+60)); // v299 gentler skill/dash grow
    if(skillT>0)drawGlow(P.x,P.y-6,105,SKILLS[skillKind]?SKILLS[skillKind].color:'#a855f7',.6);
    {const sprKey=heroSpriteKey(),spr=IMG[sprKey];
-   let sprH=sprKey.indexOf('atk')>=0?{varkos:124,nyraelle:118,morvain:126}[hero.id]:104;
-   if(sprKey.indexOf('atk')>=0)sprH*=Math.max(.92,Math.min(1.18,
-    Math.pow(normSingleFactor(spr,.78),.5))); // v299 attack frames keep body size
+   // v317 (Harper: Varkos side attack grows): the v299 per-frame
+   // factor made attack height jump frame to frame (Varkos side
+   // 124->126->132->119px), so the figure pulsed bigger mid-swing.
+   // Attack height is now CONSTANT per hero in every direction,
+   // calibrated against the idle/walk figure (104px) in a lineup.
+   let sprH=sprKey.indexOf('atk')>=0?{varkos:116,nyraelle:110,morvain:118}[hero.id]:104;
    ctx.globalAlpha=(P.inv>0&&Math.floor(time/4)%2===0)?.75:1; // v281
    drawSprite(spr,P.x,P.y+8,sprH,P.face<0&&faceDir!=='down'&&faceDir!=='up',P.inv>31,true,moving||P.atk>0?null:0);ctx.globalAlpha=1;ctx.restore();drawShield288(); // v313 aura code-drawn removed, sheet behind body // v277 diag mirror // v140/v203 idle breath // v288 shield
    if(!moving&&P.atk<=0&&skillT<=0)for(let i=0;i<4;i++){const ma=time/46+i*1.57,ms=6+2*Math.sin(time/11+i*2);
