@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GODHUNTER — Hunt Gods. Seal Them. Build Their Prison.</title>
-<meta name="description" content="GODHUNTER is a free browser RPG. Hunt 18 small gods across a living open world, seal them in your temple's dimensional Seal Halls, capture their guards, and wield their relics. Play free on phone or desktop — no download.">
+<meta name="description" content="GODHUNTER BUILD v319 is a free browser RPG. Hunt 18 embodied gods across a living open world, seal them in your temple's Seal Halls, capture their guards, master three skills per hero, and wield their relics. Play free — or jump straight into the Demo Boss fight — on phone or desktop, no download.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
@@ -164,6 +164,18 @@ footer .brand{font-size:16px}
 footer p{margin-top:10px}
 footer a{color:var(--muted)}
 
+/* v319 additions */
+.build-badge{display:inline-block;margin-top:18px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;color:var(--gold2);font-family:Cinzel,serif;font-weight:700;letter-spacing:.14em;font-size:13.5px;background:rgba(30,15,66,.6)}
+.btn-demo{border:1px solid var(--gold);color:var(--gold2);background:rgba(232,182,76,.1)}
+.btn-demo:hover{background:rgba(232,182,76,.2)}
+.update-box{margin-top:22px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,rgba(37,19,86,.75),rgba(30,15,66,.55));padding:26px 28px}
+.update-box h3{color:var(--gold2);font-size:20px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px;text-align:center}
+.update-box ul{display:grid;grid-template-columns:1fr 1fr;gap:8px 34px;list-style:none;color:var(--muted);font-size:16px}
+@media(max-width:680px){.update-box ul{grid-template-columns:1fr}}
+.update-box li{padding-left:20px;position:relative}
+.update-box li::before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;background:var(--violet);transform:rotate(45deg)}
+.update-box b{color:var(--ink)}
+
 /* lightbox */
 .lb{position:fixed;inset:0;z-index:100;background:rgba(6,2,18,.93);display:none;place-items:center;padding:20px}
 .lb.open{display:grid}
@@ -188,7 +200,8 @@ footer a{color:var(--muted)}
       <a href="#gods">The 18 Gods</a>
       <a href="#screenshots">Screenshots</a>
       <a href="#faq">FAQ</a>
-      <a class="nav-play" href="https://aethermine12-hq.github.io/godhunter/?v=285" target="_blank" rel="noopener">▶ Play Free</a>
+      <a href="https://aethermine12-hq.github.io/godhunter/?v=319&amp;demo=1" target="_blank" rel="noopener">Demo Boss</a>
+      <a class="nav-play" href="https://aethermine12-hq.github.io/godhunter/?v=319" target="_blank" rel="noopener">▶ Play Free</a>
     </div>
   </div>
 </nav>
@@ -199,10 +212,12 @@ footer a{color:var(--muted)}
     <p class="tagline">Hunt gods. Seal them. Build their prison.</p>
     <p class="hero-sub">The Great Gods are dead, and eighteen small gods have carved the world into territories of fire, storm, nightmare and void. You are the last Godhunter. Weaken them, seal them in your temple, and turn their own power against the heavens.</p>
     <div class="cta-row">
-      <a class="btn btn-play" href="https://aethermine12-hq.github.io/godhunter/?v=285" target="_blank" rel="noopener">▶ Play Now — Free</a>
+      <a class="btn btn-play" href="https://aethermine12-hq.github.io/godhunter/?v=319" target="_blank" rel="noopener">▶ Play Now — Free</a>
+      <a class="btn btn-demo" href="https://aethermine12-hq.github.io/godhunter/?v=319&amp;demo=1" target="_blank" rel="noopener">⚔ Demo Boss</a>
       <a class="btn btn-ghost" href="#gods">Meet the 18 Gods</a>
     </div>
-    <p class="hero-note">Runs in your browser on phone and desktop · No download · No account · Autosaves</p>
+    <p class="hero-note">Runs in your browser on phone and desktop · No download · No account · Autosaves<br>Short on time? The <b>Demo Boss</b> drops you straight into the Kaelithra fight — your saved hunt stays untouched.</p>
+    <p><span class="build-badge">BUILD v319 · Now Live</span></p>
     <div class="stats" aria-label="Game at a glance">
       <div class="stat"><b>18</b><span>Gods to seal</span></div>
       <div class="stat"><b>54</b><span>Capturable guards</span></div>
@@ -238,17 +253,17 @@ footer a{color:var(--muted)}
       <div class="feat reveal">
         <div class="glyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6l12 12M18 6L6 18"/></svg></div>
         <h3>18 God Territories</h3>
-        <p>Every god rules its own wide open-world map — burning fields, drowned shallows, frozen peaks, a nightmare realm — plus the safe Havenreach Town and your temple. Hunt, farm and explore freely.</p>
+        <p>Every god rules its own wide open-world map — burning fields, drowned shallows, frozen peaks, a nightmare realm — plus the safe Havenreach Town and your temple. Solid rivers with clear banks, living altars and a cleaner, more readable world in every territory.</p>
       </div>
       <div class="feat reveal">
         <div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6M12 4v4"/></svg></div>
         <h3>Seal Halls &amp; Temple Building</h3>
-        <p>Imprison each god in its own cell of the dimensional Seal Halls, upgrade your temple through five tiers, and watch the Master Seal's eighteen crystals light up one by one.</p>
+        <p>Imprison each god in its own cell of the dimensional Seal Halls — where mighty gods are kept as chibi prisoners — upgrade your temple through five tiers, and watch the Master Seal's eighteen crystals light up one by one.</p>
       </div>
       <div class="feat reveal">
         <div class="glyph"><svg viewBox="0 0 24 24"><path d="M13 3L5 13h5l-1.5 8L17 11h-5l1-8z"/></svg></div>
-        <h3>Echo Combat</h3>
-        <p>Perfect-dodge a strike to trigger Echo, parry the gold flash, chain combos, and call your guards in with Intro and Outro skills. Instant skills, spectacular effects, zero cast-time waiting.</p>
+        <h3>Three Skills &amp; Echo Combat</h3>
+        <p>Every hero now fights with three skills — Skill, Skill 2 and a charged Ultimate — plus relic and hero frame effects. Perfect-dodge to trigger Echo, parry the gold flash, chain combos, and call guards in with Intro and Outro skills. Instant skills, zero cast-time waiting.</p>
       </div>
       <div class="feat reveal">
         <div class="glyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></div>
@@ -258,17 +273,17 @@ footer a{color:var(--muted)}
       <div class="feat reveal">
         <div class="glyph"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 11 3.8 3.8 0 0 1 17.5 18H7z"/><path d="M8.5 20.5l-.7 1.8M12.5 20.5l-.7 1.8M16.5 20.5l-.7 1.8"/></svg></div>
         <h3>Living Weather &amp; Music</h3>
-        <p>Rain over Ondrelle's waters, embers in Eldermere, fireflies at night, a full day–night cycle — and a procedural score with written motifs for every region that surges when battle begins.</p>
+        <p>Rain over Ondrelle's waters, embers in Eldermere, fireflies at night and a full day–night cycle — scored by slow, atmospheric fantasy audio with soft attack sounds that let the world breathe.</p>
       </div>
       <div class="feat reveal">
         <div class="glyph"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/><circle cx="12" cy="12" r="2.4"/></svg></div>
         <h3>True 8-Direction Animation</h3>
-        <p>Every hero, god, monster, guard, envoy and townsperson moves and fights in eight directions with hand-crafted frame animation — no sliding sprites, no wobble.</p>
+        <p>Every hero, god, monster, guard, envoy and townsperson moves and fights in eight directions with hand-crafted frame animation — including hurt and death frames, consistent sprite sizes, and no sliding or wobble.</p>
       </div>
       <div class="feat reveal">
         <div class="glyph"><svg viewBox="0 0 24 24"><path d="M12 21c-4.5-3.2-8-6.6-8-10.5A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 3.5C20 14.4 16.5 17.8 12 21z"/></svg></div>
         <h3>Capture &amp; Summon Guards</h3>
-        <p>Each god is flanked by three capturable guards — 54 in total. Seal them, evolve them, and summon them into battle to fight beside you.</p>
+        <p>Each god is flanked by three capturable guards — 54 in total. Seal them, post them as temple guards, evolve them, and summon them into battle. A captured guard never respawns in the wild: its post stays empty because it is yours now.</p>
       </div>
       <div class="feat reveal">
         <div class="glyph"><svg viewBox="0 0 24 24"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1V4z"/><path d="M5 18a1 1 0 0 1 1-1h13M9 8h6"/></svg></div>
@@ -278,8 +293,42 @@ footer a{color:var(--muted)}
       <div class="feat reveal">
         <div class="glyph"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.8h2"/></svg></div>
         <h3>Play Anywhere, Installable</h3>
-        <p>Free in the browser on phone or desktop with touch joystick or keyboard. Install it as an app (PWA) and keep hunting offline — your save autosaves as you play.</p>
+        <p>Free in the browser on phone or desktop with touch joystick or keyboard and a clean, readable HUD. Install it as an app (PWA), keep hunting offline, and export or import your save to move your hunt between devices.</p>
       </div>
+      <div class="feat reveal">
+        <div class="glyph"><svg viewBox="0 0 24 24"><path d="M4 19L19 4M14 4h5v5M20 14v5h-5M4 10V5h5"/></svg></div>
+        <h3>Monsters Fight Back</h3>
+        <p>Hunting monsters and elites now unleash their own telegraphed skills — read the warning, dodge the strike. Every species also flinches when hurt and falls with a real death animation.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="glyph"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M12 10.5V21M5 13l7-2.5L19 13M8 21l4-5 4 5"/></svg></div>
+        <h3>Embodied Gods</h3>
+        <p>All eighteen gods stand embodied as upright, armored beings — with dramatic intros, hurt reactions, a WEAK state and a final seal-struggle before the chain takes hold.</p>
+      </div>
+      <div class="feat reveal">
+        <div class="glyph"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></div>
+        <h3>Demo Boss &amp; Save Vault</h3>
+        <p>Jump straight into the Kaelithra boss fight with a preset hunter, charged Ultimate and guards ready — your real save is never touched. Export and import saves from the Save Vault anytime.</p>
+      </div>
+    </div>
+    <div class="update-box reveal">
+      <h3>What's New Through BUILD v319</h3>
+      <ul>
+        <li><b>Three skills per hero</b> — Skill, Skill 2 and a gold-gauge Ultimate</li>
+        <li><b>Monster skills</b> — telegraphed attacks from monsters and elites</li>
+        <li><b>Hurt &amp; death frames</b> — every monster reacts and falls</li>
+        <li><b>Embodied gods</b> — all 18 upright and armored, with intro, WEAK and seal-struggle</li>
+        <li><b>Chibi prison</b> — sealed gods kept as chibi prisoners in the Seal Halls</li>
+        <li><b>Guard posts</b> — captured guards never respawn in the wild</li>
+        <li><b>Save export / import</b> — carry your hunt between devices</li>
+        <li><b>Slow fantasy audio</b> — calm score, soft attack sounds</li>
+        <li><b>Relic &amp; hero frame FX</b> — richer effects around your hunter</li>
+        <li><b>Demo Boss</b> — straight to Kaelithra, save untouched</li>
+        <li><b>Readable HUD</b> — cleaner, clearer battle interface</li>
+        <li><b>Solid rivers, clear banks</b> — hazards read at a glance</li>
+        <li><b>Living altars</b> — god arenas that feel alive</li>
+        <li><b>Visual cleanup</b> — consistent sprite sizes, denser living world, floating menus</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -289,7 +338,7 @@ footer a{color:var(--muted)}
     <div class="sec-head">
       <h2>Choose Your Hunter</h2>
       <div class="rule"><i></i></div>
-      <p>Three heroes, three ways to bring a god to its knees.</p>
+      <p>Three heroes, three skills each, three ways to bring a god to its knees.</p>
     </div>
     <div class="hero-grid">
       <article class="hcard reveal">
@@ -297,21 +346,21 @@ footer a{color:var(--muted)}
         <h3>VARKOS</h3>
         <p class="role">Chain-Spear Knight · Tank</p>
         <p>The unbreakable front line. Varkos anchors the fight with his chained spear, shrugs off god-strikes, and holds the ground while his guards tear in.</p>
-        <p class="ult">Ultimate — <b>Sunbreaker Quake</b></p>
+        <p class="ult">3 Skills — Skill · Skill 2 · Ultimate <b>Sunbreaker Quake</b></p>
       </article>
       <article class="hcard reveal">
         <div class="sprite"><img src="data:image/jpeg;base64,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" alt="Nyraelle, chain-blade huntress in a teal cloak" loading="lazy"></div>
         <h3>NYRAELLE</h3>
         <p class="role">Chain-Blade Huntress · DPS</p>
         <p>Speed is her armor. Nyraelle dances through attacks, answers with Echo counter-strikes, and shreds weakened gods before they can recover.</p>
-        <p class="ult">Ultimate — <b>Moonfang Barrage</b></p>
+        <p class="ult">3 Skills — Skill · Skill 2 · Ultimate <b>Moonfang Barrage</b></p>
       </article>
       <article class="hcard reveal">
         <div class="sprite"><img src="data:image/jpeg;base64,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" alt="Morvain, hooded void-seal mage" loading="lazy"></div>
         <h3>MORVAIN</h3>
         <p class="role">Void-Seal Mage · Caster</p>
         <p>A hooded keeper of forbidden seals. Morvain bends the void itself, raining starfall on anything foolish enough to call itself divine.</p>
-        <p class="ult">Ultimate — <b>Void Starfall</b></p>
+        <p class="ult">3 Skills — Skill · Skill 2 · Ultimate <b>Void Starfall</b></p>
       </article>
     </div>
   </div>
@@ -379,9 +428,11 @@ footer a{color:var(--muted)}
     </div>
     <div class="controls">
       <div><b>Move</b> — drag the joystick or tap the ground (phone) · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrow keys (desktop)</div>
-      <div><b>Fight</b> — <kbd>ATK</kbd> and <kbd>SKILL</kbd> buttons, or <kbd>J</kbd> / <kbd>K</kbd> · dash with <kbd>Shift</kbd> or double-tap</div>
+      <div><b>Fight</b> — <kbd>ATK</kbd>, <kbd>SKILL</kbd> and <kbd>SKILL 2</kbd> buttons, or <kbd>J</kbd> / <kbd>K</kbd> / <kbd>L</kbd> · <kbd>ULTIMATE</kbd> when the gold gauge is full · dash with <kbd>Shift</kbd> or double-tap</div>
       <div><b>Seal &amp; summon</b> — <kbd>SEAL</kbd> a weakened god or guard · <kbd>SUMMON</kbd> your guards into battle</div>
       <div><b>Relics &amp; potions</b> — <kbd>R</kbd> fires your relic · <kbd>H</kbd> drinks a potion · <kbd>I</kbd> opens the Sealbound Book</div>
+      <div><b>Demo Boss</b> — tap <kbd>DEMO BOSS</kbd> on the title screen, or use the Demo Boss link above; your saved hunt is never overwritten</div>
+      <div><b>Save Vault</b> — export your save as a backup or import it on another device from the pause menu</div>
     </div>
   </div>
 </section>
@@ -396,12 +447,12 @@ footer a{color:var(--muted)}
     <div class="dl-grid">
       <div class="dl reveal">
         <h3>Godot Edition</h3>
-        <p>A native Godot build of GODHUNTER for desktop, kept in sync with the web version. Grab the lite package from the project repository.</p>
+        <p>A lite native Godot package of GODHUNTER for desktop. The browser build above (BUILD v319) is the newest and most complete version — grab the Godot lite package from the project repository.</p>
         <a class="btn btn-ghost" href="https://github.com/aethermine12-hq/godhunter" target="_blank" rel="noopener">Get it on GitHub</a>
       </div>
       <div class="dl reveal">
         <h3>Official Guide (PDF)</h3>
-        <p>The complete hunter's handbook: every god and guard, relic builds, Echo Trial tiers, crafting recipes and temple upgrades — in the repository's docs.</p>
+        <p>The hunter's handbook: gods and guards, relic builds, Echo Trial tiers, crafting recipes and temple upgrades — in the repository's docs. For the very latest systems, see What's New above.</p>
         <a class="btn btn-ghost" href="https://github.com/aethermine12-hq/godhunter" target="_blank" rel="noopener">Read the Guide</a>
       </div>
     </div>
@@ -425,15 +476,19 @@ footer a{color:var(--muted)}
       </details>
       <details>
         <summary>Does my progress save?</summary>
-        <div class="a">The game autosaves in your browser as you play, and Continue picks up right where you left off. Keep playing in the same browser to keep your save.</div>
+        <div class="a">The game autosaves in your browser as you play, and Continue picks up right where you left off. You can also export your save from the Save Vault and import it on another device or browser, so your hunt is never trapped on one phone.</div>
       </details>
       <details>
         <summary>How do I capture a god?</summary>
-        <div class="a">You cannot seal a god at full strength. Fight it down until it weakens, then use SEAL to bind it into your Seal Halls. The same goes for its three guards — weaken, then seal — and they will fight for you when summoned.</div>
+        <div class="a">You cannot seal a god at full strength. Fight it down until it weakens, then use SEAL to bind it into your Seal Halls, where it is kept as a chibi prisoner. The same goes for its three guards — weaken, then seal. Captured guards never respawn in the wild; post them at your temple or summon them to fight for you.</div>
       </details>
       <details>
         <summary>What is the Echo Trial?</summary>
         <div class="a">Once a god is sealed, its hologram can be challenged in the Seal Halls across three tiers of difficulty. Auto-battle is disabled — it is pure skill — and victory earns Echo Cores and titles.</div>
+      </details>
+      <details>
+        <summary>What is the Demo Boss?</summary>
+        <div class="a">A two-minute taste of the hunt: you start straight in the Kaelithra boss fight with a preset hunter, a charged Ultimate and guards ready to summon. It never touches your saved game. <a href="https://aethermine12-hq.github.io/godhunter/?v=319&amp;demo=1" target="_blank" rel="noopener">Try the Demo Boss</a>.</div>
       </details>
       <details>
         <summary>Which hero should I pick first?</summary>
@@ -447,7 +502,10 @@ footer a{color:var(--muted)}
   <div class="wrap">
     <h2>The Prison Is Empty.<br>For Now.</h2>
     <p>Eighteen gods. One hunter. The heavens are already watching — give them something to fear.</p>
-    <a class="btn btn-play" href="https://aethermine12-hq.github.io/godhunter/?v=285" target="_blank" rel="noopener">▶ Start the Hunt — Free</a>
+    <div class="cta-row">
+      <a class="btn btn-play" href="https://aethermine12-hq.github.io/godhunter/?v=319" target="_blank" rel="noopener">▶ Start the Hunt — Free</a>
+      <a class="btn btn-demo" href="https://aethermine12-hq.github.io/godhunter/?v=319&amp;demo=1" target="_blank" rel="noopener">⚔ Demo Boss</a>
+    </div>
   </div>
 </section>
 
@@ -455,8 +513,8 @@ footer a{color:var(--muted)}
   <div class="wrap">
     <a class="brand" href="#top">GOD<span>HUNTER</span></a>
     <p>Hunt gods. Seal them. Build their prison.</p>
-    <p><a href="https://aethermine12-hq.github.io/godhunter/?v=285" target="_blank" rel="noopener">Play</a> · <a href="https://github.com/aethermine12-hq/godhunter" target="_blank" rel="noopener">GitHub</a> · <a href="#gods">The 18 Gods</a> · <a href="#faq">FAQ</a></p>
-    <p>© 2026 GODHUNTER. An original dark-fantasy RPG. All screenshots are real in-game captures.</p>
+    <p><a href="https://aethermine12-hq.github.io/godhunter/?v=319" target="_blank" rel="noopener">Play BUILD v319</a> · <a href="https://aethermine12-hq.github.io/godhunter/?v=319&amp;demo=1" target="_blank" rel="noopener">Demo Boss</a> · <a href="https://github.com/aethermine12-hq/godhunter" target="_blank" rel="noopener">GitHub</a> · <a href="#gods">The 18 Gods</a> · <a href="#faq">FAQ</a></p>
+    <p>© 2026 GODHUNTER · BUILD v319. An original dark-fantasy RPG. All screenshots are real in-game captures.</p>
   </div>
 </footer>
 
