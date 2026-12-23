@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v294</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v295</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -3279,6 +3279,7 @@ function assetSolids(id){
  return _assetSolidCache[id]=out}
 let _candToken=0;
 function _solidCandidates(id,x,y){ // v275 bucket candidates, original order
+ if(!Number.isFinite(x)||!Number.isFinite(y))return[]; // v295 NaN coord = no candidates, never crash
  try{const{b,CS,COLS,ROWS}=_navBucket(id);
   const c=Math.max(0,Math.min(COLS-1,Math.floor(x/CS))),
    r=Math.max(0,Math.min(ROWS-1,Math.floor(y/CS))),out=[],tok=++_candToken;
@@ -3288,6 +3289,7 @@ function _solidCandidates(id,x,y){ // v275 bucket candidates, original order
   out.sort((a,b2)=>(a._idx||0)-(b2._idx||0));return out}
  catch(e){return assetSolids(id)}}
 function assetPenetration(x,y,brx,bry,id){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return 0; // v295
  // deepest normalized penetration (<1 means body ellipse overlaps asset)
  // v275: bucket candidates only — every caller tests <1 / <0.995, and
  // any solid that can overlap the body is in the 3x3 bucket cells.
@@ -3312,6 +3314,7 @@ function plateauWaypoint(m,tx,ty){ // cross the cliff only via the south stairs
  return Math.abs(m.x-4050)<205&&m.y>1000?{x:4050,y:1500}:{x:4050,y:1080}}
 function collideAssetBody(e,feetDy,brx,bry,prev){
  if(!e)return e;
+ if(!Number.isFinite(e.x)||!Number.isFinite(e.y)){const _fx=prev&&Number.isFinite(prev.x)?prev.x:(Number.isFinite(e.hx)?e.hx:2600),_fy=prev&&Number.isFinite(prev.y)?prev.y:(Number.isFinite(e.hy)?e.hy:1900);e.x=_fx;e.y=_fy;e.kbx=0;e.kby=0;e.vx=0;e.vy=0} // v295 recover a NaN body instead of crashing nav buckets
  let px=prev?prev.x:(e._bodyX!==undefined?e._bodyX:e.x);
  let py=prev?prev.y:(e._bodyY!==undefined?e._bodyY:e.y);
  if(Math.hypot(e.x-px,e.y-py)>320){px=e.x;py=e.y} // teleport/spawn: no cliff drag
@@ -4327,6 +4330,7 @@ function _navBucket(id){if(_navBuckets[id])return _navBuckets[id];
   for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++)b[r*COLS+c].push(so)}
  return _navBuckets[id]={b,CS,COLS,ROWS}}
 function _navPen(id,x,y,brx,bry){ // true = body ellipse overlaps a solid
+ if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(brx)||!Number.isFinite(bry))return true; // v295 NaN cell index crashed live v294
  const{b,CS,COLS,ROWS}=_navBucket(id);
  const c=Math.max(0,Math.min(COLS-1,Math.floor(x/CS))),
   r=Math.max(0,Math.min(ROWS-1,Math.floor(y/CS)));
@@ -4375,6 +4379,7 @@ function _navTileBlocked(id,x,y){ // tileBlocked() fast path: interior
   return m.collision[Math.floor(y/TILE)*TW+Math.floor(x/TILE)]>0}
  return tileBlocked(x,y,id)}
 function _navPointBlocked(id,x,y,brx,bry){
+ if(!Number.isFinite(x)||!Number.isFinite(y))return true; // v295
  return hazardField(id,x,y)||_navTileBlocked(id,x,y)||
   (id==='eldermere'&&emberfallLava(x,y))||
   _navExtraBlocked(id,x,y)||_navPen(id,x,y,brx,bry)}
@@ -4390,12 +4395,14 @@ function _navBlocked(id){const key=_navGridKey(id);
      hazardField(id,x,y+42)||hazardField(id,x,y-42)||
      _navPointBlocked(id,x,y,24,15))g[r*COLS+c]=1}
  return _navGrid[key]={g,CS,COLS,ROWS}}
-function _navLos(id,ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),
+function _navLos(id,ax,ay,bx,by){if(![ax,ay,bx,by].every(Number.isFinite))return false; // v295
+ const d=Math.hypot(bx-ax,by-ay),
   n=Math.max(1,Math.ceil(d/30));
  for(let i=1;i<n;i++){const t=i/n,x=ax+(bx-ax)*t,y=ay+(by-ay)*t;
   if(_navPointBlocked(id,x,y,17,11))return false}
  return true}
 function _navPath(id,sx,sy,tx,ty){ // feet space; smoothed node list or null
+ if(![sx,sy,tx,ty].every(Number.isFinite))return null; // v295
  const{ g,CS,COLS,ROWS}=_navBlocked(id);
  const cell=(x,y)=>[Math.max(0,Math.min(COLS-1,Math.floor(x/CS))),
   Math.max(0,Math.min(ROWS-1,Math.floor(y/CS)))];
@@ -12256,7 +12263,8 @@ function updateMonsters(){
  _cand.sort((a,b)=>(b.waitT||0)-(a.waitT||0));
  for(const q of wildMons)q._token=false;
  for(const q of _cand){if(_tokens<=0)break;q._token=true;_tokens--}
- for(const m of wildMons){if(m.envoy){envoyUpdate(m);continue}if(m.flash>0)m.flash--;if(m.atkCd>0)m.atkCd--;
+ for(const m of wildMons){if(!Number.isFinite(m.x)||!Number.isFinite(m.y)){m.x=Number.isFinite(m.hx)?m.hx:2600;m.y=Number.isFinite(m.hy)?m.hy:1900;m.kbx=0;m.kby=0} // v295 NaN body recovered to home
+  if(m.envoy){envoyUpdate(m);continue}if(m.flash>0)m.flash--;if(m.atkCd>0)m.atkCd--;
   if(m.poiseCd>0)m.poiseCd--;if(m.kbCd>0)m.kbCd--;if(m.poise>0)m.poise=Math.max(0,m.poise-.011); // v287 poise decay
   monSkillInit(m);if(m.skillCd>0)m.skillCd--; // v290 skill cooldown + roar buff timer
   if(m.stunT>0){m.stunT--;if(m.skillT>0){m.skillT=0;cancelMonSkillZones(m)} // v268 parry / v287 poise stagger: body still slides on kb; v290 stagger interrupts a cast
@@ -14574,6 +14582,7 @@ function trySkill(){if(screen!=='play'||!P||sealing)return;
  if(skillLock){vx=boss.x-P.x;vy=boss.y-P.y}
  else{const fv=faceVec();vx=fv.x;vy=fv.y}
  const vl=Math.hypot(vx,vy)||1;skillDx=vx/vl;skillDy=vy/vl;
+ if(!Number.isFinite(skillDx)||!Number.isFinite(skillDy)){skillDx=0;skillDy=1} // v295
  setFacing(skillDx,skillDy);skillDir=faceDir;
  const reach={varkos:340,nyraelle:320,morvain:320}[hero.id];
  skillTx=skillLock?boss.x:P.x+skillDx*reach;skillTy=skillLock?boss.y:P.y+skillDy*reach;
@@ -14605,6 +14614,7 @@ function skill288Blocked(name){
 function bodyClear289(x,y,feetDy,brx,bry,px,py){ // v289 audit: tileBlocked alone let
  // Eclipse Dash cross magma and pulls drag bodies through lava/doors/props,
  // then the settle pass teleported them to a bank. Use the full body geometry.
+ if(![x,y,feetDy,brx,bry].every(Number.isFinite))return false; // v295 crash guard
  const fy=y+feetDy;
  if(x<BARRIER+8||x>W-BARRIER-8||fy<BARRIER+8||fy>H-BARRIER-8)return false; // never into the barrier/gate band
  if(_navPointBlocked(area,x,fy,brx,bry))return false; // hazard deep core + magma + tile + extra solids + asset body
@@ -14618,6 +14628,7 @@ function bodyClear289(x,y,feetDy,brx,bry,px,py){ // v289 audit: tileBlocked alon
  else if(area==='eldermere')f=emberfallCollide({x,y:fy},pv);
  return Math.hypot(f.x-x,f.y-fy)<=2}
 function pathClear289(x0,y0,x1,y1,feetDy,brx,bry){
+ if(![x0,y0,x1,y1].every(Number.isFinite))return false; // v295
  const d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/22));
  let px=x0,py=y0;
  const startBlocked=!bodyClear289(x0,y0,feetDy,brx,bry,x0,y0); // v289 pull/dash may escape a solid it starts in
@@ -14629,11 +14640,12 @@ function pathClear289(x0,y0,x1,y1,feetDy,brx,bry){
   px=x;py=y}
  return true}
 function pull288(cx,cy,radius,ringR,strength){ // drag monsters toward a point, never through a hazard/solid
- for(const m of wildMons){if(m.dead||m.hp<=0||m.descendT>0)continue;
+ if(!Number.isFinite(cx)||!Number.isFinite(cy))return; // v295
+ for(const m of wildMons){if(m.dead||m.hp<=0||m.descendT>0||!Number.isFinite(m.x)||!Number.isFinite(m.y))continue; // v295 NaN monster skipped, not crashed on
   if(m.support&&m.hp<=m.maxhp*.3)continue; // v289 exhausted support stays put for Minor Seal
   if(area==='sealdepths'&&dungeon&&m.dwave>dungeon.wave)continue; // v289 locked-wave bodies stay behind the door
   const dx=cx-m.x,dy=cy-m.y,d=Math.hypot(dx,dy);
-  if(d>radius||d<ringR)continue;
+  if(!(d<=radius)||d<ringR||!(d>0))continue; // v295 NaN/zero distance
   const step=Math.min(d-ringR,(d-ringR)*strength+26);
   const _r=monBodyR(m);let moved=false;
   for(const f of[1,.75,.5,.35,.2,.12,.06]){const nx=m.x+dx/d*step*f,ny=m.y+dy/d*step*f;
@@ -18029,7 +18041,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v294 — YOUNG DURNOK',480,592);
+ ctx.fillText('BUILD v295 — CRASH HOTFIX',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -18080,7 +18092,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v294 — YOUNG DURNOK');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v295 — CRASH HOTFIX');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -18422,12 +18434,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v294 — YOUNG DURNOK · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v295 — CRASH HOTFIX · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v294 — YOUNG DURNOK · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v295 — CRASH HOTFIX · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
