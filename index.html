@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v307</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v308</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -118,7 +118,8 @@ function loadAsset(path,cb,pri){
   document.head.appendChild(s)};
  attempt()}
 
-const SRC={t191paving:'assets/town191-paving.webp',t191lawn:'assets/town191-lawn.webp',t191shop:'assets/town191-shop.webp',t191inn:'assets/town191-inn.webp',t191quest:'assets/town191-quest.webp',t191storage:'assets/town191-storage.webp',t191house:'assets/town191-house.webp',t191planter:'assets/town191-planter.webp',t191fountain:'assets/town191-fountain.webp',t194shop:'assets/town194-shop.webp',t194inn:'assets/town194-inn.webp',t194quest:'assets/town194-quest.webp',t194storage:'assets/town194-storage.webp',t194house:'assets/town194-house.webp',t194fountain:'assets/town194-fountain.webp',t194statue:'assets/town194-statue.webp',t194lamp:'assets/town194-lamp.webp',t194stallp:'assets/town194-stall-purple.webp',t194stallg:'assets/town194-stall-green.webp',t194oak:'assets/town194-oak.webp',t194blossom:'assets/town194-blossom.webp',t194cypress:'assets/town194-cypress.webp',t194planter:'assets/town194-planter.webp',t194board:'assets/town194-board.webp',t194portalpillar:'assets/town194-portal-pillar.webp',t194gatepillar:'assets/town194-gate-pillar.webp',t226shop:'assets/iso226-shop.webp',t226inn:'assets/iso226-inn.webp',t226quest:'assets/iso226-quest.webp',t226storage:'assets/iso226-storage.webp',t226house:'assets/iso226-house.webp',t226fountain:'assets/iso226-fountain.webp',t226stall:'assets/iso226-stall.webp',t226board:'assets/iso226-board.webp',t226lamp:'assets/iso226-lamp.webp',t226statue:'assets/iso226-statue.webp',tw227tree:'assets/iso227-tree_root.webp',tw227pitcher:'assets/iso227-pitcher.webp',tw227flower:'assets/iso227-flower.webp',tw227rock:'assets/iso227-rock.webp',tw227grass:'assets/iso227-grass.webp',tw227bramble:'assets/iso227-bramble.webp',tw227ground:'assets/iso227-ground.webp',tw227path:'assets/iso227-path.webp',ef228throne:'assets/iso228-throne.webp',ef228tree:'assets/iso228-tree.webp',ef228rock:'assets/iso228-rock.webp',ef228ground:'assets/iso228-ground.webp',ef228ash:'assets/iso228-ash.webp',ef228lava:'assets/iso228-lava.webp',tw229plateau:'assets/iso229-plateau.webp',lm235aeralis:'assets/iso235-aeralis.webp',lm235goldric:'assets/iso235-goldric.webp',lm235aurelith:'assets/iso235-aurelith.webp',lm235durnok:'assets/iso235-durnok.webp',lm235kazerath:'assets/iso235-kazerath.webp',lm235ondrelle:'assets/iso235-ondrelle.webp',lm235marivelle:'assets/iso235-marivelle.webp',lm235thalorune:'assets/iso235-thalorune.webp',lm235ignivar:'assets/iso235-ignivar.webp',lm235vharos:'assets/iso235-vharos.webp',lm235vexmora:'assets/iso235-vexmora.webp',lm235aevaris:'assets/iso235-aevaris.webp',lm235nocthelia:'assets/iso235-nocthelia.webp',lm235sylvarune:'assets/iso235-sylvarune.webp',lm235caelivorn:'assets/iso235-caelivorn.webp',lm235vorathiel:'assets/iso235-vorathiel.webp',rk236spire:'assets/iso236-spire.webp',rk236boulder:'assets/iso236-boulder.webp',rk236basalt:'assets/iso236-basalt.webp',rk236tombstone:'assets/iso236-tombstone.webp',fac242forge:'assets/iso242-forge.webp',fac242barracks:'assets/iso242-barracks.webp',fac242garden:'assets/iso242-garden.webp',fac242tower:'assets/iso242-tower.webp',seal242cell:'assets/seal242-cell.webp',seal242master:'assets/seal242-master.webp',seal242pillar:'assets/seal242-pillar.webp',seal242floor:'assets/seal242-floor.webp',echo284arena:'assets/echo284-arena.webp',echo284pylon:'assets/echo284-pylon.webp',chibi306kaelithra:'assets/chibi306-kaelithra.webp',chibi306ondrelle:'assets/chibi306-ondrelle.webp',chibi306vaelthorne:'assets/chibi306-vaelthorne.webp',chibi306aeralis:'assets/chibi306-aeralis.webp',chibi306durnok:'assets/chibi306-durnok.webp',chibi306marivelle:'assets/chibi306-marivelle.webp',chibi306kazerath:'assets/chibi306-kazerath.webp',chibi306nocthelia:'assets/chibi306-nocthelia.webp',chibi306aurelith:'assets/chibi306-aurelith.webp',chibi306vharos:'assets/chibi306-vharos.webp',chibi306goldric:'assets/chibi306-goldric.webp',chibi306vexmora:'assets/chibi306-vexmora.webp',chibi306thalorune:'assets/chibi306-thalorune.webp',chibi306ignivar:'assets/chibi306-ignivar.webp',chibi306sylvarune:'assets/chibi306-sylvarune.webp',chibi306caelivorn:'assets/chibi306-caelivorn.webp',chibi306aevaris:'assets/chibi306-aevaris.webp',chibi306vorathiel:'assets/chibi306-vorathiel.webp', // v306 chibi prison monstersprof252:'assets/hud252-profile.webp',river265:'assets/river265-flow.webp',step2650:'assets/step265-0.webp',step2651:'assets/step265-1.webp',step2652:'assets/step265-2.webp', // v265 living river + generated ford stepping-stone sprites // BUILD v242 real facility + Seal Halls sprites // BUILD v236 real generated rock sprites // BUILD v236 real generated landmark sprites (16 iso worlds) // BUILD v230 detailed Thornlord Plateau real sprite // BUILD v230 Emberfall iso assets (generated obsidian throne/ember flora, flat code-drawn bridge decks + diamond tiles) // BUILD v227 Thornwild iso assets // BUILD v226 isometric Havenreach assets (Harper reference: iso 3D town) // BUILD v194 volume-3D town assets
+const SRC={t191paving:'assets/town191-paving.webp',t191lawn:'assets/town191-lawn.webp',t191shop:'assets/town191-shop.webp',t191inn:'assets/town191-inn.webp',t191quest:'assets/town191-quest.webp',t191storage:'assets/town191-storage.webp',t191house:'assets/town191-house.webp',t191planter:'assets/town191-planter.webp',t191fountain:'assets/town191-fountain.webp',t194shop:'assets/town194-shop.webp',t194inn:'assets/town194-inn.webp',t194quest:'assets/town194-quest.webp',t194storage:'assets/town194-storage.webp',t194house:'assets/town194-house.webp',t194fountain:'assets/town194-fountain.webp',t194statue:'assets/town194-statue.webp',t194lamp:'assets/town194-lamp.webp',t194stallp:'assets/town194-stall-purple.webp',t194stallg:'assets/town194-stall-green.webp',t194oak:'assets/town194-oak.webp',t194blossom:'assets/town194-blossom.webp',t194cypress:'assets/town194-cypress.webp',t194planter:'assets/town194-planter.webp',t194board:'assets/town194-board.webp',t194portalpillar:'assets/town194-portal-pillar.webp',t194gatepillar:'assets/town194-gate-pillar.webp',t226shop:'assets/iso226-shop.webp',t226inn:'assets/iso226-inn.webp',t226quest:'assets/iso226-quest.webp',t226storage:'assets/iso226-storage.webp',t226house:'assets/iso226-house.webp',t226fountain:'assets/iso226-fountain.webp',t226stall:'assets/iso226-stall.webp',t226board:'assets/iso226-board.webp',t226lamp:'assets/iso226-lamp.webp',t226statue:'assets/iso226-statue.webp',tw227tree:'assets/iso227-tree_root.webp',tw227pitcher:'assets/iso227-pitcher.webp',tw227flower:'assets/iso227-flower.webp',tw227rock:'assets/iso227-rock.webp',tw227grass:'assets/iso227-grass.webp',tw227bramble:'assets/iso227-bramble.webp',tw227ground:'assets/iso227-ground.webp',tw227path:'assets/iso227-path.webp',ef228throne:'assets/iso228-throne.webp',ef228tree:'assets/iso228-tree.webp',ef228rock:'assets/iso228-rock.webp',ef228ground:'assets/iso228-ground.webp',ef228ash:'assets/iso228-ash.webp',ef228lava:'assets/iso228-lava.webp',tw229plateau:'assets/iso229-plateau.webp',lm235aeralis:'assets/iso235-aeralis.webp',lm235goldric:'assets/iso235-goldric.webp',lm235aurelith:'assets/iso235-aurelith.webp',lm235durnok:'assets/iso235-durnok.webp',lm235kazerath:'assets/iso235-kazerath.webp',lm235ondrelle:'assets/iso235-ondrelle.webp',lm235marivelle:'assets/iso235-marivelle.webp',lm235thalorune:'assets/iso235-thalorune.webp',lm235ignivar:'assets/iso235-ignivar.webp',lm235vharos:'assets/iso235-vharos.webp',lm235vexmora:'assets/iso235-vexmora.webp',lm235aevaris:'assets/iso235-aevaris.webp',lm235nocthelia:'assets/iso235-nocthelia.webp',lm235sylvarune:'assets/iso235-sylvarune.webp',lm235caelivorn:'assets/iso235-caelivorn.webp',lm235vorathiel:'assets/iso235-vorathiel.webp',rk236spire:'assets/iso236-spire.webp',rk236boulder:'assets/iso236-boulder.webp',rk236basalt:'assets/iso236-basalt.webp',rk236tombstone:'assets/iso236-tombstone.webp',fac242forge:'assets/iso242-forge.webp',fac242barracks:'assets/iso242-barracks.webp',fac242garden:'assets/iso242-garden.webp',fac242tower:'assets/iso242-tower.webp',seal242cell:'assets/seal242-cell.webp',seal242master:'assets/seal242-master.webp',seal242pillar:'assets/seal242-pillar.webp',seal242floor:'assets/seal242-floor.webp',echo284arena:'assets/echo284-arena.webp',echo284pylon:'assets/echo284-pylon.webp',chibi306kaelithra:'assets/chibi306-kaelithra.webp',chibi306ondrelle:'assets/chibi306-ondrelle.webp',chibi306vaelthorne:'assets/chibi306-vaelthorne.webp',chibi306aeralis:'assets/chibi306-aeralis.webp',chibi306durnok:'assets/chibi306-durnok.webp',chibi306marivelle:'assets/chibi306-marivelle.webp',chibi306kazerath:'assets/chibi306-kazerath.webp',chibi306nocthelia:'assets/chibi306-nocthelia.webp',chibi306aurelith:'assets/chibi306-aurelith.webp',chibi306vharos:'assets/chibi306-vharos.webp',chibi306goldric:'assets/chibi306-goldric.webp',chibi306vexmora:'assets/chibi306-vexmora.webp',chibi306thalorune:'assets/chibi306-thalorune.webp',chibi306ignivar:'assets/chibi306-ignivar.webp',chibi306sylvarune:'assets/chibi306-sylvarune.webp',chibi306caelivorn:'assets/chibi306-caelivorn.webp',chibi306aevaris:'assets/chibi306-aevaris.webp',chibi306vorathiel:'assets/chibi306-vorathiel.webp', // v306 chibi prison monsters
+prof252:'assets/hud252-profile.webp',river265:'assets/river265-flow.webp',step2650:'assets/step265-0.webp',step2651:'assets/step265-1.webp',step2652:'assets/step265-2.webp', // v265 living river + generated ford stepping-stone sprites // BUILD v242 real facility + Seal Halls sprites // BUILD v236 real generated rock sprites // BUILD v236 real generated landmark sprites (16 iso worlds) // BUILD v230 detailed Thornlord Plateau real sprite // BUILD v230 Emberfall iso assets (generated obsidian throne/ember flora, flat code-drawn bridge decks + diamond tiles) // BUILD v227 Thornwild iso assets // BUILD v226 isometric Havenreach assets (Harper reference: iso 3D town) // BUILD v194 volume-3D town assets
 tpaving:'assets/town-paving.webp',tshop:'assets/town-shop.webp',tinn:'assets/town-inn.webp',tquest:'assets/town-quest.webp',tstorage:'assets/town-storage.webp',tfountain:'assets/town-fountain.webp',tstallr:'assets/town-stall-red.webp',tstallb:'assets/town-stall-blue.webp',tpot:'assets/town-pot.webp',tboard:'assets/town-board.webp',tnpc_miraD:'assets/town-npc-miraD.webp',tnpc_miraS:'assets/town-npc-miraS.webp',tnpc_miraU:'assets/town-npc-miraU.webp',tnpc_bramD:'assets/town-npc-bramD.webp',tnpc_bramS:'assets/town-npc-bramS.webp',tnpc_bramU:'assets/town-npc-bramU.webp',tnpc_seraD:'assets/town-npc-seraD.webp',tnpc_seraS:'assets/town-npc-seraS.webp',tnpc_seraU:'assets/town-npc-seraU.webp',tnpc_wrenD:'assets/town-npc-wrenD.webp',tnpc_wrenS:'assets/town-npc-wrenS.webp',tnpc_wrenU:'assets/town-npc-wrenU.webp',tnpc_pipD:'assets/town-npc-pipD.webp',tnpc_pipS:'assets/town-npc-pipS.webp',tnpc_pipU:'assets/town-npc-pipU.webp',tnpc_oddaD:'assets/town-npc-oddaD.webp',tnpc_oddaS:'assets/town-npc-oddaS.webp',tnpc_oddaU:'assets/town-npc-oddaU.webp',tnpc_luneD:'assets/town-npc-luneD.webp',tnpc_luneS:'assets/town-npc-luneS.webp',tnpc_luneU:'assets/town-npc-luneU.webp',tnpc_garrickD:'assets/town-npc-garrickD.webp',tnpc_garrickS:'assets/town-npc-garrickS.webp',tnpc_garrickU:'assets/town-npc-garrickU.webp', // BUILD v144 distinct town folk faces
 varkos:'assets/spr-varkos.webp',nyraelle:'assets/spr-nyraelle.webp',morvain:'assets/spr-morvain.webp',kaelithra:'assets/god-v127-kaelithra-front.webp',vaelthorne:'assets/god-v127-vaelthorne-front.webp',seraphine:'assets/god-v127-seraphine-front.webp',logo:'assets/spr-logo.webp',tree:'assets/tree-fruit.webp',pine:'assets/tree-pine.webp',rock:'assets/spr-rock.webp',altar:'assets/spr-altar.webp',grass:'assets/spr-grass.webp',varkos_td:'assets/spr-varkos.webp',nyraelle_td:'assets/spr-nyraelle.webp',morvain_td:'assets/spr-morvain.webp',kaelithra_td:'assets/god-v127-kaelithra-front.webp',godaltar:'assets/spr-godaltar.webp',rotree:'assets/tree-oak.webp',vwillow:'assets/tree-virell-willow.webp',vmangrove:'assets/tree-virell-mangrove.webp',vbirch:'assets/tree-virell-birch.webp',efireoak:'assets/tree-elder-oak.webp',efirepine:'assets/tree-elder-pine.webp',efirewillow:'assets/tree-elder-willow.webp', // BUILD v165 Eldermere fire trees (ember oak / volcanic pine / magma willow)
 rorock:'assets/spr-rorock.webp',varkosatk0:'assets/spr-varkosatk0.webp',varkosatk1:'assets/spr-varkosatk1.webp',varkosatk2:'assets/spr-varkosatk2.webp',varkosatk3:'assets/spr-varkosatk3.webp',nyraelleatk0:'assets/spr-nyraelleatk0.webp',nyraelleatk1:'assets/spr-nyraelleatk1.webp',nyraelleatk2:'assets/spr-nyraelleatk2.webp',nyraelleatk3:'assets/spr-nyraelleatk3.webp',morvainatk0:'assets/spr-morvainatk0.webp',morvainatk1:'assets/spr-morvainatk1.webp',morvainatk2:'assets/spr-morvainatk2.webp',morvainatk3:'assets/spr-morvainatk3.webp',eground:'assets/spr-eground.webp',kael0:'assets/god-v127-kaelithra-front.webp',kael1:'assets/god-v127-kaelithra-front.webp',kael2:'assets/god-v127-kaelithra-front.webp',kael3:'assets/god-v127-kaelithra-front.webp',varkoswalkD0:'assets/spr-varkoswalkD0.webp',varkoswalkD1:'assets/spr-varkoswalkD1.webp',varkoswalkD2:'assets/spr-varkoswalkD2.webp',varkoswalkD3:'assets/spr-varkoswalkD3.webp',varkoswalkS0:'assets/spr-varkoswalkS0.webp',varkoswalkS1:'assets/spr-varkoswalkS1.webp',varkoswalkS2:'assets/spr-varkoswalkS2.webp',varkoswalkS3:'assets/spr-varkoswalkS3.webp',varkoswalkU0:'assets/spr-varkoswalkU0.webp',varkoswalkU1:'assets/spr-varkoswalkU1.webp',varkoswalkU2:'assets/spr-varkoswalkU2.webp',varkoswalkU3:'assets/spr-varkoswalkU3.webp',nyraellewalkD0:'assets/spr-nyraellewalkD0.webp',nyraellewalkD1:'assets/spr-nyraellewalkD1.webp',nyraellewalkD2:'assets/spr-nyraellewalkD2.webp',nyraellewalkD3:'assets/spr-nyraellewalkD3.webp',nyraellewalkS0:'assets/spr-nyraellewalkS0.webp',nyraellewalkS1:'assets/spr-nyraellewalkS1.webp',nyraellewalkS2:'assets/spr-nyraellewalkS2.webp',nyraellewalkS3:'assets/spr-nyraellewalkS3.webp',nyraellewalkU0:'assets/spr-nyraellewalkU0.webp',nyraellewalkU1:'assets/spr-nyraellewalkU1.webp',nyraellewalkU2:'assets/spr-nyraellewalkU2.webp',nyraellewalkU3:'assets/spr-nyraellewalkU3.webp',morvainwalkD0:'assets/spr-morvainwalkD0.webp',morvainwalkD1:'assets/spr-morvainwalkD1.webp',morvainwalkD2:'assets/spr-morvainwalkD2.webp',morvainwalkD3:'assets/spr-morvainwalkD3.webp',morvainwalkS0:'assets/spr-morvainwalkS0.webp',morvainwalkS1:'assets/spr-morvainwalkS1.webp',morvainwalkS2:'assets/spr-morvainwalkS2.webp',morvainwalkS3:'assets/spr-morvainwalkS3.webp',morvainwalkU0:'assets/spr-morvainwalkU0.webp',morvainwalkU1:'assets/spr-morvainwalkU1.webp',morvainwalkU2:'assets/spr-morvainwalkU2.webp',morvainwalkU3:'assets/spr-morvainwalkU3.webp',kaelS:'assets/god-v127-kaelithra-side.webp',kaelSatk:'assets/god-v127-kaelithra-side.webp',kaelU:'assets/god-v127-kaelithra-back.webp',kaelDatk:'assets/god-v127-kaelithra-front.webp',aeralis:'assets/god-v127-aeralis-front.webp',ondrelle:'assets/ondrelle-v126-front.webp',durnok:'assets/god-v127-durnok-front.webp',marivelle:'assets/god-v127-marivelle-front.webp',kazerath:'assets/god-v142-kazerath-front.webp',nocthelia:'assets/god-v127-nocthelia-front.webp',aurelith:'assets/god-v127-aurelith-front.webp',goldric:'assets/god-v127-goldric-front.webp',vharos:'assets/god-v127-vharos-front.webp',vexmora:'assets/god-v127-vexmora-front.webp',thalorune:'assets/god-v127-thalorune-front.webp',ignivar:'assets/god-v127-ignivar-front.webp',sylvarune:'assets/god-v127-sylvarune-front.webp',caelivorn:'assets/god-v127-caelivorn-front.webp',aevaris:'assets/god-v127-aevaris-front.webp',vorathiel:'assets/god-v127-vorathiel-front.webp',seraphine_ro:'assets/god-v127-seraphine-front.webp',npc_seraluneD:'assets/spr-npc_seraluneD.webp',npc_seraluneS:'assets/spr-npc_seraluneS.webp',npc_seraluneU:'assets/spr-npc_seraluneU.webp',npc_corvaneD:'assets/spr-npc_corvaneD.webp',npc_corvaneS:'assets/spr-npc_corvaneS.webp',npc_corvaneU:'assets/spr-npc_corvaneU.webp',npc_aldricusD:'assets/spr-npc_aldricusD.webp',npc_aldricusS:'assets/spr-npc_aldricusS.webp',npc_aldricusU:'assets/spr-npc_aldricusU.webp',npc_veylaD:'assets/spr-npc_veylaD.webp',npc_veylaS:'assets/spr-npc_veylaS.webp',npc_veylaU:'assets/spr-npc_veylaU.webp',vaelthorneS:'assets/god-v127-vaelthorne-side.webp',vaelthorneU:'assets/god-v127-vaelthorne-back.webp',aeralisS:'assets/god-v127-aeralis-side.webp',aeralisU:'assets/god-v127-aeralis-back.webp',goldricS:'assets/god-v127-goldric-side.webp',goldricU:'assets/god-v127-goldric-back.webp',aurelithS:'assets/god-v127-aurelith-side.webp',aurelithU:'assets/god-v127-aurelith-back.webp',durnokS:'assets/god-v127-durnok-side.webp',durnokU:'assets/god-v127-durnok-back.webp',kazerathS:'assets/god-v142-kazerath-side.webp',kazerathU:'assets/god-v142-kazerath-back.webp',ondrelleS:'assets/ondrelle-v126-side.webp',ondrelleU:'assets/ondrelle-v126-back.webp',ondrelleSheetD:'assets/ondrelle-v126-down.webp',ondrelleSheetS:'assets/ondrelle-v126-side-sheet.webp',ondrelleSheetU:'assets/ondrelle-v126-up.webp',marivelleS:'assets/god-v127-marivelle-side.webp',marivelleU:'assets/god-v127-marivelle-back.webp',thaloruneS:'assets/god-v127-thalorune-side.webp',thaloruneU:'assets/god-v127-thalorune-back.webp',ignivarS:'assets/god-v127-ignivar-side.webp',ignivarU:'assets/god-v127-ignivar-back.webp',vharosS:'assets/god-v127-vharos-side.webp',vharosU:'assets/god-v127-vharos-back.webp',vexmoraS:'assets/god-v127-vexmora-side.webp',vexmoraU:'assets/god-v127-vexmora-back.webp',aevarisS:'assets/god-v127-aevaris-side.webp',aevarisU:'assets/god-v127-aevaris-back.webp',noctheliaS:'assets/god-v127-nocthelia-side.webp',noctheliaU:'assets/god-v127-nocthelia-back.webp',sylvaruneS:'assets/god-v127-sylvarune-side.webp',sylvaruneU:'assets/god-v127-sylvarune-back.webp',caelivornS:'assets/god-v127-caelivorn-side.webp',caelivornU:'assets/god-v127-caelivorn-back.webp',vorathielS:'assets/god-v127-vorathiel-side.webp',vorathielU:'assets/god-v127-vorathiel-back.webp',mon_sylkin:'assets/spr-mon_sylkin.webp',mon_varghul:'assets/spr-mon_varghul.webp',mon_lumivane:'assets/spr-mon_lumivane.webp',mon_durnkin:'assets/spr-mon_durnkin.webp',mon_shardling:'assets/spr-mon_shardling.webp',mon_galewing:'assets/spr-mon_galewing.webp',mon_ondrin:'assets/spr-mon_ondrin.webp',mon_reedwarden:'assets/spr-mon_reedwarden.webp',mon_virellune:'assets/spr-mon_virellune.webp',mon_emberkin:'assets/spr-mon_emberkin.webp',mon_ashwraith:'assets/spr-mon_ashwraith.webp',mon_magmavor:'assets/spr-mon_magmavor.webp',mon_goldkin:'assets/spr-mon_goldkin.webp',mon_dawnling:'assets/spr-mon_dawnling.webp',mon_zephyrin:'assets/spr-mon_zephyrin.webp',mon_coralkin:'assets/spr-mon_coralkin.webp',mon_tideclaw:'assets/spr-mon_tideclaw.webp',mon_abyssalume:'assets/spr-mon_abyssalume.webp',mon_bonekin:'assets/spr-mon_bonekin.webp',mon_graveshade:'assets/spr-mon_graveshade.webp',mon_mirrormaw:'assets/spr-mon_mirrormaw.webp',mon_tickling:'assets/spr-mon_tickling.webp',mon_glasswing:'assets/spr-mon_glasswing.webp',mon_chronovane:'assets/spr-mon_chronovane.webp',mon_cloudkin:'assets/spr-mon_cloudkin.webp',mon_stormherald:'assets/spr-mon_stormherald.webp',mon_caelivane:'assets/spr-mon_caelivane.webp',mon_sylkinS:'assets/spr-mon_sylkinS.webp',mon_sylkinU:'assets/spr-mon_sylkinU.webp',mon_varghulS:'assets/spr-mon_varghulS.webp',mon_varghulU:'assets/spr-mon_varghulU.webp',mon_lumivaneS:'assets/spr-mon_lumivaneS.webp',mon_lumivaneU:'assets/spr-mon_lumivaneU.webp',mon_durnkinS:'assets/spr-mon_durnkinS.webp',mon_durnkinU:'assets/spr-mon_durnkinU.webp',mon_shardlingS:'assets/spr-mon_shardlingS.webp',mon_shardlingU:'assets/spr-mon_shardlingU.webp',mon_galewingS:'assets/spr-mon_galewingS.webp',mon_galewingU:'assets/spr-mon_galewingU.webp',mon_ondrinS:'assets/spr-mon_ondrinS.webp',mon_ondrinU:'assets/spr-mon_ondrinU.webp',mon_reedwardenS:'assets/spr-mon_reedwardenS.webp',mon_reedwardenU:'assets/spr-mon_reedwardenU.webp',mon_virelluneS:'assets/spr-mon_virelluneS.webp',mon_virelluneU:'assets/spr-mon_virelluneU.webp',mon_emberkinS:'assets/spr-mon_emberkinS.webp',mon_emberkinU:'assets/spr-mon_emberkinU.webp',mon_ashwraithS:'assets/spr-mon_ashwraithS.webp',mon_ashwraithU:'assets/spr-mon_ashwraithU.webp',mon_magmavorS:'assets/spr-mon_magmavorS.webp',mon_magmavorU:'assets/spr-mon_magmavorU.webp',mon_goldkinS:'assets/spr-mon_goldkinS.webp',mon_goldkinU:'assets/spr-mon_goldkinU.webp',mon_dawnlingS:'assets/spr-mon_dawnlingS.webp',mon_dawnlingU:'assets/spr-mon_dawnlingU.webp',mon_zephyrinS:'assets/spr-mon_zephyrinS.webp',mon_zephyrinU:'assets/spr-mon_zephyrinU.webp',mon_coralkinS:'assets/spr-mon_coralkinS.webp',mon_coralkinU:'assets/spr-mon_coralkinU.webp',mon_tideclawS:'assets/spr-mon_tideclawS.webp',mon_tideclawU:'assets/spr-mon_tideclawU.webp',mon_abyssalumeS:'assets/spr-mon_abyssalumeS.webp',mon_abyssalumeU:'assets/spr-mon_abyssalumeU.webp',mon_bonekinS:'assets/spr-mon_bonekinS.webp',mon_bonekinU:'assets/spr-mon_bonekinU.webp',mon_graveshadeS:'assets/spr-mon_graveshadeS.webp',mon_graveshadeU:'assets/spr-mon_graveshadeU.webp',mon_mirrormawS:'assets/spr-mon_mirrormawS.webp',mon_mirrormawU:'assets/spr-mon_mirrormawU.webp',mon_ticklingS:'assets/spr-mon_ticklingS.webp',mon_ticklingU:'assets/spr-mon_ticklingU.webp',mon_glasswingS:'assets/spr-mon_glasswingS.webp',mon_glasswingU:'assets/spr-mon_glasswingU.webp',mon_chronovaneS:'assets/spr-mon_chronovaneS.webp',mon_chronovaneU:'assets/spr-mon_chronovaneU.webp',mon_cloudkinS:'assets/spr-mon_cloudkinS.webp',mon_cloudkinU:'assets/spr-mon_cloudkinU.webp',mon_stormheraldS:'assets/spr-mon_stormheraldS.webp',mon_stormheraldU:'assets/spr-mon_stormheraldU.webp',mon_caelivaneS:'assets/spr-mon_caelivaneS.webp',mon_caelivaneU:'assets/spr-mon_caelivaneU.webp',kaelithraSheetD:'assets/god-v127-kaelithra-sheet-down.webp',kaelithraSheetS:'assets/god-v127-kaelithra-sheet-side.webp',kaelithraSheetU:'assets/god-v127-kaelithra-sheet-up.webp',vaelthorneSheetD:'assets/god-v127-vaelthorne-sheet-down.webp',vaelthorneSheetS:'assets/god-v127-vaelthorne-sheet-side.webp',vaelthorneSheetU:'assets/god-v127-vaelthorne-sheet-up.webp',aeralisSheetD:'assets/god-v127-aeralis-sheet-down.webp',aeralisSheetS:'assets/god-v127-aeralis-sheet-side.webp',aeralisSheetU:'assets/god-v127-aeralis-sheet-up.webp',goldricSheetD:'assets/god-v127-goldric-sheet-down.webp',goldricSheetS:'assets/god-v127-goldric-sheet-side.webp',goldricSheetU:'assets/god-v127-goldric-sheet-up.webp',aurelithSheetD:'assets/god-v127-aurelith-sheet-down.webp',aurelithSheetS:'assets/god-v127-aurelith-sheet-side.webp',aurelithSheetU:'assets/god-v127-aurelith-sheet-up.webp',durnokSheetD:'assets/god-v127-durnok-sheet-down.webp',durnokSheetS:'assets/god-v127-durnok-sheet-side.webp',durnokSheetU:'assets/god-v127-durnok-sheet-up.webp',kazerathSheetD:'assets/god-v142-kazerath-sheet-down.webp',kazerathSheetS:'assets/god-v142-kazerath-sheet-side.webp',kazerathSheetU:'assets/god-v142-kazerath-sheet-up.webp',marivelleSheetD:'assets/god-v127-marivelle-sheet-down.webp',marivelleSheetS:'assets/god-v127-marivelle-sheet-side.webp',marivelleSheetU:'assets/god-v127-marivelle-sheet-up.webp',thaloruneSheetD:'assets/god-v127-thalorune-sheet-down.webp',thaloruneSheetS:'assets/god-v127-thalorune-sheet-side.webp',thaloruneSheetU:'assets/god-v127-thalorune-sheet-up.webp',ignivarSheetD:'assets/god-v127-ignivar-sheet-down.webp',ignivarSheetS:'assets/god-v127-ignivar-sheet-side.webp',ignivarSheetU:'assets/god-v127-ignivar-sheet-up.webp',vharosSheetD:'assets/god-v127-vharos-sheet-down.webp',vharosSheetS:'assets/god-v127-vharos-sheet-side.webp',vharosSheetU:'assets/god-v127-vharos-sheet-up.webp',vexmoraSheetD:'assets/god-v127-vexmora-sheet-down.webp',vexmoraSheetS:'assets/god-v127-vexmora-sheet-side.webp',vexmoraSheetU:'assets/god-v127-vexmora-sheet-up.webp',aevarisSheetD:'assets/god-v127-aevaris-sheet-down.webp',aevarisSheetS:'assets/god-v127-aevaris-sheet-side.webp',aevarisSheetU:'assets/god-v127-aevaris-sheet-up.webp',noctheliaSheetD:'assets/god-v127-nocthelia-sheet-down.webp',noctheliaSheetS:'assets/god-v127-nocthelia-sheet-side.webp',noctheliaSheetU:'assets/god-v127-nocthelia-sheet-up.webp',sylvaruneSheetD:'assets/god-v127-sylvarune-sheet-down.webp',sylvaruneSheetS:'assets/god-v127-sylvarune-sheet-side.webp',sylvaruneSheetU:'assets/god-v127-sylvarune-sheet-up.webp',caelivornSheetD:'assets/god-v127-caelivorn-sheet-down.webp',caelivornSheetS:'assets/god-v127-caelivorn-sheet-side.webp',caelivornSheetU:'assets/god-v127-caelivorn-sheet-up.webp',vorathielSheetD:'assets/god-v127-vorathiel-sheet-down.webp',vorathielSheetS:'assets/god-v127-vorathiel-sheet-side.webp',vorathielSheetU:'assets/god-v127-vorathiel-sheet-up.webp',seraphineSheetD:'assets/god-v127-seraphine-sheet-down.webp',seraphineSheetS:'assets/god-v127-seraphine-sheet-side.webp',seraphineSheetU:'assets/god-v127-seraphine-sheet-up.webp',kaelithraS:'assets/god-v127-kaelithra-side.webp',kaelithraU:'assets/god-v127-kaelithra-back.webp',seraphineS:'assets/god-v127-seraphine-side.webp',seraphineU:'assets/god-v127-seraphine-back.webp',vornath:'assets/envoy-v134-vornath-front.webp',vornathS:'assets/envoy-v134-vornath-side.webp',vornathU:'assets/envoy-v134-vornath-back.webp',vornathSheetD:'assets/envoy-v134-vornath-sheet-down.webp',vornathSheetS:'assets/envoy-v134-vornath-sheet-side.webp',vornathSheetU:'assets/envoy-v134-vornath-sheet-up.webp',arbiter:'assets/envoy-v134-arbiter-front.webp',arbiterS:'assets/envoy-v134-arbiter-side.webp',arbiterU:'assets/envoy-v134-arbiter-back.webp',arbiterSheetD:'assets/envoy-v134-arbiter-sheet-down.webp',arbiterSheetS:'assets/envoy-v134-arbiter-sheet-side.webp',arbiterSheetU:'assets/envoy-v134-arbiter-sheet-up.webp',relicIcons:'assets/relic-v246-icons.webp',tileset:'assets/spr-tileset.webp',
@@ -1621,24 +1622,29 @@ function setPaused(on,reason){
   try{_musSetDucked(true)}catch(e){} // v285 audit: duck ambience too
   try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}}
  else{lastInputAt=Date.now();try{_musSetDucked(false);auInit()}catch(e){}}}
-function pauseBtnRects(){return{resume:{x:330,y:214,w:300,h:40},
- music:{x:330,y:258,w:300,h:40},
- sound:{x:330,y:302,w:300,h:40},
- weather:{x:330,y:346,w:300,h:40},
- dmgnum:{x:330,y:390,w:300,h:40}, /* v286 */
- autoult:{x:330,y:434,w:300,h:40}, /* v288 */
- title:{x:330,y:478,w:300,h:42}}}
+function pauseBtnRects(){return{resume:{x:330,y:206,w:300,h:36}, /* v308 compact rows: export/import save added */
+ music:{x:330,y:245,w:300,h:36},
+ sound:{x:330,y:284,w:300,h:36},
+ weather:{x:330,y:323,w:300,h:36},
+ dmgnum:{x:330,y:362,w:300,h:36}, /* v286 */
+ autoult:{x:330,y:401,w:300,h:36}, /* v288 */
+ expsave:{x:330,y:440,w:146,h:36}, /* v308 */
+ impsave:{x:484,y:440,w:146,h:36}, /* v308 */
+ title:{x:330,y:479,w:300,h:38}}}
 function pauseToTitle(){autosave('exit');paused=false;ending=null;screen='title';
  try{_musSetDucked(false);auInit()}catch(e){} // v285 audit: title ambience back
  newGameConfirm=false;showMap=showGods=showParty=false;godDetail=false;
  const s2=readSave();if(s2)saveMeta=s2;lastInputAt=Date.now()}
-function pauseTap(p){const b=pauseBtnRects();
+function pauseTap(p){if(saveVault){saveVaultTap(p);return} /* v308 */
+ const b=pauseBtnRects();
  const inB=r=>p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h;
  if(inB(b.music)){cycleMusicVol();return} // v285 volume cycle
  if(inB(b.sound)){cycleSoundVol();return} // v285 volume cycle
  if(inB(b.weather)){toggleWeather();return}
  if(inB(b.dmgnum)){toggleDmgNum();return} /* v286 */
  if(inB(b.autoult)){toggleAutoUlt();return} /* v288 */
+ if(inB(b.expsave)){openSaveVault('export');return} /* v308 */
+ if(inB(b.impsave)){openSaveVault('import');return} /* v308 */
  if(inB(b.title)){pauseToTitle();return}
  setPaused(false)} // RESUME button or tap anywhere else
 
@@ -1949,13 +1955,18 @@ function drawPauseOverlay(){
 [b.weather,'WEATHER: '+(weatherOn?'ON':'OFF'),'#0369a1','auto'],
 [b.dmgnum,'DAMAGE NUMBERS: '+(dmgNumOn?'ON':'OFF'),'#9d174d','skill'], /* v286 */
 [b.autoult,'AUTO ULTIMATE: '+(autoUlt?'ON':'OFF'),'#92400e','skill'], /* v288 */
+[b.expsave,'EXPORT SAVE','#065f46','return'], /* v308 */
+[b.impsave,'IMPORT SAVE','#7c2d12','play'], /* v308 */
 [b.title,'SAVE & TITLE','#334155','return']]){
   const bg2=ctx.createLinearGradient(r.x,r.y,r.x,r.y+r.h);bg2.addColorStop(0,c1);bg2.addColorStop(1,'#160b38');
   ctx.fillStyle=bg2;ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,16);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.roundRect(r.x+3,r.y+3,r.w-6,r.h*.42,13);ctx.fill();
   ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,16);ctx.stroke();
-  uiDiamond(r.x+20,r.y+r.h/2,5,'#a855f7');uiDiamond(r.x+r.w-20,r.y+r.h/2,5,'#a855f7');
-   ctx.font='bold 21px Georgia';drawIcon(icn,Math.max(r.x+34,480-ctx.measureText(label).width/2-34),r.y+28,38);ctx.fillStyle='#fff';ctx.fillText(label,494,r.y+36)}
+  if(r.w>=200){uiDiamond(r.x+20,r.y+r.h/2,5,'#a855f7');uiDiamond(r.x+r.w-20,r.y+r.h/2,5,'#a855f7')} /* v308 no diamonds on half rows */
+   ctx.font='bold '+(r.w<200?15:19)+'px Georgia';const _cx=r.x+r.w/2; /* v308 half-width export/import rows */
+   if(r.w>=200)drawIcon(icn,Math.max(r.x+34,_cx-ctx.measureText(label).width/2-34),r.y+r.h/2,34);
+   ctx.fillStyle='#fff';ctx.fillText(label,_cx+(r.w>=200?14:0),r.y+r.h/2+7)}
+ if(saveVault)drawSaveVault(); /* v308 panel over pause */
  ctx.restore()}
 addEventListener('pointerdown',()=>{lastInputAt=Date.now()},true);
 addEventListener('touchstart',()=>{lastInputAt=Date.now()},{capture:true,passive:true});
@@ -14091,7 +14102,7 @@ function makeBoss(id,name,hp,x,y,color,weak){const cfg=GODS[id];
  return b}
 function serializeSave(){const byArea={};
  for(const a in bossByArea){const bs=bossSave(bossByArea[a]);if(bs)byArea[a]=bs}
- return{v:1,build:136,camMode,savedAt:Date.now(),heroId:hero.id,ngPlus,endingSeen:!!endingSeen,endingChoice,playTime, // BUILD v106
+ return{v:1,build:308,camMode,savedAt:Date.now(),heroId:hero.id,ngPlus,endingSeen:!!endingSeen,endingChoice,playTime, // BUILD v106
   heroStats:Object.fromEntries(HEROES.map(h=>[h.id,{hp:h.hp,dmg:h.dmg}])),
   stage,area,faceDir,
   player:{x:Math.round(P.x),y:Math.round(P.y),hp:Math.round(P.hp),
@@ -14136,6 +14147,205 @@ function readSave(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return 
   if(!HEROES.some(h=>h.id===s.heroId))return null;
   if(!REGIONS[s.area])s.area='eldermere';
   return s}catch(e){return null}}
+// ===== BUILD v308: SAVE VAULT (export / import) =====
+// gamedev-craft recovery: the autosave lived only in localStorage, so a
+// cleared browser cache erased the whole hunt. EXPORT downloads a .json
+// file and/or copies a paste-able code; IMPORT accepts either, validates
+// + checksums it, shows a summary, and only overwrites after an explicit
+// confirm — the current save is backed up first (RESTORE BACKUP in the
+// import panel brings it back). Invalid data never touches the save.
+const SAVE_BACKUP_KEY='godhunter_autosave_backup_v1';
+let saveVault=null; // {mode,msg,pending,summary}
+function _saveChecksum(str){let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
+function _b64urlEnc(str){return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function _b64urlDec(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';return decodeURIComponent(escape(atob(str)))}
+function exportSaveData(){autosave('export');const save=serializeSave();const json=JSON.stringify(save);
+ const code='GODHUNTER-SAVE.'+_b64urlEnc(json)+'.'+_saveChecksum(json);
+ const fileText=JSON.stringify({format:'godhunter-save',build:308,exportedAt:new Date().toISOString(),checksum:_saveChecksum(json),save},null,1);
+ return{save,code,fileText,summary:saveSummary(save)}}
+function saveSummary(s){const h=HEROES.find(x=>x.id===s.heroId);
+ const sealedN=MAP_DEFS.filter(d=>s.sealed&&s.sealed[d[1]]).length;
+ return{hero:h?h.name:String(s.heroId),lv:Math.round(_num(s.rpg&&s.rpg.lv,1)),sealed:sealedN,
+  area:(REGIONS[s.area]&&REGIONS[s.area].name)||s.area,ngPlus:Math.round(_num(s.ngPlus,0)),
+  savedAt:s.savedAt?saveTimeText(s.savedAt):'unknown time',
+  guards:Array.isArray(s.captured)?s.captured.length:0}}
+function validateSaveObject(s){ // returns {ok,save|error}; never mutates input
+ if(!s||typeof s!=='object'||Array.isArray(s))return{ok:false,error:'Not a GODHUNTER save.'};
+ if(s.v!==1)return{ok:false,error:'Unknown save version ('+String(s.v)+').'};
+ if(!HEROES.some(h=>h.id===s.heroId))return{ok:false,error:'Unknown hunter in save.'};
+ if(!s.player||typeof s.player!=='object')return{ok:false,error:'Save is missing the hunter.'};
+ if(!s.rpg||typeof s.rpg!=='object')return{ok:false,error:'Save is missing progress.'};
+ if(s.sealed!==undefined&&(typeof s.sealed!=='object'||s.sealed===null||Array.isArray(s.sealed)))return{ok:false,error:'Save seal data is damaged.'};
+ if(s.captured!==undefined&&!Array.isArray(s.captured))return{ok:false,error:'Save guard data is damaged.'};
+ const copy=JSON.parse(JSON.stringify(s)); // detach from caller
+ if(!REGIONS[copy.area])copy.area='eldermere';
+ return{ok:true,save:copy,summary:saveSummary(copy)}}
+function parseSaveText(text){ // file .json, wrapper, raw save, or GODHUNTER-SAVE code
+ try{
+  if(typeof text!=='string')return{ok:false,error:'Nothing to import.'};
+  text=text.trim();
+  if(!text)return{ok:false,error:'Nothing to import.'};
+  if(text.length>3000000)return{ok:false,error:'That file is too large to be a save.'};
+  if(text.startsWith('GODHUNTER-SAVE.')){
+   const parts=text.split('.');
+   if(parts.length!==3)return{ok:false,error:'Save code is incomplete — copy the whole code.'};
+   let json;try{json=_b64urlDec(parts[1])}catch(e){return{ok:false,error:'Save code is damaged.'}}
+   if(_saveChecksum(json)!==parts[2].toLowerCase())return{ok:false,error:'Save code checksum failed — it was cut off or changed.'};
+   return validateSaveObject(JSON.parse(json))}
+  const obj=JSON.parse(text);
+  if(obj&&obj.format==='godhunter-save'){
+   if(!obj.save)return{ok:false,error:'Export file has no save inside.'};
+   if(obj.checksum&&_saveChecksum(JSON.stringify(obj.save))!==String(obj.checksum).toLowerCase())
+    return{ok:false,error:'Export file checksum failed — the file is damaged.'};
+   return validateSaveObject(obj.save)}
+  return validateSaveObject(obj);
+ }catch(e){return{ok:false,error:'Could not read that save ('+e.message+').'}}}
+function applyImportedSave(save){ // backup current first; rollback on failure
+ let backupRaw=null;try{backupRaw=localStorage.getItem(SAVE_KEY)}catch(e){}
+ try{
+  if(backupRaw)localStorage.setItem(SAVE_BACKUP_KEY,backupRaw); // v308 recovery point
+  localStorage.setItem(SAVE_KEY,JSON.stringify(save));
+  saveMeta=save;
+  if(!continueGame())throw new Error('save did not load');
+  return{ok:true,backedUp:!!backupRaw};
+ }catch(e){
+  try{if(backupRaw){localStorage.setItem(SAVE_KEY,backupRaw);saveMeta=readSave();continueGame()}}catch(_){}
+  return{ok:false,error:e.message}}}
+function openSaveVault(mode){saveVault={mode,msg:'',pending:null,summary:null};sfx('ui')}
+function closeSaveVault(){saveVault=null;_removePasteBox308();sfx('ui')}
+function saveVaultBtns(){const v=saveVault;if(!v)return{};
+ const b={back:{x:390,y:492,w:180,h:40}};
+ if(v.mode==='export'){b.download={x:300,y:330,w:360,h:46};b.copy={x:300,y:388,w:360,h:46}}
+ else if(v.pending){b.overwrite={x:300,y:388,w:360,h:46};b.cancel={x:300,y:444,w:360,h:40};b.back=null}
+ else{b.file={x:300,y:300,w:360,h:46};b.paste={x:300,y:358,w:360,h:46};
+  let hasBackup=false;try{hasBackup=!!localStorage.getItem(SAVE_BACKUP_KEY)}catch(e){}
+  if(hasBackup)b.restore={x:300,y:416,w:360,h:40}}
+ return b}
+function _vaultBtn(r,label,c1){const g=ctx.createLinearGradient(r.x,r.y,r.x,r.y+r.h);
+ g.addColorStop(0,c1);g.addColorStop(1,'#160b38');ctx.fillStyle=g;
+ ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,14);ctx.fill();
+ ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,14);ctx.stroke();
+ ctx.fillStyle='#fff';ctx.font='bold 19px Georgia';ctx.textAlign='center';
+ ctx.fillText(label,r.x+r.w/2,r.y+r.h/2+7)}
+function drawSaveVault(){const v=saveVault;if(!v)return;
+ ctx.fillStyle='rgba(5,2,14,.9)';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH); /* v308 vault opaque over pause */
+ uiPanel(190,54,580,492,'#f59e0b');
+ ctx.save();ctx.textAlign='center';
+ ctx.fillStyle='#fde68a';ctx.font='bold 34px Georgia';
+ ctx.fillText(v.mode==='export'?'EXPORT SAVE':'IMPORT SAVE',480,112);
+ ctx.fillStyle='#e9d5ff';ctx.font='16px Georgia';
+ const cur=saveSummary(serializeSave());
+ if(v.mode==='export'){
+  ctx.fillText('Back up this hunt outside the browser.',480,146);
+  ctx.fillText('Clearing browser data will no longer erase it.',480,170);
+  ctx.fillStyle='#fff';ctx.font='bold 20px Georgia';
+  ctx.fillText(cur.hero+'  ·  Lv.'+cur.lv+'  ·  '+cur.sealed+'/18 gods sealed',480,222);
+  ctx.fillStyle='#c4b5fd';ctx.font='15px Georgia';
+  ctx.fillText(cur.area+'  ·  '+cur.guards+' guards'+(cur.ngPlus?'  ·  NG+'+cur.ngPlus:''),480,250);
+  ctx.fillText('Download the file, or copy the code somewhere safe.',480,292);
+ }else if(v.pending){
+  const s=v.summary;
+  ctx.fillText('This save will REPLACE your current hunt:',480,146);
+  ctx.fillStyle='#fff';ctx.font='bold 20px Georgia';
+  ctx.fillText(s.hero+'  ·  Lv.'+s.lv+'  ·  '+s.sealed+'/18 gods sealed',480,196);
+  ctx.fillStyle='#c4b5fd';ctx.font='15px Georgia';
+  ctx.fillText(s.area+'  ·  '+s.guards+' guards'+(s.ngPlus?'  ·  NG+'+s.ngPlus:'')+'  ·  saved '+s.savedAt,480,224);
+  ctx.fillStyle='#fca5a5';ctx.font='16px Georgia';
+  ctx.fillText('Current: '+cur.hero+' Lv.'+cur.lv+', '+cur.sealed+'/18 sealed.',480,272);
+  ctx.fillText('It is backed up first — RESTORE BACKUP can undo this.',480,298);
+  ctx.fillText('Tap OVERWRITE only if you are sure.',480,340);
+ }else{
+  ctx.fillText('Bring back a hunt from an export file or code.',480,146);
+  ctx.fillText('Nothing changes until you confirm the overwrite.',480,170);
+  ctx.fillStyle='#c4b5fd';ctx.font='15px Georgia';
+  ctx.fillText('Current: '+cur.hero+'  ·  Lv.'+cur.lv+'  ·  '+cur.sealed+'/18 gods sealed',480,214);
+  ctx.fillText('Your current save is backed up before any import.',480,240);
+ }
+ if(v.msg){ctx.fillStyle=v.msgOk?'#86efac':'#fca5a5';ctx.font='bold 15px Georgia';
+  const msgY=v.pending?366:(v.mode==='export'?456:472); /* v308 clear of buttons */
+  const words=v.msg.split(' ');let line='',yy=0;
+  for(const w of words){if((line+' '+w).length>58){ctx.fillText(line,480,msgY+yy);yy+=19;line=w}else line=line?line+' '+w:w}
+  if(line)ctx.fillText(line,480,msgY+yy)}
+ const b=saveVaultBtns();
+ if(b.download)_vaultBtn(b.download,'DOWNLOAD SAVE FILE','#065f46');
+ if(b.copy)_vaultBtn(b.copy,'COPY SAVE CODE','#155e75');
+ if(b.file)_vaultBtn(b.file,'CHOOSE EXPORT FILE','#7c2d12');
+ if(b.paste)_vaultBtn(b.paste,'PASTE SAVE CODE','#155e75');
+ if(b.restore)_vaultBtn(b.restore,'RESTORE BACKUP','#334155');
+ if(b.overwrite)_vaultBtn(b.overwrite,'OVERWRITE MY SAVE','#991b1b');
+ if(b.cancel)_vaultBtn(b.cancel,'CANCEL — KEEP CURRENT','#334155');
+ if(b.back)_vaultBtn(b.back,'BACK','#334155');
+ ctx.restore()}
+function _downloadText308(name,text){try{
+ const blob=new Blob([text],{type:'application/json'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),4000);return true}catch(e){return false}}
+function _copyText308(text,done){const fallback=()=>{try{
+  const ta=document.createElement('textarea');ta.value=text;
+  ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
+  ta.select();const ok=document.execCommand('copy');ta.remove();done(!!ok)}catch(e){done(false)}};
+ try{if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(text).then(()=>done(true),fallback);else fallback()}
+ catch(e){fallback()}}
+function _removePasteBox308(){try{const el=document.getElementById('gh-paste308');if(el)el.remove()}catch(e){}}
+function _openPasteBox308(){_removePasteBox308();
+ const wrap=document.createElement('div');wrap.id='gh-paste308';
+ wrap.style.cssText='position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:rgba(5,2,14,.72)';
+ const box=document.createElement('div');
+ box.style.cssText='width:min(92vw,560px);background:rgba(22,12,48,.97);border:2px solid #f59e0b;border-radius:18px;padding:18px;color:#fff;font-family:Georgia,serif;text-align:center';
+ const h=document.createElement('div');h.textContent='PASTE SAVE CODE';
+ h.style.cssText='font-size:24px;font-weight:bold;color:#fde68a;margin-bottom:10px';
+ const ta=document.createElement('textarea');ta.rows=7;
+ ta.placeholder='Paste the whole GODHUNTER-SAVE code here';
+ ta.style.cssText='width:100%;box-sizing:border-box;border-radius:10px;padding:10px;font-size:14px';
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;margin-top:12px';
+ const mk=(label,bg,fn)=>{const btn=document.createElement('button');btn.textContent=label;
+  btn.style.cssText='flex:1;padding:13px;border-radius:12px;border:2px solid #fbbf24;background:'+bg+';color:#fff;font:bold 16px Georgia;cursor:pointer';
+  btn.onclick=fn;row.appendChild(btn);return btn};
+ mk('CHECK CODE','#155e75',()=>{const r=parseSaveText(ta.value);_removePasteBox308();
+  if(!saveVault)openSaveVault('import');
+  if(r.ok){saveVault.pending=r.save;saveVault.summary=r.summary;saveVault.msg='Code looks good — confirm below.';saveVault.msgOk=true}
+  else{saveVault.pending=null;saveVault.msg=r.error;saveVault.msgOk=false}});
+ mk('CANCEL','#334155',()=>_removePasteBox308());
+ box.appendChild(h);box.appendChild(ta);box.appendChild(row);wrap.appendChild(box);
+ document.body.appendChild(wrap);setTimeout(()=>ta.focus(),50)}
+function _openFilePicker308(){try{
+ const inp=document.createElement('input');inp.type='file';
+ inp.accept='.json,.txt,application/json,text/plain';inp.style.display='none';
+ inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;
+  if(f.size>3000000){if(saveVault){saveVault.msg='That file is too large to be a save.';saveVault.msgOk=false}return}
+  f.text().then(text=>{const r=parseSaveText(text);if(!saveVault)openSaveVault('import');
+   if(r.ok){saveVault.pending=r.save;saveVault.summary=r.summary;saveVault.msg='File looks good — confirm below.';saveVault.msgOk=true}
+   else{saveVault.pending=null;saveVault.msg=r.error;saveVault.msgOk=false}},
+  ()=>{if(saveVault){saveVault.msg='Could not read that file.';saveVault.msgOk=false}})};
+ document.body.appendChild(inp);inp.click()}catch(e){
+  if(saveVault){saveVault.msg='File picker is not available here — paste the code instead.';saveVault.msgOk=false}}}
+function saveVaultTap(p){const v=saveVault;if(!v)return;const b=saveVaultBtns();
+ const inB=r=>r&&p.x>r.x&&p.x<r.x+r.w&&p.y>r.y&&p.y<r.y+r.h;
+ if(inB(b.back)||inB(b.cancel)){closeSaveVault();return}
+ if(inB(b.download)){const d=exportSaveData();
+  const stamp=new Date().toISOString().slice(0,10);
+  const ok=_downloadText308('godhunter-save-'+stamp+'.json',d.fileText);
+  v.msg=ok?'Save file downloaded. Keep it somewhere safe.':'Download was blocked — copy the code instead.';
+  v.msgOk=ok;sfx('ui');return}
+ if(inB(b.copy)){const d=exportSaveData();
+  _copyText308(d.code,ok=>{if(saveVault){saveVault.msg=ok?'Save code copied — paste it somewhere safe.':'Copy was blocked by the browser.';saveVault.msgOk=ok}});
+  v.msg='Copying…';v.msgOk=true;sfx('ui');return}
+ if(inB(b.file)){_openFilePicker308();sfx('ui');return}
+ if(inB(b.paste)){_openPasteBox308();sfx('ui');return}
+ if(inB(b.restore)){let raw=null;try{raw=localStorage.getItem(SAVE_BACKUP_KEY)}catch(e){}
+  const r=parseSaveText(raw||'');
+  if(r.ok){v.pending=r.save;v.summary=r.summary;v.msg='Backup found — confirm below to restore it.';v.msgOk=true}
+  else{v.msg='Backup is damaged and cannot be restored.';v.msgOk=false}
+  sfx('ui');return}
+ if(inB(b.overwrite)&&v.pending){const r=applyImportedSave(v.pending);
+  if(r.ok){saveVault=null;_removePasteBox308();paused=false;pauseReason='';
+   try{_musSetDucked(false);auInit()}catch(e){}
+   say('Save imported — welcome back, '+hero.name+'! '+(r.backedUp?'Your old save is in RESTORE BACKUP.':''),420);sfx('seal')}
+  else{v.msg='Import failed, current save kept: '+r.error;v.msgOk=false}
+  return}}
+
 saveMeta=readSave();
 // BUILD v173: warm the world behind the title screen — the saved
 // hero's frames + saved map's characters (or Havenreach for a new
@@ -14346,6 +14556,7 @@ addEventListener('keydown',e=>{if(window._renaming)return;
   if(kk2==='u')toggleMusic(); // v264
   else if(kk2==='n')toggleSound(); // v275
   else if(kk2==='t')pauseToTitle();
+  else if(saveVault&&(kk2==='escape'||kk2==='p'))closeSaveVault(); /* v308 */
   else if(['escape','enter',' ','p'].includes(kk2))setPaused(false);
   e.preventDefault();return} // BUILD v107
  auInit();keys[e.key.toLowerCase()]=true;
@@ -18524,7 +18735,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v307 — CHIBI CELLS',480,592);
+ ctx.fillText('BUILD v308 — SAVE VAULT',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -18575,7 +18786,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v307 — CHIBI CELLS');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v308 — SAVE VAULT');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -18917,12 +19128,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v307 — CHIBI CELLS · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v308 — SAVE VAULT · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v307 — CHIBI CELLS · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v308 — SAVE VAULT · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
