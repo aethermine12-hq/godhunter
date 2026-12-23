@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v314</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v315</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -61,6 +61,9 @@ addEventListener('resize',fit);addEventListener('orientationchange',fit);applyQu
 // with no explanation. A DOM prompt (never rotated) asks for landscape;
 // tapping it tries fullscreen+lock, the button plays rotated anyway.
 let _rotateDismissed=false,_rotateEl=null;
+function _isPortrait315(){const vv=window.visualViewport;
+ const w=vv&&vv.width?vv.width:innerWidth,h=vv&&vv.height?vv.height:innerHeight;
+ return h>w}
 function _rotatePrompt(){
  if(!_rotateEl){const d=document.createElement('div');d.id='rotatePrompt';
   d.style.cssText='position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(9,4,28,.88);font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box';
@@ -70,11 +73,34 @@ function _rotatePrompt(){
    +'<div style="font-size:16px;color:#e9d5ff;line-height:1.45">GODHUNTER plays in landscape.<br>Turn your phone sideways for the full view.</div>'
    +'<button id="rotatePlay" style="margin-top:20px;font:inherit;font-size:16px;font-weight:bold;color:#fff;background:linear-gradient(180deg,#9333ea,#4c1d95);border:2px solid #fbbf24;border-radius:14px;padding:12px 22px">Play rotated anyway</button></div>';
   document.body.appendChild(d);_rotateEl=d;
-  d.addEventListener('click',e=>{tryLandscapeLock();
+  d.addEventListener('click',e=>{lockTried=false;tryLandscapeLock();_rotateCheck315();
    if(e.target&&e.target.id==='rotatePlay'){_rotateDismissed=true;_rotatePrompt()}})}
- _rotateEl.style.display=(fitRotated&&!_rotateDismissed)?'flex':'none'}
-addEventListener('resize',_rotatePrompt);addEventListener('orientationchange',_rotatePrompt);
-setTimeout(_rotatePrompt,60);
+ // v315: judge portrait from the LIVE viewport, never the cached
+ // fitRotated flag. On phones orientationchange can fire before
+ // innerWidth/innerHeight swap (and some browsers fire no resize at
+ // all after a fullscreen landscape lock), so the old check left the
+ // prompt stuck over an already-landscape game (Harper). If the live
+ // viewport disagrees with the canvas fit, re-fit first.
+ const portrait=_isPortrait315();
+ if(portrait!==fitRotated)fit();
+ _rotateEl.style.display=(portrait&&!_rotateDismissed)?'flex':'none'}
+function _rotateCheck315(){_rotatePrompt();
+ // re-check while the rotation animation / fullscreen transition
+ // settles and the viewport dimensions catch up
+ [60,180,400,800].forEach(ms=>setTimeout(_rotatePrompt,ms))}
+addEventListener('resize',_rotateCheck315);
+addEventListener('orientationchange',_rotateCheck315);
+addEventListener('fullscreenchange',_rotateCheck315);
+try{window.visualViewport&&visualViewport.addEventListener('resize',_rotateCheck315)}catch(_){}
+try{window.screen.orientation&&window.screen.orientation.addEventListener&&window.screen.orientation.addEventListener('change',_rotateCheck315)}catch(_){}
+try{const _mq=matchMedia('(orientation: portrait)');
+ if(_mq.addEventListener)_mq.addEventListener('change',_rotateCheck315);
+ else if(_mq.addListener)_mq.addListener(_rotateCheck315)}catch(_){}
+// last-resort poll: even if every event is swallowed, the prompt
+// hides itself within half a second of the phone reaching landscape
+// (and returns in portrait unless dismissed for the session)
+setInterval(_rotatePrompt,500);
+setTimeout(_rotateCheck315,60);
 // BUILD v138 HUD EDGE ANCHOR (Harper: tombol melenceng tidak pas di pinggir
 // layar): on wide phones viewW grows past 960 but the HUD was hard-coded
 // to the centred 960x600 box, so every button floated ~190 units in from
@@ -103,10 +129,10 @@ function hudGeom(){const ox=(viewW-960)/2,oy=(viewH-600)/2,sc=Math.max(.2,fitSca
   temple:[L+330,T+40],party:[L+410,T+40],town:[L+490,T+40],
   camera:[L+570,T+40],bag:[L+650,T+40], // v252 clear of hero profile frame
   mini:[R-132,T+16],quest:[R-264,T+122]}}
-function tryLandscapeLock(){if(lockTried||innerHeight<=innerWidth)return;lockTried=true;
+function tryLandscapeLock(){if(lockTried||!_isPortrait315())return;lockTried=true;
  try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
-  if(p&&p.then)p.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{});
-  else if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}
+  if(p&&p.then)p.then(()=>{try{window.screen.orientation&&window.screen.orientation.lock&&window.screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{});
+  else if(window.screen.orientation&&window.screen.orientation.lock)window.screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}
 // GitHub Pages build: sprites ship as base64 text chunks (assets-js/*.js),
 // fetched lazily per sprite (same lazy pattern as the .webp build) and
 // decoded to blob URLs. Keeps every pushed file UTF-8 text.
@@ -18347,7 +18373,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v314 — DEMO + READABLE HUD',480,592);
+ ctx.fillText('BUILD v315 — ROTATE PROMPT FIX',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -18398,7 +18424,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v314 — DEMO + READABLE HUD');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v315 — ROTATE PROMPT FIX');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -18742,14 +18768,14 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.demo.x,b.demo.y,b.demo.w,b.demo.h,'#f59e0b',false); // v314 demo boss
    ctx.fillStyle='#fde68a';ctx.font='bold 18px Georgia';ctx.fillText('▶ DEMO BOSS',b.demo.x+b.demo.w/2,b.demo.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v314 — DEMO + READABLE HUD · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v315 — ROTATE PROMPT FIX · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,462);
   {const b=titleBtns();uiCard(b.demo.x-58,486,b.demo.w+116,44,'#f59e0b',false); // v314
    ctx.fillStyle='#fde68a';ctx.font='bold 19px Georgia';ctx.fillText('▶ DEMO BOSS — straight to the fight',480,515)}
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v314 — DEMO + READABLE HUD · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v315 — ROTATE PROMPT FIX · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
