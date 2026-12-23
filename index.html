@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v319</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v320</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -31,6 +31,41 @@ let fitScale=1,fitRotated=false,lockTried=false,viewW=960,viewH=600;
 // severest level, and even that is far sharper than v124's phone mode.
 const Q={level:0,render:1,fxMul:1};
 function applyQuality(){Q.fxMul=[1,.6,.35][Q.level];fit()}
+// BUILD v320 ACCESSIBILITY: REDUCED MOTION + TEXT SIZE in PAUSE, persisted
+// like weather/damage-numbers. Reduced motion defaults to the OS/browser
+// prefers-reduced-motion setting until the player chooses in PAUSE; it
+// calms camera shake, screen flash, weather density, particle counts and
+// perfect-dodge slow-motion/hitstop. Text size LARGE scales small canvas
+// text (HUD/menus/labels) up; big titles keep their size so panels hold.
+let reducedMotion=false;
+try{const _rm=localStorage.getItem('godhunter-reduced-motion');
+ if(_rm!==null)reducedMotion=_rm==='1';
+ else if(typeof matchMedia==='function')reducedMotion=!!matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+let textLarge=false;
+try{textLarge=localStorage.getItem('godhunter-text-size')==='large'}catch(e){}
+function toggleReducedMotion(){reducedMotion=!reducedMotion;
+ try{localStorage.setItem('godhunter-reduced-motion',reducedMotion?'1':'0')}catch(e){}
+ if(reducedMotion){try{shake=0;flashT=0;slowmoT=0;parryFlashT=0;hitstop=0}catch(e){}}
+ say('Reduced motion '+(reducedMotion?'ON — calmer shake, flash, weather and particles':'OFF')+' — toggle in PAUSE menu',260)}
+function toggleTextSize(){textLarge=!textLarge;
+ try{localStorage.setItem('godhunter-text-size',textLarge?'large':'normal')}catch(e){}
+ say('Text size '+(textLarge?'LARGE':'NORMAL')+' — toggle in PAUSE menu',220)}
+// v320 text scaling: wrap the main canvas text calls so every small font
+// grows together and measureText agrees (shrink-to-fit loops stay honest).
+// Cache-bake contexts are separate canvases and stay unscaled.
+(function(){const _ft=ctx.fillText.bind(ctx),_st=ctx.strokeText.bind(ctx),_mt=ctx.measureText.bind(ctx);
+ const scaledFont=()=>{if(!textLarge)return null;
+  const m=/(\d+(?:\.\d+)?)px/.exec(ctx.font||'');if(!m)return null;
+  const sz=parseFloat(m[1]);if(sz>22)return null;
+  const f=sz<=13?1.20:sz<=17?1.15:1.10;
+  return ctx.font.replace(m[0],(sz*f).toFixed(1)+'px')};
+ const wrap=fn=>(t,x,y,mw)=>{const sf=scaledFont();
+  if(!sf)return mw===undefined?fn(t,x,y):fn(t,x,y,mw);
+  const of=ctx.font;ctx.font=sf;
+  try{return mw===undefined?fn(t,x,y):fn(t,x,y,mw)}finally{ctx.font=of}};
+ ctx.fillText=wrap(_ft);ctx.strokeText=wrap(_st);
+ ctx.measureText=t=>{const sf=scaledFont();if(!sf)return _mt(t);
+  const of=ctx.font;ctx.font=sf;try{return _mt(t)}finally{ctx.font=of}}})();
 let _qFrames=0,_qGood=0;
 function adaptQuality(){if(screen!=='play')return;
  if(++_qFrames<100)return;_qFrames=0;
@@ -1675,15 +1710,17 @@ function setPaused(on,reason){
   try{_musSetDucked(true)}catch(e){} // v285 audit: duck ambience too
   try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}}
  else{lastInputAt=Date.now();try{_musSetDucked(false);auInit()}catch(e){}}}
-function pauseBtnRects(){return{resume:{x:330,y:206,w:300,h:36}, /* v308 compact rows: export/import save added */
- music:{x:330,y:245,w:300,h:36},
- sound:{x:330,y:284,w:300,h:36},
- weather:{x:330,y:323,w:300,h:36},
- dmgnum:{x:330,y:362,w:300,h:36}, /* v286 */
- autoult:{x:330,y:401,w:300,h:36}, /* v288 */
- expsave:{x:330,y:440,w:146,h:36}, /* v308 */
- impsave:{x:484,y:440,w:146,h:36}, /* v308 */
- title:{x:330,y:479,w:300,h:38}}}
+function pauseBtnRects(){return{resume:{x:330,y:178,w:300,h:30}, /* v320 compact rows: accessibility added */
+ music:{x:330,y:211,w:300,h:30},
+ sound:{x:330,y:244,w:300,h:30},
+ weather:{x:330,y:277,w:300,h:30},
+ dmgnum:{x:330,y:310,w:300,h:30}, /* v286 */
+ autoult:{x:330,y:343,w:300,h:30}, /* v288 */
+ reduced:{x:330,y:376,w:300,h:30}, /* v320 */
+ textsize:{x:330,y:409,w:300,h:30}, /* v320 */
+ expsave:{x:330,y:442,w:146,h:30}, /* v308 */
+ impsave:{x:484,y:442,w:146,h:30}, /* v308 */
+ title:{x:330,y:475,w:300,h:32}}}
 function pauseToTitle(){if(demoMode){exitDemo();return} // v314
  autosave('exit');paused=false;ending=null;screen='title';
  try{_musSetDucked(false);auInit()}catch(e){} // v285 audit: title ambience back
@@ -1697,6 +1734,8 @@ function pauseTap(p){if(saveVault){saveVaultTap(p);return} /* v308 */
  if(inB(b.weather)){toggleWeather();return}
  if(inB(b.dmgnum)){toggleDmgNum();return} /* v286 */
  if(inB(b.autoult)){toggleAutoUlt();return} /* v288 */
+ if(inB(b.reduced)){toggleReducedMotion();return} /* v320 */
+ if(inB(b.textsize)){toggleTextSize();return} /* v320 */
  if(inB(b.expsave)){openSaveVault('export');return} /* v308 */
  if(inB(b.impsave)){openSaveVault('import');return} /* v308 */
  if(inB(b.title)){pauseToTitle();return}
@@ -1995,22 +2034,24 @@ function drawWorldMap(){
 function drawPauseOverlay(){
  uiBackdrop();
  ctx.save();ctx.textAlign='center';
- uiPanel(280,64,400,508,'#a855f7'); /* v288 taller for AUTO ULTIMATE row */
-  drawIcon('pause',356,128,54);ctx.fillStyle='#fde68a';ctx.font='bold 40px Georgia';ctx.fillText('PAUSED',498,142);
- ctx.fillStyle='#e9d5ff';ctx.font='16px Georgia';
+ uiPanel(280,44,400,512,'#a855f7'); /* v320 taller for accessibility rows */
+  drawIcon('pause',362,102,46);ctx.fillStyle='#fde68a';ctx.font='bold 36px Georgia';ctx.fillText('PAUSED',498,116);
+ ctx.fillStyle='#e9d5ff';ctx.font='15px Georgia';
  ctx.fillText(pauseReason==='idle'?'You stepped away — the hunt waited for you.':
   pauseReason==='hidden'?'Welcome back — the hunt waited for you.':
-  'The hunt is paused.',480,172);
- if(demoMode){ctx.fillStyle='#fbbf24';ctx.font='14px Georgia';
-  ctx.fillText('DEMO MODE — your saved hunt is untouched',480,196)}
- else if(pauseSaved){ctx.fillStyle='#86efac';ctx.font='14px Georgia';
-  ctx.fillText('✓ Progress autosaved',480,196)}
+  'The hunt is paused.',480,142);
+ if(demoMode){ctx.fillStyle='#fbbf24';ctx.font='13px Georgia';
+  ctx.fillText('DEMO MODE — your saved hunt is untouched',480,164)}
+ else if(pauseSaved){ctx.fillStyle='#86efac';ctx.font='13px Georgia';
+  ctx.fillText('✓ Progress autosaved',480,164)}
  const b=pauseBtnRects();
   for(const[r,label,c1,icn]of[[b.resume,'RESUME','#7c3aed','play'],[b.music,'MUSIC: '+Math.round(musicVol*100)+'%  [U]','#5b21b6','auto'], // v264
 [b.sound,'SOUND: '+Math.round(soundVol*100)+'%  [N]','#0e7490','skill'], // v275
 [b.weather,'WEATHER: '+(weatherOn?'ON':'OFF'),'#0369a1','auto'],
 [b.dmgnum,'DAMAGE NUMBERS: '+(dmgNumOn?'ON':'OFF'),'#9d174d','skill'], /* v286 */
 [b.autoult,'AUTO ULTIMATE: '+(autoUlt?'ON':'OFF'),'#92400e','skill'], /* v288 */
+[b.reduced,'REDUCED MOTION: '+(reducedMotion?'ON':'OFF'),'#155e75','auto'], /* v320 */
+[b.textsize,'TEXT SIZE: '+(textLarge?'LARGE':'NORMAL'),'#6d28d9','skill'], /* v320 */
 [b.expsave,'EXPORT SAVE','#065f46','return'], /* v308 */
 [b.impsave,'IMPORT SAVE','#7c2d12','play'], /* v308 */
 [b.title,demoMode?'EXIT DEMO':'SAVE & TITLE','#334155','return']]){ // v314
@@ -2019,9 +2060,9 @@ function drawPauseOverlay(){
   ctx.fillStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.roundRect(r.x+3,r.y+3,r.w-6,r.h*.42,13);ctx.fill();
   ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,16);ctx.stroke();
   if(r.w>=200){uiDiamond(r.x+20,r.y+r.h/2,5,'#a855f7');uiDiamond(r.x+r.w-20,r.y+r.h/2,5,'#a855f7')} /* v308 no diamonds on half rows */
-   ctx.font='bold '+(r.w<200?15:19)+'px Georgia';const _cx=r.x+r.w/2; /* v308 half-width export/import rows */
-   if(r.w>=200)drawIcon(icn,Math.max(r.x+34,_cx-ctx.measureText(label).width/2-34),r.y+r.h/2,34);
-   ctx.fillStyle='#fff';ctx.fillText(label,_cx+(r.w>=200?14:0),r.y+r.h/2+7)}
+   ctx.font='bold '+(r.w<200?14:17)+'px Georgia';const _cx=r.x+r.w/2; /* v320 compact rows */
+   if(r.w>=200)drawIcon(icn,Math.max(r.x+32,_cx-ctx.measureText(label).width/2-32),r.y+r.h/2,30);
+   ctx.fillStyle='#fff';ctx.fillText(label,_cx+(r.w>=200?13:0),r.y+r.h/2+6)}
  if(saveVault)drawSaveVault(); /* v308 panel over pause */
  ctx.restore()}
 addEventListener('pointerdown',()=>{lastInputAt=Date.now()},true);
@@ -3673,10 +3714,10 @@ function drawWeather(){const deco=MAP_DECO[area];if(!deco||!weatherOn)return;
  // weather breathes instead of running at one flat rate forever.
  const seedA=[...area].reduce((a,c)=>a+c.charCodeAt(0),0);
  const swell=.62+.38*(.5+.5*Math.sin(time/1500+seedA)); // ~25s breathing
- const gust=Math.max(0,Math.sin(time/700+seedA*2))*.9; // wind fronts
+ const gust=reducedMotion?0:Math.max(0,Math.sin(time/700+seedA*2))*.9; // wind fronts; v320 no gust fronts
  // v283 clarity: weather thins out in heavy fights so impact/hit marks/
  // damage numbers (drawn just before this layer) stay readable.
- const heavy=(boss||sealing||sealCapture||parts.length>110||wildMons.some(m=>m.envoy&&m.hp>0)||wildMons.filter(m=>m.hp>0&&m.aggroT>0).length>=5)?0.45:1; // v305 pack fight thins weather // v284 audit: envoy war + WEAK/capture also thin
+ const heavy=((boss||sealing||sealCapture||parts.length>110||wildMons.some(m=>m.envoy&&m.hp>0)||wildMons.filter(m=>m.hp>0&&m.aggroT>0).length>=5)?0.45:1)*(reducedMotion?.4:1); // v305 pack fight thins weather; v320 reduced motion thins further
  const inten=swell*heavy;
  ctx.save();ctx.translate(0,-(viewH-600)/2);
  ctx.fillStyle=deco[2];ctx.fillRect(-(viewW-960)/2,0,viewW,H2); // lighting tint
@@ -13704,7 +13745,8 @@ function sfx(n){auInit();if(!AC||AC.state!=='running')return; // v275
 // as spectacular for a fraction of the fill cost. Not a test-room limit:
 // the same caps ship in the Godot build.
 const FX_CAP={parts:240,sparks:100,dusts:70,rings:16,bolts:16,clones:16,floats:96}; /* v286 busy damage numbers, pooled */
-function fxPush(arr,item,cap){cap=Math.max(4,Math.round(cap*Q.fxMul)); // v124 adaptive cap
+function fxPush(arr,item,cap){cap=Math.max(4,Math.round(cap*Q.fxMul*(reducedMotion?.5:1))); // v124 adaptive cap; v320 reduced motion halves pools
+ if(reducedMotion&&arr!==rings&&!(item&&item.shape==='boom')&&Math.random()<.55)return; // v320 fewer particles, impact core + rings stay
  if(arr.length>=cap)arr.shift();arr.push(item)}
 function addPart(o){fxPush(parts,o,FX_CAP.parts)}
 function addSpark(o){fxPush(sparks,o,FX_CAP.sparks)}
@@ -15564,7 +15606,7 @@ function drawSealChains(){if(!boss)return;
 // Combo: ATK chain steps deal 1.0x / 1.15x / 1.5x, counter shown,
 // chain resets after ~0.9s without attacking or when hurt.
 let slowmoT=0,parryFlashT=0;
-function perfectDodge(src){if(slowmoT>0)return;slowmoT=42;parryFlashT=26;
+function perfectDodge(src){if(slowmoT>0)return;slowmoT=reducedMotion?12:42;parryFlashT=reducedMotion?10:26; /* v320 */
  P.energy=Math.min(100,(P.energy||0)+25);skillCd=Math.max(0,skillCd-1.5);gainUlt(8,1); // v288
  P.inv=Math.max(P.inv,26);
  float(P.x,P.y-118,'PERFECT DODGE!','#67e8f9',27);
@@ -17179,7 +17221,7 @@ function tryRelicSkill(auto){if(screen!=='play'||paused||sealing||sealCapture)re
  say(auto?'AUTO RELIC — '+r.skill+(hit?' ('+hit+' hit)':'')
   :r.skill+' — '+r.desc+(hit?' ('+hit+' hit)':''),auto?170:300);autosave('relic')}
 // ---- layered FX (shaped, not small floating balls) ----
-function fxCap(){return Math.max(24,Math.round(90*Q.fxMul))}
+function fxCap(){return Math.max(16,Math.round(90*Q.fxMul*(reducedMotion?.5:1)))} /* v320 */
 function fxPushLayer(o){if(fxLayers.length>fxCap())fxLayers.splice(0,fxLayers.length-fxCap());fxLayers.push(o)}
 function fxPillar(x,y,color,h=620,life=70,w=52){fxPushLayer({kind:'pillar',x,y,color,h,life,max:life,w})}
 function fxNova(x,y,color,r=420){fxPushLayer({kind:'nova',x,y,color,r,life:34,max:34});
@@ -17336,7 +17378,7 @@ function drawSkillNames(){for(const f of fxLayers){if(f.kind!=='mhfx'||!f.name)c
   ctx.strokeText(f.name+'!',0,0);ctx.fillStyle='#ffffff';ctx.fillText(f.name+'!',0,0);
   ctx.fillStyle=f.color;ctx.globalAlpha*=.55;ctx.fillText(f.name+'!',0,-2);
   ctx.restore()}ctx.globalAlpha=1}
-function hitStop(n,force){if(force||_hsCd<=0){hitstop=Math.max(hitstop,n);_hsCd=20}} // v281 coalesce: pack hits do not re-freeze every frame
+function hitStop(n,force){if(reducedMotion)n=Math.min(n,2); /* v320 */ if(force||_hsCd<=0){hitstop=Math.max(hitstop,n);_hsCd=20}} // v281 coalesce: pack hits do not re-freeze every frame
 function updateFxLayers(){if(_hsCd>0)_hsCd--;for(const f of fxLayers)f.life--;fxLayers=fxLayers.filter(f=>f.life>0);
  if(envoyBannerT>0)envoyBannerT--;if(relicCd>0)relicCd=Math.max(0,relicCd-1/60)}
 function drawShield288(){if(!P||!(P.shield>0))return; // v313 amount only; dome is the varkos2 frame sheet
@@ -18403,7 +18445,7 @@ function tryInstallTap(p){if(!_installPrompt||_installDone)return false;
  return true}
 
 window.__gh={get P(){return P},get hero(){return hero},get boss(){return boss},get screen(){return screen},
- get varghuls(){return varghuls},get area(){return area},get stage(){return stage},get faceDir(){return faceDir},get skillT(){return skillT},get skillCd(){return skillCd},get skillKind(){return skillKind},get wildMonsCount(){return wildMons.length},get camMode(){return camMode},get camZoom(){return CAM_ZOOM},CAM_MODES,cycleCamera,setCamMode,get moving(){return !!window._moving},get phase(){return P?P.phase:0},get hitstop(){return hitstop},get combo(){return combo},get dmgTally(){return dmgTally},get floats(){return floats},get dmgNumOn(){return dmgNumOn},toggleDmgNum,dmgFloat,get shake(){return shake},get paused(){return paused},get worldGrid(){return WORLD_GRID},get neighborId(){return neighborId},get huntTarget(){return huntTarget()},get cam(){return{x:window._camX,y:window._camY}},get tmCanvases(){return Object.keys(_tmCanvas).length},get shrineBases(){return Object.keys(_shrineBase).length},get portals(){return REGIONS[area]?REGIONS[area].portals:[]},get huntPortal(){return huntPortal},get sealed(){return sealed},get regions(){return REGIONS},get sealing(){return sealing},get swingStep(){return swingStep},get atkQueue(){return atkQueue},get atkChain(){return atkChain},get atkStep(){return P?P.atkStep:0},get atkDir(){return P?P.atkDir:null},get atkDx(){return P?P.atkDx:0},get atkDy(){return P?P.atkDy:0},get skillCd(){return skillCd},get skillKind(){return skillKind},get skillDx(){return skillDx},get skillDy(){return skillDy},get skillDir(){return skillDir},get skillLock(){return skillLock},get flashT(){return flashT},get meteors(){return meteors.length},get bossNova(){return !!bossNova},get godT(){return boss?boss.godT:null},get bossAtkT(){return boss?boss.atkT:null},get bossFaceDir(){return boss?boss.faceDir:null},get bossAtkState(){return boss?boss.atkState:null},get wildMons(){return wildMons},get captured(){return captured},get shards(){return shards},bossSpriteKey,bossDir,monSpriteKey,tilemap,tileObjects,tileBlocked,drawTilemap,spawnMonsters,tryMinorSeal,get W(){return W},get H(){return H},get bossAtkDir(){return boss?boss.atkDir:null},get projs(){return projs},bossSpriteKey,get energy(){return P?P.energy:0},trySkill,trySkill2,tryUlt,SKILLS,SKILL2,ULT,hudGeom,toggleAutoUlt,gainUlt,
+ get varghuls(){return varghuls},get area(){return area},get stage(){return stage},get faceDir(){return faceDir},get skillT(){return skillT},get skillCd(){return skillCd},get skillKind(){return skillKind},get wildMonsCount(){return wildMons.length},get camMode(){return camMode},get camZoom(){return CAM_ZOOM},CAM_MODES,cycleCamera,setCamMode,get moving(){return !!window._moving},get phase(){return P?P.phase:0},get hitstop(){return hitstop},get combo(){return combo},get dmgTally(){return dmgTally},get floats(){return floats},get dmgNumOn(){return dmgNumOn},toggleDmgNum,dmgFloat,get reducedMotion(){return reducedMotion},toggleReducedMotion,get textLarge(){return textLarge},toggleTextSize,pauseBtnRects,pauseTap,drawPauseOverlay,drawWeather,get slowmoT(){return slowmoT},perfectDodge,burst,hitStop,get shake(){return shake},get paused(){return paused},get worldGrid(){return WORLD_GRID},get neighborId(){return neighborId},get huntTarget(){return huntTarget()},get cam(){return{x:window._camX,y:window._camY}},get tmCanvases(){return Object.keys(_tmCanvas).length},get shrineBases(){return Object.keys(_shrineBase).length},get portals(){return REGIONS[area]?REGIONS[area].portals:[]},get huntPortal(){return huntPortal},get sealed(){return sealed},get regions(){return REGIONS},get sealing(){return sealing},get swingStep(){return swingStep},get atkQueue(){return atkQueue},get atkChain(){return atkChain},get atkStep(){return P?P.atkStep:0},get atkDir(){return P?P.atkDir:null},get atkDx(){return P?P.atkDx:0},get atkDy(){return P?P.atkDy:0},get skillCd(){return skillCd},get skillKind(){return skillKind},get skillDx(){return skillDx},get skillDy(){return skillDy},get skillDir(){return skillDir},get skillLock(){return skillLock},get flashT(){return flashT},get meteors(){return meteors.length},get bossNova(){return !!bossNova},get godT(){return boss?boss.godT:null},get bossAtkT(){return boss?boss.atkT:null},get bossFaceDir(){return boss?boss.faceDir:null},get bossAtkState(){return boss?boss.atkState:null},get wildMons(){return wildMons},get captured(){return captured},get shards(){return shards},bossSpriteKey,bossDir,monSpriteKey,tilemap,tileObjects,tileBlocked,drawTilemap,spawnMonsters,tryMinorSeal,get W(){return W},get H(){return H},get bossAtkDir(){return boss?boss.atkDir:null},get projs(){return projs},bossSpriteKey,get energy(){return P?P.energy:0},trySkill,trySkill2,tryUlt,SKILLS,SKILL2,ULT,hudGeom,toggleAutoUlt,gainUlt,
  get skill2Cd(){return skill2Cd},get ultEnergy(){return ultEnergy},
  set ultEnergy(v){ultEnergy=Math.max(0,Math.min(100,v))},
  get autoUlt(){return autoUlt},set autoUlt(v){autoUlt=!!v},
@@ -18686,7 +18728,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v319 — CLEAR BANKS',480,592);
+ ctx.fillText('BUILD v320 — ACCESSIBILITY',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -18737,7 +18779,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v319 — CLEAR BANKS');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v320 — ACCESSIBILITY');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -19081,14 +19123,14 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.demo.x,b.demo.y,b.demo.w,b.demo.h,'#f59e0b',false); // v314 demo boss
    ctx.fillStyle='#fde68a';ctx.font='bold 18px Georgia';ctx.fillText('▶ DEMO BOSS',b.demo.x+b.demo.w/2,b.demo.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v319 — CLEAR BANKS · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v320 — ACCESSIBILITY · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,462);
   {const b=titleBtns();uiCard(b.demo.x-58,486,b.demo.w+116,44,'#f59e0b',false); // v314
    ctx.fillStyle='#fde68a';ctx.font='bold 19px Georgia';ctx.fillText('▶ DEMO BOSS — straight to the fight',480,515)}
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v319 — CLEAR BANKS · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v320 — ACCESSIBILITY · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -19119,7 +19161,8 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   return}
  // world
  const cam=camPos();
- const shX=shake?(Math.random()*shake-shake/2)/CAM_ZOOM:0,shY=shake?(Math.random()*shake-shake/2)/CAM_ZOOM:0;
+ const _shk=reducedMotion?shake*.22:shake; /* v320 calmer camera */
+ const shX=_shk?(Math.random()*_shk-_shk/2)/CAM_ZOOM:0,shY=_shk?(Math.random()*_shk-_shk/2)/CAM_ZOOM:0;
  const camX=Math.max(0,Math.min(W-viewW/CAM_ZOOM,cam.x+shX)); // BUILD v115: view never leaves the map
  const camY=Math.max(0,Math.min(H-VIEW_H,cam.y+shY));
  if(dioOn())drawDioBackdrop(); // v197 diorama slab backdrop
@@ -19549,9 +19592,10 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.fillText(f.t,0,0);
   ctx.restore()}ctx.globalAlpha=1;
  ctx.restore();
- if(flashT>0){ctx.save();ctx.globalAlpha=Math.min(.24,flashT/10*.24); // v280 flash no longer washes the hit
+ if(flashT>0){ctx.save();const _fl=reducedMotion?.3:1; /* v320 gentler flash */
+  ctx.globalAlpha=Math.min(.24,flashT/10*.24)*_fl; // v280 flash no longer washes the hit
   ctx.fillStyle=flashColor;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
-  ctx.globalAlpha=Math.min(.16,flashT/10*.16);ctx.fillStyle='#ffffff';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
+  ctx.globalAlpha=Math.min(.16,flashT/10*.16)*_fl;ctx.fillStyle='#ffffff';ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   ctx.restore();flashT--}
  {drawDayNight(camX,camY); // v175 automatic day-night cycle, HUD unaffected
   drawWeather(); // BUILD v98: per-god lighting tint + weather overlay
@@ -19697,7 +19741,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.lineWidth=4;ctx.strokeStyle='#000a';
   const ct2='CHAIN '+sealing.n+' / '+sealing.need+(sealInGold(sealing.r)?' — NOW! TAP SEAL!':' — TAP IN THE GOLD');
   ctx.strokeText(ct2,480,148);ctx.fillText(ct2,480,148)}
- if(slowmoT>0||parryFlashT>0){const _a=Math.min(.5,Math.max(slowmoT,parryFlashT)/42*.5); // v268 dodge/parry flash frame
+ if(slowmoT>0||parryFlashT>0){const _a=Math.min(.5,Math.max(slowmoT,parryFlashT)/42*.5)*(reducedMotion?.35:1); // v268 dodge/parry flash frame; v320 softer
   ctx.strokeStyle=slowmoT>0?'rgba(103,232,249,'+_a+')':'rgba(251,191,36,'+_a+')';
   ctx.lineWidth=10;ctx.strokeRect(HG.L+5,HG.T+5,HG.R-HG.L-10,HG.B-HG.T-10);
   if(parryFlashT>0)parryFlashT--}
@@ -19912,8 +19956,9 @@ function loop(ts){requestAnimationFrame(loop);
   return}
  _acc+=Math.min(dt,100);
  let steps=0;
- try{while(_acc>=16.667&&steps<3){if(hitstop>0&&screen==='play')hitstop--;
-   else if(slowmoT>0&&screen==='play'&&(steps%2===1)){slowmoT--} // v268 slow-motion: world at half speed
+ try{while(_acc>=16.667&&steps<3){if(reducedMotion&&hitstop>2)hitstop=2; /* v320 cap freeze */
+   if(hitstop>0&&screen==='play')hitstop--;
+   else if(slowmoT>0&&screen==='play'&&!reducedMotion&&(steps%2===1)){slowmoT--} // v268 slow-motion; v320 no half-speed world
    else{if(slowmoT>0)slowmoT--;update()}_acc-=16.667;steps++}
   if(steps===3)_acc=0;
   // BUILD v107: idle title/select redraws at ~2fps instead of heating at 60
