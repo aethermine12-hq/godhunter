@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v311</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v312</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -13482,7 +13482,37 @@ function fxSheetForColor(color){const c=(color||'').toLowerCase(); // v220 eleme
   if(r>g&&g>b&&r-b>40&&g-b>15&&r<205)return'terrashatter';
   if(r>200&&g<175&&b<95)return'fireburst'}
  return'sealnova'}
-function drawSfx219(layer){if(!sfx219Fx.length)return; // v280 back=skill sheets under bodies, front=seal chains
+const RELIC312={},relic312Fx=[];
+function relic312Load(id){if(!id)return null;if(RELIC312[id])return RELIC312[id];
+ const im=new Image();RELIC312[id]=im;
+ loadAsset('assets/relic312-'+id+'.webp',url=>{if(url)im.src=url},2);return im}
+function fxRelic312(id,x,y,size,rot,flip,delay,alpha,life){
+ relic312Load(id);
+ if(relic312Fx.length>10)relic312Fx.shift();
+ relic312Fx.push({id,x,y,size:size||680,rot:rot||0,flip:flip?-1:1,delay:delay||0,t:0,
+  life:life||56,alpha:alpha===undefined?1:alpha})}
+function drawRelic312(){
+ if(!relic312Fx.length)return;
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(const f of relic312Fx){
+  const lt=f.t-f.delay;if(lt<0)continue;
+  const im=RELIC312[f.id];
+  if(!im||!im.complete||!im.naturalWidth)continue;
+  if(!inView(f.x,f.y,f.size))continue;
+  const fr=Math.min(11,Math.floor(lt/f.life*12));
+  const sx=(fr%4)*320,sy=Math.floor(fr/4)*320;
+  const grow=.82+.18*Math.min(1,lt/10);
+  const w=f.size*grow;
+  const peak=(fr>=4&&fr<=7)?.82:1;
+  const fade=lt>f.life-7?(f.life-lt)/7:1;
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.scale(f.flip,1);
+  ctx.globalAlpha=Math.max(0,fade)*.88*peak*f.alpha;
+  ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);
+  ctx.restore()}
+ ctx.restore();ctx.globalAlpha=1}
+function drawSfx219(layer){ // v280 back=skill sheets under bodies, front=seal chains
+ if(layer==='back')drawRelic312();
+ if(!sfx219Fx.length)return;
  ctx.save();ctx.globalCompositeOperation='lighter';
  for(const f of sfx219Fx){if((f.layer||'back')!==layer)continue;const im=SFX219[f.kind];
   if(!im||!im.complete||!im.naturalWidth)continue;
@@ -13496,7 +13526,9 @@ function drawSfx219(layer){if(!sfx219Fx.length)return; // v280 back=skill sheets
   ctx.globalAlpha=(f.t>f.life-5?(f.life-f.t)/5:1)*(layer==='front'?.62:.6)*peak*(f.alpha===undefined?1:f.alpha);
   ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);ctx.restore()}
  ctx.restore();ctx.globalAlpha=1}
-function updateSfx219(){for(const f of sfx219Fx)f.t++;
+function updateSfx219(){for(const f of relic312Fx)f.t++;
+ for(let i=relic312Fx.length-1;i>=0;i--)if(relic312Fx[i].t>=relic312Fx[i].life+relic312Fx[i].delay)relic312Fx.splice(i,1);
+ for(const f of sfx219Fx)f.t++;
  for(let i=sfx219Fx.length-1;i>=0;i--)if(sfx219Fx[i].t>=sfx219Fx[i].life)sfx219Fx.splice(i,1);
  for(const f of magicFx)f.t++;
  for(let i=magicFx.length-1;i>=0;i--)if(magicFx[i].t>=magicFx[i].life+magicFx[i].delay)magicFx.splice(i,1)}
@@ -16607,7 +16639,7 @@ function relicLv(id){return relics[id]||0}
 function relicDmgBonus(){if(!equippedRelic||!relics[equippedRelic])return 0;
  return .05+relics[equippedRelic]*.025}
 function grantRelic(id,quiet){if(!RELIC_BY_ID[id]||relics[id])return false;
- relics[id]=1;if(!equippedRelic)equippedRelic=id;
+ relics[id]=1;if(!equippedRelic)equippedRelic=id;relic312Load(id);
  if(!quiet){const r=RELIC_BY_ID[id];
   say('✦ RELIC OBTAINED: '+r.name+' ('+r.element+') — equip it in BAG [I], press [R] to use '+r.skill+'!',560);
   float(P.x,P.y-150,'✦ '+r.name+' ✦',r.color,24);fxNova(P.x,P.y-30,r.color,340);fxPillar(P.x,P.y+30,r.color,560,80,46)}
@@ -16623,318 +16655,40 @@ function upgradeRelic(id){const r=RELIC_BY_ID[id],lv=relicLv(id);
  mats[r.map]-=c.mat;RPG.coins-=c.coins;relics[id]=lv+1;
  say('✦ '+r.name+' upgraded to Lv.'+(lv+1)+'! Damage +'+Math.round(relicDmgBonus()*100)+'% while equipped, '+r.skill+' grows stronger.',420);
  fxNova(P.x,P.y-20,r.color,300);sfx('levelup');autosave('relic')}
-function equipRelic(id){if(!relics[id])return;equippedRelic=id;const r=RELIC_BY_ID[id];
+function equipRelic(id){if(!relics[id])return;equippedRelic=id;relic312Load(id);const r=RELIC_BY_ID[id];
  say('Equipped '+r.name+' Lv.'+relics[id]+' — +'+Math.round(relicDmgBonus()*100)+'% damage. Press [R] / RELIC for '+r.skill+': '+r.desc,460);
  fxShards(P.x,P.y-30,r.color,18);sfx('seal');autosave('relic')}
 
-// BUILD v139: every relic skill is a real shaped animation lasting
-// ~1.3-1.6s (travelling wave wall, falling spears, cyclone column,
-// scythe sweep, quake cracks, bell, clock, roots...) — Harper: skill
-// relic jangan cuma kilatan cahaya. No screen flash, no pillar spam.
-function fxRelicFx(style,x,y,ang,color,life,targets){
- fxPushLayer({kind:'relicfx',style,x,y,ang,color,life,max:life,
-  seed:Math.random()*97+3,tx:(targets||[]).slice(0,10).map(m=>[m.x,m.y])})}
+// BUILD v312 RELIC FRAMES: Harper — relic effects were still round
+// blobs, not real frame animation. Each of the 18 relics now has its
+// own original 12-frame sheet (relic312-<god>, 4x3, black-bg additive,
+// lazy per relic) shaped per element: flame spears, thorn arrows,
+// cyclone, scythe+wheat, dawn spears, stone spikes, lightning spears,
+// tidal crest, pearl tide, abyss maw, magma eruption, grave scythe,
+// nightmare bloom, shattering clock, moonshards, roots, heaven lance,
+// void maw. Sheets draw behind bodies (v280 clear impact), magic
+// circle stays under targets, name pop only (no mhfx blob).
 function fxRelicSkill(r,targets,bossHit){
  const ang0=Math.atan2((boss?boss.y:P.y-200)-P.y,(boss?boss.x:P.x+200)-P.x);
- const style={kaelithra:'inferno',vaelthorne:'thorn',aeralis:'cyclone',
-  goldric:'harvest',aurelith:'dawn',durnok:'quake',kazerath:'storm',
-  ondrelle:'wave',marivelle:'pearl',thalorune:'abyss',ignivar:'magma',
-  vharos:'grave',vexmora:'nightmare',aevaris:'time',nocthelia:'moonfall',
-  sylvarune:'roots',caelivorn:'lance',vorathiel:'void'}[r.id]||'void';
- fxRelicFx(style,P.x,P.y,ang0,r.color,r.id==='ondrelle'?98:84,targets);
- // v222: magic circle blooms under every target, staggered outward
+ const dir312=(r.id==='ondrelle'||r.id==='vaelthorne'||r.id==='caelivorn');
+ const mx=dir312?P.x+Math.cos(ang0)*270:P.x;
+ const my=dir312?P.y+Math.sin(ang0)*270-30:P.y-40;
+ const rot312=r.id==='ondrelle'?0:r.id==='vaelthorne'?ang0*.35:r.id==='caelivorn'?ang0*.25:0;
+ fxRelic312(r.id,mx,my,dir312?840:800,rot312,dir312&&Math.cos(ang0)<0,0,1,58);
+ (targets||[]).slice(0,5).forEach((m,i)=>{
+  fxRelic312(r.id,m.x,m.y-36,(m.elite||m.eliteHunt)?380:310,0,false,4+i*4,.82,50)});
+ if(bossHit&&boss)fxRelic312(r.id,boss.x,boss.y-70,520,0,false,3,.9,56);
  (targets||[]).slice(0,10).forEach((m,i)=>fxMagicCircle(m.x,m.y+46,(m.elite||m.eliteHunt)?390:305,r.color,i*3));
  if(!(targets||[]).length&&!bossHit)fxMagicCircle(P.x+Math.cos(ang0)*300,P.y+Math.sin(ang0)*300+40,430,r.color,0);
- fxMhSkill(P.x,P.y,boss?boss.x:P.x+Math.cos(ang0)*300,boss?boss.y:P.y+Math.sin(ang0)*300,ang0,r.color,r.skill,1.18); // v143
- // shaped particle accents only (shards/feathers/dust), never a flash
+ fxPushLayer({kind:'mhfx',nameOnly:true,x:P.x,y:P.y,tx:P.x,ty:P.y,ang:ang0,
+  color:r.color,name:r.skill,scale:1.18,life:84,max:84,seed:Math.random()*97+3});
  if(r.id==='ondrelle'||r.id==='marivelle'||r.id==='thalorune')
-  fxShards(P.x+Math.cos(ang0)*120,P.y-30+Math.sin(ang0)*120,'#e0f2fe',20);
+  fxShards(P.x+Math.cos(ang0)*120,P.y-30+Math.sin(ang0)*120,'#e0f2fe',14);
  else if(r.id==='aeralis'||r.id==='aurelith'||r.id==='caelivorn'||r.id==='vharos')
-  fxFeathers(P.x,P.y-170,22,r.color);
- else if(r.id==='durnok'||r.id==='ignivar')dust(P.x,P.y+54,20);
- else fxShards(P.x,P.y-46,r.color,24);
+  fxFeathers(P.x,P.y-170,14,r.color);
+ else if(r.id==='durnok'||r.id==='ignivar')dust(P.x,P.y+54,14);
+ else fxShards(P.x,P.y-46,r.color,16);
 }
-function drawRelicFx(f,p){
- const C=f.color,base=ctx.globalAlpha,t=time;
- const rnd=i=>{const v=Math.sin(i*127.1+f.seed*311.7)*43758.5453;return v-Math.floor(v)};
- const A=m=>{ctx.globalAlpha=Math.max(0,base*m)};
- const ell=(x,y,rx,ry,rot,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
-  ctx.ellipse(x,y,Math.max(.1,rx),Math.max(.1,ry),rot||0,0,6.29);ctx.fill()};
- const circ=(x,y,r,fill)=>ell(x,y,r,r,0,fill);
- const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
-  ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
-  ctx.closePath();ctx.fill()};
- const line=(pts,stroke,w)=>{ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.lineCap='round';
-  ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
-  for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke()};
- const ease=1-Math.pow(1-p,3),fade=Math.min(1,(1-p)*4+.15);
- ctx.save();
- if(f.style==='wave'){ // TIDAL WAVE: a huge travelling wall of water
-  const dist=40+ease*660,cx=f.x+Math.cos(f.ang)*dist,cy=f.y+Math.sin(f.ang)*dist;
-  ctx.translate(cx,cy);ctx.rotate(f.ang);
-  const Wd=470+230*p,Ht=150+70*Math.sin(Math.min(1,p*1.15)*Math.PI);
-  // ground wash trailing behind the crest
-  A(.5*fade);ell(-190,26,300,Wd*.46,0,'rgba(2,116,199,.55)');
-  A(.65*fade);ell(-110,20,230,Wd*.42,0,'rgba(14,165,233,.6)');
-  // trailing translucent body, three depth layers
-  for(let L=2;L>=0;L--){const back=-L*86,hh=Ht*(1-L*.22),ww=Wd*(1-L*.1);
-   A((.34+L*.2)*fade);
-   const g=ctx.createLinearGradient(back-190,0,back+60,0);
-   g.addColorStop(0,'rgba(2,80,150,0)');
-   g.addColorStop(.6,L?'rgba(2,116,199,.75)':'rgba(3,105,180,.92)');
-   g.addColorStop(1,L?'rgba(56,189,248,.8)':'rgba(14,165,233,.96)');
-   ctx.fillStyle=g;ctx.beginPath();
-   ctx.moveTo(back-200,-ww/2+40);
-   ctx.quadraticCurveTo(back+10,-ww/2-hh*.34,back+54,-ww*.18);
-   ctx.quadraticCurveTo(back+72,0,back+54,ww*.18);
-   ctx.quadraticCurveTo(back+10,ww/2+hh*.34,back-200,ww/2-40);
-   ctx.quadraticCurveTo(back-120,0,back-200,-ww/2+40);ctx.fill()}
-  // rolling crest: overlapping swells curling forward, foam on top
-  const n=15;
-  for(let i=0;i<n;i++){const v=i/(n-1),cy2=(v-.5)*Wd;
-   const swell=Math.sin(t*.32+i*1.5)*13;
-   const rr=(34+30*Math.sin(v*Math.PI))*(Ht/190)+6*Math.sin(t*.26+i*2.1);
-   A(.92*fade);ell(swell-20,cy2-rr*.5,rr*.86,rr*1.18,0,'rgba(2,110,190,.94)');
-   A(.95*fade);ell(swell+2,cy2-rr*.68,rr*.66,rr*.96,0,'rgba(14,165,233,.96)');
-   A(fade);ell(swell+18,cy2-rr*.88,rr*.44,rr*.6,0,'rgba(125,211,252,.97)');
-   // curl hook: arc sweeping forward over the crest
-   ctx.strokeStyle='rgba(224,242,254,.95)';ctx.lineWidth=7+rr*.1;ctx.lineCap='round';
-   ctx.beginPath();ctx.arc(swell+16,cy2-rr*.72,rr*.52,-2.4,.7);ctx.stroke();
-   ctx.strokeStyle='rgba(56,189,248,.8)';ctx.lineWidth=4+rr*.06;
-   ctx.beginPath();ctx.arc(swell+8,cy2-rr*.6,rr*.68,-2.2,.4);ctx.stroke();
-   for(let k=0;k<3;k++){const fa=t*.24+i*1.9+k*2.15;
-    A(fade);circ(swell+34+Math.cos(fa)*16,cy2-rr*1.08+Math.sin(fa)*11,
-     5+((i+k)%3)*2.6,'rgba(240,249,255,.97)')}}
-  // spray thrown ahead + droplets raining off the crest
-  for(let i=0;i<34;i++){const v=(rnd(i)+p*.9)%1;
-   A((1-v)*fade);circ(46+v*150,(rnd(i+40)-.5)*Wd-v*70,3.4+(i%3)*1.8,
-    'rgba(224,242,254,.95)')}
-  for(let i=0;i<22;i++){const v=(rnd(i+80)+p*1.3)%1;
-   A((1-v)*.9*fade);circ(-30+v*70,(rnd(i+120)-.5)*Wd,-40-v*110,3+(i%4)*1.5,
-    'rgba(186,230,253,.95)')}
-  ctx.restore();return}
- ctx.translate(f.x,f.y);
- const R=430; // shared battlefield radius for radial styles
- if(f.style==='inferno'||f.style==='moonfall'||f.style==='storm'){
-  const n=f.style==='storm'?11:17;
-  for(let i=0;i<n;i++){const a=rnd(i)*6.28,rr=60+rnd(i+30)*400;
-   const gx=Math.cos(a)*rr,gy=Math.sin(a)*rr*.72+26;
-   const q=Math.max(0,Math.min(1,.16+p*1.42-rnd(i+60)*.5)); // v139 visible from frame 1
-   if(q<=0)continue;
-   if(f.style==='storm'){ // jagged lightning bolt, sky to ground
-    A((q<1?.95:.55)*fade);const pts=[];let bx=gx+70,by=gy-430;
-    pts.push([bx,by]);for(let s=1;s<7;s++){bx=gx+70*(1-s/7)+(rnd(i*9+s)-.5)*54;
-     by=gy-430+430*s/7;pts.push([bx,by])}pts.push([gx,gy]);
-    line(pts,'rgba(250,204,21,.85)',9);line(pts,'#ffffff',3.4);
-    if(q>=1){A(.8*fade);ell(gx,gy,44,15,0,'rgba(250,204,21,.5)')}} 
-   else{const fx2=gx+150*(1-q),fy2=gy-460*(1-q);
-    A(fade);ctx.save();ctx.translate(fx2,fy2);ctx.rotate(-.32);
-    if(f.style==='inferno'){ // burning spear with flame trail
-     for(let k=0;k<4;k++)ell(-k*17,-44-k*30,13-k*2,30-k*4,-.3,
-      k%2?'rgba(249,115,22,.75)':'rgba(239,68,68,.8)');
-     poly([[0,58],[13,6],[6,-52],[-6,-52],[-13,6]],'#ff7a2a');
-     poly([[0,58],[6,4],[0,-30],[-6,4]],'#fff7ed')}
-    else{ // silver moonshard + crescent
-     poly([[0,54],[15,-8],[5,-54],[-5,-54],[-15,-8]],'#93c5fd');
-     poly([[0,54],[7,-4],[0,-34],[-7,-4]],'#ffffff');
-     ctx.strokeStyle='rgba(219,234,254,.9)';ctx.lineWidth=6;
-     ctx.beginPath();ctx.arc(20,-66,17,.6,5.2);ctx.stroke()}
-    ctx.restore();
-    if(q>=1){const ip=Math.min(1,(.16+p*1.42-rnd(i+60)*.5-1)*3+1);
-     A((1-ip*.6)*fade);ell(gx,gy,20+ip*52,8+ip*17,0,
-      f.style==='inferno'?'rgba(249,115,22,.55)':'rgba(147,197,253,.5)');
-     for(let k=0;k<5;k++){const aa=rnd(i*7+k)*6.28;
-      circ(gx+Math.cos(aa)*(14+ip*38),gy-6-Math.sin(ip*Math.PI)*(26+k*7),
-       4.4,f.style==='inferno'?'#fdba74':'#dbeafe')}}}}
- }
- else if(f.style==='thorn'||f.style==='nightmare'){
-  const n=f.style==='thorn'?11:14,spin=f.style==='nightmare'?p*2.4:0;
-  for(let i=0;i<n;i++){const a=f.ang+(f.style==='thorn'?(i/(n-1)-.5)*2.1:i/n*6.28)+spin;
-   const d=60+ease*520,px=Math.cos(a)*d,py=Math.sin(a)*d*.78-24;
-   A(.4*fade);line([[Math.cos(a)*(d-150),Math.sin(a)*(d-150)*.78-24],[px,py]],
-    f.style==='thorn'?'rgba(124,252,154,.6)':'rgba(192,132,252,.65)',7);
-   A(fade);ctx.save();ctx.translate(px,py);ctx.rotate(a);
-   if(f.style==='thorn'){poly([[44,0],[8,-7],[-38,-4],[-30,0],[-38,4],[8,7]],'#7CFC9a');
-    poly([[44,0],[10,-3],[10,3]],'#ecfdf5');
-    ell(-34,-13,17,7,-.6,'#22c55e');ell(-34,13,17,7,.6,'#16a34a')}
-   else{poly([[48,0],[6,-15],[-26,-6],[-14,0],[-26,6],[6,15]],'#c084fc');
-    poly([[48,0],[8,-6],[8,6]],'#f3e8ff');
-    circ(-8,0,6,'#581c87')}
-   ctx.restore()}
-  if(f.style==='nightmare'){ // nightmare eyes opening around hero
-   for(let i=0;i<6;i++){const a=i/6*6.28+p*.7,px=Math.cos(a)*250,py=Math.sin(a)*180-70;
-    A(.9*fade);ell(px,py,42,17*Math.min(1,p*3),a,'rgba(88,28,135,.9)');
-    circ(px,py,11,'#e9d5ff');circ(px,py,5,'#2e1065')}}}
- else if(f.style==='cyclone'||f.style==='abyss'||f.style==='void'){
-  const dark=f.style!=='cyclone';
-  A(.75*fade);ell(0,30,190+90*p,58+24*p,0,
-   f.style==='cyclone'?'rgba(13,148,136,.5)':f.style==='abyss'?'rgba(3,40,90,.8)':'rgba(46,16,101,.85)');
-  for(let arm=0;arm<3;arm++)for(let i=0;i<15;i++){const u=i/14;
-   const a=t*.3+arm*2.094+u*(dark?-4.8:4.6),rr=(170-105*u)*(0.5+0.5*ease);
-   const px=Math.cos(a)*rr,py=26-u*300+Math.sin(a)*rr*.34,sz=30-u*15;
-   A((.95-u*.3)*fade);
-   ell(px,py,sz*1.5,sz*.72,a,i%3===2?'rgba(255,255,255,.92)':
-    f.style==='cyclone'?(arm%2?'rgba(45,212,191,.9)':'rgba(13,148,136,.92)'):
-    f.style==='abyss'?(arm%2?'rgba(37,99,235,.92)':'rgba(14,60,140,.95)'):
-    (arm%2?'rgba(168,85,247,.92)':'rgba(88,28,135,.95)'))}
-  if(dark){ // maw at the centre with teeth, shards sucked inward
-   const mr=54+66*p;A(fade);ell(0,-60,mr,mr*.82,0,'#0b0620');
-   ctx.strokeStyle=C;ctx.lineWidth=7;ctx.beginPath();
-   ctx.ellipse(0,-60,mr,mr*.82,0,0,6.29);ctx.stroke();
-   for(let i=0;i<12;i++){const a=i/12*6.28+t*.06;
-    poly([[Math.cos(a)*mr,-60+Math.sin(a)*mr*.82],
-     [Math.cos(a+.16)*mr,-60+Math.sin(a+.16)*mr*.82],
-     [Math.cos(a+.08)*mr*.62,-60+Math.sin(a+.08)*mr*.5]],'#e9d5ff')}
-   for(let i=0;i<16;i++){const v=(rnd(i)+p*1.2)%1,a=rnd(i+30)*6.28+t*.05;
-    A(v*fade);circ(Math.cos(a)*(330-240*v),-60+Math.sin(a)*(240-170*v),5,C)}}
-  else for(let i=0;i<14;i++){const a=t*.24+i*.9,rr=120+((t*3+i*37)%130);
-   A(.9*fade);ell(Math.cos(a)*rr,-40-((t*2+i*23)%190),17,7,a+1.2,
-    i%2?'#99f6e4':'#5eead4')}}
- else if(f.style==='harvest'){
-  for(let s=0;s<2;s++){const a0=p*7+s*Math.PI;
-   A(.34*fade);ctx.strokeStyle='#eab308';ctx.lineWidth=64;ctx.lineCap='round';
-   ctx.beginPath();ctx.ellipse(0,-20,300,225,0,a0-1.5,a0);ctx.stroke();
-   const bx=Math.cos(a0)*300,by=-20+Math.sin(a0)*225;
-   A(fade);ctx.save();ctx.translate(bx,by);ctx.rotate(a0+1.57);
-   ctx.strokeStyle='#92400e';ctx.lineWidth=11;line([[0,90],[0,-40]],'#92400e',11);
-   ctx.strokeStyle='#fde68a';ctx.lineWidth=17;ctx.beginPath();
-   ctx.arc(6,-44,86,-.4,2.2);ctx.stroke();
-   ctx.strokeStyle='#ffffff';ctx.lineWidth=6;ctx.beginPath();
-   ctx.arc(6,-44,86,-.4,2.2);ctx.stroke();ctx.restore()}
-  for(let i=0;i<24;i++){const a=i/24*6.28+p*5,rr=180+rnd(i)*190;
-   A(.95*fade);ell(Math.cos(a)*rr,-30+Math.sin(a)*rr*.72,15,6,a+.8,
-    i%2?'#fde68a':'#eab308')}}
- else if(f.style==='dawn'||f.style==='lance'){
-  if(f.style==='dawn'){ // rotating sun rays + falling light spears
-   A(.5*fade);for(let i=0;i<12;i++){const a=i/12*6.28+p*.8;
-    poly([[Math.cos(a)*90,-120+Math.sin(a)*90],
-     [Math.cos(a+.13)*330,-120+Math.sin(a+.13)*330],
-     [Math.cos(a-.13)*330,-120+Math.sin(a-.13)*330]],'rgba(253,224,71,.5)')}
-   A(fade);circ(0,-120,74+16*Math.sin(p*Math.PI),'#fde68a');
-   circ(0,-120,50,'#fff7d6');
-   for(let i=0;i<9;i++){const a=rnd(i)*6.28,rr=110+rnd(i+20)*330;
-    const gx=Math.cos(a)*rr,gy=Math.sin(a)*rr*.7+30;
-    const q=Math.max(0,Math.min(1,.14+p*1.5-rnd(i+40)*.5));if(q<=0)continue;
-    A(.8*fade);poly([[gx+90*(1-q)-13,gy-430*(1-q)-90],[gx+90*(1-q)+13,gy-430*(1-q)-90],
-     [gx+8,gy],[gx-8,gy]],'rgba(253,230,138,.75)');
-    A(fade);poly([[gx+90*(1-q),gy-430*(1-q)],[gx+16,gy-60],[gx,gy+8],[gx-16,gy-60]],'#fff7d6');
-    if(q>=1){A(.7*fade);ell(gx,gy,58,18,0,'rgba(253,224,71,.55)')}}}
-  else{ // one colossal heaven lance from sky to a point ahead
-   const tx=Math.cos(f.ang)*300,ty=Math.sin(f.ang)*225+24;
-   const q=Math.min(1,p*1.7),hx=tx+330*(1-q),hy=ty-520*(1-q);
-   A(.55*fade);line([[hx+190,hy-300],[tx,ty]],'rgba(125,211,252,.65)',54);
-   A(.85*fade);line([[hx+150,hy-238],[tx,ty]],'rgba(186,230,253,.9)',22);
-   A(fade);ctx.save();ctx.translate(hx,hy);ctx.rotate(Math.atan2(ty-hy,tx-hx));
-   poly([[120,0],[20,-26],[-190,-13],[-150,0],[-190,13],[20,26]],'#bae6fd');
-   poly([[120,0],[24,-11],[24,11]],'#ffffff');
-   poly([[-150,-13],[-230,-58],[-196,0],[-230,58],[-150,13]],'#38bdf8');
-   ctx.restore();
-   for(let i=0;i<3;i++){A((.8-i*.2)*fade);ctx.strokeStyle='#e0f2fe';ctx.lineWidth=8-i*2;
-    ctx.beginPath();ctx.ellipse(tx,ty,(70+i*66)*ease,(24+i*22)*ease,0,0,6.29);ctx.stroke()}
-   for(let i=0;i<18;i++){const a=rnd(i)*6.28,rr=ease*(60+rnd(i+20)*230);
-    A(fade);ell(tx+Math.cos(a)*rr,ty-10-Math.sin(p*Math.PI)*(40+rnd(i+40)*90),
-     16,7,a,'#e0f2fe')}}}
- else if(f.style==='quake'||f.style==='magma'){
-  for(let i=0;i<11;i++){const a=i/11*6.28+rnd(i)*.4,pts=[[0,34]];
-   for(let s=1;s<=4;s++){const d=ease*(90+s*92);
-    pts.push([Math.cos(a+(rnd(i*5+s)-.5)*.36)*d,
-     34+Math.sin(a+(rnd(i*5+s)-.5)*.36)*d*.7])}
-   A(.9*fade);line(pts,'rgba(41,37,36,.92)',10);
-   A(fade);line(pts,f.style==='quake'?'#d6d3d1':'#f97316',4)}
-  const n=f.style==='quake'?20:13;
-  for(let i=0;i<n;i++){const a=rnd(i)*6.28,rr=60+rnd(i+30)*360;
-   const gx=Math.cos(a)*rr,gy=Math.sin(a)*rr*.7+34;
-   const q=Math.max(0,Math.min(1,.14+p*1.4-rnd(i+60)*.45));if(q<=0)continue;
-   const up=Math.sin(q*Math.PI);
-   if(f.style==='quake'){A(fade);ctx.save();
-    ctx.translate(gx,gy-up*(90+rnd(i+90)*90));ctx.rotate(rnd(i+9)*6.28+p*3);
-    const sz=17+rnd(i+12)*20;
-    poly([[-sz,sz*.7],[-sz*.4,-sz],[sz*.7,-sz*.5],[sz,sz*.8],[0,sz]],'#a8a29e');
-    poly([[-sz*.4,-sz],[sz*.7,-sz*.5],[0,0]],'#e7e5e4');ctx.restore();
-    A(.5*fade);ell(gx,gy,36,12,0,'rgba(214,211,209,.55)')}
-   else{ // magma eruption cone + lava blobs
-    A(fade);poly([[gx-42,gy+12],[gx,gy-26-up*86],[gx+42,gy+12]],'#7f1d1d');
-    poly([[gx-24,gy+12],[gx,gy-16-up*70],[gx+24,gy+12]],'#ef4444');
-    ell(gx,gy-20-up*80,17,8,0,'#fde68a');
-    for(let k=0;k<4;k++){const aa=rnd(i*7+k)*6.28;
-     circ(gx+Math.cos(aa)*up*64,gy-30-up*(90+k*26),6.5,k%2?'#f97316':'#fbbf24')}}}}
- else if(f.style==='pearl'){
-  for(let i=0;i<3;i++){A((.85-i*.22)*fade);ctx.strokeStyle=i?'#67e8f9':'#ffffff';
-   ctx.lineWidth=9-i*2;ctx.beginPath();
-   ctx.ellipse(0,28,(130+i*105)*ease,(44+i*36)*ease,0,0,6.29);ctx.stroke();
-   for(let k=0;k<16;k++){const a=k/16*6.28+t*.03*(i+1);
-    circ(Math.cos(a)*(130+i*105)*ease,28+Math.sin(a)*(44+i*36)*ease,6,'#ecfeff')}}
-  for(let i=0;i<26;i++){const v=(rnd(i)+p*1.15)%1;
-   const bx=(rnd(i+40)-.5)*620+Math.sin(t*.12+i*2.2)*18,by=40-v*330;
-   const br=9+rnd(i+80)*19;A(.75*fade);
-   ctx.strokeStyle='#a5f3fc';ctx.lineWidth=3.4;ctx.beginPath();
-   ctx.arc(bx,by,br,0,6.29);ctx.stroke();
-   A(.5*fade);circ(bx,by,br,'rgba(103,232,249,.35)');
-   A(fade);circ(bx-br*.36,by-br*.36,br*.26,'#ffffff')}
-  for(let i=0;i<9;i++){const a=i/9*6.28+p*4.4;
-   A(fade);circ(Math.cos(a)*215,-66+Math.sin(a)*130,15,'#ecfeff');
-   circ(Math.cos(a)*215-5,-72+Math.sin(a)*130,5,'#67e8f9')}}
- else if(f.style==='grave'){
-  const swing=Math.sin(p*9)*.34*(1-p*.5);
-  for(let i=0;i<3;i++){const q=Math.max(0,Math.min(1,p*1.5-i*.24));if(q<=0)continue;
-   A((1-q)*.9*fade);ctx.strokeStyle='#d4d4d4';ctx.lineWidth=9;
-   ctx.beginPath();ctx.ellipse(0,-40,90+q*360,66+q*262,0,0,6.29);ctx.stroke()}
-  ctx.save();ctx.translate(0,-268);ctx.rotate(swing);A(fade);
-  poly([[-16,-64],[16,-64],[22,-34],[-22,-34]],'#57534e');
-  ctx.beginPath();ctx.moveTo(-58,66);ctx.quadraticCurveTo(-64,-30,0,-42);
-  ctx.quadraticCurveTo(64,-30,58,66);ctx.quadraticCurveTo(0,86,-58,66);
-  ctx.fillStyle='#a3a3a3';ctx.fill();
-  ctx.beginPath();ctx.moveTo(-58,66);ctx.quadraticCurveTo(0,86,58,66);
-  ctx.lineTo(66,86);ctx.quadraticCurveTo(0,108,-66,86);ctx.closePath();
-  ctx.fillStyle='#d4d4d4';ctx.fill();
-  circ(0,96,17,'#404040');ell(-22,-4,13,34,.2,'rgba(255,255,255,.55)');
-  ctx.restore();
-  for(let i=0;i<10;i++){const a=i/10*6.28-p*3.4,px=Math.cos(a)*285,py=-40+Math.sin(a)*195;
-   A(.92*fade);ell(px,py,20,30,0,'rgba(229,229,229,.92)');
-   poly([[px-19,py+16],[px,py+44],[px+19,py+16]],'rgba(229,229,229,.92)');
-   circ(px-7,py-6,4,'#262626');circ(px+7,py-6,4,'#262626')}}
- else if(f.style==='time'){
-  const rr=210+40*Math.sin(p*Math.PI);
-  A(.92*fade);ctx.strokeStyle='#fbbf24';ctx.lineWidth=13;ctx.beginPath();
-  ctx.arc(0,-46,rr,0,6.29);ctx.stroke();
-  ctx.strokeStyle='#fff7d6';ctx.lineWidth=4;ctx.beginPath();
-  ctx.arc(0,-46,rr-24,0,6.29);ctx.stroke();
-  for(let i=0;i<12;i++){const a=i/12*6.28;
-   A(fade);line([[Math.cos(a)*(rr-34),-46+Math.sin(a)*(rr-34)],
-    [Math.cos(a)*(rr-6),-46+Math.sin(a)*(rr-6)]],'#fde68a',i%3?5:10)}
-  const ha=-1.57+p*12.6,ma=-1.57+p*3.1;
-  A(fade);line([[0,-46],[Math.cos(ma)*rr*.58,-46+Math.sin(ma)*rr*.58]],'#ffffff',13);
-  line([[0,-46],[Math.cos(ha)*rr*.84,-46+Math.sin(ha)*rr*.84]],'#f59e0b',8);
-  circ(0,-46,17,'#fbbf24');circ(0,-46,8,'#fff7d6');
-  for(let i=0;i<18;i++){const a=i/18*6.28-p*5.2;
-   A(fade);ctx.save();ctx.translate(Math.cos(a)*(rr+64),-46+Math.sin(a)*(rr+64));
-   ctx.rotate(a+p*4);poly([[0,-16],[9,0],[0,16],[-9,0]],'#fde68a');ctx.restore()}}
- else if(f.style==='roots'){
-  const spots=[[0,30]].concat(f.tx.map(q=>[q[0]-f.x,q[1]-f.y+30]));
-  for(let i=0;i<8;i++){const a=i/8*6.28;
-   spots.push([Math.cos(a)*300,30+Math.sin(a)*205])}
-  spots.forEach((sp,si)=>{const gx=sp[0],gy=sp[1];
-   for(let k=0;k<3;k++){const lean=(k-1)*.5+(rnd(si*7+k)-.5)*.4;
-    const hgt=(120+rnd(si*13+k)*130)*ease;
-    A(.95*fade);ctx.strokeStyle=k?'#166534':'#14532d';ctx.lineCap='round';
-    ctx.lineWidth=17-k*4;ctx.beginPath();ctx.moveTo(gx,gy);
-    ctx.quadraticCurveTo(gx+lean*hgt*.4,gy-hgt*.55,gx+lean*hgt,gy-hgt);ctx.stroke();
-    ctx.strokeStyle='#4ade80';ctx.lineWidth=5;ctx.beginPath();
-    ctx.moveTo(gx,gy);ctx.quadraticCurveTo(gx+lean*hgt*.4,gy-hgt*.55,
-     gx+lean*hgt,gy-hgt);ctx.stroke();
-    for(let lf=0;lf<3;lf++){const u=.45+lf*.24;
-     A(fade);ell(gx+lean*hgt*u+(lf%2?20:-20),gy-hgt*u,19,8,lf%2?.6:-.6,
-      lf%2?'#22c55e':'#86efac')}}
-   A(.55*fade);ell(gx,gy,52,16,0,'rgba(74,222,128,.5)')})}
- ctx.restore();
-}
-// BUILD v140 HERO SKILL ANIMATION — Harper: Morvain (and the other two
-// heroes) had no visible skill animation. Audit: all three skills were
-// ~0.3s of bolts/rings/flash and the down/up pose reused walk frames.
-// Now every hero skill is a real shaped animation lasting 1.4-1.6s:
-// Morvain opens a void rift and rains star spears into a devouring maw,
-// Varkos slams a sun spear that splits the ground in a fissure, Nyraelle
-// throws nine chained crescent blades under a moon. Damage stays instant.
 function fxHeroSkill(kind){
  fxSheet(hero.id==='varkos'?'fireburst':hero.id==='nyraelle'?'chainseal':'voidstar',P.x+skillDx*90,P.y-20+skillDy*90,400,0,.75,'back'); // v219+v221+v280 behind bodies
  const sk=SKILLS[kind],life=kind==='morvain'?96:84;
@@ -17458,8 +17212,7 @@ function drawShield288(){if(!P||!(P.shield>0))return; // v288 bulwark dome + amo
 function drawFxLayers(){for(const f of fxLayers){if(!inView(f.x,f.y,900))continue;
   const p=1-f.life/f.max,a=Math.min(1,p*6,f.life/14);
   ctx.save();ctx.globalAlpha=Math.max(0,a);
-  if(f.kind==='mhfx')drawMhFx(f,p,true); // v143+v280 name in front pass
-  if(f.kind==='relicfx')drawRelicFx(f,p);
+  if(f.kind==='mhfx'&&!f.nameOnly)drawMhFx(f,p,true);
    else if(f.kind==='herofx')drawHeroSkillFx(f,p); // v140
   else if(f.kind==='s288')drawSkill288Fx(f,p); // v288
   else if(f.kind==='pillar'){const w=f.w*(1.25-p*.45),top=f.y-f.h;
@@ -18519,7 +18272,7 @@ window.__gh={get P(){return P},get hero(){return hero},get boss(){return boss},g
  get skill2Cd(){return skill2Cd},get ultEnergy(){return ultEnergy},
  set ultEnergy(v){ultEnergy=Math.max(0,Math.min(100,v))},
  get autoUlt(){return autoUlt},set autoUlt(v){autoUlt=!!v},
- get shield(){return P?P.shield||0:0},startAttack,fxHeroSkill,drawHeroSkillFx,drawHeroSkillAura,get fxCounts(){return{rings:rings.length,dusts:dusts.length,sparks:sparks.length,parts:parts.length,bolts:bolts.length,clones:clones.length,vortexes:vortexes.length,meteors:meteors.length}},get fps(){return _fps},get frameMs(){return _frameMs},get fxCap(){return FX_CAP},sfx,damageBoss,get spriteKeys(){return Object.keys(SRC)},startGame,HEROES,atkFrame,atkPhase,damageVarghul,heroSpriteKey,get sealed(){return sealed},get sealedCount(){return sealedCount()},get tornadoes(){return tornadoes.length},get npc(){return npcState},REGIONS,GODS,travelTo,spawnNextGod,questText,get loaded(){return loaded},get loadFade(){return loadFade},get warp(){return warp},get bannerT(){return bannerT},get area(){return area},get sealing(){return sealing},get sealCapture(){return sealCapture},get sealBanner(){return sealBanner},get autoBattle(){return autoBattle},toggleAuto,get autoPotion(){return autoPotion},toggleAutoPotion,usePotion,updateAutoPotion,get autoRelic(){return autoRelic},toggleAutoRelic,updateAutoRelic,get relicCd(){return relicCd},get potions(){return potions},AUTO_POTION_HP,bossAnimState,bossAnimFrame,godBakedFrame,get godBanner(){return godBanner},get godAnim(){const sets={};for(const k in GOD_ANIM)sets[k]=GOD_ANIM[k].frames.filter(Boolean).length;return{for:godAnimFor,queued:GOD_ANIM_Q.length,sets}},autoPickTarget,trySealOrBuild,trySealHit,spawnBoss,spawnGodGuards,GOD_SUPPORT,get wildMons2(){return wildMons},get mats(){return mats},get matTotal(){return matTotal()},get wildCount(){return wildCount()},spawnOneMonster,MON_CAP,areaGodSealed,huntCapTotal,huntRespawnDelay,godFightActive,floodSealedTerritory,HUNT_CAP_UNSEALED,get relics(){return relics},get equippedRelic(){return equippedRelic},get guardLv(){return guardLv},get templeGuards(){return templeGuards},get fxLayers(){return fxLayers},get showBag(){return showBag},tryRelicSkill,grantRelic,upgradeRelic,equipRelic,spawnEnvoyWave,maybeStartEnvoy,assignQuest,startEnvoyQuest,get envoyDoneAt(){return envoyDoneAt},get quest(){return quest},get absorbLv(){return absorbLv},guncang,get sealPanel(){return sealPanel},get sealWeak(){return sealWeak},sealCells,sealRingOpen,drawSealCell,get buildSlots(){return buildSlots},get buildPanel(){return buildPanel},set buildPanel(v){buildPanel=v},facilityLv,buildSlotAction,nearestBuildSlot,altarMaxHp,FACILITIES,trySummon,summonGuards,SUMMON_DUR,SUMMON_CD,get summonT(){return summonT},get summonCd(){return summonCd},
+ get shield(){return P?P.shield||0:0},startAttack,fxHeroSkill,drawHeroSkillFx,drawHeroSkillAura,get fxCounts(){return{rings:rings.length,dusts:dusts.length,sparks:sparks.length,parts:parts.length,bolts:bolts.length,clones:clones.length,vortexes:vortexes.length,meteors:meteors.length}},get fps(){return _fps},get frameMs(){return _frameMs},get fxCap(){return FX_CAP},sfx,damageBoss,get spriteKeys(){return Object.keys(SRC)},startGame,HEROES,atkFrame,atkPhase,damageVarghul,heroSpriteKey,get sealed(){return sealed},get sealedCount(){return sealedCount()},get tornadoes(){return tornadoes.length},get npc(){return npcState},REGIONS,GODS,travelTo,spawnNextGod,questText,get loaded(){return loaded},get loadFade(){return loadFade},get warp(){return warp},get bannerT(){return bannerT},get area(){return area},get sealing(){return sealing},get sealCapture(){return sealCapture},get sealBanner(){return sealBanner},get autoBattle(){return autoBattle},toggleAuto,get autoPotion(){return autoPotion},toggleAutoPotion,usePotion,updateAutoPotion,get autoRelic(){return autoRelic},toggleAutoRelic,updateAutoRelic,get relicCd(){return relicCd},get potions(){return potions},AUTO_POTION_HP,bossAnimState,bossAnimFrame,godBakedFrame,get godBanner(){return godBanner},get godAnim(){const sets={};for(const k in GOD_ANIM)sets[k]=GOD_ANIM[k].frames.filter(Boolean).length;return{for:godAnimFor,queued:GOD_ANIM_Q.length,sets}},autoPickTarget,trySealOrBuild,trySealHit,spawnBoss,spawnGodGuards,GOD_SUPPORT,get wildMons2(){return wildMons},get mats(){return mats},get matTotal(){return matTotal()},get wildCount(){return wildCount()},spawnOneMonster,MON_CAP,areaGodSealed,huntCapTotal,huntRespawnDelay,godFightActive,floodSealedTerritory,HUNT_CAP_UNSEALED,get relics(){return relics},get equippedRelic(){return equippedRelic},get guardLv(){return guardLv},get templeGuards(){return templeGuards},get fxLayers(){return fxLayers},get showBag(){return showBag},tryRelicSkill,fxRelicSkill,relic312Load,get relic312Fx(){return relic312Fx},get relic312Loaded(){return Object.keys(RELIC312).filter(k=>RELIC312[k].complete&&RELIC312[k].naturalWidth)},grantRelic,upgradeRelic,equipRelic,spawnEnvoyWave,maybeStartEnvoy,assignQuest,startEnvoyQuest,get envoyDoneAt(){return envoyDoneAt},get quest(){return quest},get absorbLv(){return absorbLv},guncang,get sealPanel(){return sealPanel},get sealWeak(){return sealWeak},sealCells,sealRingOpen,drawSealCell,get buildSlots(){return buildSlots},get buildPanel(){return buildPanel},set buildPanel(v){buildPanel=v},facilityLv,buildSlotAction,nearestBuildSlot,altarMaxHp,FACILITIES,trySummon,summonGuards,SUMMON_DUR,SUMMON_CD,get summonT(){return summonT},get summonCd(){return summonCd},
  get gear(){return gear},craftGear,gearCost,gearAfford,GEAR_DEFS,
  get dungeon(){return dungeon},get dungeonClears(){return dungeonClears},
  startDungeon,dungeonAlive,dungeonInteract,powerMul,
@@ -18798,7 +18551,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v311 — SLOW FANTASY',480,592);
+ ctx.fillText('BUILD v312 — RELIC FRAMES',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -18849,7 +18602,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v311 — SLOW FANTASY');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v312 — RELIC FRAMES');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -19191,12 +18944,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
      drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v311 — SLOW FANTASY · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v312 — RELIC FRAMES · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
   ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v311 — SLOW FANTASY · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v312 — RELIC FRAMES · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
