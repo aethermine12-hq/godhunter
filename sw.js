@@ -1,4 +1,4 @@
-// GODHUNTER service worker — BUILD v288 (PWA: installable + offline).
+// GODHUNTER service worker — BUILD v294 (PWA: installable + offline).
 // Relative URLs only so the GitHub Pages subpath (/godhunter/) works.
 // v275: shell cache (index/manifest/icon) bumps every build so a fresh
 // build always wins; asset chunks live in a STABLE cache that survives
@@ -13,7 +13,7 @@
 // that had played it. /darkbound/ requests now bypass this worker
 // entirely, and activate purges any /darkbound/ entries v275 already
 // stored in the stable cache. GODHUNTER chunks keep the stable cache.
-const CACHE_NAME = 'godhunter-v288';
+const CACHE_NAME = 'godhunter-v294';
 const ASSET_CACHE = 'godhunter-assets-v1';
 const PRECACHE = [
   './',
