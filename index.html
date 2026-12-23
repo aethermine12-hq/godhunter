@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v313</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v314</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -57,6 +57,24 @@ function fit(){fitRotated=innerHeight>innerWidth;
  cv.style.transform='translate(-50%,-50%)'+(fitRotated?' rotate(90deg)':'');
  try{VIEW_W=viewW/CAM_ZOOM;VIEW_H=viewH/CAM_ZOOM}catch(_){/* first call: consts below sync */}}
 addEventListener('resize',fit);addEventListener('orientationchange',fit);applyQuality();
+// BUILD v314 ROTATE PROMPT: portrait used to show the game tilted 90deg
+// with no explanation. A DOM prompt (never rotated) asks for landscape;
+// tapping it tries fullscreen+lock, the button plays rotated anyway.
+let _rotateDismissed=false,_rotateEl=null;
+function _rotatePrompt(){
+ if(!_rotateEl){const d=document.createElement('div');d.id='rotatePrompt';
+  d.style.cssText='position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(9,4,28,.88);font-family:Georgia,serif;text-align:center;padding:24px;box-sizing:border-box';
+  d.innerHTML='<div style="max-width:340px;color:#f5f3ff">'
+   +'<div style="font-size:64px;line-height:1;color:#fbbf24">&#8635;</div>'
+   +'<div style="font-size:26px;font-weight:bold;margin:14px 0 8px">Rotate your phone</div>'
+   +'<div style="font-size:16px;color:#e9d5ff;line-height:1.45">GODHUNTER plays in landscape.<br>Turn your phone sideways for the full view.</div>'
+   +'<button id="rotatePlay" style="margin-top:20px;font:inherit;font-size:16px;font-weight:bold;color:#fff;background:linear-gradient(180deg,#9333ea,#4c1d95);border:2px solid #fbbf24;border-radius:14px;padding:12px 22px">Play rotated anyway</button></div>';
+  document.body.appendChild(d);_rotateEl=d;
+  d.addEventListener('click',e=>{tryLandscapeLock();
+   if(e.target&&e.target.id==='rotatePlay'){_rotateDismissed=true;_rotatePrompt()}})}
+ _rotateEl.style.display=(fitRotated&&!_rotateDismissed)?'flex':'none'}
+addEventListener('resize',_rotatePrompt);addEventListener('orientationchange',_rotatePrompt);
+setTimeout(_rotatePrompt,60);
 // BUILD v138 HUD EDGE ANCHOR (Harper: tombol melenceng tidak pas di pinggir
 // layar): on wide phones viewW grows past 960 but the HUD was hard-coded
 // to the centred 960x600 box, so every button floated ~190 units in from
@@ -84,7 +102,7 @@ function hudGeom(){const ox=(viewW-960)/2,oy=(viewH-600)/2,sc=Math.max(.2,fitSca
   map:[R-30,T+186],hero:[R-30,T+238],pause:[R-30,T+290],
   temple:[L+330,T+40],party:[L+410,T+40],town:[L+490,T+40],
   camera:[L+570,T+40],bag:[L+650,T+40], // v252 clear of hero profile frame
-  mini:[R-132,T+16],quest:[R-240,T+122]}}
+  mini:[R-132,T+16],quest:[R-264,T+122]}}
 function tryLandscapeLock(){if(lockTried||innerHeight<=innerWidth)return;lockTried=true;
  try{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
   if(p&&p.then)p.then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{});
@@ -1631,7 +1649,8 @@ function pauseBtnRects(){return{resume:{x:330,y:206,w:300,h:36}, /* v308 compact
  expsave:{x:330,y:440,w:146,h:36}, /* v308 */
  impsave:{x:484,y:440,w:146,h:36}, /* v308 */
  title:{x:330,y:479,w:300,h:38}}}
-function pauseToTitle(){autosave('exit');paused=false;ending=null;screen='title';
+function pauseToTitle(){if(demoMode){exitDemo();return} // v314
+ autosave('exit');paused=false;ending=null;screen='title';
  try{_musSetDucked(false);auInit()}catch(e){} // v285 audit: title ambience back
  newGameConfirm=false;showMap=showGods=showParty=false;godDetail=false;
  const s2=readSave();if(s2)saveMeta=s2;lastInputAt=Date.now()}
@@ -1947,7 +1966,9 @@ function drawPauseOverlay(){
  ctx.fillText(pauseReason==='idle'?'You stepped away — the hunt waited for you.':
   pauseReason==='hidden'?'Welcome back — the hunt waited for you.':
   'The hunt is paused.',480,172);
- if(pauseSaved){ctx.fillStyle='#86efac';ctx.font='14px Georgia';
+ if(demoMode){ctx.fillStyle='#fbbf24';ctx.font='14px Georgia';
+  ctx.fillText('DEMO MODE — your saved hunt is untouched',480,196)}
+ else if(pauseSaved){ctx.fillStyle='#86efac';ctx.font='14px Georgia';
   ctx.fillText('✓ Progress autosaved',480,196)}
  const b=pauseBtnRects();
   for(const[r,label,c1,icn]of[[b.resume,'RESUME','#7c3aed','play'],[b.music,'MUSIC: '+Math.round(musicVol*100)+'%  [U]','#5b21b6','auto'], // v264
@@ -1957,7 +1978,7 @@ function drawPauseOverlay(){
 [b.autoult,'AUTO ULTIMATE: '+(autoUlt?'ON':'OFF'),'#92400e','skill'], /* v288 */
 [b.expsave,'EXPORT SAVE','#065f46','return'], /* v308 */
 [b.impsave,'IMPORT SAVE','#7c2d12','play'], /* v308 */
-[b.title,'SAVE & TITLE','#334155','return']]){
+[b.title,demoMode?'EXIT DEMO':'SAVE & TITLE','#334155','return']]){ // v314
   const bg2=ctx.createLinearGradient(r.x,r.y,r.x,r.y+r.h);bg2.addColorStop(0,c1);bg2.addColorStop(1,'#160b38');
   ctx.fillStyle=bg2;ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,16);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.roundRect(r.x+3,r.y+3,r.w-6,r.h*.42,13);ctx.fill();
@@ -13785,7 +13806,7 @@ function drawBtn(x,y,r,kind,label,c1,c2,opts){opts=opts||{};
   ctx.fillStyle=opts.dot;ctx.fill();ctx.strokeStyle='rgba(10,6,24,.9)';
   ctx.lineWidth=1.4;ctx.stroke()}
  if(!opts.noLabel){ // v251 bottom buttons carry no text label (Harper)
-  ctx.font='bold 11px Georgia';const lw=ctx.measureText(label).width+16;
+  ctx.font='bold 11.5px Georgia';const lw=ctx.measureText(label).width+16;
   const lx=opts.labelLeft?x-rr*1.08-8-lw:x-lw/2,ly=opts.labelLeft?y-8:y+rr*1.08+3;
   ctx.fillStyle='rgba(10,6,24,.85)';ctx.beginPath();ctx.roundRect(lx,ly,lw,16,8);ctx.fill();
   ctx.strokeStyle=opts.labelRing||'rgba(148,163,216,.75)';ctx.lineWidth=1.2;ctx.stroke();
@@ -14269,7 +14290,8 @@ function serializeSave(){const byArea={};
   ultEnergy:Math.round(ultEnergy),autoUlt:!!autoUlt,skillCd:Math.round(skillCd*10)/10,skill2Cd:Math.round(skill2Cd*10)/10,shield:Math.round(P.shield||0),shieldT:Math.round(P.shieldT||0), // v288+v305 cooldowns/shield survive continue
   huntPortal:null, // BUILD v108 open world: no hunt portal to save
   boss:trial?null:bossSave(boss),bossByArea:byArea,pendingSpawn,win:!!win}} // v284 hologram never persists
-function autosave(reason){if((screen!=='play'&&screen!=='ending')||!hero||!P)return false; // BUILD v106: ending choice saves too
+function autosave(reason){if(demoMode)return false; // v314 demo never overwrites the save
+ if((screen!=='play'&&screen!=='ending')||!hero||!P)return false; // BUILD v106: ending choice saves too
  try{const s=serializeSave();localStorage.setItem(SAVE_KEY,JSON.stringify(s));
   saveMeta=s;saveFlashT=150;saveError=false;return true}
  catch(e){saveError=true;saveFlashT=240;return false}}
@@ -14493,7 +14515,7 @@ try{if(saveMeta){preloadHero(saveMeta.heroId,1);
  for(const h of HEROES)preloadHero(h.id,0)}catch(_){}
 function saveTimeText(ts){try{return new Date(ts).toLocaleString([],
  {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
-function titleBtns(){return{cont:{x:280,y:418,w:400,h:58},newg:{x:355,y:488,w:250,h:44}}}
+function titleBtns(){return{cont:{x:280,y:418,w:400,h:58},newg:{x:280,y:488,w:192,h:44},demo:{x:488,y:488,w:192,h:44}}} // v314
 function confirmBtns(){return{yes:{x:275,y:352,w:185,h:52},no:{x:500,y:352,w:185,h:52}}}
 function drawNewGameConfirm(sealedN){const b=confirmBtns();
  uiBackdrop();uiPanel(230,170,500,250,'#f59e0b');
@@ -14671,10 +14693,73 @@ grantSealedRelics(); // v134 old saves get relics; v136 envoyDoneAt defaults 0
  else if(!envoyAssigned)say('Welcome back, '+hero.name+' — autosave loaded · '+sealedCount()+
   '/18 gods sealed · Lv.'+RPG.lv,380);
  return true}
+// BUILD v314 OBJECTIVE EDGE MARKER: small diamond at the screen edge
+// pointing to the next gate / objective god when it is off-screen
+// (the old orbiting gold arrow stays deleted). East gate in town first.
+function drawObjectiveMarker314(HG,camX,camY){
+ if(screen!=='play'||paused||warp||storyScene||sealing||showMap||showBag||showGods||showParty||townPanel||sealPanel)return;
+ let tx=null,ty=null,label='';
+ if(boss&&!boss.weak){tx=boss.x;ty=boss.y;label=boss.name.split(' —')[0]}
+ else{const t=huntTarget();if(!t)return;
+  if(t.id!==area){const g=nextGateTo(t.id);if(!g)return;
+   tx=g.x;ty=g.y;label=gateDirName(g)+' GATE'}
+  else{tx=t.x;ty=t.y;label=(t.god?GODS[t.god].name:t.label)}}
+ const sx=(tx-camX)*CAM_ZOOM-(viewW-960)/2,sy=(ty-camY)*CAM_ZOOM-(viewH-600)/2;
+ if(sx>HG.L+40&&sx<HG.R-40&&sy>HG.T+40&&sy<HG.B-40)return; // on screen already
+ const mx=Math.max(HG.L+58,Math.min(HG.R-96,sx));
+ const my=Math.max(HG.T+198,Math.min(HG.B-220,sy)); // v314 clear of quest pill + button column
+ const ang=Math.atan2(sy-my,sx-mx),dist=Math.round(Math.hypot(tx-P.x,ty-P.y)/50);
+ const pulse=1+.12*Math.sin(time/9);
+ ctx.save();ctx.translate(mx,my);
+ ctx.fillStyle='rgba(10,6,24,.85)';ctx.beginPath();ctx.arc(0,0,21*pulse,0,6.29);ctx.fill();
+ ctx.strokeStyle='#fbbf24';ctx.lineWidth=2;ctx.stroke();
+ ctx.rotate(ang);ctx.fillStyle='#fbbf24';ctx.beginPath();
+ ctx.moveTo(13,0);ctx.lineTo(-7,-8);ctx.lineTo(-3,0);ctx.lineTo(-7,8);ctx.closePath();ctx.fill();
+ ctx.rotate(-ang);
+ ctx.font='bold 11.5px Georgia';const txt=label+' · '+dist+'m';
+ const tw=ctx.measureText(txt).width+16;
+ const lx=Math.max(HG.L+6,Math.min(HG.R-6-tw,mx-tw/2));
+ ctx.fillStyle='rgba(10,6,24,.85)';ctx.beginPath();
+ ctx.roundRect(lx-mx,24,tw,18,9);ctx.fill();
+ ctx.strokeStyle='rgba(251,191,36,.8)';ctx.lineWidth=1.2;ctx.stroke();
+ ctx.fillStyle='#fef3c7';ctx.textAlign='center';ctx.fillText(txt,lx-mx+tw/2,37);
+ ctx.restore()}
+// BUILD v314 DEMO MODE: straight into the Kaelithra boss fight for a
+// portfolio/gig page (?demo=1 or DEMO BOSS on the title). Preset hunter,
+// ult charged, guards ready. demoMode blocks autosave + coach storage,
+// so the real save is never overwritten; EXIT returns to title.
+let demoMode=false;
+const _demoParam=/[?&]demo=1\b/.test(location.search||'');
+function startDemo(){demoMode=true;startGame(HEROES[0]);
+ storyScene=null;storyQueue=[];coachSeen={town:1,combat:1,weak:1,capture:1};window._coach=null;
+ area='eldermere';stage=1;sealed={};bossByArea={};
+ RPG={lv:10,xp:0,next:800,coins:500};
+ hero.hp=420;hero.dmg=34;P.maxhp=420;P.hp=420;P.energy=100;P.x=1100;P.y=1180;
+ setFacing(0,-1);potions={hp:5,elixir:1};ultEnergy=100;skillCd=0;skill2Cd=0;
+ captured=[['emberkin','Emberkin'],['ashwraith','Ashwraith'],['magmavor','Magmavor']]
+  .map((c,i)=>({friendly:true,id:c[0],name:c[1],species:c[1],role:'Guard',job:'Guard',
+   lv:10,xp:0,active:true,summoned:false,rare:i===0,elite:i===0,
+   x:P.x-90+i*90,y:P.y+80,dir:'up',face:1}));
+ capturedSupport={eldermere:['emberkin','ashwraith','magmavor']};
+ storyMet.kaelithra=1; // v314 no dialogue wall in the demo
+ relics={};equippedRelic=null;autoBattle=false;autoPotion=true;
+ window._camX=undefined;window._camY=undefined;
+ initNPC();spawnMonsters();spawnShards();prefetchArea(area);preloadHero(hero.id,2);
+ spawnBoss('kaelithra','KAELITHRA — Goddess of Fire',260,1100,715,'#ff7a2a');
+ boss.hp=Math.round(boss.maxhp*.6); // v314 seal reachable inside a short demo
+ bannerT=170;window._hintT=420;
+ say('DEMO — Seal KAELITHRA! ATK · SKILL · ULT is charged · SUMMON calls guards.',520)}
+function exitDemo(){demoMode=false;
+ HEROES.forEach(hh=>{const b={varkos:[160,16],nyraelle:[105,12],morvain:[120,14]}[hh.id];hh.hp=b[0];hh.dmg=b[1]}); // v314 demo stats never leak
+ paused=false;ending=null;screen='title';
+ boss=null;autoBattle=false;newGameConfirm=false;
+ showMap=showGods=showParty=showBag=false;godDetail=false;
+ const s2=readSave();saveMeta=s2;lastInputAt=Date.now();
+ try{_musSetDucked(false);auInit()}catch(e){}}
 function startGame(h){hero=h;hero313Prefetch();P={x:2600,y:2420,hp:h.hp,maxhp:h.hp,face:1,atk:0,atkDur:0,atkStep:0,atkMul:1,atkDx:0,atkDy:1,atkDir:'down',cd:0,dash:0,dcd:0,stam:100,energy:0,inv:0,vx:0,vy:0,phase:0};atkQueue=0;atkChain=0;atkChainT=0;swingStep=0;faceDir='down';skillT=0;skillCd=0;skillKind='';skill2Cd=0;ultEnergy=0; // v288 fresh gauge
  moveTarget=null;window._moving=false;sealing=null;sealCapture=null;sealBanner=null;showMap=false;relicCd=0;envoyBannerT=0;tideWaves=[];storyScene=null;storyQueue=[]; // v274 no stale seal state into a new game
  stage=1;wood=0;stone=0;mats={};altar=cell1=cell2=false;area='havenreach';sealed={};bossByArea={};townReturn=null;townTpCd=0;boss=null; // BUILD v114 town first
- RPG={lv:1,xp:0,next:80,coins:0};quest=null;templeLv=0;potions={hp:2,elixir:0};autoPotion=true;autoPotionCd=0;autoPotionWarnCd=0;autoRelic=true;summonT=0;summonCd=0;summonWarned=false;echoCd=0;echoActive=null;storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;absorbLv={};sealEscapeAt=0;sealPanel=null;sealWeak=null;trial=null;trialBest={};echoCores=0;buildSlots=[null,null,null,null];buildPanel=null;gear={weapon:0,armor:0,boots:0,charm:0};dungeonClears=0;_gearHpApplied=0;dungeon=null;chronicleClaimed=Array(9).fill(false);envoyWins=0;coachSeen={};window._coach=null;try{localStorage.setItem('godhunter-coach','{}')}catch(e){}/*v264+v275 fresh coach*/showBag=false;templeGuards=[];fxLayers=[];townPanel=null;/*v264 un-swallow v261*/ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
+ RPG={lv:1,xp:0,next:80,coins:0};quest=null;templeLv=0;potions={hp:2,elixir:0};autoPotion=true;autoPotionCd=0;autoPotionWarnCd=0;autoRelic=true;summonT=0;summonCd=0;summonWarned=false;echoCd=0;echoActive=null;storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;absorbLv={};sealEscapeAt=0;sealPanel=null;sealWeak=null;trial=null;trialBest={};echoCores=0;buildSlots=[null,null,null,null];buildPanel=null;gear={weapon:0,armor:0,boots:0,charm:0};dungeonClears=0;_gearHpApplied=0;dungeon=null;chronicleClaimed=Array(9).fill(false);envoyWins=0;coachSeen={};window._coach=null;try{if(!demoMode)localStorage.setItem('godhunter-coach','{}')}catch(e){} // v314/*v264+v275 fresh coach*/showBag=false;templeGuards=[];fxLayers=[];townPanel=null;/*v264 un-swallow v261*/ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
  HEROES.forEach(hh=>{const b={varkos:[160,16],nyraelle:[105,12],morvain:[120,14]}[hh.id];hh.hp=b[0];hh.dmg=b[1]});tornadoes=[];pendingSpawn=0;initNPC();altarHp=300;win=false;ngPlus=0;endingSeen=false;endingChoice=null;playTime=0;ending=null;projs=[];parts=[];varghuls=[];floats=[];rings=[];dusts=[];sparks=[];hitMarks.length=0;bolts=[];clones=[];vortexes=[];meteors=[];bossNova=null;flashT=0;skillLock=false;hitstop=0;combo=0;comboT=0;shake=0;
  captured=[];capturedSupport={};shardsGot={};workT=0;sealCapture=null;sealBanner=null; // v306 fresh hunt, all support back
 huntPortal=null;autoBattle=false;autoAim=null;window._camX=undefined;window._camY=undefined;spawnMonsters();spawnShards();preloadHero(hero.id,2);prefetchArea(area);preloadHero(hero.id,2);window._hintT=540;screen='play';bannerT=190; // v277 diag frames preloaded
@@ -14702,6 +14787,7 @@ addEventListener('keydown',e=>{if(window._renaming)return;
   if(newGameConfirm){if(e.key==='Enter'||kk==='y'){newGameConfirm=false;screen='select'}
    else if(e.key==='Escape'||kk==='n')newGameConfirm=false}
   else if(saveMeta&&(e.key==='Enter'||e.key===' '||kk==='c'))continueGame();
+  else if(kk==='d')startDemo(); // v314
   else if(saveMeta&&kk==='n')newGameConfirm=true;
   else if(!saveMeta&&(e.key==='Enter'||e.key===' '))screen='select'}
  else if(screen==='select'&&e.key==='Escape'&&saveMeta)screen='title';
@@ -14801,13 +14887,16 @@ let _lastTap={t:0,kind:'',x:0,y:0};function onTap(e,kind){const now=performance.
     else if(inB(c.no))newGameConfirm=false;return}
    if(inB(b.cont)){continueGame();return}
    if(inB(b.newg)){newGameConfirm=true;return}
+   if(inB(b.demo)){startDemo();return} // v314
    return}
+  {const b=titleBtns();if(p.x>b.demo.x-58&&p.x<b.demo.x+b.demo.w+58&&p.y>486&&p.y<530){startDemo();return}} // v314
   screen='select';return}
  if(screen==='select'){if(saveMeta&&p.x>16&&p.x<150&&p.y>16&&p.y<62){screen='title';return}
   for(let i=0;i<3;i++){const x=90+i*280;if(p.x>x&&p.x<x+240&&p.y>150&&p.y<500){startGame(HEROES[i]);return}}return}
  if(screen==='end'){screen='title';return}
   if(screen==='ending'){endingTap(p);return} // BUILD v106
  if(storyScene){storyTap(p);return} // v271 dialogue tap/skip
+ if(demoMode){const HG= hudGeom();if(Math.abs(p.x-(HG.L+86))<76&&Math.abs(p.y-(HG.B-172))<18){exitDemo();return}} // v314
  if(warp)return; // BUILD v85: no input mid-warp
  // BUILD v94: prison-cells panel — tap a cell to see its name, tap
  // outside (or the X) to close. World map likewise closes on tap.
@@ -15543,7 +15632,7 @@ function navSteer(dx,dy,gx,gy){ // v273 slide around scenery instead of pinning:
 function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAnimPump();npcWalkPump(); // BUILD v209: animation baking is time-sliced to a few ms per tick so entering a map no longer hitches; unfinished frames fall back to the base sprite (v120 pumps)
  if(skillMsgT>0)skillMsgT--;if(msgT>0)msgT--; // v225 restored: was swallowed into comment above
  if(screen==='loading'){loadT++;
-  if((coreLoaded>=coreTotal&&loadT>60)||loadT>420){loadFade+=.03;if(loadFade>=1){screen='title';loadFade=0}}return}
+  if((coreLoaded>=coreTotal&&loadT>60)||loadT>420){loadFade+=.03;if(loadFade>=1){loadFade=0;if(_demoParam)startDemo();else screen='title'}}return} // v314 ?demo=1
  if(screen==='ending'){updateEnding();return} // BUILD v106 cinematic tick
  if(screen!=='play')return;
  // BUILD v85: warp transition — gameplay frozen, map swaps under black
@@ -17329,7 +17418,7 @@ function _hitBtn(b,p){ // v275 invisible hit area: at least 44x44, centred
 // v275 one-time coach labels (saved flags; once only, anti-clutter)
 let coachSeen={};
 try{coachSeen=JSON.parse(localStorage.getItem('godhunter-coach')||'{}')||{}}catch(e){coachSeen={}}
-function coachMark(k){coachSeen[k]=1;
+function coachMark(k){coachSeen[k]=1;if(demoMode)return; // v314
  try{localStorage.setItem('godhunter-coach',JSON.stringify(coachSeen))}catch(e){}}
 function drawCoach(HG){if(screen!=='play'||paused||warp||storyScene||sealing||
   sealCapture||showBag||showMap||showGods||showParty||townPanel||sealPanel||
@@ -18258,7 +18347,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v313 — HERO FRAMES',480,592);
+ ctx.fillText('BUILD v314 — DEMO + READABLE HUD',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -18309,7 +18398,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v313 — HERO FRAMES');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v314 — DEMO + READABLE HUD');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -18649,14 +18738,18 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    while(ctx.measureText(sub).width>376&&sfs>10){sfs-=.5;ctx.font=sfs+'px Georgia'}
    ctx.fillText(sub,480,b.cont.y+50);
    uiCard(b.newg.x,b.newg.y,b.newg.w,b.newg.h,'#a855f7',false);
-     drawIcon('hero',480-ctx.measureText('NEW GAME').width/2-46,b.newg.y+22,40);ctx.fillStyle='#e9d5ff';ctx.font='bold 19px Georgia';ctx.fillText('NEW GAME',492,b.newg.y+29);
+   ctx.fillStyle='#e9d5ff';ctx.font='bold 18px Georgia';ctx.fillText('NEW GAME',b.newg.x+b.newg.w/2,b.newg.y+29);
+   uiCard(b.demo.x,b.demo.y,b.demo.w,b.demo.h,'#f59e0b',false); // v314 demo boss
+   ctx.fillStyle='#fde68a';ctx.font='bold 18px Georgia';ctx.fillText('▶ DEMO BOSS',b.demo.x+b.demo.w/2,b.demo.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v313 — HERO FRAMES · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v314 — DEMO + READABLE HUD · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
-  ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,480);
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v313 — HERO FRAMES · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+  ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,462);
+  {const b=titleBtns();uiCard(b.demo.x-58,486,b.demo.w+116,44,'#f59e0b',false); // v314
+   ctx.fillStyle='#fde68a';ctx.font='bold 19px Georgia';ctx.fillText('▶ DEMO BOSS — straight to the fight',480,515)}
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v314 — DEMO + READABLE HUD · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -19143,12 +19236,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.fillStyle='rgba(46,16,101,.55)';ctx.fillRect(HX+34,HY+14,56,56);
   drawSprite(IMG[hero.id],HX+62,HY+47,58,false,false,true);ctx.restore();
   // name / level / coins on the frame brow
-  ctx.textAlign='left';ctx.font='900 13px Georgia';ctx.lineWidth=3;ctx.strokeStyle='rgba(5,2,14,.9)';
+  ctx.textAlign='left';ctx.font='900 15px Georgia';ctx.lineWidth=3;ctx.strokeStyle='rgba(5,2,14,.9)';
   ctx.strokeText(hero.name,HX+104,HY+16);ctx.fillStyle='#f5f3ff';ctx.fillText(hero.name,HX+104,HY+16);
   const _nw=ctx.measureText(hero.name).width;
-  ctx.font='bold 11px Georgia';ctx.fillStyle='#fbbf24';
+  ctx.font='bold 13px Georgia';ctx.fillStyle='#fbbf24';
   ctx.strokeText('Lv.'+RPG.lv,HX+110+_nw,HY+16);ctx.fillText('Lv.'+RPG.lv,HX+110+_nw,HY+16);
-  ctx.font='bold 12px Georgia';ctx.textAlign='right';ctx.fillStyle='#fde68a';
+  ctx.font='bold 14px Georgia';ctx.textAlign='right';ctx.fillStyle='#fde68a';
   ctx.strokeText(RPG.coins,HX+268,HY+16);ctx.fillText(RPG.coins,HX+268,HY+16);
   drawIcon('coin',HX+268-ctx.measureText(''+RPG.coins).width-11,HY+11,18);
   // channel fills: HP / MP / XP with gloss + segment ticks
@@ -19161,7 +19254,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.fillStyle='rgba(5,2,14,.38)';
    for(let i=1;i<6;i++)ctx.fillRect(x+w*i/6,y,1.4,h);
    ctx.restore();
-   ctx.font='900 8.5px Georgia';ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle='rgba(5,2,14,.92)';
+   ctx.font='900 10px Georgia';ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle='rgba(5,2,14,.92)';
    ctx.strokeText(label,x+5,y+h-2.5);ctx.fillStyle='#fff';ctx.fillText(label,x+5,y+h-2.5);
    if(num){ctx.textAlign='right';ctx.strokeText(num,x+w-5,y+h-2.5);ctx.fillText(num,x+w-5,y+h-2.5)}};
   chan(HY+21,13,P.hp,P.maxhp,'#dc2626','#fca5a5','HP',Math.ceil(P.hp)+'/'+P.maxhp);
@@ -19174,7 +19267,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   rail(HX+234,34,SKILL_CD-Math.max(skillCd,0),SKILL_CD,SKILLS[hero.id].color);
   // resources seated in the frame's four sockets
   const res=[['wood',wood],['stone',stone],['bag',matTotal()],['potion',potions.hp]];
-  ctx.font='bold 10px Georgia';ctx.textAlign='center';
+  ctx.font='bold 11.5px Georgia';ctx.textAlign='center';
   res.forEach((r2,i)=>{const cx=HX+112+i*21;drawIcon(r2[0],cx,HY+73,17);
    ctx.lineWidth=3;ctx.strokeStyle='rgba(5,2,14,.95)';ctx.strokeText(r2[1],cx,HY+90);
    ctx.fillStyle='#f5f3ff';ctx.fillText(r2[1],cx,HY+90)})}
@@ -19191,7 +19284,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  // world minimap (top-right): all 19 chunks, region name above it,
  // quest pill below it. Tap it for the full world map.
  {const mx=HG.mini[0],my=HG.mini[1],mw=132,mh=98;
-  ctx.fillStyle='#fef3c7';ctx.font='bold 11px Georgia';ctx.textAlign='right';
+  ctx.fillStyle='#fef3c7';ctx.font='bold 13px Georgia';ctx.textAlign='right';
   ctx.lineWidth=3;ctx.strokeStyle='#000a';
   const rn=(REGIONS[area]?REGIONS[area].name:area).split(' —')[0];
   ctx.strokeText(rn,HG.R,HG.T+10);ctx.fillText(rn,HG.R,HG.T+10);
@@ -19200,15 +19293,22 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   drawWorldMinimap(mx,my,mw,mh);
   const q=chroniclePillText(); // v275 [title, direction]
    const qh=q[1]?42:28;
-   ctx.fillStyle='rgba(0,0,0,.66)';ctx.beginPath();ctx.roundRect(HG.quest[0],HG.quest[1],240,qh,8);ctx.fill();
+   ctx.fillStyle='rgba(0,0,0,.66)';ctx.beginPath();ctx.roundRect(HG.quest[0],HG.quest[1],264,qh,8);ctx.fill();
    ctx.strokeStyle='rgba(245,158,11,.8)';ctx.lineWidth=1.5;ctx.stroke();
    drawIcon('quest',HG.quest[0]+18,HG.quest[1]+qh/2,24);
-   ctx.fillStyle='#fef3c7';let qfs=11.5;ctx.font='bold '+qfs+'px Georgia';
-   while(ctx.measureText(q[0]).width>196&&qfs>9){qfs-=.5;ctx.font='bold '+qfs+'px Georgia'}
-   ctx.textAlign='center';ctx.fillText(q[0],HG.quest[0]+136,HG.quest[1]+(q[1]?16:18));
-   if(q[1]){ctx.fillStyle='#fde68a';let dfs=10;ctx.font=dfs+'px Georgia';
-    while(ctx.measureText(q[1]).width>198&&dfs>8){dfs-=.5;ctx.font=dfs+'px Georgia'}
-    ctx.fillText(q[1],HG.quest[0]+136,HG.quest[1]+32)}}
+   ctx.fillStyle='#fef3c7';let qfs=13.5;ctx.font='bold '+qfs+'px Georgia';
+   while(ctx.measureText(q[0]).width>220&&qfs>10.5){qfs-=.5;ctx.font='bold '+qfs+'px Georgia'}
+   ctx.textAlign='center';ctx.fillText(q[0],HG.quest[0]+148,HG.quest[1]+(q[1]?16:18));
+   if(q[1]){ctx.fillStyle='#fde68a';let dfs=12;ctx.font=dfs+'px Georgia';
+    while(ctx.measureText(q[1]).width>220&&dfs>9.5){dfs-=.5;ctx.font=dfs+'px Georgia'}
+    ctx.fillText(q[1],HG.quest[0]+148,HG.quest[1]+32)}}
+ drawObjectiveMarker314(HG,camX,camY); // v314 edge marker to gate/objective
+ if(demoMode){const dx2=HG.L+86,dy2=HG.B-172; // v314 demo badge + exit
+  ctx.save();ctx.fillStyle='rgba(69,10,10,.88)';ctx.beginPath();
+  ctx.roundRect(dx2-72,dy2-15,144,30,15);ctx.fill();
+  ctx.strokeStyle='#fbbf24';ctx.lineWidth=1.8;ctx.stroke();
+  ctx.fillStyle='#fef3c7';ctx.font='bold 13px Georgia';ctx.textAlign='center';
+  ctx.fillText('DEMO · EXIT ✕',dx2,dy2+4.5);ctx.restore()}
  if(combo>=2||dmgTally.t>0){ /* v286 combo counter + TOTAL tally, reference-style */
   const pop=1+Math.max(comboPop,dmgTally.pop)*.04;
   ctx.save();ctx.translate(HG.R-300,HG.T+246);ctx.scale(pop,pop);ctx.textAlign='center'; // v305 clear of coach pillctx.lineJoin='round';
@@ -19228,7 +19328,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.fillStyle=tg;ctx.fillText(tt,0,ty+32)}
   ctx.restore();ctx.globalAlpha=1}
  // message: one slim pill, top-center, auto-sized — never a wide banner
- if(msgT>0){let fs=13.5;ctx.font='bold '+fs+'px Georgia';
+ if(msgT>0){let fs=15.5;ctx.font='bold '+fs+'px Georgia';
   while(ctx.measureText(msg).width>412&&fs>10){fs-=.5;ctx.font='bold '+fs+'px Georgia'}
   const mw2=Math.min(440,ctx.measureText(msg).width+28); // v130 pill below top buttons, clear of CAMERA
   ctx.globalAlpha=Math.min(1,msgT/24);
@@ -19243,11 +19343,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.fillStyle=saveError?'#fecaca':'#bbf7d0';ctx.font='bold 11.5px Georgia';ctx.textAlign='center';
   ctx.fillText(saveError?'⚠ SAVE FAILED':'✓ SAVED '+(saveMeta?new Date(saveMeta.savedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''),HG.R-212,60);
   ctx.globalAlpha=1}
- if(boss){ctx.fillStyle='#fff';ctx.font='bold 15px Georgia';ctx.textAlign='center';
+ if(boss){ctx.fillStyle='#fff';ctx.font='bold 17px Georgia';ctx.textAlign='center';
   ctx.lineWidth=4;ctx.strokeStyle='#000a';ctx.strokeText(boss.name,435,HG.B-78);ctx.fillText(boss.name,435,HG.B-78); // centred in clear space between joystick and skill cluster
   bar(270,HG.B-72,330,13,boss.hp,boss.maxhp,boss.trial?'#0891b2':boss.weak?'#c084fc':'#dc2626');
   if(!boss.trial){ctx.fillStyle='#fbbf24';ctx.fillRect(270+330*.2-2,HG.B-74,4,17)} // v284 no seal tick on a hologram
-  ctx.font='bold 11px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#000c';
+  ctx.font='bold 12.5px Georgia';ctx.lineWidth=3;ctx.strokeStyle='#000c';
   const bhp='HP '+Math.ceil(boss.hp)+' / '+boss.maxhp; // v249 numeric god HP
   ctx.strokeText(bhp,435,HG.B-61);ctx.fillStyle='#fff';ctx.fillText(bhp,435,HG.B-61)}
  if(sealing){drawChainTiming(480,300,sealing.r,1.25);
@@ -19287,22 +19387,22 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.globalAlpha=1}
  // BUILD v94: glossy RO buttons with drawn vector icons + label pills
   // v251 smaller tidy cluster, icon-only (no bottom text labels)
-  drawBtn(HG.atk[0],HG.atk[1],26,'atk','ATK','#ef4444','#450a0a',{noLabel:1});
- drawBtn(HG.dash[0],HG.dash[1],25,'dash','DASH','#3b82f6','#172554',{noLabel:1});
- drawBtn(HG.seal[0],HG.seal[1],30,'seal',area==='havenreach'?'TALK':'SEAL','#8b5cf6','#2e1065',{noLabel:1}); // BUILD v113
+  drawBtn(HG.atk[0],HG.atk[1],26,'atk','ATK','#ef4444','#450a0a',{}); // v314 labelled
+ drawBtn(HG.dash[0],HG.dash[1],25,'dash','DASH','#3b82f6','#172554',{});
+ drawBtn(HG.seal[0],HG.seal[1],30,'seal',area==='havenreach'?'TALK':'SEAL','#8b5cf6','#2e1065',{}); // BUILD v113
  {const ready=skillCd<=0&&skillT<=0;
   drawBtn(HG.skill[0],HG.skill[1],26,'skill','SKILL',SKILLS[hero.id].color,'#1e1b2e',
-   {noLabel:1,alpha:skillCd>0?.66:.94,ring:ready?'rgba(165,243,252,.95)':'rgba(148,163,216,.9)',
+   {alpha:skillCd>0?.66:.94,ring:ready?'rgba(165,243,252,.95)':'rgba(148,163,216,.9)',
     cd:skillCd>0?skillCd/SKILL_CD:0,cdText:skillCd>0?skillCd.toFixed(1):''})}
  {const s2=SKILL2[hero.id]; // v288 Skill 2 button: icon-only + cooldown radial
   drawBtn(HG.skill2[0],HG.skill2[1],26,'skill2','SKILL 2',s2.color,'#1e1b2e',
-   {noLabel:1,icon:s2.icon,alpha:skill2Cd>0?.66:.94,
+   {icon:s2.icon,alpha:skill2Cd>0?.66:.94,
     ring:skill2Cd<=0?'rgba(253,230,138,.95)':'rgba(148,163,216,.9)',
     glow:skill2Cd<=0?s2.color:null,
     cd:skill2Cd>0?skill2Cd/SKILL2_CD:0,cdText:skill2Cd>0?skill2Cd.toFixed(1):''})}
  {const ul=ULT[hero.id],full=ultEnergy>=100; // v288 Ultimate button + gold gauge ring
-  drawBtn(HG.ult[0],HG.ult[1],30,'ult','ULTIMATE',ul.color,'#1e1b2e',
-   {noLabel:1,icon:ul.icon,alpha:full?1:.62+.34*(ultEnergy/100),
+  drawBtn(HG.ult[0],HG.ult[1],30,'ult','ULT',ul.color,'#1e1b2e',
+   {icon:ul.icon,alpha:full?1:.62+.34*(ultEnergy/100),
     ring:full?'#fbbf24':'rgba(148,163,216,.9)',glow:full?'#fbbf24':null,
     cd:full?0:(100-ultEnergy)/100,cdText:full?'':Math.floor(ultEnergy)+'%'});
   ctx.save();ctx.strokeStyle='rgba(10,6,24,.75)';ctx.lineWidth=5;
@@ -19310,8 +19410,8 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.strokeStyle=full?'#fde68a':'#f59e0b';ctx.lineWidth=4;ctx.lineCap='round';
   ctx.beginPath();ctx.arc(HG.ult[0],HG.ult[1],36,-Math.PI/2,
    -Math.PI/2+6.283*Math.min(1,ultEnergy/100));ctx.stroke();ctx.restore()}
- drawBtn(HG.auto[0],HG.auto[1],24,'auto',autoBattle?'AUTO ON':'AUTO OFF','#14b8a6','#042f2e',
-  {noLabel:1,glow:autoBattle?'#2dd4bf':null,dot:autoBattle?'#2dd4bf':null});
+ drawBtn(HG.auto[0],HG.auto[1],24,'auto','AUTO','#14b8a6','#042f2e',
+  {glow:autoBattle?'#2dd4bf':null,dot:autoBattle?'#2dd4bf':null});
  {const _sg=summonGuards().length; // v258 SUMMON GUARDS button: paw, roster count, duration/cooldown pie
   drawBtn(HG.summon[0],HG.summon[1],24,'party','SUMMON [X]','#0ea5e9','#082f49',
    {noLabel:1,count:_sg,alpha:_sg?.96:.5,glow:summonT>0?'#38bdf8':null,
