@@ -13,7 +13,7 @@
 // that had played it. /darkbound/ requests now bypass this worker
 // entirely, and activate purges any /darkbound/ entries v275 already
 // stored in the stable cache. GODHUNTER chunks keep the stable cache.
-const CACHE_NAME = 'godhunter-v317';
+const CACHE_NAME = 'godhunter-v318';
 const ASSET_CACHE = 'godhunter-assets-v1';
 const PRECACHE = [
   './',
@@ -49,7 +49,11 @@ self.addEventListener('activate', (event) => {
       // asset cache; GODHUNTER chunks in it are kept untouched.
       .then(() => caches.open(ASSET_CACHE))
       .then((cache) => cache.keys().then((reqs) => Promise.all(
-        reqs.filter((r) => isDarkbound(new URL(r.url)))
+        // v318: spr-logo.js changed under the same filename (padlock
+        // cleanup); purge it from the stable cache or existing players
+        // keep the old logo forever. All other v318 chunks are new names.
+        reqs.filter((r) => isDarkbound(new URL(r.url)) ||
+          new URL(r.url).pathname.endsWith('/assets-js/spr-logo.js'))
           .map((r) => cache.delete(r)))))
       .then(() => self.clients.claim())
   );
