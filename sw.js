@@ -13,7 +13,7 @@
 // that had played it. /darkbound/ requests now bypass this worker
 // entirely, and activate purges any /darkbound/ entries v275 already
 // stored in the stable cache. GODHUNTER chunks keep the stable cache.
-const CACHE_NAME = 'godhunter-v326';
+const CACHE_NAME = 'godhunter-v330';
 const ASSET_CACHE = 'godhunter-assets-v1';
 const PRECACHE = [
   './',
@@ -52,8 +52,14 @@ self.addEventListener('activate', (event) => {
         // v318: spr-logo.js changed under the same filename (padlock
         // cleanup); purge it from the stable cache or existing players
         // keep the old logo forever. All other v318 chunks are new names.
-        reqs.filter((r) => isDarkbound(new URL(r.url)) ||
-          new URL(r.url).pathname.endsWith('/assets-js/spr-logo.js'))
+        reqs.filter((r) => { const pn = new URL(r.url).pathname;
+            // v327: chibi chunks renamed chibi306->chibi327 (content had
+            // changed under the old name since v324, cache-first froze
+            // it); temple-v161/seal-v153 were syntax-broken and renamed
+            // temple-v327/seal-v327. Purge the stale entries too.
+            return isDarkbound(new URL(r.url)) ||
+              pn.endsWith('/assets-js/spr-logo.js') ||
+              /\/assets-js\/(chibi306-|temple-v161-|seal-v153-)/.test(pn); })
           .map((r) => cache.delete(r)))))
       .then(() => self.clients.claim())
   );
@@ -75,8 +81,10 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          if (res && res.ok) { // v327 never cache an error page as the shell
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
           return res;
         })
         .catch(() => caches.match('./index.html', { ignoreSearch: true }))
