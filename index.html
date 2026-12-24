@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v320</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v326</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -31,16 +31,17 @@ let fitScale=1,fitRotated=false,lockTried=false,viewW=960,viewH=600;
 // severest level, and even that is far sharper than v124's phone mode.
 const Q={level:0,render:1,fxMul:1};
 function applyQuality(){Q.fxMul=[1,.6,.35][Q.level];fit()}
-// BUILD v320 ACCESSIBILITY: REDUCED MOTION + TEXT SIZE in PAUSE, persisted
+// BUILD v321 ACCESSIBILITY FIX: audit of v320 (see v321-audit). v320:
+// REDUCED MOTION + TEXT SIZE in PAUSE, persisted
 // like weather/damage-numbers. Reduced motion defaults to the OS/browser
 // prefers-reduced-motion setting until the player chooses in PAUSE; it
 // calms camera shake, screen flash, weather density, particle counts and
 // perfect-dodge slow-motion/hitstop. Text size LARGE scales small canvas
 // text (HUD/menus/labels) up; big titles keep their size so panels hold.
 let reducedMotion=false;
-try{const _rm=localStorage.getItem('godhunter-reduced-motion');
+let _rm=null;try{_rm=localStorage.getItem('godhunter-reduced-motion')}catch(e){} /* v321 storage throw must not lose OS default */
  if(_rm!==null)reducedMotion=_rm==='1';
- else if(typeof matchMedia==='function')reducedMotion=!!matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ else try{if(typeof matchMedia==='function')reducedMotion=!!matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
 let textLarge=false;
 try{textLarge=localStorage.getItem('godhunter-text-size')==='large'}catch(e){}
 function toggleReducedMotion(){reducedMotion=!reducedMotion;
@@ -1932,7 +1933,8 @@ function drawWorldMap(){
    ctx.drawImage(lm,wx-lw/2,wy+21-lh,lw,lh);ctx.globalAlpha=1}
   // region name plate
   const nm=R.name.length>21?R.name.replace(' OF THE ',' '):R.name;
-  ctx.font='bold '+(nm.length>19?10:11.5)+'px Georgia';
+  let _nfs=nm.length>19?10:11.5;ctx.font='bold '+_nfs+'px Georgia'; /* v321 plate stays on its diamond */
+  while(ctx.measureText(nm).width+18>184&&_nfs>8){_nfs-=.5;ctx.font='bold '+_nfs+'px Georgia'}
   const nw=ctx.measureText(nm).width+18;
   ctx.fillStyle='rgba(8,3,22,.78)';
   ctx.beginPath();ctx.roundRect(wx-nw/2,wy-50,nw,17,8);ctx.fill();
@@ -1955,13 +1957,15 @@ function drawWorldMap(){
   const tp=(rid==='havenreach'&&area!=='havenreach')?'town':
    (area==='havenreach'&&townReturn&&rid===townReturn.map)?'return':null;
   if(tp){
+   ctx.font='bold 11px Georgia';const _tpt=townTpCd>0?'WAIT '+Math.ceil(townTpCd)+'s':
+    tp==='town'?'TAP: TELEPORT '+TOWN_TP_COST+' coins':'TAP: RETURN TO FIELD';
+   const _tpw=Math.max(148,ctx.measureText(_tpt).width+44); /* v321 pill grows with text */
    ctx.fillStyle=townTpCd>0?'rgba(87,83,78,.96)':tp==='town'?'rgba(180,83,9,.97)':'rgba(22,101,52,.97)';
-   ctx.beginPath();ctx.roundRect(wx-74,wy+26,148,20,9);ctx.fill();
+   ctx.beginPath();ctx.roundRect(wx-_tpw/2,wy+26,_tpw,20,9);ctx.fill();
    ctx.strokeStyle=tp==='town'?'#fbbf24':'#4ade80';ctx.lineWidth=1.6;ctx.stroke();
-   drawIcon(tp==='town'?'portal':'return',wx-60,wy+36,22);
-   ctx.fillStyle='#fff7ed';ctx.font='bold 11px Georgia';
-   ctx.fillText(townTpCd>0?'WAIT '+Math.ceil(townTpCd)+'s':
-    tp==='town'?'TAP: TELEPORT '+TOWN_TP_COST+' coins':'TAP: RETURN TO FIELD',wx+10,wy+40)}
+   drawIcon(tp==='town'?'portal':'return',wx-_tpw/2+14,wy+36,22);
+   ctx.fillStyle='#fff7ed';
+   ctx.fillText(_tpt,wx+12,wy+40)}
   // hero pin on the current territory
   if(cur){
    const ux=wx+(P.x/W-.5)*(dw-64),uy=wy+6+(P.y/H-.5)*26;
@@ -2016,16 +2020,17 @@ function drawWorldMap(){
  ctx.fillStyle='#fde68a';ctx.font='bold 12.5px Georgia';
  ctx.fillText('— ENTRANCES FROM '+(REGIONS[area]?REGIONS[area].name:area)+' —',492,531);
  let efs=13.5;ctx.font='bold '+efs+'px Georgia';
- while(ctx.measureText(ents).width>664&&efs>8){efs-=.5;
+ while(ctx.measureText(ents).width>640&&efs>7.5){efs-=.5; /* v321 clear of legend */
   ctx.font='bold '+efs+'px Georgia'}
  ctx.fillStyle='#fef3c7';ctx.fillText(ents,492,549);
  const rtxt=route&&route.length>1?
   'ROUTE: '+route.map(id2=>REGIONS[id2].name).join(' → ')+'   ·   [M] CLOSE':
   'You are in '+(REGIONS[area]?REGIONS[area].name:area)+'   ·   [M] CLOSE';
  let rfs=11.5;ctx.font=rfs+'px Georgia';
- while(ctx.measureText(rtxt).width>664&&rfs>8){rfs-=.5;ctx.font=rfs+'px Georgia'}
+ while(ctx.measureText(rtxt).width>640&&rfs>7.5){rfs-=.5;ctx.font=rfs+'px Georgia'} /* v321 */
  ctx.fillStyle='#e7e5e4';ctx.fillText(rtxt,492,567);
- ctx.textAlign='left';ctx.font='bold 10.5px Georgia';
+ ctx.textAlign='left';let _lfs=10.5;ctx.font='bold '+_lfs+'px Georgia'; /* v321 legend fits panel */
+  while(ctx.measureText('● entrance gate').width>74&&_lfs>8){_lfs-=.5;ctx.font='bold '+_lfs+'px Georgia'}
  const leg=[['#fbbf24','✦ hunt target'],['#4ade80','● you are here'],
   ['#a8a29e','✓ god sealed'],['#f59e0b','● entrance gate']];
  leg.forEach((L,i)=>{ctx.fillStyle=L[0];
@@ -12112,9 +12117,11 @@ function drawTownPanel(){if(!townPanel)return;const g=townPanelGeom();
    for(const[tab,label,tx]of[['buy','BUY',g.x+28],['sell','SELL',g.x+178]]){
     uiCard(tx,g.y+62,138,38,'#f59e0b',shopTab===tab);
     ctx.fillStyle='#fff7ed';ctx.font='bold 18px Georgia';ctx.fillText(label,tx+69,g.y+87)}
-   ctx.fillStyle='#e7dcc3';ctx.font='italic 14px Georgia';ctx.textAlign='right';
-   ctx.fillText(shopTab==='buy'?'Potions, timber, stone & every field material':
-    'Mira buys materials, wood, stone & potions',g.x+g.w-28,g.y+87);ctx.textAlign='center'}
+   ctx.fillStyle='#e7dcc3';let _shfs=14;ctx.font='italic '+_shfs+'px Georgia';ctx.textAlign='right'; /* v321 */
+   const _sht=shopTab==='buy'?'Potions, timber, stone & every field material':
+    'Mira buys materials, wood, stone & potions';
+   while(ctx.measureText(_sht).width>360&&_shfs>11){_shfs-=.5;ctx.font='italic '+_shfs+'px Georgia'}
+   ctx.fillText(_sht,g.x+g.w-28,g.y+87);ctx.textAlign='center'}
   else{ctx.fillStyle='#e7dcc3';ctx.font='italic 15px Georgia';
    ctx.fillText('Bag ⇄ storage — stored items stay safe in Havenreach',480,g.y+86)}
   const rows=townPanelRows(),pages=Math.max(1,Math.ceil(rows.length/g.per));
@@ -13745,8 +13752,9 @@ function sfx(n){auInit();if(!AC||AC.state!=='running')return; // v275
 // as spectacular for a fraction of the fill cost. Not a test-room limit:
 // the same caps ship in the Godot build.
 const FX_CAP={parts:240,sparks:100,dusts:70,rings:16,bolts:16,clones:16,floats:96}; /* v286 busy damage numbers, pooled */
-function fxPush(arr,item,cap){cap=Math.max(4,Math.round(cap*Q.fxMul*(reducedMotion?.5:1))); // v124 adaptive cap; v320 reduced motion halves pools
- if(reducedMotion&&arr!==rings&&!(item&&item.shape==='boom')&&Math.random()<.55)return; // v320 fewer particles, impact core + rings stay
+function fxPush(arr,item,cap){const _keep=arr===rings||arr===floats||arr===clones||arr===bolts; /* v321 damage numbers/clones/bolts are readability, not particles */
+ cap=Math.max(4,Math.round(cap*Q.fxMul*(reducedMotion&&!_keep?.5:1))); // v124 adaptive cap; v320 reduced halves particle pools
+ if(reducedMotion&&!_keep&&!(item&&item.shape==='boom')&&Math.random()<.55)return; // v320 fewer particles, impact core + rings stay
  if(arr.length>=cap)arr.shift();arr.push(item)}
 function addPart(o){fxPush(parts,o,FX_CAP.parts)}
 function addSpark(o){fxPush(sparks,o,FX_CAP.sparks)}
@@ -13802,7 +13810,7 @@ function drawMagicCircles(){if(!magicFx.length)return;
   const sx=(fr%4)*320,sy=Math.floor(fr/4)*320;
   const w=f.size*(.70+.40*Math.min(1,lt/9));
   ctx.save();ctx.translate(f.x,f.y);ctx.scale(1,.42); // ground plane
-  ctx.globalAlpha=(lt>f.life-8?(f.life-lt)/8:1)*.95*(f.alpha===undefined?1:f.alpha);
+  ctx.globalAlpha=(lt>f.life-8?(f.life-lt)/8:1)*.95*(f.alpha===undefined?1:f.alpha)*(reducedMotion?.55:1); /* v321 */
   ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);ctx.restore()}
  ctx.restore();ctx.globalAlpha=1}
 function fxSheetForColor(color){const c=(color||'').toLowerCase(); // v220 elemental mapping, exact GODS hexes first
@@ -13843,7 +13851,7 @@ function drawRelic312(){
   const peak=(fr>=4&&fr<=7)?.82:1;
   const fade=lt>f.life-7?(f.life-lt)/7:1;
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.scale(f.flip,1);
-  ctx.globalAlpha=Math.max(0,fade)*.88*peak*f.alpha;
+  ctx.globalAlpha=Math.max(0,fade)*.88*peak*f.alpha*(reducedMotion?.55:1); /* v321 */
   ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);
   ctx.restore()}
  ctx.restore();ctx.globalAlpha=1}
@@ -13883,7 +13891,7 @@ function drawHero313(){
   const peak=(fr>=4&&fr<=7)?.82:1;
   const fade=lt>f.life-7?(f.life-lt)/7:1;
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.scale(f.flip,1);
-  ctx.globalAlpha=Math.max(0,fade)*.88*peak*f.alpha;
+  ctx.globalAlpha=Math.max(0,fade)*.88*peak*f.alpha*(reducedMotion?.55:1); /* v321 */
   ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);
   ctx.restore()}
  ctx.restore();ctx.globalAlpha=1}
@@ -13900,7 +13908,7 @@ function drawSfx219(layer){ // v280 back=skill sheets under bodies, front=seal c
   const w=f.size*grow;
   const peak=(fr>=3&&fr<=7)?.68:1; // v280 bright frames dipped: no whiteout over the monster
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);
-  ctx.globalAlpha=(f.t>f.life-5?(f.life-f.t)/5:1)*(layer==='front'?.62:.6)*peak*(f.alpha===undefined?1:f.alpha);
+  ctx.globalAlpha=(f.t>f.life-5?(f.life-f.t)/5:1)*(layer==='front'?.62:.6)*peak*(f.alpha===undefined?1:f.alpha)*(reducedMotion?.55:1); /* v321 */
   ctx.drawImage(im,sx,sy,320,320,-w/2,-w/2,w,w);ctx.restore()}
  ctx.restore();ctx.globalAlpha=1}
 function updateSfx219(){for(const f of hero313Fx)f.t++;
@@ -14142,14 +14150,18 @@ function _panelBtn(b,label,sub,col,icon){ // v244 modern glass button
  ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(b.x,b.y,b.w,b.h*.42);
  ctx.fillStyle='rgba(251,191,36,.9)';ctx.fillRect(b.x,b.y+b.h-3,b.w,3);ctx.restore();
  ctx.strokeStyle='rgba(251,191,36,.9)';ctx.lineWidth=1.8;ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,13);ctx.stroke();
- ctx.textAlign='center';ctx.fillStyle='#fff7ed';ctx.font='bold 16px Georgia';
+ ctx.textAlign='center';ctx.fillStyle='#fff7ed';let _pfs2=16;ctx.font='bold '+_pfs2+'px Georgia'; /* v321 fit button */
+ while(ctx.measureText(label).width>b.w-(icon?58:20)&&_pfs2>10){_pfs2-=.5;ctx.font='bold '+_pfs2+'px Georgia'}
  let tx=b.x+b.w/2;
  if(icon){const lw=ctx.measureText(label).width;let sw=0;
-  if(sub){ctx.font='12px Georgia';sw=ctx.measureText(sub).width;ctx.font='bold 16px Georgia'}
+  if(sub){let _sfs=12;ctx.font=_sfs+'px Georgia';
+  while(ctx.measureText(sub).width>b.w-58&&_sfs>9){_sfs-=.5;ctx.font=_sfs+'px Georgia'}
+  sw=ctx.measureText(sub).width;b._sfs=_sfs;ctx.font='bold '+_pfs2+'px Georgia'}
   const ix=Math.max(b.x+22,tx-Math.max(lw,sw)/2-24);
   if(drawIcon(icon,ix,b.y+b.h/2,Math.min(42,b.h-4)))tx+=15}
- ctx.fillText(label,tx,b.y+(sub?19:27));
- if(sub){ctx.font='12px Georgia';ctx.fillStyle='#fde68a';
+ ctx.fillText(label,tx,b.y+(sub?Math.min(19,b.h-12):b.h/2+6)); /* v321 short buttons */
+ if(sub){let _sfs2=b._sfs||12;ctx.font=_sfs2+'px Georgia';ctx.fillStyle='#fde68a'; /* v321 */
+  while(ctx.measureText(sub).width>b.w-(icon?58:20)&&_sfs2>9){_sfs2-=.5;ctx.font=_sfs2+'px Georgia'}
   ctx.fillText(sub,tx,b.y+35)}ctx.restore()}
 function _wrapText(text,x,y,maxW,lh){const words=text.split(' ');let line='',yy=y;
  for(const wd of words){const test=line?line+' '+wd:wd;
@@ -14217,9 +14229,13 @@ function drawGodDetail(g,id){const cfg=GODS[id],info=GOD_INFO[id]||['—','—',
  ctx.fillStyle=cfg.light;ctx.font='bold 34px Georgia';
  ctx.fillText(got?cfg.name:'??? — UNSEALED',ix,iy);iy+=30; // v152 codex silhouette until caught
  ctx.fillStyle='#e9d5ff';ctx.font='italic 17px Georgia';
- ctx.fillText(got?cfg.title:'A silhouette in the dark. Seal it to learn its name.',ix,iy);iy+=34;
+ {let _gdfs=17;ctx.font='italic '+_gdfs+'px Georgia'; /* v321 */
+   const _gdt=got?cfg.title:'A silhouette in the dark. Seal it to learn its name.';
+   while(ctx.measureText(_gdt).width>340&&_gdfs>11){_gdfs-=.5;ctx.font='italic '+_gdfs+'px Georgia'}
+   ctx.fillText(_gdt,ix,iy)}iy+=34;
  const row=(k,v,col)=>{ctx.font='bold 14px Georgia';ctx.fillStyle='#a5b4fc';
-  ctx.fillText(k,ix,iy);ctx.font='bold 16px Georgia';ctx.fillStyle=col||'#fff7ed';
+  ctx.fillText(k,ix,iy);let _rvfs=16;ctx.font='bold '+_rvfs+'px Georgia';ctx.fillStyle=col||'#fff7ed'; /* v321 */
+  while(ctx.measureText(v).width>232&&_rvfs>11){_rvfs-=.5;ctx.font='bold '+_rvfs+'px Georgia'}
   ctx.fillText(v,ix+118,iy);iy+=27};
  const mapDef=MAP_DEFS.find(d=>d[1]===id);
  row('ELEMENT',info[0],cfg.light);
@@ -14512,7 +14528,7 @@ function drawHitMarks(){for(const h of hitMarks){if(!inView(h.x,h.y,160))continu
   const u=h.t/h.life,pop=h.t<3?.55+h.t*.3:1.15-u*.25; // snap in, settle, fade
   const R=(h.crit?50:36)*pop; // v281 body stays visible around the mark
   ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.rot+h.t*.05);
-  ctx.globalAlpha=Math.min(1,(1-u)*2.2);
+  ctx.globalAlpha=Math.min(1,(1-u)*2.2)*(reducedMotion?.55:1); /* v321 */
   const star=(r,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
    for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,rr=i%2?r*.30:r;
     const px=Math.cos(a)*rr,py=Math.sin(a)*rr;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
@@ -15278,7 +15294,7 @@ let _lastTap={t:0,kind:'',x:0,y:0};function onTap(e,kind){const now=performance.
  // BUILD v74: buttons are hit-tested as circles BEFORE joystick/move-target
  // (the old y<400 rule swallowed every SKILL tap as a move order).
  {const _hgA=hudGeom(),_apx=_hgA.potion[0],_apy=_hgA.potion[1]-42; // v248 AUTO badge tap
-  if(Math.abs(p.x-_apx)<=63){ // v275 44u-tall hit, nearest badge wins
+  if(Math.abs(p.x-_apx)<=78){ // v275 44u-tall hit, nearest badge wins; v321 wider badge
    const dP=Math.abs(p.y-_apy),dR=Math.abs(p.y-(_apy-26));
    if(Math.min(dP,dR)<=22){if(dP<=dR)toggleAutoPotion();else toggleAutoRelic();return}}} // v255
  const _hg2=hudGeom(),BTN=[[..._hg2.skill,38,'skill'],[..._hg2.seal,40,'seal'],[..._hg2.dash,38,'dash'],[..._hg2.atk,38,'atk'],[..._hg2.auto,36,'auto'],[..._hg2.summon,36,'summon'],[..._hg2.echo,36,'echo'],[..._hg2.map,34,'map'],[..._hg2.temple,36,'temple'],[..._hg2.party,36,'party'],[..._hg2.town,36,'town'],[..._hg2.hero,34,'hero'],[..._hg2.pause,34,'pause'],[..._hg2.potion,36,'potion'],[..._hg2.camera,36,'camera'],[..._hg2.bag,36,'bag'],[..._hg2.relic,36,'relic'],[..._hg2.skill2,38,'skill2'],[..._hg2.ult,42,'ult']]; // v275 invisible hit radii >=44u across, visuals unchanged // v288
@@ -15620,7 +15636,7 @@ function tryParry(){if(!P||sealing)return false;
       (m.skillKind==='breath'&&m.skillT>=4&&m.skillT<=16&&!m.skillHit))&& // v290 breath parry window
      Math.hypot(m.x-P.x,m.y-P.y)<230){
    m.atkHit=true;m.atkT=0;m.skillT=0;m.skillHit=true;cancelMonSkillZones(m);m.stunT=95; /* v290 parry cancels the cast + pending zones */ m.flash=8;P.inv=Math.max(P.inv,34);gainUlt(10,1); // v288
-   P.energy=Math.min(100,(P.energy||0)+18);parryFlashT=26;
+   P.energy=Math.min(100,(P.energy||0)+18);parryFlashT=reducedMotion?10:26; /* v321 */
    float(P.x,P.y-118,'PARRY!','#fbbf24',28);
    float(m.x,m.y-104,'STAGGERED','#fde68a',17);
    fxSheet('chainseal',m.x,m.y-24,330,0);fxCrescent(P.x,P.y-24,Math.atan2(m.y-P.y,m.x-P.x),'#fbbf24',120);
@@ -15630,7 +15646,7 @@ function tryParry(){if(!P||sealing)return false;
  // god telegraph ending: parry the incoming strike
  if(boss&&!boss.weak&&boss.atkState==='tele'&&boss.atkT<=12&&Math.hypot(boss.x-P.x,boss.y-P.y)<330){
   boss.atkState='recover';boss.atkT=34;bossStun=Math.max(bossStun,70);gainUlt(12,1); // v288
-  P.inv=Math.max(P.inv,40);P.energy=Math.min(100,(P.energy||0)+22);parryFlashT=26;
+  P.inv=Math.max(P.inv,40);P.energy=Math.min(100,(P.energy||0)+22);parryFlashT=reducedMotion?10:26; /* v321 */
   float(P.x,P.y-122,'PARRY!','#fbbf24',30);
   float(boss.x,boss.y-150,'STAGGERED','#fde68a',19);
   fxSheet('chainseal',boss.x,boss.y-40,440,0,.5,'front'); // v281 parry chains, god readable
@@ -17050,14 +17066,68 @@ function godBakedFrame(id,dir,kind,idx){
 // (drawSprite idlePhase) + periodic hop with landing squash.
 function drawChibi306(id,x,y,h,seed){
  const im=IMG['chibi306'+id];
- if(!im||!im.complete||!im.naturalWidth||(im._started&&!im._decoded))return false;
- const ph=time/9+seed*2.1;
- const hop=Math.pow(Math.max(0,Math.sin(ph)),3);
- const squash=1-Math.pow(Math.max(0,Math.sin(ph+2.6)),6)*.07;
- ctx.save();ctx.translate(x,y+h/2);ctx.scale(1/Math.sqrt(squash),squash);
- ctx.translate(-x,-(y+h/2));
- drawSprite(im,x,y-hop*h*.035,h,false,false,false,seed*1.7);
- ctx.restore();return true}
+ if(!im||!im.complete||!im.naturalWidth||(im._started&&!im._decoded)){ensureImg('chibi306'+id);return false}
+ // BUILD v323 LIVING CHIBI (Harper: sealed chibi monsters just sat
+ // still in prison): the v306 hop was ~6px at cell size and read as
+ // frozen. Now each prisoner lives in its cell on a seeded loop:
+ // paces side to side (turning to face its walk), steps with a bob
+ // and lean, pauses to look around with a head tilt, does a real
+ // hop with stretch + landing squash every few seconds, and sheds
+ // element motes in its god colour. Inspect panel paces narrower.
+ // Reduced motion: slow small sway, no hop, motes dimmed.
+ const cfg=GODS[id]||{},col=cfg.color||'#a78bfa',lite=cfg.light||'#e9d5ff';
+ const rm=reducedMotion,amp=(h<200?h*.34:h*.12)*(rm?.3:1);
+ const t=time+(seed*173)%720;
+ const pace=Math.sin(t*Math.PI*2/(rm?900:520)); // ~8.7s there and back
+ const vel=Math.cos(t*Math.PI*2/(rm?900:520));  // walk direction/speed
+ const xoff=pace*amp,flip=vel<-.12;
+ const stepping=Math.abs(vel)>.25&&!rm;
+ const bob=stepping?Math.abs(Math.sin(t*.42))*h*.028:0;
+ // hop: 38-tick parabola every 300 ticks, seeded offset per god
+ const ht=rm?-1:(t%300),hopP=ht>=0&&ht<38?ht/38:-1;
+ const hopY=hopP>=0?Math.sin(hopP*Math.PI)*h*.17:0;
+ const land=ht>=38&&ht<56?Math.sin((ht-38)/18*Math.PI):0; // landing squash
+ const stretch=hopP>=0?1+Math.sin(hopP*Math.PI)*.10:1;
+ const squash=(1-land*.13)*(stepping?1+Math.sin(t*.84)*.02:1);
+ // look-around tilt when pausing at the ends of the pace
+ const look=Math.abs(vel)<=.25?Math.sin(t/26+seed)*.085:vel*.055;
+ const feetY=y+h/2;
+ // element motes rising around the prisoner (behind it)
+ const nM=rm?3:8;
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<nM;i++){const mp=((t*(.55+(i%3)*.2)+i*61+seed*37)%150)/150;
+  const mx=x+xoff+Math.sin(i*2.4+t/30)*h*.34,my=feetY-mp*h*1.05;
+  const ms=h*(.10+(i%3)*.035);
+  ctx.globalAlpha=(1-mp)*(rm?.25:.55);
+  ctx.drawImage(glowSprite(i%3?col:lite),mx-ms/2,my-ms/2,ms,ms)}
+ ctx.restore();ctx.globalAlpha=1;
+ // grounded shadow that shrinks as the hop rises
+ const shK=1-Math.min(.55,hopY/(h*.34));
+ ctx.fillStyle='rgba(8,4,20,'+(.34*shK+.08)+')';ctx.beginPath();
+ ctx.ellipse(x+xoff+h*.05,feetY+h*.015,h*.30*shK,h*.075*shK,0,0,6.29);ctx.fill();
+ // v325 real frame sheet: row0 idle, row1 walk, row2 hop.
+ // v326 row3: unique special per god (fire breath, bubbles, lightning,
+ // eye blink, clock spin...), plays at alternate pace-end pauses so it
+ // never fights pace/hop; seeded per god so cells never sync. Reduced
+ // motion: no special. Old 3-row cached sheet falls back to idle.
+ const rows=im.naturalHeight>=im.naturalWidth?4:3;
+ const ph=((t%520)+520)%520,pc=ph<260?ph-130:ph-390;
+ const spec=rows===4&&!rm&&hopP<0&&Math.abs(pc)<42&&(Math.floor((t+130)/260)+seed)%2===1;
+ const row=spec?3:(hopP>=0?2:(stepping?1:0));
+ const fr=spec?Math.min(3,Math.floor((pc+42)/21)):(hopP>=0?Math.min(3,Math.floor(hopP*4)):(stepping?Math.floor(t/7)%4:Math.floor(t/(rm?24:13))%4));
+ const cw=im.naturalWidth/4,ch=im.naturalHeight/rows,hh=h*1.28,ww=hh*cw/ch;
+ ctx.save();ctx.translate(x+xoff,feetY);if(flip)ctx.scale(-1,1);
+ ctx.drawImage(im,fr*cw,row*ch,cw,ch,-ww/2,-hh*.93,ww,hh);
+ ctx.restore();
+ // sleepy 'z' drift while paused at a pace end (every other loop)
+ if(!rm&&Math.abs(vel)<=.25&&Math.floor(t/520)%2===0){
+  const zp=(t%130)/130;
+  ctx.save();ctx.globalAlpha=Math.sin(zp*Math.PI)*.8;
+  ctx.fillStyle=lite;ctx.font='bold '+Math.round(h*.13+zp*h*.05)+'px Georgia';
+  ctx.textAlign='center';
+  ctx.fillText('z',x+xoff+h*.30+zp*h*.10,y-h*.42-zp*h*.22);
+  ctx.restore();ctx.globalAlpha=1}
+ return true}
 function bossAnimState(){
  if(!boss)return null;
  if(sealCapture)return{state:'struggle',idx:Math.floor(time/5)%4,weak:true}; // v298 thrash in chains
@@ -17569,7 +17639,9 @@ function _bookTitle(p,txt,sub){ctx.textAlign='left';ctx.fillStyle='#4c1d95';
  ctx.moveTo(p.x+20,p.y+63);ctx.lineTo(p.x+p.w-20,p.y+63);ctx.stroke()}
 function _bookField(p,x,y,label,val){ctx.textAlign='left';
  ctx.fillStyle='#92400e';ctx.font='bold 10.5px Georgia';ctx.fillText(label,x,y);
- ctx.fillStyle='#292524';ctx.font='bold 15px Georgia';ctx.fillText(val,x,y+18);
+ ctx.fillStyle='#292524';let _vfs=15;ctx.font='bold '+_vfs+'px Georgia'; /* v321 long skill names fit column at LARGE */
+ while(ctx.measureText(val).width>148&&_vfs>10){_vfs-=.5;ctx.font='bold '+_vfs+'px Georgia'}
+ ctx.fillText(val,x,y+18);
  ctx.strokeStyle='rgba(146,64,14,.4)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
  ctx.beginPath();ctx.moveTo(x,y+24);ctx.lineTo(x+150,y+24);ctx.stroke();ctx.setLineDash([])}
 function _bookStamp(x,y,r,god,done,rot){ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);
@@ -17599,7 +17671,8 @@ function drawBagPanel(){prefetchMaterialIcons();const g=bookGeom();
   ctx.strokeStyle='#fde68a';ctx.lineWidth=sel?2.4:1.2;ctx.stroke();
   drawIcon(t[2],g.x+g.w+(sel?18:13),ty+24,32);
   ctx.save();ctx.translate(g.x+g.w+(sel?18:13),ty+62);ctx.rotate(-Math.PI/2);
-  ctx.fillStyle='#fff7ed';ctx.font='bold 11px Georgia';ctx.textAlign='center';
+  ctx.fillStyle='#fff7ed';let _tbfs=11;ctx.font='bold '+_tbfs+'px Georgia';ctx.textAlign='center'; /* v321 PASSPORT fits tab */
+  while(ctx.measureText(t[0]).width>64&&_tbfs>8.5){_tbfs-=.5;ctx.font='bold '+_tbfs+'px Georgia'}
   ctx.fillText(t[0],0,4);ctx.restore()});
  // leather cover
  ctx.fillStyle='rgba(2,0,10,.55)';ctx.beginPath();
@@ -17649,7 +17722,8 @@ function _bookBtn(b,label,col){const cg=ctx.createLinearGradient(b.x,b.y,b.x,b.y
  cg.addColorStop(0,col);cg.addColorStop(1,'#1e1145');ctx.fillStyle=cg;
  ctx.beginPath();ctx.roundRect(b.x,b.y,b.w,b.h,8);ctx.fill();
  ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.8;ctx.stroke();
- ctx.textAlign='center';ctx.fillStyle='#fff7ed';ctx.font='bold 12px Georgia';
+ ctx.textAlign='center';ctx.fillStyle='#fff7ed';let _bfs2=12;ctx.font='bold '+_bfs2+'px Georgia'; /* v321 */
+ while(ctx.measureText(label).width>b.w-12&&_bfs2>9){_bfs2-=.5;ctx.font='bold '+_bfs2+'px Georgia'}
  ctx.fillText(label,b.x+b.w/2,b.y+b.h/2+4);ctx.textAlign='left'}
 function _bookPassport(L,R){const n=sealedCount();
  _bookTitle(L,'PASSPORT','of the Last Godhunter');
@@ -17661,7 +17735,8 @@ function _bookPassport(L,R){const n=sealedCount();
  pg.addColorStop(0,'#4c1d95');pg.addColorStop(1,'#1c0838');
  ctx.fillStyle=pg;ctx.fillRect(L.x+24,L.y+82,120,150);
  drawSprite(IMG[hero.id],L.x+84,L.y+224,138,false,false,true);ctx.restore();
- ctx.textAlign='center';ctx.fillStyle='#92400e';ctx.font='bold 10px Georgia';
+ ctx.textAlign='center';ctx.fillStyle='#92400e';let _sofs=10;ctx.font='bold '+_sofs+'px Georgia'; /* v321 */
+ while(ctx.measureText('✦ SEAL OF AEVHARIS ✦').width>124&&_sofs>8){_sofs-=.5;ctx.font='bold '+_sofs+'px Georgia'}
  ctx.fillText('✦ SEAL OF AEVHARIS ✦',L.x+84,L.y+252);
  _bookStamp(L.x+118,L.y+214,30,{color:'#7c3aed'},true,-.28); // official stamp over photo corner
  _bookField(L,L.x+166,L.y+92,'NAME',hero.name);
@@ -17716,9 +17791,10 @@ function _bookGods(L,R){const n=sealedCount();
   for(let k=0;k<3;k++){ctx.save();ctx.translate(x-20+k*20,y+88);ctx.rotate(Math.PI/4);
    ctx.fillStyle=k<best?'#0891b2':'rgba(146,64,14,.25)';ctx.fillRect(-5,-5,10,10);ctx.restore()}});
  trialPips(L,MAP_DEFS.slice(0,9));trialPips(R,MAP_DEFS.slice(9,18));
- ctx.textAlign='center';ctx.fillStyle='#0e7490';ctx.font='bold 13.5px Georgia';
- ctx.fillText('ECHO TRIAL · '+trialPoints()+' / 54 · '+echoCores+' cores · '+trialTitle(),
-  L.x+L.w/2,L.y+L.h-16);
+ ctx.textAlign='center';ctx.fillStyle='#0e7490';let _etfs=13.5;ctx.font='bold '+_etfs+'px Georgia'; /* v321 */
+ const _ett='ECHO TRIAL · '+trialPoints()+' / 54 · '+echoCores+' cores · '+trialTitle();
+ while(ctx.measureText(_ett).width>L.w-24&&_etfs>9){_etfs-=.5;ctx.font='bold '+_etfs+'px Georgia'}
+ ctx.fillText(_ett,L.x+L.w/2,L.y+L.h-16);
  if(n>=18){ctx.textAlign='center';ctx.fillStyle='#4c1d95';ctx.font='bold 14px Georgia';
   ctx.fillText('✦ AEVHARIS IS FREE ✦',R.x+R.w/2,R.y+R.h-16)}}
 
@@ -17821,17 +17897,18 @@ function drawCoach(HG){if(screen!=='play'||paused||warp||storyScene||sealing||
  cur.t++;if(cur.t>430){window._coach=null;return}
  const a=Math.min(1,cur.t/24,(430-cur.t)/46);if(a<=0)return;
  const right=cur.key!=='town';
- const cx=right?HG.R-178:HG.L+196,cy=HG.B-322,w=316,h=52;
+ const cx=right?HG.R-206:HG.L+196,cy=HG.B-322,w=308,h=52; /* v321 clear of right button column */
  ctx.save();ctx.globalAlpha=Math.max(0,a)*.94;
  ctx.fillStyle='rgba(22,11,46,.90)';ctx.beginPath();
  ctx.roundRect(cx-w/2,cy-h/2,w,h,12);ctx.fill();
  ctx.strokeStyle='rgba(251,191,36,.85)';ctx.lineWidth=1.6;ctx.stroke();
  ctx.save();ctx.translate(cx-w/2+16,cy);ctx.rotate(Math.PI/4);
  ctx.fillStyle='#fbbf24';ctx.fillRect(-5,-5,10,10);ctx.restore();
- ctx.textAlign='left';ctx.fillStyle='#fef3c7';ctx.font='bold 13px Georgia';
+ ctx.textAlign='left';ctx.fillStyle='#fef3c7';let fs0=13;ctx.font='bold '+fs0+'px Georgia'; /* v321 shrink-to-fit */
+ while(ctx.measureText(cur.lines[0]).width>w-44&&fs0>9){fs0-=.5;ctx.font='bold '+fs0+'px Georgia'}
  ctx.fillText(cur.lines[0],cx-w/2+32,cy-5);
  ctx.fillStyle='#e9d5ff';let fs=11.5;ctx.font=fs+'px Georgia';
- while(ctx.measureText(cur.lines[1]).width>w-44&&fs>9.5){fs-=.5;ctx.font=fs+'px Georgia'}
+ while(ctx.measureText(cur.lines[1]).width>w-44&&fs>8){fs-=.5;ctx.font=fs+'px Georgia'}
  ctx.fillText(cur.lines[1],cx-w/2+32,cy+14);ctx.restore()}
 function chronicleRows(L){return CHRONICLE.map((c,i)=>{
  const y=L.y+68+i*43;
@@ -17850,14 +17927,15 @@ function _bookQuests(L,R){ensureTownQuests();
   ctx.fillRect(-8,-8,16,16);ctx.restore();
   ctx.textAlign='center';ctx.fillStyle='#fff7ed';ctx.font='bold 10px Georgia';
   ctx.fillText(done?'✓':''+(i+1),r.x+17,r.y+23);
-  ctx.font='bold 10px Georgia';
+  let _rfs=10;ctx.font='bold '+_rfs+'px Georgia'; /* v321 name+reward share row at LARGE */
+  while(ctx.measureText(c.rs).width>92&&_rfs>8){_rfs-=.5;ctx.font='bold '+_rfs+'px Georgia'}
   const _rw=ctx.measureText(c.rs).width;
   let _nfs=12.5;ctx.font='bold '+_nfs+'px Georgia';
-  while(ctx.measureText(c.name).width>r.btn.x-14-_rw-(r.x+34)&&_nfs>9.5){
+  while(ctx.measureText(c.name).width>r.btn.x-14-_rw-(r.x+34)&&_nfs>8){
    _nfs-=.5;ctx.font='bold '+_nfs+'px Georgia'}
   ctx.textAlign='left';ctx.fillStyle='#292524';
   ctx.fillText(c.name,r.x+34,r.y+16);
-  ctx.textAlign='right';ctx.fillStyle='#92400e';ctx.font='bold 10px Georgia';
+  ctx.textAlign='right';ctx.fillStyle='#92400e';ctx.font='bold '+_rfs+'px Georgia';
   ctx.fillText(c.rs,r.btn.x-8,r.y+16);
   ctx.textAlign='left';ctx.fillStyle='#57534e';ctx.font='10.5px Georgia';
   ctx.fillText(c.obj,r.x+34,r.y+31);
@@ -17871,8 +17949,10 @@ function _bookQuests(L,R){ensureTownQuests();
   ctx.fillStyle='rgba(76,29,149,.92)';ctx.beginPath();
   ctx.roundRect(R.x+18,R.y+458,R.w-36,34,9);ctx.fill();
   ctx.strokeStyle='#f59e0b';ctx.lineWidth=1.4;ctx.stroke();
-  ctx.textAlign='left';ctx.fillStyle='#fde68a';ctx.font='bold 11.5px Georgia';
-  ctx.fillText('ACTIVE: '+_aq[0].replace(/^Quest: /,''),R.x+32,R.y+472);
+  ctx.textAlign='left';ctx.fillStyle='#fde68a';let _acfs=11.5;ctx.font='bold '+_acfs+'px Georgia'; /* v321 */
+  const _act='ACTIVE: '+_aq[0].replace(/^Quest: /,'');
+  while(ctx.measureText(_act).width>R.w-64&&_acfs>9){_acfs-=.5;ctx.font='bold '+_acfs+'px Georgia'}
+  ctx.fillText(_act,R.x+32,R.y+472);
   ctx.fillStyle='#e9d5ff';let _afs=10.5;ctx.font=_afs+'px Georgia';
   const _ad=_pillDir(_aq[1]);
   while(ctx.measureText(_ad).width>R.w-64&&_afs>8.5){_afs-=.5;ctx.font=_afs+'px Georgia'}
@@ -17910,14 +17990,19 @@ function _bookItems(L,R){
   drawIcon(it[0],L.x+44,y+22,34);
   ctx.textAlign='left';ctx.fillStyle='#292524';ctx.font='bold 14.5px Georgia';
   ctx.fillText(it[1],L.x+68,y+20);
-  ctx.font='11.5px Georgia';ctx.fillStyle='#78716c';ctx.fillText(it[2],L.x+68,y+37)});
+  let _ifs=11.5;ctx.font=_ifs+'px Georgia';ctx.fillStyle='#78716c'; /* v321 */
+  while(ctx.measureText(it[2]).width>L.w-104&&_ifs>9){_ifs-=.5;ctx.font=_ifs+'px Georgia'}
+  ctx.fillText(it[2],L.x+68,y+37)});
  const matKeys=Object.keys(MATS).filter(k=>k!=='templehome'&&(mats[k]||0)>0);
  ctx.fillStyle='#92400e';ctx.font='bold 11px Georgia';ctx.textAlign='left';
  ctx.fillText('HUNTING MATERIALS',L.x+20,L.y+308);
  ctx.font='12.5px Georgia';ctx.fillStyle='#44403c';
  if(!matKeys.length)ctx.fillText('None yet — kill hunting monsters!',L.x+20,L.y+330);
  matKeys.slice(0,10).forEach((k,i)=>{const mx=L.x+20+Math.floor(i/5)*188,my=L.y+326+(i%5)*17;
-  drawIcon('mat-'+k,mx+10,my-4,21);ctx.fillText(MATS[k]+' ×'+mats[k],mx+26,my)});
+  drawIcon('mat-'+k,mx+10,my-4,21);let _mfs=12.5;ctx.font=_mfs+'px Georgia'; /* v321 */
+   const _mt=MATS[k]+' ×'+mats[k];
+   while(ctx.measureText(_mt).width>150&&_mfs>9){_mfs-=.5;ctx.font=_mfs+'px Georgia'}
+   ctx.fillText(_mt,mx+26,my);ctx.font='12.5px Georgia'});
  const gc=guardUpgradeCost();
  ctx.fillStyle='rgba(69,26,3,.12)';ctx.beginPath();
  ctx.roundRect(L.x+18,L.y+398,L.w-36,84,10);ctx.fill();
@@ -17949,8 +18034,10 @@ function _bookItems(L,R){
  ctx.roundRect(R.x+18,R.y+272,R.w-36,216,10);ctx.fill();
  ctx.strokeStyle=r.color;ctx.lineWidth=1.8;ctx.stroke();
  drawRelicIcon(r.id,R.x+56,R.y+312,62,!owned);
- ctx.fillStyle='#292524';ctx.font='bold 16px Georgia';ctx.textAlign='left';
- ctx.fillText(r.name+(owned?' Lv.'+relics[r.id]:' — not obtained'),R.x+96,R.y+302);
+ ctx.fillStyle='#292524';let _tfs=16;ctx.font='bold '+_tfs+'px Georgia';ctx.textAlign='left'; /* v321 */
+ const _rt=r.name+(owned?' Lv.'+relics[r.id]:' — not obtained');
+ while(ctx.measureText(_rt).width>R.w-120&&_tfs>11){_tfs-=.5;ctx.font='bold '+_tfs+'px Georgia'}
+ ctx.fillText(_rt,R.x+96,R.y+302);
  ctx.font='bold 12px Georgia';ctx.fillStyle='#92400e';
  wrapText(r.element+' relic of '+GODS[r.id].name+' · '+(owned?'+'+Math.round((.05+relics[r.id]*.025)*100)+'% damage equipped':'Seal '+GODS[r.id].name+' to obtain it'),R.x+96,R.y+322,R.w-120,15);
  ctx.font='12.5px Georgia';ctx.fillStyle='#44403c';
@@ -17976,8 +18063,10 @@ function _bookGear(L,R){ // v261 equipment crafting
   drawIcon(def.icon,L.x+50,y+38,46);
   ctx.textAlign='left';ctx.fillStyle='#292524';ctx.font='bold 15px Georgia';
   ctx.fillText(def.name,L.x+82,y+28);
-  ctx.font='bold 12px Georgia';ctx.fillStyle='#92400e';
-  ctx.fillText(lv?'Lv.'+lv+' · '+def.fx(lv):'Not crafted · '+def.desc,L.x+82,y+48);
+  let _gfs=12;ctx.font='bold '+_gfs+'px Georgia';ctx.fillStyle='#92400e'; /* v321 clear of CRAFT button */
+  const _gd=lv?'Lv.'+lv+' · '+def.fx(lv):'Not crafted · '+def.desc;
+  while(ctx.measureText(_gd).width>L.w-216&&_gfs>6.8){_gfs-=.5;ctx.font='bold '+_gfs+'px Georgia'}
+  ctx.fillText(_gd,L.x+82,y+48);
   // level pips (diamonds, no padlock)
   for(let k=0;k<5;k++){ctx.save();ctx.translate(L.x+90+k*22,y+68);
    ctx.rotate(Math.PI/4);ctx.fillStyle=k<lv?def.color:'rgba(146,64,14,.28)';
@@ -18059,9 +18148,11 @@ function drawEnvoyBanner(){if(envoyBannerT<=0||screen!=='play')return;
  ctx.beginPath();ctx.roundRect(-320,-30,640,60,10);ctx.stroke();
  ctx.textAlign='center';ctx.fillStyle='#fde68a';ctx.font='bold 26px Georgia';
  ctx.fillText('⚠ HEAVENLY ENVOY ATTACK ⚠',0,-6);
- ctx.font='bold 16px Georgia';ctx.fillStyle='#fff7ed';
- ctx.fillText(area==='templehome'?'Defend the altar — temple guards fight beside you, SUMMON [X] calls yours!':
-  'Return to YOUR TEMPLE — heaven descends there to free its gods!',0,24);
+ let _enfs=16;ctx.font='bold '+_enfs+'px Georgia';ctx.fillStyle='#fff7ed'; /* v321 */
+ const _ent=area==='templehome'?'Defend the altar — temple guards fight beside you, SUMMON [X] calls yours!':
+  'Return to YOUR TEMPLE — heaven descends there to free its gods!';
+ while(ctx.measureText(_ent).width>620&&_enfs>11){_enfs-=.5;ctx.font='bold '+_enfs+'px Georgia'}
+ ctx.fillText(_ent,0,24);
  ctx.restore()}
 
 
@@ -18299,11 +18390,12 @@ function storyKey(e){if(!storyScene)return false;const kk=e.key.toLowerCase();
  if(kk==='escape')storySkip();
  else if([' ','enter','e','j','z'].includes(kk))storyAdvance();
  return true}
-function storyWrap(l,maxW){if(l.wrapped)return l.wrapped;
+function storyWrap(l,maxW){const _wk=(textLarge?'L':'N')+maxW; /* v321 cache key includes text size */
+ if(l.wrapped&&l._wrapKey===_wk)return l.wrapped;
  ctx.font='19px Georgia';const words=l.text.split(' '),out=[];let cur='';
  for(const w of words){const t=cur?cur+' '+w:w;
   if(ctx.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t}
- if(cur)out.push(cur);l.wrapped=out;return out}
+ if(cur)out.push(cur);l.wrapped=out;l._wrapKey=_wk;return out}
 function drawStoryScene(){const sc=storyScene;if(!sc)return;const l=storyLine();
  const barH=Math.min(64,sc.t*4); // letterbox in
  ctx.fillStyle='rgba(3,1,10,.92)';
@@ -18506,7 +18598,7 @@ function drawSprite(img,x,y,h,flip,flash,noShadow,idlePhase){
 const LOGO_GEM_COLS=['#f97316','#38bdf8','#a3e635','#e0f2fe','#fbbf24','#fde68a','#93c5fd','#22d3ee','#f472b6','#facc15','#4ade80','#c084fc','#60a5fa','#fb7185','#a78bfa','#67e8f9','#f59e0b','#7c3aed'];
 let _logoSweep=null;
 function drawLivingLogo(x,y,h){
- const im=IMG.logo,t=time/60,br=Math.sin(t*1.6),sc=1+br*.012,hh=h*sc;
+ const im=IMG.logo,t=reducedMotion?0:time/60,br=Math.sin(t*1.6),sc=1+br*.012,hh=h*sc; /* v321 calm logo */
  const w=im&&im.naturalWidth?hh*im.width/im.height:hh*1.52;
  const fy=y+Math.sin(t*1.1)*h*.008; // gentle float, logo only
  ctx.save();
@@ -18615,7 +18707,7 @@ function drawChainCurve(x0,y0,x1,y1,sag,t,seed){
   ctx.beginPath();ctx.ellipse(0,0,7.5,4.4,0,0,6.29);ctx.stroke();
   ctx.restore()}}
 function drawLoadingScreen(pr){
- const t=time/60;
+ const t=reducedMotion?0:time/60; /* v321 calm loading, progress still real */
  _loadShown+=(pr-_loadShown)*.14;
  if(Math.abs(pr-_loadShown)<.002)_loadShown=pr;
  const p=_loadShown,lit=Math.round(p*18);
@@ -18728,7 +18820,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v320 — ACCESSIBILITY',480,592);
+ ctx.fillText('BUILD v326 — CHIBI SPECIALS',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -18779,7 +18871,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v320 — ACCESSIBILITY');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v326 — CHIBI SPECIALS');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -19123,14 +19215,16 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.demo.x,b.demo.y,b.demo.w,b.demo.h,'#f59e0b',false); // v314 demo boss
    ctx.fillStyle='#fde68a';ctx.font='bold 18px Georgia';ctx.fillText('▶ DEMO BOSS',b.demo.x+b.demo.w/2,b.demo.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v320 — ACCESSIBILITY · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v326 — CHIBI SPECIALS · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    return}
-  ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,462);
+  ctx.fillStyle='#fbbf24';ctx.font='bold 26px Georgia';if(reducedMotion||Math.floor(time/30)%2===0)ctx.fillText('CLICK / ENTER TO BEGIN',480,462); /* v321 no blink */
   {const b=titleBtns();uiCard(b.demo.x-58,486,b.demo.w+116,44,'#f59e0b',false); // v314
-   ctx.fillStyle='#fde68a';ctx.font='bold 19px Georgia';ctx.fillText('▶ DEMO BOSS — straight to the fight',480,515)}
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v320 — ACCESSIBILITY · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
+   ctx.fillStyle='#fde68a';let _dmfs=19;ctx.font='bold '+_dmfs+'px Georgia'; /* v321 fits card */
+   while(ctx.measureText('▶ DEMO BOSS — straight to the fight').width>b.demo.w+100&&_dmfs>13){_dmfs-=.5;ctx.font='bold '+_dmfs+'px Georgia'}
+   ctx.fillText('▶ DEMO BOSS — straight to the fight',480,515)}
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v326 — CHIBI SPECIALS · AUTOSAVE ON',480,576);drawInstallBtn();return} // v266 audit: footer 13px below panel, no overflow (was 16px inside 484px panel)
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
   ctx.textAlign='center';
@@ -19664,8 +19758,10 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.strokeStyle='rgba(196,181,253,.75)';ctx.lineWidth=1.5;ctx.stroke();
   ctx.fillStyle='#f5f3ff';ctx.font='bold 11px Georgia';ctx.textAlign='left';
    drawIcon('party',HX+16,HY+119,19);ctx.fillText('GUARDS '+(summonT>0?Math.ceil(summonT)+'s':summonCd>0?'CD '+Math.ceil(summonCd)+'s':'READY'),HX+30,HY+124);
-  ctx.font='11px Georgia';comp.forEach((c,i)=>{ctx.fillStyle='#7dd3fc';
-     ctx.fillText(c.name+' Lv.'+(c.lv||1)+' · '+c.job,HX+7,HY+139+i*15)});
+  comp.forEach((c,i)=>{ctx.fillStyle='#7dd3fc';let _pfs=11;ctx.font=_pfs+'px Georgia'; /* v321 */
+     const _pl=c.name+' Lv.'+(c.lv||1)+' · '+c.job;
+     while(ctx.measureText(_pl).width>144&&_pfs>8.5){_pfs-=.5;ctx.font=_pfs+'px Georgia'}
+     ctx.fillText(_pl,HX+7,HY+139+i*15)});
    if(work){ctx.fillStyle='#cbd5e1';drawIcon('build',HX+14,HY+135+comp.length*15,16);ctx.fillText(work+' temple worker'+(work>1?'s':''),HX+26,HY+139+comp.length*15)}}
  // world minimap (top-right): all 19 chunks, region name above it,
  // quest pill below it. Tap it for the full world map.
@@ -19679,15 +19775,16 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   drawWorldMinimap(mx,my,mw,mh);
   const q=chroniclePillText(); // v275 [title, direction]
    const qh=q[1]?42:28;
-   ctx.fillStyle='rgba(0,0,0,.66)';ctx.beginPath();ctx.roundRect(HG.quest[0],HG.quest[1],264,qh,8);ctx.fill();
+   const _qx=HG.quest[0]-36; /* v321 pill widens left, right edge stays at R */
+   ctx.fillStyle='rgba(0,0,0,.66)';ctx.beginPath();ctx.roundRect(_qx,HG.quest[1],300,qh,8);ctx.fill();
    ctx.strokeStyle='rgba(245,158,11,.8)';ctx.lineWidth=1.5;ctx.stroke();
-   drawIcon('quest',HG.quest[0]+18,HG.quest[1]+qh/2,24);
+   drawIcon('quest',_qx+18,HG.quest[1]+qh/2,24);
    ctx.fillStyle='#fef3c7';let qfs=13.5;ctx.font='bold '+qfs+'px Georgia';
-   while(ctx.measureText(q[0]).width>220&&qfs>10.5){qfs-=.5;ctx.font='bold '+qfs+'px Georgia'}
-   ctx.textAlign='center';ctx.fillText(q[0],HG.quest[0]+148,HG.quest[1]+(q[1]?16:18));
+   while(ctx.measureText(q[0]).width>256&&qfs>9.5){qfs-=.5;ctx.font='bold '+qfs+'px Georgia'}
+   ctx.textAlign='center';ctx.fillText(q[0],_qx+164,HG.quest[1]+(q[1]?16:18));
    if(q[1]){ctx.fillStyle='#fde68a';let dfs=12;ctx.font=dfs+'px Georgia';
-    while(ctx.measureText(q[1]).width>220&&dfs>9.5){dfs-=.5;ctx.font=dfs+'px Georgia'}
-    ctx.fillText(q[1],HG.quest[0]+148,HG.quest[1]+32)}}
+    while(ctx.measureText(q[1]).width>256&&dfs>8){dfs-=.5;ctx.font=dfs+'px Georgia'}
+    ctx.fillText(q[1],_qx+164,HG.quest[1]+32)}}
  drawObjectiveMarker314(HG,camX,camY); // v314 edge marker to gate/objective
  if(demoMode){const dx2=HG.L+86,dy2=HG.B-172; // v314 demo badge + exit
   ctx.save();ctx.fillStyle='rgba(69,10,10,.88)';ctx.beginPath();
@@ -19714,22 +19811,26 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.fillStyle=tg;ctx.fillText(tt,0,ty+32)}
   ctx.restore();ctx.globalAlpha=1}
  // message: one slim pill, top-center, auto-sized — never a wide banner
- if(msgT>0){let fs=15.5;ctx.font='bold '+fs+'px Georgia';
-  while(ctx.measureText(msg).width>412&&fs>10){fs-=.5;ctx.font='bold '+fs+'px Georgia'}
-  const mw2=Math.min(440,ctx.measureText(msg).width+28); // v130 pill below top buttons, clear of CAMERA
+ if(msgT>0){let fs=15.5;ctx.font='bold '+fs+'px Georgia'; /* v321 long say() fits pill at LARGE too */
+  while(ctx.measureText(msg).width>592&&fs>8.5){fs-=.5;ctx.font='bold '+fs+'px Georgia'}
+  const mw2=Math.min(620,ctx.measureText(msg).width+28); // v130 pill below top buttons, clear of CAMERA
   ctx.globalAlpha=Math.min(1,msgT/24);
   ctx.fillStyle='rgba(22,11,46,.88)';ctx.beginPath();ctx.roundRect(560-mw2/2,98,mw2,28,9);ctx.fill();
   ctx.strokeStyle='rgba(192,132,252,.8)';ctx.lineWidth=1.5;ctx.stroke();
   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(msg,560,117);ctx.globalAlpha=1}
  if(saveFlashT>0){saveFlashT--; // BUILD v105 SAVED indicator
   ctx.globalAlpha=Math.min(1,saveFlashT/40);
+  ctx.font='bold 11.5px Georgia';const _sv=saveError?'⚠ SAVE FAILED':'✓ SAVED '+(saveMeta?new Date(saveMeta.savedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'');
+  const _svw=Math.max(116,ctx.measureText(_sv).width+20); /* v321 */
   ctx.fillStyle=saveError?'rgba(69,10,10,.9)':'rgba(22,11,46,.85)';
-  ctx.beginPath();ctx.roundRect(HG.R-270,44,116,24,8);ctx.fill(); // v207 clear of BOOK/minimap
+  ctx.beginPath();ctx.roundRect(HG.R-212-_svw/2,44,_svw,24,8);ctx.fill(); // v207 clear of BOOK/minimap
   ctx.strokeStyle=saveError?'#f87171':'rgba(74,222,128,.8)';ctx.lineWidth=1.5;ctx.stroke();
-  ctx.fillStyle=saveError?'#fecaca':'#bbf7d0';ctx.font='bold 11.5px Georgia';ctx.textAlign='center';
-  ctx.fillText(saveError?'⚠ SAVE FAILED':'✓ SAVED '+(saveMeta?new Date(saveMeta.savedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''),HG.R-212,60);
+  ctx.fillStyle=saveError?'#fecaca':'#bbf7d0';ctx.textAlign='center';
+  ctx.fillText(_sv,HG.R-212,60);
   ctx.globalAlpha=1}
- if(boss){ctx.fillStyle='#fff';ctx.font='bold 17px Georgia';ctx.textAlign='center';
+ if(boss){ctx.fillStyle='#fff';let _bfs=17;ctx.font='bold '+_bfs+'px Georgia'; /* v321 long god names fit bar */
+  while(ctx.measureText(boss.name).width>360&&_bfs>12){_bfs-=.5;ctx.font='bold '+_bfs+'px Georgia'}
+  ctx.textAlign='center';
   ctx.lineWidth=4;ctx.strokeStyle='#000a';ctx.strokeText(boss.name,435,HG.B-78);ctx.fillText(boss.name,435,HG.B-78); // centred in clear space between joystick and skill cluster
   bar(270,HG.B-72,330,13,boss.hp,boss.maxhp,boss.trial?'#0891b2':boss.weak?'#c084fc':'#dc2626');
   if(!boss.trial){ctx.fillStyle='#fbbf24';ctx.fillRect(270+330*.2-2,HG.B-74,4,17)} // v284 no seal tick on a hologram
@@ -19749,9 +19850,11 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  // controls hint: first seconds of a run only, then the screen is clean
  if(window._hintT>0){window._hintT--;
   ctx.globalAlpha=Math.min(.85,window._hintT/60);
-  ctx.fillStyle='rgba(10,6,24,.75)';ctx.beginPath();ctx.roundRect(165,HG.B-30,470,26,8);ctx.fill(); // v207 clear of ATK label
-  ctx.fillStyle='#e7e5e4';ctx.font='12.5px Georgia';ctx.textAlign='center';
-  ctx.fillText('Drag joystick / tap ground to move · ATK · SKILL · SEAL · SUMMON · AUTO',400,HG.B-13); // v275 touch wording
+  ctx.font='12.5px Georgia';const _hint='Drag joystick / tap ground to move · ATK · SKILL · SEAL · SUMMON · AUTO';
+  const _hw=ctx.measureText(_hint).width+28; /* v321 pill grows with LARGE text */
+  ctx.fillStyle='rgba(10,6,24,.75)';ctx.beginPath();ctx.roundRect(400-_hw/2,HG.B-30,_hw,26,8);ctx.fill(); // v207 clear of ATK label
+  ctx.fillStyle='#e7e5e4';ctx.textAlign='center';
+  ctx.fillText(_hint,400,HG.B-13); // v275 touch wording
   ctx.globalAlpha=1}
  if(window._showFps){const fxN=parts.length+sparks.length+rings.length+bolts.length+clones.length+dusts.length;
   ctx.fillStyle='rgba(10,6,24,.72)';ctx.beginPath();ctx.roundRect(418,44,124,24,8);ctx.fill();
@@ -19834,11 +19937,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    glow:autoPotion?'#4ade80':null,ring:autoPotion?'#4ade80':'rgba(148,163,216,.9)'}); // v248/v251
  {const _apx=HG.potion[0],_apy=HG.potion[1]-42; // v248 AUTO badge (tap toggles)
   ctx.save();
-  if(autoPotion){ctx.fillStyle='rgba(20,83,45,.94)';
-   ctx.beginPath();ctx.roundRect(_apx-56,_apy-11,112,22,11);ctx.fill();
+  if(autoPotion){ctx.font='bold 10.5px Georgia';const _bw=Math.max(112,ctx.measureText('POTION AUTO ON').width+36); /* v321 */
+   ctx.fillStyle='rgba(20,83,45,.94)';
+   ctx.beginPath();ctx.roundRect(_apx-_bw/2,_apy-11,_bw,22,11);ctx.fill();
    ctx.strokeStyle='#4ade80';ctx.lineWidth=1.8;ctx.stroke();
-   ctx.beginPath();ctx.arc(_apx-44,_apy,4.6,0,6.29);ctx.fillStyle='#4ade80';ctx.fill();
-   ctx.fillStyle='#dcfce7';ctx.font='bold 10.5px Georgia';ctx.textAlign='center';
+   ctx.beginPath();ctx.arc(_apx-_bw/2+12,_apy,4.6,0,6.29);ctx.fillStyle='#4ade80';ctx.fill();
+   ctx.fillStyle='#dcfce7';ctx.textAlign='center';
    ctx.fillText('POTION AUTO ON',_apx+7,_apy+3.5)}
   else{ctx.beginPath();ctx.arc(_apx-44,_apy,7,0,6.29); // v275 OFF = small dot only (hit area kept)
    ctx.fillStyle='rgba(30,27,46,.85)';ctx.fill();
@@ -19847,11 +19951,12 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.restore()}
  {const _arx=HG.potion[0],_ary=HG.potion[1]-68; // v255 RELIC AUTO badge (tap toggles)
   ctx.save();
-  if(autoRelic){ctx.fillStyle='rgba(76,29,149,.94)';
-   ctx.beginPath();ctx.roundRect(_arx-56,_ary-11,112,22,11);ctx.fill();
+  if(autoRelic){ctx.font='bold 10.5px Georgia';const _bw=Math.max(112,ctx.measureText('RELIC AUTO ON').width+36); /* v321 */
+   ctx.fillStyle='rgba(76,29,149,.94)';
+   ctx.beginPath();ctx.roundRect(_arx-_bw/2,_ary-11,_bw,22,11);ctx.fill();
    ctx.strokeStyle='#c084fc';ctx.lineWidth=1.8;ctx.stroke();
-   ctx.beginPath();ctx.arc(_arx-44,_ary,4.6,0,6.29);ctx.fillStyle='#c084fc';ctx.fill();
-   ctx.fillStyle='#f3e8ff';ctx.font='bold 10.5px Georgia';ctx.textAlign='center';
+   ctx.beginPath();ctx.arc(_arx-_bw/2+12,_ary,4.6,0,6.29);ctx.fillStyle='#c084fc';ctx.fill();
+   ctx.fillStyle='#f3e8ff';ctx.textAlign='center';
    ctx.fillText('RELIC AUTO ON',_arx+7,_ary+3.5)}
   else{ctx.beginPath();ctx.arc(_arx-44,_ary,7,0,6.29); // v275 OFF = small dot only
    ctx.fillStyle='rgba(30,27,46,.85)';ctx.fill();
@@ -19884,7 +19989,8 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.fillStyle='#7c3aed';ctx.fillRect(-4,-4,8,8);ctx.restore()}
   ctx.textAlign='center';ctx.fillStyle='#fde68a';ctx.font='bold 34px Georgia';
   ctx.fillText(sealBanner.title,0,-8);
-  ctx.fillStyle='#e9d5ff';ctx.font='16px Georgia';
+  ctx.fillStyle='#e9d5ff';let _sfs3=16;ctx.font=_sfs3+'px Georgia'; /* v321 sub fits banner */
+  while(ctx.measureText(sealBanner.sub).width>620&&_sfs3>10){_sfs3-=.5;ctx.font=_sfs3+'px Georgia'}
   ctx.fillText(sealBanner.sub,0,28);ctx.restore()}
  if(showMap)drawWorldMap(); // BUILD v245 spectacular world map
  if(showGods)drawGodPanel(); // BUILD v101 temple panel + animated god cards
@@ -19904,7 +20010,9 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.fillStyle=st.accent;ctx.font='bold 15px Georgia';ctx.fillText('— NOW ENTERING —',480,124);
   ctx.fillStyle='#fff';ctx.font='bold 36px Georgia';
   ctx.fillText(REGIONS[area]?REGIONS[area].name:area,480,162);
-  ctx.fillStyle='#e7e5e4';ctx.font='italic 15px Georgia';ctx.fillText(st.flavor,480,188);
+  ctx.fillStyle='#e7e5e4';let _flfs=15;ctx.font='italic '+_flfs+'px Georgia'; /* v321 */
+  while(ctx.measureText(st.flavor).width>560&&_flfs>10){_flfs-=.5;ctx.font='italic '+_flfs+'px Georgia'}
+  ctx.fillText(st.flavor,480,188);
   ctx.restore()}
  if(godBanner&&boss&&!storyScene){const gb=godBanner,cfg=GODS[gb.id]||{}; // v298 god intro name banner
   const a=Math.min(1,gb.t/36,(gb.max-gb.t)/16);
@@ -19913,7 +20021,9 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
   ctx.strokeStyle=cfg.color||'#fbbf24';ctx.lineWidth=2.5;ctx.strokeRect(240,344,480,96);
   ctx.fillStyle=cfg.color||'#fbbf24';ctx.font='bold 15px Georgia';ctx.fillText('— A GOD AWAKENS —',480,370);
   ctx.fillStyle='#fff';ctx.font='bold 40px Georgia';ctx.fillText(cfg.name||gb.id.toUpperCase(),480,408);
-  ctx.fillStyle='#e7e5e4';ctx.font='italic 16px Georgia';ctx.fillText(cfg.title||'',480,430);
+  ctx.fillStyle='#e7e5e4';let _gtfs=16;ctx.font='italic '+_gtfs+'px Georgia'; /* v321 */
+  while(ctx.measureText(cfg.title||'').width>440&&_gtfs>11){_gtfs-=.5;ctx.font='italic '+_gtfs+'px Georgia'}
+  ctx.fillText(cfg.title||'',480,430);
   ctx.restore()}
  // BUILD v85 warp overlay: fade out -> destination card -> fade in.
  // Only the active region renders; the swap happens under full black.
@@ -19924,7 +20034,9 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
      drawIcon('portal',480,150,58);ctx.fillStyle=st.accent;ctx.font='bold 16px Georgia';ctx.fillText('WARPING TO',480,196);
    ctx.fillStyle='#fff';ctx.font='bold 46px Georgia';
    ctx.fillText(REGIONS[warp.to]?REGIONS[warp.to].name:warp.to,480,248);
-   ctx.fillStyle='#e7e5e4';ctx.font='italic 17px Georgia';ctx.fillText(st.flavor,480,282);
+   ctx.fillStyle='#e7e5e4';let _wffs=17;ctx.font='italic '+_wffs+'px Georgia'; /* v321 */
+   while(ctx.measureText(st.flavor).width>880&&_wffs>11){_wffs-=.5;ctx.font='italic '+_wffs+'px Georgia'}
+   ctx.fillText(st.flavor,480,282);
    ctx.fillStyle='#a8a29e';ctx.font='14px Georgia';
    ctx.fillText((REGIONS[warp.from]?REGIONS[warp.from].name.split(' —')[0]:warp.from)+'  →  '+(REGIONS[warp.to]?REGIONS[warp.to].name.split(' —')[0]:warp.to),480,312);
    const pr2=warp.phase==='card'?warp.t/58:warp.phase==='in'?1:0;
