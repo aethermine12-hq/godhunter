@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v342</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v345</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -262,7 +262,7 @@ function _srcForKey(k){if(SRC[k])return SRC[k];
  m=k.match(/^(varkos|nyraelle|morvain)[23]?(walkD[DU]|walk[DSU]|atk(DD|DU|D|U)?)\d$/);if(m)return 'assets/spr-'+k+'.webp'; // v336 tier2+tier3 hero keys
  m=k.match(/^tnpc_([a-z]+)D([DU])$/);if(m)return 'assets/town-npc-'+m[1]+'D'+m[2]+'.webp'; // v282 NPC diagonal poses
  m=k.match(/^npc_([a-z]+)D([DU])$/);if(m)return 'assets/spr-npc_'+m[1]+'D'+m[2]+'.webp'; // v282 old NPC diagonal poses
- return (k.indexOf('g289-')===0||k.indexOf('g289-')===0||k.indexOf('f276-')===0)?'assets/'+k+'.webp':(k.indexOf('hunt_')===0?'assets/hunt-'+k.slice(5)+'.webp':k.indexOf('mon_')===0?'assets/spr-'+k+'.webp':k.indexOf('prop_')===0?'assets/prop-'+k.slice(5)+'.webp':null)}
+ return (k.indexOf('g289-')===0||k.indexOf('g345-')===0||k.indexOf('f276-')===0)?'assets/'+k+'.webp':(k.indexOf('hunt_')===0?'assets/hunt-'+k.slice(5)+'.webp':k.indexOf('mon_')===0?'assets/spr-'+k+'.webp':k.indexOf('prop_')===0?'assets/prop-'+k.slice(5)+'.webp':null)}
 function _startImg(k){const im=_imgCache[k];if(!im||im._started)return;
  const pri=_imgPri[k]===undefined?1:_imgPri[k];
  const src=_srcForKey(k); // v142 new support sprites
@@ -276,13 +276,13 @@ function _startImg(k){const im=_imgCache[k];if(!im||im._started)return;
    if(im.decode){im.decode().then(()=>im._decoded=1).catch(()=>im._decoded=1);
     setTimeout(()=>im._decoded=1,3000)}else im._decoded=1}
   else{im._started=0;im._failAt=Date.now();fin()}},pri)} // v327 chunk fail resets _started
-function ensureImg(k,pri){let im=_imgCache[k];
+function ensureImg(k,pri){if(typeof k!=='string'||!k)return _imgCache.__blank343||(_imgCache.__blank343=new Image());let im=_imgCache[k]; // v343 blank guard
  if(im){if(pri===undefined)pri=2; // drawn now = urgent, promote it
   if(!im._started&&_pqSet[k]===undefined&&(!im._failAt||Date.now()-im._failAt>5000)){ // pruned/failed earlier: requeue (v327 5s retry throttle)
    _imgPri[k]=pri===undefined?2:pri;_pq[_imgPri[k]].push(k);
    _pqSet[k]=_imgPri[k];_pqPump()}
   else if(pri!==undefined&&!im._started&&(_imgPri[k]===undefined||pri>_imgPri[k])){
-   const old=_pqSet[k];const i=_pq[old].indexOf(k);
+   const old=_pqSet[k];const i=old===undefined?-1:_pq[old].indexOf(k); // v343 queue may already be drained
    if(i>=0)_pq[old].splice(i,1);_pq[pri].push(k);_pqSet[k]=pri;
    _imgPri[k]=pri;_pqPump()}
   return im}
@@ -337,7 +337,7 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
    'tnpc_miraDD','tnpc_miraDU','tnpc_bramDD','tnpc_bramDU','tnpc_seraDD','tnpc_seraDU','tnpc_wrenDD','tnpc_wrenDU',
    'tnpc_pipDD','tnpc_pipDU','tnpc_oddaDD','tnpc_oddaDU','tnpc_luneDD','tnpc_luneDU','tnpc_garrickDD','tnpc_garrickDU', // v282 townsfolk diagonal
   'tmp161pillar','t191paving','t191lawn','t194shop','t194inn','t194quest','t194storage','t194house',
-  't194cypress','t194oak','t194blossom','t194lamp','t194planter','t194statue','t194fountain','t194stallp','t194stallg','t194board','t194portalpillar','t194gatepillar');if(XMAS_ON)keys.push('xmas328tree','xmas328garland','xmas328gifts')} // v332 seasonal
+  'g345-cobble','t194cypress','t194oak','t194blossom','t194lamp','t194planter','t194statue','t194fountain','t194stallp','t194stallg','t194board','t194portalpillar','t194gatepillar');if(XMAS_ON)keys.push('xmas328tree','xmas328garland','xmas328gifts')} // v332 seasonal
  if(id==='templehome'){if(XMAS_ON)keys.push('xmas328tree','xmas328garland','xmas328gifts');keys.push('seal205floor','seal205lower','seal205backwall','seal205stairs','seal205pillar','seal205lamp','seal210obelisk','seal210cluster','seal210torch','seal210statue','seal210pillar','seal210broken','seal210brazier','seal210portal','seal210carpet','seal210cliff','seal210slot','tmp161barrier','tmp161pillar','tree','pine','rotree','alt148pillar','alt148broken','alt148brazier','alt148statue','rk236spire','rk236boulder','rk236basalt','fac242forge','fac242barracks','fac242garden','fac242tower')} // v242 build facilities
  if(XMAS_ON&&!['havenreach','templehome'].includes(id))keys.push('xmas328garland'); // v329/v332 light Christmas garland, all god maps + halls/depths
  if(id==='sealhalls')keys.push('seal242floor','seal242cell','seal242pillar','seal242master','echo284arena','echo284pylon'); // v242 real Seal Halls assets
@@ -940,26 +940,26 @@ function _townTex(key,x,y,w,h,tile){const im=IMG[key];
 // scatter kept out of hazards/corridors/roads/gates/arenas/paths.
 const G276={ // id:[textureKey, baseColour, tintWash, alpha]
  havenreach:['g289-grass','#2e4630','rgba(20,40,28,.34)',.82],
- templehome:['g289-grass','#2a2440','rgba(52,36,86,.42)',.78],
- eldermere:['g289-ember','#241612','rgba(40,20,12,.30)',.88],
- vaelthorne:['g289-grass','#1d3325','rgba(18,44,30,.44)',.86],
+ templehome:['g345-temple','#241a3e','rgba(52,36,86,.30)',.92],
+ eldermere:['g289-ember','#38231a','rgba(40,20,12,.30)',.88],
+ vaelthorne:['g289-grass','#28452f','rgba(18,44,30,.44)',.86],
  aeralis:['g289-grass','#3d5a52','rgba(45,120,110,.34)',.80],
- goldric:['g289-harvest','#4a3d1e','rgba(90,64,20,.26)',.88],
+ goldric:['g345-harvest','#5a451c','rgba(90,64,20,.18)',.94],
  aurelith:['g289-dawn','#5c3a34','rgba(120,64,32,.24)',.86],
  durnok:['g289-snow','#46586e','rgba(70,90,120,.22)',.90],
  kazerath:['g289-slate','#2c2f52','rgba(44,44,90,.30)',.88],
- ondrelle:['g289-delta','#1d4038','rgba(16,70,64,.28)',.88],
- marivelle:['g289-sand','#6b6242','rgba(120,100,60,.20)',.90],
- thalorune:['g289-slate','#0a1626','rgba(8,50,80,.42)',.86],
- ignivar:['g289-ember','#241612','rgba(60,24,10,.34)',.88],
+ ondrelle:['g345-delta','#2a3a26','rgba(16,70,64,.20)',.92],
+ marivelle:['g345-sand','#7a6c48','rgba(120,100,60,.14)',.94],
+ thalorune:['g345-seabed','#16283e','rgba(8,50,80,.30)',.92],
+ ignivar:['g345-ash','#2a201c','rgba(60,24,10,.24)',.92],
  vharos:['g289-necro','#33382e','rgba(40,54,34,.30)',.88],
- vexmora:['g289-moon','#241832','rgba(52,30,86,.36)',.86],
- aevaris:['g289-moon','#3b2a4d','rgba(88,58,128,.46)',.84],
- nocthelia:['g289-moon','#1c2138','rgba(30,36,80,.30)',.88],
- sylvarune:['g289-grass','#142e1c','rgba(16,52,28,.40)',.86],
- caelivorn:['g289-slate','#2c4442','rgba(36,80,84,.30)',.86],
- vorathiel:['g289-void','#140a24','rgba(40,18,70,.30)',.90],
- sealhalls:['g289-temple','#150f2e','rgba(30,18,60,.34)',.80],
+ vexmora:['g345-moonrock','#382a52','rgba(52,30,86,.26)',.92],
+ aevaris:['g345-sandstone','#5a4a3e','rgba(88,58,128,.42)',.84],
+ nocthelia:['g345-moonrock','#2e3352','rgba(30,36,80,.22)',.92],
+ sylvarune:['g289-grass','#1e4429','rgba(16,52,28,.40)',.86],
+ caelivorn:['g345-stormrock','#2c4442','rgba(36,80,84,.22)',.92],
+ vorathiel:['g345-void','#221238','rgba(40,18,70,.22)',.94],
+ sealhalls:['g345-obsidian','#1a1230','rgba(30,18,60,.24)',.92],
  sealdepths:['g289-depths','#120a24','rgba(24,14,52,.30)',.88]}; // v318 dungeon-only floor
 const F276={ // soft flora kinds per map (generated f276-* sprites)
  havenreach:['flower','berry','clover','sapling'],
@@ -1023,7 +1023,13 @@ const _detail301Pal={'g289-grass':['#1e3a22','#8fbc62','#4d7c3a','#8a9078'],
  'g289-dawn':['#5a3626','#eab086','#a86a44','#b08a72'],
  'g289-void':['#12081f','#7a5aae','#38245e','#6e5a8e'],
  'g289-temple':['#1a1230','#9a8ac8','#4a3a72','#7c6ea8'],
- 'g289-depths':['#160d2c','#9a8ac8','#4a3a72','#7c6ea8']}; // v318
+ 'g289-depths':['#160d2c','#9a8ac8','#4a3a72','#7c6ea8'],
+ 'g345-temple':['#1a1230','#c8a86a','#4a3a72','#8a7cae'],'g345-obsidian':['#0e0a1e','#9a8ac8','#38245e','#6e5a8e'],
+ 'g345-cobble':['#2a2636','#b8a888','#4a4458','#8a9078'],'g345-sand':['#8a7648','#fff0c0','#c8b078','#e0d0a0'],
+ 'g345-delta':['#2a2014','#8a9a68','#4a5a34','#7a8a72'],'g345-harvest':['#6b5518','#f0d078','#a8842f','#c8a868'],
+ 'g345-moonrock':['#241a3a','#c8b8e8','#554a78','#9a8ab8'],'g345-sandstone':['#6a4e2a','#f0d8a0','#a8844f','#c8aa78'],
+ 'g345-void':['#12081f','#b88ae8','#442a72','#7a5aae'],'g345-seabed':['#0e2233','#7ac8c0','#2a4a5e','#6a8a92'],
+ 'g345-stormrock':['#1c2a33','#a8c8d8','#3c5468','#7c94a0'],'g345-ash':['#140c08','#e88a4a','#4a2c1c','#6e5548']}; // v345
 const _detail301Cache={};
 function _detail301(key){
  if(_detail301Cache[key])return _detail301Cache[key];
@@ -1082,10 +1088,11 @@ function drawGround276(id,clipRect){
   _tile289(im,x0,y0,x1,y1,880,720,0,0,Math.min(1,cfg[3]+.14));
   _tile289(im,x0,y0,x1,y1,541,443,317,211,.34);
   const _dt=_detail301(cfg[0]); // v301 micro-detail, two scales
-  _tile289(_dt,x0,y0,x1,y1,613,501,149,97,.40);
-  if(!(typeof Q!=='undefined'&&Q.level>=1))_tile289(_dt,x0,y0,x1,y1,389,317,271,183,.26); // v305 adaptive quality actually sheds a fullscreen layer at level 1
+  const _da=/g345-(temple|obsidian|cobble|sand|sandstone|stormrock|void|ash|seabed)/.test(cfg[0])?.16:.40; // v345 real texture carries detail, code tufts stay faint on stone/sand/floor
+  _tile289(_dt,x0,y0,x1,y1,613,501,149,97,_da);
+  if(!(typeof Q!=='undefined'&&Q.level>=1))_tile289(_dt,x0,y0,x1,y1,389,317,271,183,_da*.65); // v305 adaptive quality actually sheds a fullscreen layer at level 1
   ctx.restore()}
- ctx.save();ctx.globalAlpha=.30;ctx.fillStyle=cfg[2];ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.restore(); // v301 lighter wash, detail stays readable
+ ctx.save();ctx.globalAlpha=.15;ctx.fillStyle=cfg[2];ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.restore(); // v343 wash .30->.15 (Harper: redup)
  // large soft worn patches break texture repetition (seeded, view-culled)
  const seed=id.length*7.3+id.charCodeAt(0);
  for(let gy=0;gy<9;gy++)for(let gx=0;gx<10;gx++){
@@ -1165,12 +1172,12 @@ function drawTownPaving(){ // v276 textured lawn + worn basalt roads, no seam/ch
  ctx.save();ctx.beginPath();
  for(const r of TOWN_ROADS)ctx.rect(r[0],r[1],r[2],r[3]);
  ctx.rect(1620,1300,1960,1200);ctx.clip();
- const im=IMG['g289-dawn'];
+ const im=IMG['g345-cobble']; // v345 real cobblestone town roads
  if(im&&im.complete&&im.naturalWidth){
   const[vx0,vy0,vx1,vy1]=_g276View();
-  _tile289(im,vx0,vy0,vx1,vy1,920,750,0,0,.62);
-  _tile289(im,vx0,vy0,vx1,vy1,563,461,271,183,.18)}
- ctx.fillStyle='rgba(24,20,48,.52)';ctx.fillRect(0,0,W,H);
+  _tile289(im,vx0,vy0,vx1,vy1,760,620,0,0,.96);
+  _tile289(im,vx0,vy0,vx1,vy1,463,379,271,183,.20)}
+ ctx.fillStyle='rgba(24,20,48,.16)';ctx.fillRect(0,0,W,H);
  ctx.fillStyle='rgba(124,58,237,.08)';ctx.fillRect(0,0,W,H);
  // worn traffic patches along avenues (soft, no ruled lines)
  for(let i=0;i<26;i++){const px=420+((i*733)%4360),py=420+((i*521)%2960);
@@ -3320,7 +3327,7 @@ function drawPropSprite(p,alpha304){const[kind,x,y,h,flip]=p;
  let im=IMG[kind];
  const v=Math.abs(Math.sin(x*12.9898+y*78.233)*43758.5453)%1;
  if(v<.34&&kind.indexOf('rk318-')!==0&&typeof REGION_STYLE!=='undefined'){ // v318 rocks already biome-coloured, no double tint
-  const tint=v<.17?(REGION_STYLE[area]||{}).accent:'#1c2b1e';
+  const tint=v<.17?(REGION_STYLE[area]||{}).accent:'#33543a'; // v343 flora tint lighter
   if(tint)im=_rk236Img(kind,tint)||im}
  if(alpha304!==undefined&&alpha304<1){ctx.save();ctx.globalAlpha=alpha304; // v304 canopy fade
    drawSprite(im,x,y-h/2,h,flip,false,true);ctx.restore()}
@@ -3346,26 +3353,26 @@ function currentProps(){return regionProps(area)} // v228 eldermere props = regi
 // own atmosphere: ambient particles, lighting tint, weather, and a
 // procedural music mood (quiet pad chords, mode/root per god).
 const MAP_DECO={ // mapId: [ornamentKind, weatherKind, tint, musicRootHz, scaleSteps, wave]
- eldermere:['lavarock','embers','rgba(255,122,42,.08)',110,[0,3,7,10],'sawtooth'], // v175 day tint; night from day-night cycle
- vaelthorne:['antler','leaves','rgba(124,252,154,.07)',98,[0,2,3,7,9],'triangle'], // v175 day tint
- aeralis:['windchime','windleaves','rgba(45,212,191,.08)',130.8,[0,2,4,7,9],'sine'], // v175 day tint
- goldric:['wheat','pollen','rgba(250,204,21,.14)',146.8,[0,2,4,7,9],'triangle'],
- aurelith:['sunstone','dawnrays','rgba(245,158,11,.16)',164.8,[0,2,4,7,11],'sine'],
- durnok:['cairn','snow','rgba(186,230,253,.14)',87.3,[0,3,5,7,10],'triangle'],
- kazerath:['rod','storm','rgba(250,204,21,.10)',116.5,[0,3,6,7,10],'square'],
- ondrelle:['watercrystal','rainmist','rgba(56,189,248,.18)',123.5,[0,2,3,7,9],'sine'], // BUILD v121 river-element air: blue tint, rain-mist, crystals + reeds
- marivelle:['coral','seaspray','rgba(45,212,191,.12)',138.6,[0,2,4,7,9],'sine'],
- thalorune:['abysscrystal','bubbles','rgba(37,99,235,.24)',73.4,[0,3,5,6,10],'sine'],
- ignivar:['embervent','ash','rgba(249,115,22,.16)',82.4,[0,1,5,7,8],'sawtooth'],
- vharos:['bone','fog','rgba(132,204,22,.11)',92.5,[0,3,5,6,10],'triangle'],
- vexmora:['nightshroom','nightfog','rgba(168,85,247,.18)',103.8,[0,2,3,6,8],'sine'],
- aevaris:['timeshard','timeshards','rgba(192,132,252,.16)',110,[0,2,6,7,11],'triangle'],
- nocthelia:['moonstone','moonmotes','rgba(129,140,248,.20)',98,[0,2,3,7,9],'sine'],
- sylvarune:['rootarch','fireflies','rgba(74,222,128,.13)',87.3,[0,2,4,7,9],'triangle'],
- caelivorn:['cloudstone','stormclouds','rgba(125,211,252,.14)',130.8,[0,2,4,6,9],'sine'],
- vorathiel:['riftshard','void','rgba(168,85,247,.22)',65.4,[0,1,6,7,10],'sawtooth'],
- templehome:['moonstone','snow','rgba(168,85,247,.14)',98,[0,2,3,7,9],'triangle'],
- havenreach:['wheat','snow','rgba(251,191,36,.10)',174.6,[0,2,4,7,9],'triangle']}; // BUILD v113 town
+ eldermere:['lavarock','embers','rgba(255,122,42,.04)',110,[0,3,7,10],'sawtooth'], // v175 day tint; night from day-night cycle
+ vaelthorne:['antler','leaves','rgba(124,252,154,.03)',98,[0,2,3,7,9],'triangle'], // v175 day tint
+ aeralis:['windchime','windleaves','rgba(45,212,191,.04)',130.8,[0,2,4,7,9],'sine'], // v175 day tint
+ goldric:['wheat','pollen','rgba(250,204,21,.07)',146.8,[0,2,4,7,9],'triangle'],
+ aurelith:['sunstone','dawnrays','rgba(245,158,11,.08)',164.8,[0,2,4,7,11],'sine'],
+ durnok:['cairn','snow','rgba(186,230,253,.07)',87.3,[0,3,5,7,10],'triangle'],
+ kazerath:['rod','storm','rgba(250,204,21,.05)',116.5,[0,3,6,7,10],'square'],
+ ondrelle:['watercrystal','rainmist','rgba(56,189,248,.09)',123.5,[0,2,3,7,9],'sine'], // BUILD v121 river-element air: blue tint, rain-mist, crystals + reeds
+ marivelle:['coral','seaspray','rgba(45,212,191,.06)',138.6,[0,2,4,7,9],'sine'],
+ thalorune:['abysscrystal','bubbles','rgba(37,99,235,.12)',73.4,[0,3,5,6,10],'sine'],
+ ignivar:['embervent','ash','rgba(249,115,22,.08)',82.4,[0,1,5,7,8],'sawtooth'],
+ vharos:['bone','fog','rgba(132,204,22,.05)',92.5,[0,3,5,6,10],'triangle'],
+ vexmora:['nightshroom','nightfog','rgba(168,85,247,.09)',103.8,[0,2,3,6,8],'sine'],
+ aevaris:['timeshard','timeshards','rgba(192,132,252,.08)',110,[0,2,6,7,11],'triangle'],
+ nocthelia:['moonstone','moonmotes','rgba(129,140,248,.10)',98,[0,2,3,7,9],'sine'],
+ sylvarune:['rootarch','fireflies','rgba(74,222,128,.06)',87.3,[0,2,4,7,9],'triangle'],
+ caelivorn:['cloudstone','stormclouds','rgba(125,211,252,.07)',130.8,[0,2,4,6,9],'sine'],
+ vorathiel:['riftshard','void','rgba(168,85,247,.11)',65.4,[0,1,6,7,10],'sawtooth'],
+ templehome:['moonstone','snow','rgba(168,85,247,.07)',98,[0,2,3,7,9],'triangle'],
+ havenreach:['wheat','snow','rgba(251,191,36,.05)',174.6,[0,2,4,7,9],'triangle']}; // BUILD v113 town
 const _ornCache={};
 function ornamentSpots(id){if(_ornCache[id])return _ornCache[id];
  const R=REGIONS[id],spots=[];
@@ -3873,15 +3880,22 @@ function drawWeather(){const deco=MAP_DECO[area]||(XMAS_ON&&(area==='sealhalls'|
  const heavy=((boss||sealing||sealCapture||parts.length>110||wildMons.some(m=>m.envoy&&m.hp>0)||wildMons.filter(m=>m.hp>0&&m.aggroT>0).length>=5)?0.45:1)*(reducedMotion?.4:1); // v305 pack fight thins weather; v320 reduced motion thins further
  const inten=swell*heavy;
  ctx.save();ctx.translate(0,-(viewH-600)/2);
- ctx.fillStyle=deco[2];ctx.fillRect(-(viewW-960)/2,0,viewW,H2); // lighting tint
+ ctx.fillStyle=deco[2];ctx.fillRect(-(viewW-960)/2,0,viewW,H2); // v343 tint halved in MAP_DECO
+ {ctx.save();ctx.globalCompositeOperation='lighter'; // v343 daylight lift, blacks raised not washed
+  ctx.fillStyle='rgba(255,238,200,'+(.018+.04*(1-dark)).toFixed(3)+')';
+  ctx.fillRect(-(viewW-960)/2,0,viewW,H2);
+  // v344 per-map lift for maps still dim/grey after v343 (Harper: terangkan map lain juga)
+  const B344={havenreach:['150,220,140',.075],templehome:['170,130,255',.085],sealhalls:['160,120,255',.11],sealdepths:['170,130,255',.09],vorathiel:['180,120,255',.095],kazerath:['150,180,255',.08],durnok:['190,220,255',.065],caelivorn:['140,230,210',.07],vharos:['170,230,140',.06],aevaris:['220,180,255',.055],vaelthorne:['150,235,150',.055],sylvarune:['140,235,160',.05],eldermere:['255,170,110',.05],ignivar:['255,160,100',.055],thalorune:['110,210,255',.06],vexmora:['210,150,255',.06],aeralis:['150,240,220',.035],nocthelia:['160,180,255',.04]}[area];
+  if(B344){ctx.fillStyle='rgba('+B344[0]+','+(B344[1]*(1-dark*.65)).toFixed(3)+')';ctx.fillRect(-(viewW-960)/2,0,viewW,H2)}
+  ctx.restore()}
  // v301 warm sunlight from NW + gentle edge vignette = atmospheric depth
  if(dark<.75){const _sg=ctx.createLinearGradient(-(viewW-960)/2,0,-(viewW-960)/2+W2,H2);
-  _sg.addColorStop(0,'rgba(255,196,96,'+(.13*(1-dark))+')');
+  _sg.addColorStop(0,'rgba(255,196,96,'+(.17*(1-dark))+')'); // v343 brighter NW sun
   _sg.addColorStop(.55,'rgba(255,196,96,0)');
-  _sg.addColorStop(1,'rgba(24,14,52,'+(.10*(1-dark*.5))+')');
+  _sg.addColorStop(1,'rgba(24,14,52,'+(.04*(1-dark*.5))+')'); // v343 SE shade cut
   ctx.fillStyle=_sg;ctx.fillRect(-(viewW-960)/2,0,viewW,H2)}
  const _vg=ctx.createRadialGradient(480,290,330,480,300,760);
- _vg.addColorStop(0,'rgba(8,4,24,0)');_vg.addColorStop(1,'rgba(8,4,24,.20)');
+ _vg.addColorStop(0,'rgba(8,4,24,0)');_vg.addColorStop(1,'rgba(8,4,24,.08)'); // v343 weather vignette .20->.08
  ctx.fillStyle=_vg;ctx.fillRect(-(viewW-960)/2,0,viewW,H2)
  const rnd2=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)};
  const wrap=(v,m)=>((v%m)+m)%m;
@@ -3891,9 +3905,9 @@ function drawWeather(){const deco=MAP_DECO[area]||(XMAS_ON&&(area==='sealhalls'|
  if(misty[kind]){const ma=misty[kind]*(.55+.45*dark+.3*warm)*inten;
   for(let i=0;i<7;i++){const fx=wrap(rnd2(i)*1400+time*(.24+i*.05)*(1+gust*.6),1500)-270,
     fy=70+i*76+Math.sin(time/40+i)*16;
-   ctx.fillStyle=kind==='nightfog'?'rgba(88,60,140,'+(.17*ma)+')':
-    kind==='rainmist'||kind==='bubbles'||kind==='seaspray'?'rgba(148,197,255,'+(.20*ma)+')':
-    'rgba(190,205,180,'+(.16*ma)+')';
+   ctx.fillStyle=kind==='nightfog'?'rgba(88,60,140,'+(.10*ma)+')':
+    kind==='rainmist'||kind==='bubbles'||kind==='seaspray'?'rgba(148,197,255,'+(.10*ma)+')':
+    'rgba(190,205,180,'+(.08*ma)+')'; // v343 mist ovals halved
    ctx.beginPath();ctx.ellipse(fx,fy,330,42+i*5,0,0,6.29);ctx.fill()}}
  if(kind==='dawnrays'||kind==='moonmotes'){ // light beams, day/night aware
   const beamA=kind==='dawnrays'?(.35+.65*(1-dark)):(.3+.7*dark);
@@ -8904,11 +8918,11 @@ function drawDayNight(camX,camY){
   ctx.fillRect(x0,y0,viewW,viewH)} // dawn/dusk gold wash
  if(dn<=.01)return;
  const tint=cfg?cfg.tint:'6,10,34';
- ctx.fillStyle=`rgba(${tint},${(.44*dn).toFixed(3)})`;ctx.fillRect(x0,y0,viewW,viewH);
+ ctx.fillStyle=`rgba(${tint},${(.32*dn).toFixed(3)})`;ctx.fillRect(x0,y0,viewW,viewH); // v343 night .44->.32 readable
  const vg=ctx.createRadialGradient(480,300,190,480,300,Math.hypot(viewW,viewH)/2);
  vg.addColorStop(0,'rgba(2,4,18,0)');
- vg.addColorStop(.62,`rgba(2,4,18,${(.15*dn).toFixed(3)})`);
- vg.addColorStop(1,`rgba(1,2,12,${(.50*dn).toFixed(3)})`);
+ vg.addColorStop(.62,`rgba(2,4,18,${(.08*dn).toFixed(3)})`);
+ vg.addColorStop(1,`rgba(1,2,12,${(.34*dn).toFixed(3)})`); // v343 night vignette .50->.34
  ctx.fillStyle=vg;ctx.fillRect(x0,y0,viewW,viewH);
  // stars fade in with the night (deterministic, screen space)
  ctx.save();ctx.fillStyle='#e0e7ff';
@@ -9096,41 +9110,16 @@ function drawDioFront(){
  // depth shading inside the slab: far top cooler, near bottom warmer
  ctx.save();dioQuadPath();ctx.clip();
  const dg=ctx.createLinearGradient(0,15,0,570);
- dg.addColorStop(0,'rgba(12,8,34,.22)');dg.addColorStop(.34,'rgba(12,8,34,0)');
- dg.addColorStop(.78,'rgba(70,36,6,0)');dg.addColorStop(1,'rgba(70,36,6,.16)');
+ dg.addColorStop(0,'rgba(12,8,34,.10)');dg.addColorStop(.34,'rgba(12,8,34,0)'); // v343 depth shade halved
+ dg.addColorStop(.78,'rgba(70,36,6,0)');dg.addColorStop(1,'rgba(70,36,6,.07)');
  ctx.fillStyle=dg;ctx.fillRect(0,0,960,600);
  // warm lamp pools in the top corners, like the reference room
  for(const lx of[70,890]){const lg=ctx.createRadialGradient(lx,40,8,lx,40,230);
   lg.addColorStop(0,'rgba(251,191,36,.20)');lg.addColorStop(1,'rgba(251,191,36,0)');
   ctx.fillStyle=lg;ctx.fillRect(lx-230,-190,460,460)}
  ctx.restore();
- // south platform face: strata bands + embedded element crystals
- const bl=DIO_Q[3],br=DIO_Q[2];
- const face=[[bl[0],bl[1]],[br[0],br[1]],[br[0]-14,br[1]+faceD],[bl[0]-14,bl[1]+faceD]];
- for(let b=0;b<3;b++){const t0=b/3,t1=(b+1)/3;
-  const lp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
-  const a=lp(face[0],face[3],t0),c=lp(face[1],face[2],t0),
-        d=lp(face[1],face[2],t1),e=lp(face[0],face[3],t1);
-  ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(c[0],c[1]);
-  ctx.lineTo(d[0],d[1]);ctx.lineTo(e[0],e[1]);ctx.closePath();
-  ctx.fillStyle=b%2?cfg.slab2:cfg.slab;ctx.fill()}
- ctx.save();ctx.beginPath();ctx.moveTo(face[0][0],face[0][1]);
- for(let i=1;i<4;i++)ctx.lineTo(face[i][0],face[i][1]);ctx.closePath();ctx.clip();
- ctx.fillStyle=cfg.rim;
- for(let i=0;i<10;i++){const cx=30+((i*173.3)%880),cy=578+((i*37)%(strong?44:18)),
-   s=3+(i%3)*2;ctx.globalAlpha=.5+.4*Math.abs(Math.sin(time/20+i));
-  ctx.beginPath();ctx.moveTo(cx,cy-s);ctx.lineTo(cx+s*.7,cy);
-  ctx.lineTo(cx,cy+s);ctx.lineTo(cx-s*.7,cy);ctx.closePath();ctx.fill()}
- ctx.restore();ctx.globalAlpha=1;
- // v263: no rim-light lines on the top/bottom screen edges
- // (Harper: garis bayangan di bawah + garis di atas) — slab face and
- // backdrop alone carry the diorama depth, no straight shadow line.
- // foreground motif fringe, bottom corners only (HUD stays readable)
- const fh=strong?128:104,fh2=strong?80:66;
- if(!strong){dioMotif(cfg.motif,44,600,fh,cfg.rim,false); // v207 temple: joystick corner stays clear
-  dioMotif(cfg.motif,112,600,fh2,cfg.rim,false)}
- dioMotif(cfg.motif,916,600,fh,cfg.rim,true);
- dioMotif(cfg.motif,848,600,fh2,cfg.rim,true)
+ // v343 south slab face + neon motif fringe REMOVED (Harper: strip gelap +
+ // tanaman hijau neon di bawah layar) — ground now runs full-bleed to bottom edge.
  // hanging seal chains from the top corners (GODHUNTER identity)
  ctx.strokeStyle='rgba(148,163,184,.5)';ctx.lineWidth=2;
  const chY=strong?118:78;
@@ -19875,7 +19864,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v342 — MAP-CHANGE RESET FIX',480,592);
+ ctx.fillText('BUILD v345 — REAL GROUND',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -19926,7 +19915,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v342 — MAP-CHANGE RESET FIX');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v345 — REAL GROUND');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -20273,7 +20262,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.imp.x,b.imp.y,b.imp.w,b.imp.h,'#0e7490',false); // v331
    ctx.fillStyle='#a5f3fc';ctx.font='bold 15px Georgia';ctx.fillText('IMPORT SAVE',b.imp.x+b.imp.w/2,b.imp.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v342 — MAP-CHANGE RESET FIX · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v345 — REAL GROUND · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    if(saveVault)drawSaveVault(); // v331 title import panel
@@ -20286,7 +20275,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.fillStyle='#fde68a';ctx.font='bold 17px Georgia';ctx.fillText('▶ DEMO BOSS',b.demoFresh.x+b.demoFresh.w/2,b.demoFresh.y+29);
    uiCard(b.impFresh.x,b.impFresh.y,b.impFresh.w,b.impFresh.h,'#0e7490',false);
    ctx.fillStyle='#a5f3fc';ctx.font='bold 17px Georgia';ctx.fillText('IMPORT SAVE',b.impFresh.x+b.impFresh.w/2,b.impFresh.y+29)}
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v342 — MAP-CHANGE RESET FIX · AUTOSAVE ON',480,576);drawInstallBtn();
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v345 — REAL GROUND · AUTOSAVE ON',480,576);drawInstallBtn();
   if(saveVault)drawSaveVault();return} // v266 footer; v331 title import panel
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
@@ -20813,8 +20802,8 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
  {drawDayNight(camX,camY); // v175 automatic day-night cycle, HUD unaffected
   drawWeather(); // BUILD v98: per-god lighting tint + weather overlay
   if(!window._vig||window._vigKey!==viewW+'x'+viewH){window._vigKey=viewW+'x'+viewH;
-   const vg=ctx.createRadialGradient(480,300,240,480,300,Math.hypot(viewW,viewH)/2);
-   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.30)');window._vig=vg}
+   const vg=ctx.createRadialGradient(480,300,360,480,300,Math.hypot(viewW,viewH)/2); // v343 vignette pushed out
+   vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.12)');window._vig=vg} // v343 main vignette .30->.12
   ctx.fillStyle=window._vig;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}
  if(dioOn())drawDioFront(); // v197 diorama slab front + fringe
  // HUD — BUILD v92 decluttered: one compact status window, one quest
