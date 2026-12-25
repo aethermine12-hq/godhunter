@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v341</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v342</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -1237,7 +1237,7 @@ function streamChunks(){if(!P)return;
 // old chunk's god waits in bossByArea with its HP intact.
 function enterChunk(to,dx,dy){if(!REGIONS[to]||to===area||!P)return;
  if(boss&&boss.worldBoss){wbEnt=boss;boss=null}else if(boss){bossByArea[area]=boss;boss=null}
- sealing=null;meteors=[];bossNova=null;tornadoes=[];projs=[];pendingSpawn=0;_guardBursts.length=0;monSkillZones=[];wbRings=[];_monSkillGate=0; // v340for(const c of captured)c.pendSkill=null;bossStun=0;bossSlow=0;godBanner=null;sealPulse=0; // v275+v290 map-change clear; v331 boss transients too
+ sealing=null;meteors=[];bossNova=null;tornadoes=[];projs=[];pendingSpawn=0;_guardBursts.length=0;monSkillZones=[];wbRings=[];_monSkillGate=0;for(const c of captured)c.pendSkill=null;bossStun=0;bossSlow=0;godBanner=null;sealPulse=0; // v342 map-change reset restored (v340 comment had swallowed it); v275+v290+v331 transients
  parts=[];sparks=[];hitMarks.length=0;floats=[];rings=[];dusts=[];clones=[];bolts=[];atkQueue=0;
  const fromTown=area==='havenreach';
  area=to;townPanel=null;P.x-=dx*W;P.y-=dy*H; // BUILD v113
@@ -2225,7 +2225,7 @@ function doTravel(to,x,y,exact){prefetchArea(to);_navPrewarm(to); // v124 warm s
  if(to!=='eldermere'&&_altarBase){_altarBase.canvas.width=0;_altarBase=null}
  if(to!=='templehome'&&_templeBase){_templeBase.canvas.width=0;_templeBase=null}
  huntPortal=null; // BUILD v100: a hunt portal never lingers/duplicates across maps
- sealing=null;meteors=[];bossNova=null;tornadoes=[];projs=[];pendingSpawn=0;_guardBursts.length=0;monSkillZones=[];wbRings=[];_monSkillGate=0; // v340for(const c of captured)c.pendSkill=null;bossStun=0;bossSlow=0;godBanner=null;sealPulse=0; // v275+v290 map-change clear; v331 boss transients too
+ sealing=null;meteors=[];bossNova=null;tornadoes=[];projs=[];pendingSpawn=0;_guardBursts.length=0;monSkillZones=[];wbRings=[];_monSkillGate=0;for(const c of captured)c.pendSkill=null;bossStun=0;bossSlow=0;godBanner=null;sealPulse=0; // v342 map-change reset restored (v340 comment had swallowed it); v275+v290+v331 transients
  parts=[];sparks=[];hitMarks.length=0;floats=[];rings=[];dusts=[];clones=[];bolts=[];atkQueue=0; // nothing from the old map shows
  area=to;townPanel=null; // BUILD v113
  // BUILD v108: fast travel survives only as the TEMPLE icon shortcut;
@@ -19583,7 +19583,7 @@ window.__gh={get P(){return P},get hero(){return hero},get boss(){return boss},g
  get skill2Cd(){return skill2Cd},get ultEnergy(){return ultEnergy},
  set ultEnergy(v){ultEnergy=Math.max(0,Math.min(100,v))},
  get autoUlt(){return autoUlt},set autoUlt(v){autoUlt=!!v},
- get shield(){return P?P.shield||0:0},startAttack,fxHeroSkill,hero313Load,hero313Prefetch,fxHero313,get hero313Fx(){return hero313Fx},get hero313Loaded(){return Object.keys(HERO313).filter(k=>HERO313[k].complete&&HERO313[k].naturalWidth)},get fxCounts(){return{rings:rings.length,dusts:dusts.length,sparks:sparks.length,parts:parts.length,bolts:bolts.length,clones:clones.length,vortexes:vortexes.length,meteors:meteors.length}},get fps(){return _fps},get frameMs(){return _frameMs},get fxCap(){return FX_CAP},sfx,damageBoss,get spriteKeys(){return Object.keys(SRC)},startGame,HEROES,atkFrame,atkPhase,damageVarghul,heroSpriteKey,get sealed(){return sealed},get sealedCount(){return sealedCount()},get tornadoes(){return tornadoes.length},get npc(){return npcState},REGIONS,GODS,travelTo,spawnNextGod,questText,get loaded(){return loaded},get loadFade(){return loadFade},get warp(){return warp},get bannerT(){return bannerT},get area(){return area},get sealing(){return sealing},get sealCapture(){return sealCapture},get sealBanner(){return sealBanner},get autoBattle(){return autoBattle},toggleAuto,get autoPotion(){return autoPotion},toggleAutoPotion,usePotion,updateAutoPotion,get autoRelic(){return autoRelic},toggleAutoRelic,updateAutoRelic,get relicCd(){return relicCd},get potions(){return potions},AUTO_POTION_HP,bossAnimState,bossAnimFrame,godBakedFrame,get godBanner(){return godBanner},get godAnim(){const sets={};for(const k in GOD_ANIM)sets[k]=GOD_ANIM[k].frames.filter(Boolean).length;return{for:godAnimFor,queued:GOD_ANIM_Q.length,sets}},autoPickTarget,trySealOrBuild,trySealHit,spawnBoss,spawnGodGuards,GOD_SUPPORT,get wildMons2(){return wildMons},get mats(){return mats},get matTotal(){return matTotal()},get wildCount(){return wildCount()},spawnOneMonster,MON_CAP,areaGodSealed,huntCapTotal,huntRespawnDelay,godFightActive,floodSealedTerritory,HUNT_CAP_UNSEALED,get relics(){return relics},get equippedRelic(){return equippedRelic},get guardLv(){return guardLv},get templeGuards(){return templeGuards},get fxLayers(){return fxLayers},get showBag(){return showBag},tryRelicSkill,fxRelicSkill,relic312Load,get relic312Fx(){return relic312Fx},get relic312Loaded(){return Object.keys(RELIC312).filter(k=>RELIC312[k].complete&&RELIC312[k].naturalWidth)},grantRelic,upgradeRelic,equipRelic,spawnEnvoyWave,maybeStartEnvoy,assignQuest,startEnvoyQuest,get envoyDoneAt(){return envoyDoneAt},get quest(){return quest},get absorbLv(){return absorbLv},guncang,get sealPanel(){return sealPanel},get sealWeak(){return sealWeak},sealCells,sealRingOpen,drawSealCell,get buildSlots(){return buildSlots},get buildPanel(){return buildPanel},set buildPanel(v){buildPanel=v},get wb(){return{nextAt:wbNextAt,idx:wbIdx,cur:wbCur().id,state:wbState(),sigils:wbSigils,cores:wbCores,kills:{...wbKills},best:{...wbBest},titles:{...wbTitles},lastTitle:wbLastTitle,aura:wbAuraKind(),bannerT:wbBannerT}},wbSummon,spawnWorldBoss,updateWorldBossTimer,wbCur,wbAuraKind,set wbNextAt(v){wbNextAt=v},set wbSigils(v){wbSigils=v},set wbIdx(v){wbIdx=v}, // v339get jobTier(){return jobTier},set jobTier(v){jobTier=v},heroDrawKey,heroPortraitKey,preloadHero2,preloadHero3,heroImgReady, /* v336*/get jobPanel(){return jobPanel},set jobPanel(v){jobPanel=v},jobReady,jobAdvance,jobName,jobSeals,drawJobPanel, /* v334*/ facilityLv,buildSlotAction,nearestBuildSlot,altarMaxHp,FACILITIES,trySummon,summonGuards,SUMMON_DUR,SUMMON_CD,get summonT(){return summonT},get summonCd(){return summonCd},
+ get shield(){return P?P.shield||0:0},startAttack,fxHeroSkill,hero313Load,hero313Prefetch,fxHero313,get hero313Fx(){return hero313Fx},get hero313Loaded(){return Object.keys(HERO313).filter(k=>HERO313[k].complete&&HERO313[k].naturalWidth)},get fxCounts(){return{rings:rings.length,dusts:dusts.length,sparks:sparks.length,parts:parts.length,bolts:bolts.length,clones:clones.length,vortexes:vortexes.length,meteors:meteors.length}},get fps(){return _fps},get frameMs(){return _frameMs},get fxCap(){return FX_CAP},sfx,damageBoss,get spriteKeys(){return Object.keys(SRC)},startGame,HEROES,atkFrame,atkPhase,damageVarghul,heroSpriteKey,get sealed(){return sealed},get sealedCount(){return sealedCount()},get tornadoes(){return tornadoes.length},get npc(){return npcState},REGIONS,GODS,travelTo,spawnNextGod,questText,get loaded(){return loaded},get loadFade(){return loadFade},get warp(){return warp},get bannerT(){return bannerT},get area(){return area},get sealing(){return sealing},get sealCapture(){return sealCapture},get sealBanner(){return sealBanner},get autoBattle(){return autoBattle},toggleAuto,get autoPotion(){return autoPotion},toggleAutoPotion,usePotion,updateAutoPotion,get autoRelic(){return autoRelic},toggleAutoRelic,updateAutoRelic,get relicCd(){return relicCd},get potions(){return potions},AUTO_POTION_HP,bossAnimState,bossAnimFrame,godBakedFrame,get godBanner(){return godBanner},get godAnim(){const sets={};for(const k in GOD_ANIM)sets[k]=GOD_ANIM[k].frames.filter(Boolean).length;return{for:godAnimFor,queued:GOD_ANIM_Q.length,sets}},autoPickTarget,trySealOrBuild,trySealHit,spawnBoss,spawnGodGuards,GOD_SUPPORT,get wildMons2(){return wildMons},get mats(){return mats},get matTotal(){return matTotal()},get wildCount(){return wildCount()},spawnOneMonster,MON_CAP,areaGodSealed,huntCapTotal,huntRespawnDelay,godFightActive,floodSealedTerritory,HUNT_CAP_UNSEALED,get relics(){return relics},get equippedRelic(){return equippedRelic},get guardLv(){return guardLv},get templeGuards(){return templeGuards},get fxLayers(){return fxLayers},get showBag(){return showBag},tryRelicSkill,fxRelicSkill,relic312Load,get relic312Fx(){return relic312Fx},get relic312Loaded(){return Object.keys(RELIC312).filter(k=>RELIC312[k].complete&&RELIC312[k].naturalWidth)},grantRelic,upgradeRelic,equipRelic,spawnEnvoyWave,maybeStartEnvoy,assignQuest,startEnvoyQuest,get envoyDoneAt(){return envoyDoneAt},get quest(){return quest},get absorbLv(){return absorbLv},guncang,get sealPanel(){return sealPanel},get sealWeak(){return sealWeak},sealCells,sealRingOpen,drawSealCell,get buildSlots(){return buildSlots},get buildPanel(){return buildPanel},set buildPanel(v){buildPanel=v},get wb(){return{nextAt:wbNextAt,idx:wbIdx,cur:wbCur().id,state:wbState(),sigils:wbSigils,cores:wbCores,kills:{...wbKills},best:{...wbBest},titles:{...wbTitles},lastTitle:wbLastTitle,aura:wbAuraKind(),bannerT:wbBannerT}},wbSummon,spawnWorldBoss,updateWorldBossTimer,wbCur,wbAuraKind,set wbNextAt(v){wbNextAt=v},set wbSigils(v){wbSigils=v},set wbIdx(v){wbIdx=v},get jobTier(){return jobTier},set jobTier(v){jobTier=v},heroDrawKey,heroPortraitKey,preloadHero2,preloadHero3,heroImgReady, /* v336*/get jobPanel(){return jobPanel},set jobPanel(v){jobPanel=v},jobReady,jobAdvance,jobName,jobSeals,drawJobPanel, /* v334*/ facilityLv,buildSlotAction,nearestBuildSlot,altarMaxHp,FACILITIES,trySummon,summonGuards,SUMMON_DUR,SUMMON_CD,get summonT(){return summonT},get summonCd(){return summonCd},
  get gear(){return gear},craftGear,gearCost,gearAfford,GEAR_DEFS,
  get dungeon(){return dungeon},get dungeonClears(){return dungeonClears},
  startDungeon,dungeonAlive,dungeonInteract,powerMul,
@@ -19875,7 +19875,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v336 — JOB ARMOR TIER 3',480,592);
+ ctx.fillText('BUILD v342 — MAP-CHANGE RESET FIX',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -19926,7 +19926,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v336 — JOB ARMOR TIER 3');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v342 — MAP-CHANGE RESET FIX');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -20273,7 +20273,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.imp.x,b.imp.y,b.imp.w,b.imp.h,'#0e7490',false); // v331
    ctx.fillStyle='#a5f3fc';ctx.font='bold 15px Georgia';ctx.fillText('IMPORT SAVE',b.imp.x+b.imp.w/2,b.imp.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v341 — WORLD BOSS: UMBRALIS · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v342 — MAP-CHANGE RESET FIX · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    if(saveVault)drawSaveVault(); // v331 title import panel
@@ -20286,7 +20286,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.fillStyle='#fde68a';ctx.font='bold 17px Georgia';ctx.fillText('▶ DEMO BOSS',b.demoFresh.x+b.demoFresh.w/2,b.demoFresh.y+29);
    uiCard(b.impFresh.x,b.impFresh.y,b.impFresh.w,b.impFresh.h,'#0e7490',false);
    ctx.fillStyle='#a5f3fc';ctx.font='bold 17px Georgia';ctx.fillText('IMPORT SAVE',b.impFresh.x+b.impFresh.w/2,b.impFresh.y+29)}
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v341 — WORLD BOSS: UMBRALIS · AUTOSAVE ON',480,576);drawInstallBtn();
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v342 — MAP-CHANGE RESET FIX · AUTOSAVE ON',480,576);drawInstallBtn();
   if(saveVault)drawSaveVault();return} // v266 footer; v331 title import panel
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
