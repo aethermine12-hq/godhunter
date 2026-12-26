@@ -14,7 +14,7 @@
 html,body{margin:0;overflow:hidden;background:#0b0f1a;margin:0;height:100%;background:#0b0714;overflow:hidden;font-family:Georgia,serif}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:center;background:#0b0f1a}
-</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v345</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
+</style></head><body><div id="wrap"><h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">GODHUNTER — BUILD v349</h1><canvas style="touch-action:none" id="c" width="960" height="600" role="img" aria-label="GODHUNTER game canvas. Click or press Enter to begin.">GODHUNTER — click or press Enter to begin.</canvas></div>
 <script>
 const cv=document.getElementById('c');let ctx=cv.getContext('2d'); // v208 ctx swappable for cache bake
 // BUILD v83: the game always renders landscape. In a portrait viewport the
@@ -315,6 +315,9 @@ function preloadHero3(id,pri){const ks=[]; // v336 GODCHAIN/ECLIPSE/VOIDSEER arm
  prefetchKeys(ks,pri===undefined?2:pri)}
 const XMAS_ON=(()=>{const q=location.search||'';if(/[?&]xmas=1\b/.test(q))return true;if(/[?&]xmas=0\b/.test(q))return false;const d=new Date(),md=(d.getMonth()+1)*100+d.getDate();return md>=1201||md<=106})(); // v332 Christmas season 1 Dec-6 Jan local; ?xmas=1/0 test override
 function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undefined')?REGIONS[id]:null; // BUILD v138: relic icons prefetched in every area (BAG/RELIC button anywhere)
+ if(typeof G276!=='undefined'&&G276[id]){keys.push(G276[id][0]);
+  for(const f of (F276[id]||[]))keys.push('f276-'+f)} // v347 ground+flora FIRST: they queued behind ~100 god/monster chunks (idx 100-104/109), so the real texture popped in seconds after arrival over flat base colour
+ if(id==='havenreach')keys.push('g345-cobble'); // v347 town roads first too (was idx 49/70)
  if(!R)return keys;
  const god=R.god;if(god)keys.push(god,god+'SheetD',god+'S',god+'U',god+'SheetS',god+'SheetU',god+'SheetDD',god+'SheetDU'); // v173 front first; v277 diagonal sheets lazy
  const _sup=(typeof MONSTERS!=='undefined'&&MONSTERS[id])||[];
@@ -337,7 +340,7 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
    'tnpc_miraDD','tnpc_miraDU','tnpc_bramDD','tnpc_bramDU','tnpc_seraDD','tnpc_seraDU','tnpc_wrenDD','tnpc_wrenDU',
    'tnpc_pipDD','tnpc_pipDU','tnpc_oddaDD','tnpc_oddaDU','tnpc_luneDD','tnpc_luneDU','tnpc_garrickDD','tnpc_garrickDU', // v282 townsfolk diagonal
   'tmp161pillar','t191paving','t191lawn','t194shop','t194inn','t194quest','t194storage','t194house',
-  'g345-cobble','t194cypress','t194oak','t194blossom','t194lamp','t194planter','t194statue','t194fountain','t194stallp','t194stallg','t194board','t194portalpillar','t194gatepillar');if(XMAS_ON)keys.push('xmas328tree','xmas328garland','xmas328gifts')} // v332 seasonal
+  't194cypress','t194oak','t194blossom','t194lamp','t194planter','t194statue','t194fountain','t194stallp','t194stallg','t194board','t194portalpillar','t194gatepillar');if(XMAS_ON)keys.push('xmas328tree','xmas328garland','xmas328gifts')} // v332 seasonal
  if(id==='templehome'){if(XMAS_ON)keys.push('xmas328tree','xmas328garland','xmas328gifts');keys.push('seal205floor','seal205lower','seal205backwall','seal205stairs','seal205pillar','seal205lamp','seal210obelisk','seal210cluster','seal210torch','seal210statue','seal210pillar','seal210broken','seal210brazier','seal210portal','seal210carpet','seal210cliff','seal210slot','tmp161barrier','tmp161pillar','tree','pine','rotree','alt148pillar','alt148broken','alt148brazier','alt148statue','rk236spire','rk236boulder','rk236basalt','fac242forge','fac242barracks','fac242garden','fac242tower')} // v242 build facilities
  if(XMAS_ON&&!['havenreach','templehome'].includes(id))keys.push('xmas328garland'); // v329/v332 light Christmas garland, all god maps + halls/depths
  if(id==='sealhalls')keys.push('seal242floor','seal242cell','seal242pillar','seal242master','echo284arena','echo284pylon'); // v242 real Seal Halls assets
@@ -386,10 +389,9 @@ function areaSpriteKeys(id){const keys=['relicIcons'],R=(typeof REGIONS!=='undef
  if(id==='vorathiel'){const B=['hunt_vorathiel0', 'hunt_vorathiel1', 'hunt_vorathiel2', 'hunt_vorathiel3', 'hunt_vorathiel4', 'hunt_vorathiel5', 'mon_voidjaw', 'mon_riftreaver', 'mon_godmaw'];for(const b of B)keys.push(b+'SheetD');for(const b of B)keys.push(b+'SheetS',b+'SheetU');for(const b of B)keys.push(b+'SheetDD',b+'SheetDU')} // v278 diag sheets lazy // v189 down sheets first
  if(id==='templehome'){keys.push('seraphine','seraphineS','seraphineU','seraphineSheetD','seraphineSheetS','seraphineSheetU','seraphineSheetDD','seraphineSheetDU','vornath','vornathS','vornathU','vornathSheetD','vornathSheetS','vornathSheetU','vornathSheetDD','vornathSheetDU','arbiter','arbiterS','arbiterU','arbiterSheetD','arbiterSheetS','arbiterSheetU','arbiterSheetDD','arbiterSheetDU'); // BUILD v138 envoy war, v282 diagonal sheets
 } // v155: no prison cells behind the temple — gods live in the Seal Halls
- if(typeof G276!=='undefined'&&G276[id]){keys.push(G276[id][0]);
-  for(const f of (F276[id]||[]))keys.push('f276-'+f)} // v276 ground texture + flora, lazy per map
- return keys}
-function prefetchArea(id){const keep={};
+ return keys} // v347 ground+flora moved to the front of the queue (above)
+function prefetchArea(id){try{if(typeof G276!=='undefined'&&G276[id])_detail301(G276[id][0]);if(id==='havenreach')_detail301('g345-cobble')}catch(_){} // v347 start chunked detail bake before arrival
+ const keep={};
  const ids=[id];for(const[dx,dy]of[[-1,0],[1,0],[0,-1],[0,1]]){
   const n=(typeof neighborId==='function')?neighborId(id,dx,dy):null;if(n)ids.push(n)}
  for(const a of ids)for(const k of areaSpriteKeys(a))keep[k]=1;
@@ -1040,7 +1042,8 @@ function _detail301(key){
   t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  const draw=(fn,x,y)=>{for(const ox of[-768,0,768])for(const oy of[-768,0,768])
   if(x+ox>-16&&x+ox<784&&y+oy>-16&&y+oy<784)fn(x+ox,y+oy)};
- for(let i=0;i<3000;i++){const x=rnd()*768,y=rnd()*768,r=rnd();
+ let _bi347=0;const _slice347=()=>{const _t347=Date.now();
+  while(_bi347<3000){_bi347++;const x=rnd()*768,y=rnd()*768,r=rnd();
   if(r<.52){ // blade tuft: 3-5 strokes leaning SE, dark base light tip
    const n=3+(rnd()*3|0),h=7+rnd()*11;
    draw((px,py)=>{for(let b=0;b<n;b++){const lean=(b-(n-1)/2)*2.4+2;
@@ -1073,8 +1076,11 @@ function _detail301(key){
   else{ // light fleck / dry speck
    draw((px,py)=>{g.fillStyle=pal[1];g.globalAlpha=.35+rnd()*.4;
      g.beginPath();g.ellipse(px,py,1.6+rnd()*2.6,1+rnd()*1.4,rnd()*3,0,6.29);
-     g.fill()},x,y)}}
- g.globalAlpha=1;return _detail301Cache[key]=cv}
+     g.fill()},x,y)}
+   if((_bi347&63)===0&&Date.now()-_t347>6)break}
+  if(_bi347<3000)setTimeout(_slice347,0);else{g.globalAlpha=1;cv._bakeDone347=1}}; // v347 alpha state carries across slices (pebble shadow inherits it) so the final tile is pixel-identical
+ _slice347(); // v347 chunked bake: 3000-item tile was one synchronous 400-700ms (node) freeze on first draw of every new g345 map; same rnd sequence, same final tile, detail fills in over a few frames at alpha .16-.40
+ return _detail301Cache[key]=cv}
 function drawGround276(id,clipRect){
  const cfg=G276[id];if(!cfg)return;
  const[vx0,vy0,vx1,vy1]=_g276View();
@@ -3052,13 +3058,19 @@ function spawnEnvoyWave(){if(!quest||quest.type!=='envoy'||area!=='templehome')r
  if(boss&&boss.worldBoss==='umbralis')return; // v341 no envoy wave mid-Umbralis
  preloadEnvoySprites();
  if(wildMons.some(m=>m.envoy))return;
- quest.wave++;const n=sealedCount(),count=3+Math.floor(n/3)+(quest.wave>1?1:0);
- quest.need=count;quest.have=0;envoyWave=quest.wave;envoyBannerT=240; // v281 banner clears the fight sooner
- if(!templeGuards.length||quest.wave===1)spawnTempleGuards();
- altarHp=Math.max(altarHp,altarMaxHp());
+ if(quest.wave>=quest.waves&&quest.need>0&&quest.have>=quest.need){completeQuest();return} // v349 fuzz/stuck final-wave state completes instead of spawning wave waves+1
+ const resume=quest.wave>0&&quest.need>0&&quest.have<quest.need; // v349 leaving/reloading mid-wave resumes the SAME wave: remaining envoys only, progress + altar damage kept (was: wave skipped, have reset, altar refilled)
+ const n=sealedCount();let count;
+ if(resume)count=quest.need-quest.have;
+ else{quest.wave++;count=3+Math.floor(n/3)+(quest.wave>1?1:0);quest.need=count;quest.have=0}
+ envoyWave=quest.wave;envoyBannerT=240; // v281 banner clears the fight sooner
+ if(!resume&&(!templeGuards.length||quest.wave===1))spawnTempleGuards();
+ else if(resume&&!templeGuards.length&&quest._guardsBack)spawnTempleGuards(); // v349 reload re-rallies guards once; walking out and back does not refresh them
+ quest._guardsBack=false;
+ if(!resume)altarHp=Math.max(altarHp,altarMaxHp());
  const kinds=[['vornath','VORNATH — Spear of Heaven'],['arbiter','THE ARBITER — Judge of Heaven']];
  for(let i=0;i<count;i++){const a=i/count*6.283+.4;
-  const leader=quest.wave>=quest.waves&&i===0;
+  const leader=quest.wave>=quest.waves&&i===0&&(!resume||quest.have===0); // v349 resumed final wave never duplicates Seraphine
   const kind=leader?['seraphine','SERAPHINE — Angel of War']:kinds[i%2];
   const cx=(2600+P.x)/2,cy=(1900+P.y)/2;let x=cx+Math.cos(a)*(330+(i%3)*90),y=cy+Math.sin(a)*260; // v137 descend in view
   for(let r=70;r<=490&&assetPenetration(x,y+30,24,15)<1;r+=70){x=cx+Math.cos(a+r*.004)*(330+(i%3)*90+r*.4);y=cy+Math.sin(a+r*.004)*260} // v305 envoy clear of altar/pillar
@@ -3069,7 +3081,7 @@ function spawnEnvoyWave(){if(!quest||quest.type!=='envoy'||area!=='templehome')r
    atkCd:110+i*35,atkT:0,skillCd:260+i*70,skillT:0,descendT:70+i*22,descendMax:70+i*22,
    flash:0,phase:Math.random()*6,amp:0,size:leader?224:192}); // v137 bigger angels
   fxPillar(x,y+42,'#fbbf24',620,150+i*10,54);fxFeathers(x,y-260,16,'#fff7d6')}
- say('⚠ ENVOY WAR — WAVE '+quest.wave+'/'+quest.waves+'! Heaven descends on your temple to free its gods!',460);
+ say(resume?'⚠ ENVOY WAR — WAVE '+quest.wave+'/'+quest.waves+' resumes! Heaven still descends on your temple!':'⚠ ENVOY WAR — WAVE '+quest.wave+'/'+quest.waves+'! Heaven descends on your temple to free its gods!',460);
  sfx('roar');sfx('portal');musicStinger('envoy');shake=Math.max(shake,13);flashT=Math.max(flashT,9);flashColor='#fde68a'} // v285 envoy stinger
 function questProgress(type,amt){if(!quest||quest.done)return;
  if(quest.type==='script1'){if(stage<3)return}
@@ -5608,10 +5620,10 @@ function drawIsoFeature(id,c,vx0,vy0,vx1,vy1){
    _isoWob(x,y,520,320,x<2600?'#fde68a':'#c084fc',.13,i*4.9);
    _isoTex(x,y,420,240,x<2600?light:acc,10,i*6.3,.26,28)}
   ctx.lineCap='round';
-  for(const[wd,col]of[[300,'rgba(20,10,36,.36)'],[150,'rgba(103,232,249,.16)']]){
+  for(const[wd,col]of[[300,'rgba(16,6,32,.62)'],[196,'rgba(59,20,110,.55)'],[96,'rgba(24,8,48,.65)']]){
    ctx.strokeStyle=col;ctx.lineWidth=wd;ctx.beginPath();
-   _RIFT_PTS.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()} // v265 same geometry as hazard
-  _livingFlowLine(_RIFT_PTS,104,'rgba(192,132,252,.20)'); // v275 rift current
+   _RIFT_PTS.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.stroke()} // v265 same geometry as hazard; v346 dark void core so the rift still reads as danger on the bright v345 sandstone (was a pale lavender road)
+  _livingFlowLine(_RIFT_PTS,44,'rgba(216,180,254,.34)'); // v275 rift current; v346 narrow crack glow
   for(let i=0;i<30;i++){const t=rndAt(i+40);
    {const q=_RIFT_PTS[Math.min(40,Math.floor(t*40))];_isoBlob(q[0]+Math.sin(t*9)*70,q[1],24+rndAt(i)*34,12,acc,.28)}} // v265 speckle on the bent rift
   for(let i=0;i<16;i++){const x=520+rndAt(i+60)*4160,y=540+rndAt(i+31)*2820;
@@ -10644,7 +10656,7 @@ function updateTrial(){if(!trial||!boss||area!=='sealhalls')return;
 // Rotasi hanya bos yang sudah unlock (Brammok 3, Selvara 6, Korvane 9
 // seals): 3-5 Brammok terus, 6-8 Brammok/Selvara, >=9 tiga bergantian.
 // wbIdx = bos berikutnya.
-let wbNextAt=0,wbIdx=0,wbKills={},wbBest={},wbSigils=0,wbCores=0,wbTitles={},wbEnt=null,wbWarnedFor=-1,wbAwakeFor=-1,wbBannerT=0,wbLastTitle='',wbRings=[];
+let wbNextAt=0,wbIdx=0,wbKills={},wbBest={},wbSigils=0,wbCores=0,wbTitles={},wbEnt=null,wbWarnedFor=-1,wbAwakeFor=-1,wbBannerT=0,wbLastTitle='',wbRings=[],wbSavedFight=null; // v348 titan wounds survive save/load
 const WB_CYCLE=72000,WB_WARN=7200,WB_AWAKE=36000;
 const WB_DEFS=[
  {id:'brammok',name:'BRAMMOK',epithet:'the Hollow Mountain',area:'durnok',arenaName:'Peaksire Summit',
@@ -10701,10 +10713,12 @@ function wbClearThornlings(){for(const m of wbThornlings()){
 function spawnWorldBoss(summoned){
  const def=wbCur();
  if(demoMode||area!==def.area||!wbDefUnlocked(def))return false;
+ if(sealing||sealCapture)return false; // v349 titan never claims the arena mid-seal (chains transferred onto it: slip cut it to 30%, final chain sealed the titan and crashed)
+ if(def.area==='templehome'&&wildMons.some(m=>m.envoy))return false; // v349 nor mid-envoy-war (overlap left the next wave stuck)
  if(boss&&boss.worldBoss===def.id)return true;
  if(boss){bossByArea[area]=boss;boss=null} // god stashed, never overwritten
  wbPreload(def);wbRings=[]; // v340 no stale bell ring on (re)spawn
- if(wbEnt&&wbEnt.worldBoss===def.id){boss=wbEnt;wbEnt=null}
+ if(wbEnt&&wbEnt.worldBoss===def.id){boss=wbEnt;wbEnt=null;wbSavedFight=null} // v348 live entity wins over saved wounds
  else{wbEnt=null;
   boss=makeBoss(def.id,def.name+' — '+def.epithet,wbHp(def),def.arena[0],def.arena[1],def.color,false);
   boss.worldBoss=def.id;boss.introPending=false;boss.ward=false;boss.gate=RPG.lv+5;
@@ -10712,13 +10726,22 @@ function spawnWorldBoss(summoned){
   boss.wbStartT=playTime;boss.wbSummoned=!!summoned;boss.atk=90;
   boss.wbOrbitDir=1;boss.wbSummonCd=420;boss.wbWallCd=520;boss.wbMove='';boss.wbAlt=0;
   boss.wbBellCd=560;boss.wbVolleyCd=300;boss.wbFeintReal=false;
-  boss.wbTpCd=420;boss.wbShardCd=360;boss.wbAddCd=300;boss.wbEclipse='light';boss.wbEclipseT=840;boss.wbBlinked=false} // v341 Umbralis timers
+  boss.wbTpCd=420;boss.wbShardCd=360;boss.wbAddCd=300;boss.wbEclipse='light';boss.wbEclipseT=840;boss.wbBlinked=false;
+  if(wbSavedFight&&wbSavedFight.id===def.id){const f=wbSavedFight;wbSavedFight=null; // v348 restore wounds after save/load mid-window
+   boss.maxhp=Math.max(1,f.maxhp);boss.hp=Math.max(1,Math.min(boss.maxhp,f.hp));
+   boss.wbPhase=f.phase;boss.wbPoise=Math.min(f.poise,f.poiseMax-1);boss.wbPoiseMax=f.poiseMax;boss.x=f.x;boss.y=f.y;
+   boss.wbStartT=playTime-f.elapsed;boss.enraged=f.phase===3}} // v341 Umbralis timers
  bossStun=0;bossSlow=0;
  ring(boss.x,boss.y+60,def.color,320,30,9);burst(boss.x,boss.y-40,def.light,70,5.4);
  dust(boss.x,boss.y+84,22);shake=Math.max(shake,12);sfx('roar');
  say('⚠ WORLD BOSS — '+def.name+', '+def.epithet+', '+def.wake,560);
  return true}
-function wbDespawn(why){const def=boss&&boss.worldBoss?wbDefOf(boss.worldBoss):
+function wbFightSave(){const b=(boss&&boss.worldBoss)?boss:wbEnt; // v348
+ if(!b||!b.worldBoss||b.hp<=0)return null;
+ return{id:b.worldBoss,hp:Math.round(b.hp),maxhp:Math.round(b.maxhp),phase:b.wbPhase||1,
+  poise:Math.round(b.wbPoise||0),poiseMax:Math.round(b.wbPoiseMax||100),x:Math.round(b.x),y:Math.round(b.y),
+  elapsed:Math.max(0,playTime-(b.wbStartT||playTime))}}
+function wbDespawn(why){wbSavedFight=null; /* v348 window over: no stale wounds next wake */const def=boss&&boss.worldBoss?wbDefOf(boss.worldBoss):
    wbEnt?wbDefOf(wbEnt.worldBoss):wbCur();
  if(boss&&boss.worldBoss)boss=null;
  wbEnt=null;wbClearThornlings();wbRings=[]; // v340 bell rings die with the titan
@@ -10730,6 +10753,7 @@ function wbScheduleNext(){ // advance rotation among unlocked bosses only
  wbNextAt=playTime+WB_CYCLE;wbWarnedFor=-1;wbAwakeFor=-1}
 function updateWorldBossTimer(){if(wbBannerT>0)wbBannerT--;
  if(demoMode||screen!=='play')return;
+ if(quest&&quest.type==='envoy'&&area==='templehome'&&!wildMons.some(m=>m.envoy))maybeStartEnvoy(); // v349 envoy war deferred by Umbralis (or a blocked next wave) resumes by itself once the court is free
  if(!wbUnlocked()){wbNextAt=0;return}
  if(!wbNextAt){wbNextAt=playTime+WB_CYCLE;return}
  const def=wbCur(),st=wbState();
@@ -10741,7 +10765,10 @@ function updateWorldBossTimer(){if(wbBannerT>0)wbBannerT--;
   if(wbAwakeFor!==wbNextAt){wbAwakeFor=wbNextAt;wbBannerT=560;sfx('roar');
    say('⚠ WORLD BOSS AWAKE — '+def.name+' waits at '+def.arenaName+' for '+
     wbMmss(wbNextAt+WB_AWAKE-playTime)+'!',560);autosave('wbawake')}
-  if(area===def.area&&!(boss&&boss.worldBoss))spawnWorldBoss(false)}
+  if(area===def.area&&!(boss&&boss.worldBoss)){
+   if(sealing||sealCapture||(def.area==='templehome'&&wildMons.some(m=>m.envoy))){
+    wbNextAt=playTime;wbAwakeFor=wbNextAt} // v349 titan waits out the seal/envoy war; its 10-min window starts when it can claim the arena
+   else spawnWorldBoss(false)}}
  if(playTime>=wbNextAt+WB_AWAKE){const was=boss&&boss.worldBoss;
   wbDespawn(was?def.name+' '+def.sleep+' The next titan stirs in 20:00.':null);
   wbScheduleNext();autosave('wbtimeout')}}
@@ -10749,6 +10776,7 @@ function wbSummon(){const def=wbCur();
  if(!wbUnlocked()){say('World Boss unlocks after 3 gods sealed ('+sealedCount()+'/3).',360);return false}
  if(boss&&boss.worldBoss){say(def.name+' is already awake!',300);return false}
  if(def.area==='templehome'&&wildMons.some(m=>m.envoy)){say('Heaven is attacking your temple — defend it first, then summon '+def.name+'!',420);return false} // v341
+ if(sealing||sealCapture){say('Finish the sealing first — the chains hold you here!',300);return false} // v349
  if(area!==def.area){say('Titan Sigil summon works at '+def.arenaName+' in '+
    REGIONS[def.area].name.split(' —')[0]+' — follow the WORLD BOSS marker.',420);return false}
  if(wbState()==='awake'){return spawnWorldBoss(false)} // already awake: no sigil wasted
@@ -15495,7 +15523,7 @@ function serializeSave(){const byArea={};
   townQuests:townQuests.map(q=>({...q})),townQuestDone, // BUILD v113 town
   townReturn:townReturn?{...townReturn}:null,townTpCd:Math.ceil(townTpCd), // BUILD v114
   relics:{...relics},equippedRelic,guardLv,envoyDoneAt,absorbLv:{...absorbLv},sealEscapeAt, // BUILD v135/v136 + v152
-  trialBest:{...trialBest},echoCores,wbNextAt,wbIdx,wbKills:{...wbKills},wbBest:{...wbBest},wbSigils,wbCores,wbTitles:{...wbTitles},wbLastTitle, // v339 world boss
+  trialBest:{...trialBest},echoCores,wbNextAt,wbIdx,wbKills:{...wbKills},wbBest:{...wbBest},wbSigils,wbCores,wbTitles:{...wbTitles},wbLastTitle,wbFight:wbFightSave(), // v339 world boss; v348 titan wounds
  // v284 echo trial progress (active trial never saves)
   jobTier,jobSealsTotal:jobSeals(),jobNotified:{...jobNotified}, // v334 job advancement
   ultEnergy:Math.round(ultEnergy),autoUlt:!!autoUlt,skillCd:Math.round(skillCd*10)/10,skill2Cd:Math.round(skill2Cd*10)/10,shield:Math.round(P.shield||0),shieldT:Math.round(P.shieldT||0), // v288+v305 cooldowns/shield survive continue
@@ -15826,7 +15854,7 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
   summonCd=summonT>0?0:_clamp(_num(s.summonCd,0),0,SUMMON_CD);summonWarned=summonT<=5;
  echoCd=_clamp(_num(s.echoCd,0),0,ECHO_CD);echoActive=null; // v267
  if(s.echoActiveState&&!s.echoActiveState.struck)echoCd=0; // v274 echo never struck before reload — CD refunded
- if(quest&&quest.type==='envoy'&&quest.wave>0&&quest.have<quest.need)quest.wave--; // v274 resume same envoy wave, not an extra one
+ if(quest&&quest.type==='envoy'&&quest.wave>0&&quest.have<quest.need)quest._guardsBack=true; // v349 resume same envoy wave with have/need kept; guards re-rally once after reload
  dungeon=(area==='sealdepths'&&s.dungeonState)?{wave:_clamp(Math.round(_num(s.dungeonState.wave,1)),1,3),door:[!!(s.dungeonState.door||[])[0],!!(s.dungeonState.door||[])[1]],cleared:!!s.dungeonState.cleared,rewarded:!!s.dungeonState.rewarded}:null; // v305 no stale dungeon from another session
 
  storage={wood:Math.max(0,Math.round(_num(s.storage&&s.storage.wood,0))),
@@ -15864,6 +15892,13 @@ function continueGame(){const s=readSave();if(!s){saveMeta=null;return false}
  wbLastTitle=(WB_DEFS.some(d2=>d2.id===s.wbLastTitle)&&wbTitles[s.wbLastTitle])
   ?s.wbLastTitle:(wbTitles.umbralis?'umbralis':wbTitles.korvane?'korvane':wbTitles.selvara?'selvara':wbTitles.brammok?'brammok':''); // v341
  wbNextAt=_num(s.wbNextAt,0);wbWarnedFor=-1;wbAwakeFor=-1;wbBannerT=0;
+ wbSavedFight=null;{const f=s.wbFight; // v348 validate saved titan wounds (old saves: none)
+  if(f&&WB_DEFS.some(d2=>d2.id===f.id)&&_num(f.hp,0)>0&&_num(f.maxhp,0)>0)
+   wbSavedFight={id:f.id,hp:_clamp(Math.round(_num(f.hp,1)),1,9999999),
+    maxhp:_clamp(Math.round(_num(f.maxhp,1)),1,9999999),
+    phase:_clamp(Math.round(_num(f.phase,1)),1,3),poise:_clamp(Math.round(_num(f.poise,0)),0,299),poiseMax:_clamp(Math.round(_num(f.poiseMax,100)),100,300),
+    x:_clamp(_num(f.x,2600),BARRIER+90,W-BARRIER-90),y:_clamp(_num(f.y,1900),BARRIER+90,H-BARRIER-90),
+    elapsed:_clamp(Math.round(_num(f.elapsed,0)),0,WB_AWAKE)}}
  ultEnergy=_clamp(_num(s.ultEnergy,0),0,100);skillCd=_clamp(_num(s.skillCd,0),0,30);skill2Cd=_clamp(_num(s.skill2Cd,0),0,30);P.shield=_clamp(_num(s.shield,0),0,9999);P.shieldT=_clamp(Math.round(_num(s.shieldT,0)),0,600);if(!P.shieldT)P.shield=0; // v305 no free cooldown on reload
  if(s.autoUlt!==undefined){autoUlt=!!s.autoUlt;
   try{localStorage.setItem('godhunter-autoult',autoUlt?'1':'0')}catch(e){}}
@@ -16017,7 +16052,7 @@ function exitDemo(){demoMode=false;resetTransient331();
 function startGame(h){resetTransient331();hero=h; /* v331 */hero313Prefetch();P={x:2600,y:2420,hp:h.hp,maxhp:h.hp,face:1,atk:0,atkDur:0,atkStep:0,atkMul:1,atkDx:0,atkDy:1,atkDir:'down',cd:0,dash:0,dcd:0,stam:100,energy:0,inv:0,vx:0,vy:0,phase:0};atkQueue=0;atkChain=0;atkChainT=0;swingStep=0;faceDir='down';skillT=0;skillCd=0;skillKind='';skill2Cd=0;ultEnergy=0; // v288 fresh gauge
  moveTarget=null;window._moving=false;sealing=null;sealCapture=null;sealBanner=null;showMap=false;relicCd=0;envoyBannerT=0;tideWaves=[];storyScene=null;storyQueue=[]; // v274 no stale seal state into a new game
  stage=1;wood=0;stone=0;mats={};altar=cell1=cell2=false;area='havenreach';sealed={};bossByArea={};townReturn=null;townTpCd=0;boss=null; // BUILD v114 town first
- RPG={lv:1,xp:0,next:80,coins:50};quest=null; /* v331 50c: stock up affordable, potion 45c */templeLv=0;potions={hp:2,elixir:0};autoPotion=true;autoPotionCd=0;autoPotionWarnCd=0;autoRelic=true;summonT=0;summonCd=0;summonWarned=false;echoCd=0;echoActive=null;storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;absorbLv={};sealEscapeAt=0;sealPanel=null;sealWeak=null;trial=null;trialBest={};echoCores=0;wbNextAt=0;wbIdx=0;wbKills={};wbBest={};wbSigils=0;wbCores=0;wbTitles={};wbLastTitle='';wbEnt=null;wbWarnedFor=-1;wbAwakeFor=-1;wbBannerT=0;buildSlots=[null,null,null,null];buildPanel=null;jobTier=1;jobSealsTotal=0;jobPanel=false;jobNotified={};gear={weapon:0,armor:0,boots:0,charm:0};dungeonClears=0;_gearHpApplied=0;dungeon=null;chronicleClaimed=Array(9).fill(false);envoyWins=0;coachSeen={};window._coach=null;try{if(!demoMode)localStorage.setItem('godhunter-coach','{}')}catch(e){} /* v327 un-swallow */try{if(!demoMode)localStorage.removeItem(SAVE_BACKUP_KEY)}catch(e){} /* v331 new game erases the backup hunt too */showBag=false;templeGuards=[];fxLayers=[];townPanel=null;/*v264 un-swallow v261*/ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
+ RPG={lv:1,xp:0,next:80,coins:50};quest=null; /* v331 50c: stock up affordable, potion 45c */templeLv=0;potions={hp:2,elixir:0};autoPotion=true;autoPotionCd=0;autoPotionWarnCd=0;autoRelic=true;summonT=0;summonCd=0;summonWarned=false;echoCd=0;echoActive=null;storage={wood:0,stone:0,potion:0,elixir:0,mats:{}};townQuests=[];townQuestDone=0;relics={};equippedRelic=null;guardLv=0;envoyDoneAt=0;absorbLv={};sealEscapeAt=0;sealPanel=null;sealWeak=null;trial=null;trialBest={};echoCores=0;wbNextAt=0;wbIdx=0;wbKills={};wbBest={};wbSigils=0;wbCores=0;wbTitles={};wbLastTitle='';wbEnt=null;wbWarnedFor=-1;wbAwakeFor=-1;wbBannerT=0;wbSavedFight=null;buildSlots=[null,null,null,null];buildPanel=null;jobTier=1;jobSealsTotal=0;jobPanel=false;jobNotified={};gear={weapon:0,armor:0,boots:0,charm:0};dungeonClears=0;_gearHpApplied=0;dungeon=null;chronicleClaimed=Array(9).fill(false);envoyWins=0;coachSeen={};window._coach=null;try{if(!demoMode)localStorage.setItem('godhunter-coach','{}')}catch(e){} /* v327 un-swallow */try{if(!demoMode)localStorage.removeItem(SAVE_BACKUP_KEY)}catch(e){} /* v331 new game erases the backup hunt too */showBag=false;templeGuards=[];fxLayers=[];townPanel=null;/*v264 un-swallow v261*/ensureTownQuests();cellBuilt={};envoyWave=0;templeReturn=null;showParty=false;godDetail=false;
  HEROES.forEach(hh=>{const b={varkos:[160,16],nyraelle:[105,12],morvain:[120,14]}[hh.id];hh.hp=b[0];hh.dmg=b[1]});tornadoes=[];pendingSpawn=0;initNPC();altarHp=300;win=false;ngPlus=0;endingSeen=false;endingChoice=null;playTime=0;ending=null;projs=[];parts=[];varghuls=[];floats=[];rings=[];dusts=[];sparks=[];hitMarks.length=0;bolts=[];clones=[];vortexes=[];meteors=[];bossNova=null;flashT=0;skillLock=false;hitstop=0;combo=0;comboT=0;shake=0;
  captured=[];capturedSupport={};shardsGot={};workT=0;sealCapture=null;sealBanner=null; // v306 fresh hunt, all support back
 huntPortal=null;autoBattle=false;autoAim=null;window._camX=undefined;window._camY=undefined;spawnMonsters();spawnShards();preloadHero(hero.id,2);prefetchArea(area);preloadHero(hero.id,2);window._hintT=540;screen='play';bannerT=190; // v277 diag frames preloaded
@@ -16324,7 +16359,8 @@ function dmgFloat(x,y,amt,kind,crit,color,tallyAmt){ // v289 tallyAmt = HP actua
 // simply retries the same chain instead of re-weakening the god.
 const SEAL_R0=132,SEAL_GOLD_LO=24,SEAL_GOLD_HI=80;
 function sealInGold(r){return r>=SEAL_GOLD_LO&&r<=SEAL_GOLD_HI}
-function sealSlip(late){if(!sealing||!boss)return;sfx('chainbreak');shake=Math.max(shake,5);
+function sealSlip(late){if(!sealing||!boss||boss.worldBoss||(sealing.id&&boss.id!==sealing.id)){sealing=null;return} // v349 a slip never heals/cuts a titan or another boss
+ sfx('chainbreak');shake=Math.max(shake,5);
  boss.hp=Math.min(boss.maxhp*.3,boss.hp+boss.maxhp*.025);boss.weak=true;
  float(boss.x,boss.y-175,'CHAIN SLIPPED!','#fca5a5',24);
  sealing.r=SEAL_R0;sealing.hold=34;
@@ -16341,7 +16377,7 @@ function trySealOrBuild(){
  if(buildPanel!==null){buildPanel=null;return} // v242
  if(townPanel){townPanel=null;return} // BUILD v113
  if(sealing){trySealHit();return}
- if(boss&&boss.weak&&!boss.trial&&dist(P,boss)<260){sealing={n:0,need:(GODS[boss.id]?GODS[boss.id].tier+2:3)+(sealedCount()>=12?1:0),r:SEAL_R0,hold:22,escape:!!boss.escape}; // v331 WEAK god seal outranks Minor Seal
+ if(boss&&boss.weak&&!boss.trial&&dist(P,boss)<260){sealing={id:boss.id,n:0,need:(GODS[boss.id]?GODS[boss.id].tier+2:3)+(sealedCount()>=12?1:0),r:SEAL_R0,hold:22,escape:!!boss.escape}; // v349 chains bound to this god // v331 WEAK god seal outranks Minor Seal
   say('SEAL! Tap SEAL when the chains reach the wide golden glow — landed chains never break!');beep(180,.4,'sawtooth',.06);return}
  {const need=monDocile()?.5:.3; // v124 capture the companion at your feet
   if(wildMons.some(m=>m.support&&m.hp<=m.maxhp*need&&Math.hypot(P.x-m.x,P.y-m.y)<165)&&tryMinorSeal())return}
@@ -16370,7 +16406,8 @@ function trySealOrBuild(){
   if(area==='templehome'&&dist(P,templePoint())<400&&!(boss&&boss.worldBoss)){jobPanel=true;sfx('portal');return} // v334 altar job change; v341 no panel pause mid-World-Boss
   if(area==='templehome'&&(dist(P,templePoint())<300||P.y<700)){buildTempleCell();return}
 }
-function trySealHit(){if(!sealing||sealing.hold>0)return;const r=sealing.r;
+function trySealHit(){if(!sealing||sealing.hold>0)return;if(!boss||boss.worldBoss||(sealing.id&&boss.id!==sealing.id)){sealing=null;return} // v349 chains never land on a titan/other boss
+ const r=sealing.r;
  if(sealInGold(r)){sealing.n++;sfx('seal');fxSheet('chainseal',boss.x,boss.y-40,520,0,.5,'front'); // v221+v281 god readable inside chains
   bolt(P.x,P.y-30,boss.x,boss.y-30,'#c084fc',7,20);bolt(P.x,P.y-30,boss.x,boss.y-30,'#fbbf24',3,20);
   fxNova(boss.x,boss.y,'#a855f7',300);flashT=Math.max(flashT,6);flashColor='#c084fc';
@@ -16383,7 +16420,8 @@ function trySealHit(){if(!sealing||sealing.hold>0)return;const r=sealing.r;
 // no lines). The final chain starts the capture: chains tighten, the god
 // shrinks into a void orb with a flash, then the temple-cell banner
 // announces the imprisonment.
-function finishSeal(){const id=boss.id,cfg=GODS[id]||{color:'#c084fc',name:id.toUpperCase()};
+function finishSeal(){if(!boss||boss.worldBoss||(sealing&&sealing.id&&boss.id!==sealing.id)){sealing=null;return} // v349
+ const id=boss.id,cfg=GODS[id]||{color:'#c084fc',name:id.toUpperCase()};
  sealing=null;sealCapture={t:0,dur:118,id,cfg,escape:!!boss.escape,need:(cfg.tier||1)+2+(sealedCount()>=12?1:0)};
  boss.weak=true;boss.atkState='idle';boss.vx=0;boss.vy=0;
  meteors=[];bossNova=null;tornadoes=[];
@@ -16395,6 +16433,7 @@ function finishSeal(){const id=boss.id,cfg=GODS[id]||{color:'#c084fc',name:id.to
  say('THE CHAINS CLOSE — '+cfg.name+' IS BEING SEALED INTO THE VOID ORB!',240)}
 function completeSeal(){const id=sealCapture.id,cfg=sealCapture.cfg,wasEscape=!!sealCapture.escape;
  sealCapture=null;
+ if(!boss||boss.worldBoss||boss.id!==id)return; // v349 capture never completes on a titan/other boss
  fxSheet('chainseal',boss.x,boss.y-40,720,0,.55,'front'); // v221+v223+v281
  burst(boss.x,boss.y-40,cfg.color,80,5.4);burst(boss.x,boss.y-40,'#c084fc',50,4);
  burst(boss.x,boss.y-40,'#ffffff',30,6);
@@ -16435,7 +16474,8 @@ function updateSealCapture(){if(sealPulse>0)sealPulse--;
  if(sealBanner){sealBanner.t--;
   if(sealBanner.t<=0){const done=sealBanner.onDone;sealBanner=null;
    if(done==='ending')startEnding()}} // BUILD v106
- if(!sealCapture||!boss)return;
+ if(!sealCapture)return;
+ if(!boss||boss.worldBoss||boss.id!==sealCapture.id){sealCapture=null;return} // v349 stale capture cancels instead of sealing whoever stands there now
  sealCapture.t++;
  const p=sealCapture.t/sealCapture.dur;
  if(sealCapture.t%7===0){const a=Math.random()*6.28,rr=150*(1-p*.7);
@@ -16623,7 +16663,7 @@ if(P.dash>0)perfectDodge(src||boss||P); // v274 god slash/projectile/meteor/nova
  P.hp-=d;P.inv=35;shake=Math.max(shake,10);hitStop(3);combo=0;comboT=0;sfx('hurt');impactFX(P.x,P.y-10,'#f87171',false);{const kb=src||boss;if(kb){const l=Math.hypot(P.x-kb.x,P.y-kb.y)||1;P.x+=(P.x-kb.x)/l*34;P.y+=(P.y-kb.y)/l*34}} // v167 monster hits shove the hero
  try{navigator.vibrate&&navigator.vibrate(35)}catch(e){} // v225 restored: was swallowed into comment above
  float(P.x,P.y-80,'-'+fmtNum(d),'#f87171',22,{kind:'player',force:true}); /* v286 hero hurt always readable */
- if(P.hp<=0){P.hp=P.maxhp*.6;
+ if(P.hp<=0){P.hp=P.maxhp*.6;sealing=null;sealCapture=null; // v349 death breaks the chains (stale capture blocked SUMMON/AUTO and later sealed the healed god for free)
   if(trial){trialLose('You wake at the arena edge — the projection resets.');
    P.x=SH.cx;P.y=SH.cy+1180;P.vx=0;P.vy=0;moveTarget=null;
    window._camX=undefined;window._camY=undefined;autosave('respawn');return}
@@ -17232,9 +17272,11 @@ function update(){time++;_bakeDeadline=performance.now()+(Q.level===2?2:4);godAn
   const target=(boss.id==='seraphine'&&boss.t%600>420)?templePoint():P;
   const d=dist(boss,target),a=Math.atan2(target.y-boss.y,target.x-boss.x);
   const rage=(boss.hp<boss.maxhp*.5?1.35:1)*(boss.trial?TRIAL_TIERS[boss.trial].rage:1); // v284 hologram patterns faster
+  const _dotBoss=boss; // v348 burn/bleed tick can fell the titan: boss becomes null (or the resident god returns) inside damageBoss
   if(boss.jobDotT>0&&bossHittable305()){boss.jobDotT--; /* v334 burn/bleed on god, WEAK clamp in damageBoss */
    if(boss.jobDotT%30===0)damageBoss(boss.jobDotD||3,'skill',boss.jobDotCol)}
-  if(bossStun>0){bossStun--;boss.vx*=.9;boss.vy*=.9;boss.x+=boss.vx;boss.y+=boss.vy}
+  if(boss!==_dotBoss){/* v348 titan fell to the tick: restored god / empty arena acts next tick, never read boss.vx/weak off null */}
+  else if(bossStun>0){bossStun--;boss.vx*=.9;boss.vy*=.9;boss.x+=boss.vx;boss.y+=boss.vy}
   else if(!boss.weak&&!sealing&&!(boss.introT>0)&&!boss.introPending){ // v298 god waits at shrine, intro on approach
    if(boss.worldBoss)updateWorldBoss(d,a,rage);
     else if(boss.id!=='seraphine')updateGodBoss(d,a,rage);
@@ -17467,7 +17509,7 @@ function damageBoss(d,src,srcColor){if(!bossHittable305()||!Number.isFinite(d))r
   else if(boss.wbEclipse==='dark'&&!_skillSrc)d*=.55} // v341 DARK resists basic/guards
  if(boss.worldBoss){if(boss.wbBraceT>0)d*=.45;if(bossStun>0)d*=1.5; // v338 brace blunts, stagger burst
   const _heavy=(src==='skill'||src==='ult'||src==='relic'||src==='echo')?18:(!src?6:3);
-  boss.wbPoise=(boss.wbPoise||0)+_heavy*(boss.wbBraceT>0?1.6:1)} // BUILD v101 god powers + level ward
+  if(bossStun<=0)boss.wbPoise=(boss.wbPoise||0)+_heavy*(boss.wbBraceT>0?1.6:1)} // v348 no poise gain while STAGGERED: the 4s burst window pre-broke the next poise (180 banked), chain-staggering the titan 56-83% of an AUTO fight so telegraphs/adds barely happened // BUILD v101 god powers + level ward
  const _jc3=jobCrit(src),crit=Math.random()<.12+_jc3[0];d*=1+Math.min(combo,12)*.02;if(crit)d*=_jc3[1]; /* v334*/ const _bhp0=boss.hp;boss.hp-=d;boss.flash=7; // v289 tally
  P.energy=Math.min(100,P.energy+9);addCombo();
  hitStop(crit?4:2);shake=Math.max(shake,crit?10:5); // v281
@@ -17479,6 +17521,7 @@ function damageBoss(d,src,srcColor){if(!bossHittable305()||!Number.isFinite(d))r
  if(boss.worldBoss){wbPhaseCheck();
   if(boss.hp<=0){worldBossDown();return}
   if(bossStun<=0&&(boss.wbPoise||0)>=(boss.wbPoiseMax||100)){boss.wbPoise=0;bossStun=240;
+   boss.wbPoiseMax=Math.min(300,Math.round((boss.wbPoiseMax||100)*1.5)); /* v348 each break hardens the titan: 100>150>225>300, so stagger is a burst window, not half the fight */
    boss.atkState='recover';boss.atkT=30;boss.wbMove='';cancelMonSkillZones(boss); // v339
    float(boss.x,boss.y-205,'STAGGERED!','#fde68a',32);ring(boss.x,boss.y+50,'#fde68a',280,28,8);
    sfx('boom');shake=Math.max(shake,10);say('POISE BROKEN — '+wbDefOf(boss.worldBoss).name+' is STAGGERED! Burst now (+50% damage)!',380)} // v339
@@ -19864,7 +19907,7 @@ function drawLoadingScreen(pr){
   ctx.beginPath();ctx.arc(ex,ey,1.4+2*((seed*3)%1),0,6.29);ctx.fill()}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  ctx.fillStyle='#a78bfa';ctx.font='12px Georgia';ctx.textAlign='center';
- ctx.fillText('BUILD v345 — REAL GROUND',480,592);
+ ctx.fillText('BUILD v349 — CHAINS HOLD',480,592);
  if(loadFade>0){ctx.fillStyle='rgba(5,2,14,'+Math.min(1,loadFade)+')';
   ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH)}}
 
@@ -19915,7 +19958,7 @@ function endingCredits(){const lines=['GODHUNTER','','The hunt is complete.','',
  if(captured.length)captured.forEach(c=>lines.push(c.name+' · Lv.'+(c.lv||1)+' '+c.role));
  else lines.push('The hunter walked alone.');
  lines.push('','— AEVHARIS —','Eighteen maps. Eighteen shrines.',
-  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v345 — REAL GROUND');
+  'No houses in the wilds — only Havenreach Town.','','Thank you for hunting.','','BUILD v349 — CHAINS HOLD');
  return lines}
 function endingStats(){const shards=Object.values(shardsGot).reduce((a,b)=>a+b,0);
  const chosen=(ending&&ending.choice)||endingChoice;
@@ -19994,7 +20037,7 @@ function endingKeepExploring(){ending=null;screen='play';bannerT=170;
  autosave('ending')}
 function endingToTitle(){ending=null;screen='title';newGameConfirm=false;
  const s=readSave();if(s)saveMeta=s}
-function startNGPlus(){wbNextAt=0;wbIdx=0;wbEnt=null;wbWarnedFor=-1;wbAwakeFor=-1;wbClearThornlings();wbRings=[];if(boss&&boss.worldBoss)boss=null;ngPlus++; // v340 // v339 titles/kills/cores/sigils kept, rotation resets
+function startNGPlus(){wbNextAt=0;wbIdx=0;wbEnt=null;wbSavedFight=null;wbWarnedFor=-1;wbAwakeFor=-1;wbClearThornlings();wbRings=[];if(boss&&boss.worldBoss)boss=null;ngPlus++; // v340 // v339 titles/kills/cores/sigils kept, rotation resets
 ending=null;endingSeen=false;win=false;
  sealed={};cellBuilt={};bossByArea={};quest=null;envoyWave=0;envoyDoneAt=0;templeGuards=[];wildMons=wildMons.filter(m=>!m.envoy);stage=1; // BUILD v138: NG+ envoy cycle resets, no orphan war; v306 capturedSupport kept with the roster (no duplicate-guard farm)
  altar=false;cell1=false;cell2=false; // templeLv kept: the cells stand ready
@@ -20262,7 +20305,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    uiCard(b.imp.x,b.imp.y,b.imp.w,b.imp.h,'#0e7490',false); // v331
    ctx.fillStyle='#a5f3fc';ctx.font='bold 15px Georgia';ctx.fillText('IMPORT SAVE',b.imp.x+b.imp.w/2,b.imp.y+29);
    ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';
-   ctx.fillText('BUILD v345 — REAL GROUND · AUTOSAVE ON',480,576);
+   ctx.fillText('BUILD v349 — CHAINS HOLD · AUTOSAVE ON',480,576);
    drawInstallBtn(); // v264
    if(newGameConfirm)drawNewGameConfirm(sealedN);
    if(saveVault)drawSaveVault(); // v331 title import panel
@@ -20275,7 +20318,7 @@ function draw(){ctx.setTransform(Q.render,0,0,Q.render,0,0);ctx.imageSmoothingEn
    ctx.fillStyle='#fde68a';ctx.font='bold 17px Georgia';ctx.fillText('▶ DEMO BOSS',b.demoFresh.x+b.demoFresh.w/2,b.demoFresh.y+29);
    uiCard(b.impFresh.x,b.impFresh.y,b.impFresh.w,b.impFresh.h,'#0e7490',false);
    ctx.fillStyle='#a5f3fc';ctx.font='bold 17px Georgia';ctx.fillText('IMPORT SAVE',b.impFresh.x+b.impFresh.w/2,b.impFresh.y+29)}
-  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v345 — REAL GROUND · AUTOSAVE ON',480,576);drawInstallBtn();
+  ctx.fillStyle='#a78bfa';ctx.font='13px Georgia';ctx.fillText('BUILD v349 — CHAINS HOLD · AUTOSAVE ON',480,576);drawInstallBtn();
   if(saveVault)drawSaveVault();return} // v266 footer; v331 title import panel
  if(screen==='select'){const g2=ctx.createRadialGradient(480,240,40,480,300,760);g2.addColorStop(0,'#351765');g2.addColorStop(.55,'#180b38');g2.addColorStop(1,'#09041c');ctx.fillStyle=g2;ctx.fillRect(-(viewW-960)/2,-(viewH-600)/2,viewW,viewH);
   for(let i=0;i<70;i++){ctx.fillStyle=i%5?'rgba(196,181,253,.45)':'rgba(251,191,36,.8)';ctx.save();ctx.translate((i*149)%960,(i*97)%600);ctx.rotate(Math.PI/4);ctx.fillRect(-2,-2,4,4);ctx.restore()}
